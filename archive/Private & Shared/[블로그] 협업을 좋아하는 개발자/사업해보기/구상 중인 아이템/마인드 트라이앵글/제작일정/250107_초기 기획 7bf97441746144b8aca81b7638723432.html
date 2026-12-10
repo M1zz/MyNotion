@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>250107_초기 기획</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="7bf97441-7461-44b8-aca8-1b7638723432" class="page sans"><header><h1 class="page-title" dir="auto">250107_초기 기획</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-date"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/calendar_gray.svg" style="width:14px;height:14px;display:block"/></span>Date</th><td><time datetime="2025-01-07">January 7, 2025</time></td></tr><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="status-value select-value-color-green"><div class="status-dot status-dot-color-green"></div>Done</span></td></tr><tr class="property-row property-row-multi_select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/list_gray.svg" style="width:14px;height:14px;display:block"/></span>Tags</th><td></td></tr></tbody></table></header><div class="page-body"><h2 id="1006b4e1-32a9-4281-b0d8-d3edd0607e5b" class="" dir="auto">인트로</h2><h3 id="95e39d5d-3717-4527-b9ed-8417a8f6a0aa" class="" dir="auto">방향성</h3><blockquote id="2b23cdec-7eb5-4817-abd0-94899bc0a23c" class="" dir="auto">이 게임은 전략적 사고를 길러줍니다.</blockquote><p id="ce89471d-d946-4a8b-8b15-05583d2c5449" class="" dir="auto">전략이란? = 내가 원하는 것을 가질 확률을 높이는 방법</p><p id="f1834c22-0c03-45e5-b58c-19de40ba3ec5" class="" dir="auto">우리는 원하는 결과를 만들어내기 위해, 항상 시스템을 벗어난 전략을 고민해야 한다.</p><p id="58964e21-2e42-4935-a5e3-6b46c278db5a" class="" dir="auto">
+</p><h3 id="872c1f9d-57ca-4710-9417-643f337240b4" class="" dir="auto">셀링포인트</h3><blockquote id="d24064c5-9bae-4165-ae77-6f3c1b2c738f" class="" dir="auto">보드게임이지만 보드게임’만’으로 팔지 않는 </blockquote><p id="030022e8-cd7d-4cfb-865b-84ce678f980c" class="" dir="auto">원하는 삶을 만들어 나가는 방법을 고민하는 <strong>연구소</strong>에서 낸 첫번째 수단 </p><p id="b4b8ec08-7c4d-4fe1-bb35-e45a498f4b73" class="" dir="auto">= 이 사람들을 따르다보면 전략적으로 똑똑한 삶을 살아나가는 방법을 알 수 있을거야</p><p id="1a5e1d81-3506-464f-a2b1-50eb8e7d67c3" class="" dir="auto">(뭔가 이것저것 하는데 신박한 포인트로 하는 액션이라는 것을 어필해야)</p><p id="c5937d33-24f3-44c1-af35-8130e6152185" class="" dir="auto">
+</p><h3 id="b33800f7-85f5-4324-9fd3-032196b8aab5" class="" dir="auto">대충 스토리텔링 </h3><p id="055e23af-b4bc-4a77-8aa4-c665beb490e5" class="" dir="auto">그럼에도 불구하고 해내는 사람들 → 모두 원하는 걸 최적의 방법으로 얻어낼 수 있는 전략들을 고민했던 사람들</p><p id="40edb8c6-4418-461f-9b11-1e78c3d26f13" class="" dir="auto">그렇다면? 우리는 전략적인 사고를 연습해야 합니다.</p><p id="3d8ed2f4-6abf-483a-b5b3-9493a623a7d1" class="" dir="auto">그런데 가위바위보에서부터</p><p id="4d9d2846-6d7c-43f7-86f4-28915b6aac59" class="" dir="auto">
+</p><hr id="368bf3a5-64e0-4a5d-9046-c8144aac0961" dir="auto"/><p id="6fe57932-441a-44f9-9a5e-277970738a41" class="" dir="auto">
+</p><h2 id="5ed7cec5-d9a3-44ed-86b9-e56a9bde17ab" class="" dir="auto">전략 1</h2><p id="8050ed7a-4f6f-4876-b939-f27a3c9a296c" class="" dir="auto">스토리 등 다른 요소를 첨가하지 않고 가위바위보 게임 자체만 남긴다.</p><p id="531098ee-08c2-4c91-8091-4e4cced85ad7" class="" dir="auto">
+</p><h3 id="041fbb9a-9ebe-4842-8cb3-167ed37e4a98" class="" dir="auto">디자인 컨셉의 전제</h3><p id="a276716c-8997-4e1b-b8d8-2790c4ac16e8" class="" dir="auto">A. 가위바위보를 비튼 게임의 특성인 신선한 인상을 위해 보드게임 or 더지니어스 스러운 디자인에서 벗어나기<div class="indented"><details id="578639ce-6dac-4972-9207-e86c4a27540a" open="" class="toggle" dir="auto"><summary>보드게임스러운이란?</summary><div class="indented"><p id="349b63fe-344c-4c2d-9d1e-fb5360daf204" class="" dir="auto">칙칙한 색감 + 중후한 일러스트 + 꾸밈요소 많음</p><figure id="66f320cd-d8ec-4107-bc1f-7f06ca360965" class="image" data-notion-image="../../../../../../attachments/985c37b3-9369-4999-97ba-ebc6680e45fa/image.png" dir="ltr"><a href="../../../../../../attachments/985c37b3-9369-4999-97ba-ebc6680e45fa/image.png"><img style="width:680px" src="../../../../../../attachments/985c37b3-9369-4999-97ba-ebc6680e45fa/image.png"/></a></figure></div></details><p id="2c96f9e9-c218-4145-8591-4833bb159756" class="" dir="auto">그 간단한 가위바위보도 고급진 두뇌 놀이가 될 수 있다.</p><p id="04f370d3-2cff-42c5-9054-8e10f4f0a33e" class="" dir="auto">게임을 하면 나도 이제부터 전략가!</p></div></p><p id="9f72f978-c799-4f6c-a275-3e5cc47bafdf" class="" dir="auto">B. 아무래도 실물을 돈주고 사야한다.<div class="indented"><p id="1de6b5fc-f010-4888-90a1-aebe384b2d0b" class="" dir="auto">너무 성의없게 심플한 느낌은 지양 (흰검, 단순 라인)</p><p id="b55a232b-21eb-4b06-a4ef-6a186e1bb99f" class="" dir="auto">선물할 수 있을만큼 퀼리티 있어 보이게</p><p id="046af3a6-08dd-4493-a31e-fb0b37dff355" class="" dir="auto">
+</p><p id="6c73cfd5-cdfc-4ce0-8110-54046fd4e3ac" class="" dir="auto">
+</p><p id="3da05549-e5f6-4abb-89d8-8240afda0af7" class="" dir="auto">
+</p></div></p><ol type="1" id="18280803-3efd-47fe-878e-88c84ee72ed6" class="numbered-list" start="1" dir="auto"><li><strong>지적인 </strong><ol type="a" id="f8f61657-57e0-4b8f-83f2-b793fabdf3de" class="numbered-list" start="1" dir="auto"><li>괴테, 뉴턴, 아인슈타인, 다빈치가 점심시간에 보드게임을 하는 모습을 상상해보자. 뭔가 엄청 전략적일 것 같은 분위기가 상상되지 않는가</li></ol><ol type="a" id="635f7b67-8ad4-45a4-865d-8ada73c7bdf6" class="numbered-list" start="2" dir="auto"><li>전제 : 지적일 것 같은 분위기, 가 잡히면 자연스럽게 전략적 생각을 하게 될 것이다.<p id="05ed3053-e872-417c-9129-4bff2008972e" class="" dir="auto">→ 지혜의 상징인 인물들이 살았던 시절이 느껴지는 단색 스케치 인쇄물 디자인으로 고풍스런 분위기를 펼치기</p></li></ol><ol type="a" id="8544ad54-3373-47c3-9fa7-7ae5512ca3e2" class="numbered-list" start="3" dir="auto"><li>중세 전법서 같은 분위기</li></ol><ol type="a" id="54504827-a07c-4887-88a1-a971c2066a4b" class="numbered-list" start="4" dir="auto"><li>뻔하지만 스테디 셀러 </li></ol></li></ol><p id="37e1b6d1-4e8c-41c4-b296-8691a601cab3" class="" dir="auto">
+</p><div id="e0865387-37a0-4752-8ca6-256bbd2b9f45" class="column-list" data-notion-column-list="" dir="auto"><div id="57b6bd7a-83f0-4e97-80f6-fb8184e93c24" style="width:25%" class="column" data-notion-column-ratio="0.25" dir="auto"><figure id="85364b90-db62-41e3-9b36-acc6059a77d1" class="image" data-notion-image="../../../../../../attachments/af97a614-2837-4def-a13e-c31fa7926b96/image.png" dir="ltr"><a href="../../../../../../attachments/af97a614-2837-4def-a13e-c31fa7926b96/image.png"><img style="width:342px" src="../../../../../../attachments/af97a614-2837-4def-a13e-c31fa7926b96/image.png"/></a></figure><p id="cbfc6b5b-6ded-404b-9ee6-0000efa85ad0" class="" dir="auto">
+</p></div><div id="0bf52f6d-0e69-48ff-bb81-0784c737f7a9" style="width:25%" class="column" data-notion-column-ratio="0.25" dir="auto"><figure id="62911361-e9bc-4318-bcdf-dd86cef8cbb3" class="image" data-notion-image="../../../../../../attachments/1bd6c7ad-56f4-4176-8229-840319bee680/image.png" dir="ltr"><a href="../../../../../../attachments/1bd6c7ad-56f4-4176-8229-840319bee680/image.png"><img style="width:330.9921875px" src="../../../../../../attachments/1bd6c7ad-56f4-4176-8229-840319bee680/image.png"/></a></figure></div><div id="32c5ed29-04f2-49b1-9a3d-8968b18f4e28" style="width:25%" class="column" data-notion-column-ratio="0.25" dir="auto"><figure id="04095c4b-41dc-4daa-8f69-c90be65e1023" class="image" data-notion-image="../../../../../../attachments/787196c1-3380-4032-8114-793d2bc0396a/image.png" dir="ltr"><a href="../../../../../../attachments/787196c1-3380-4032-8114-793d2bc0396a/image.png"><img style="width:288px" src="../../../../../../attachments/787196c1-3380-4032-8114-793d2bc0396a/image.png"/></a></figure></div><div id="1f2449ac-c4a6-4fd0-9919-1700d64f00fa" style="width:25%" class="column" data-notion-column-ratio="0.25" dir="auto"><figure id="0bc8f9ec-db6d-4dfd-9017-d5e2f7b95b6a" class="image" data-notion-image="../../../../../../attachments/60a054b1-d87e-4790-9fa7-62527f299958/image.png" dir="ltr"><a href="../../../../../../attachments/60a054b1-d87e-4790-9fa7-62527f299958/image.png"><img style="width:342px" src="../../../../../../attachments/60a054b1-d87e-4790-9fa7-62527f299958/image.png"/></a></figure><figure id="7a9aceaa-84c2-401f-8035-48357a5759c7" class="image" data-notion-image="../../../../../../attachments/6b043c41-5c0b-44af-92e2-ee02f95956fc/image.png" dir="ltr"><a href="../../../../../../attachments/6b043c41-5c0b-44af-92e2-ee02f95956fc/image.png"><img style="width:342px" src="../../../../../../attachments/6b043c41-5c0b-44af-92e2-ee02f95956fc/image.png"/></a></figure></div></div><ol type="1" id="7ae870bd-d363-4966-a1d4-5f9a49fec085" class="numbered-list" start="2" dir="auto"><li><strong>미스터리한</strong><ol type="a" id="bd8b3fba-1720-4f17-a65b-601af795f52a" class="numbered-list" start="1" dir="auto"><li>전략이 필요한 상황이 언제일까? 비밀조직의 비밀작전을 수행중이라면? 그 때 그 때 빠른 두뇌회전은 필수, 지하 비밀방에서 일어나고 있는 거래의 상황인 것처럼 </li></ol><ol type="a" id="e8494f7a-626f-41dd-92e3-e66d06d2f935" class="numbered-list" start="2" dir="auto"><li>뭉뚱그려진 검은색 단순형태와 글자 → 고대 문양 or 암호 타자기 연상 → 신비로운, 미스터리함</li></ol></li></ol><div id="4d14db57-6933-42d1-878d-5c6e9932acf8" class="column-list" data-notion-column-list="" dir="auto"><div id="b3381133-6900-4c7b-bc3f-6099b9673807" style="width:33.333333333333336%" class="column" data-notion-column-ratio="0.33333333333333337" dir="auto"><figure id="a343f16a-be0b-4e63-835f-61d372d97ada" class="image" data-notion-image="../../../../../../attachments/05211516-82c0-4feb-beea-1499d25b3fac/image.png" dir="ltr"><a href="../../../../../../attachments/05211516-82c0-4feb-beea-1499d25b3fac/image.png"><img style="width:288px" src="../../../../../../attachments/05211516-82c0-4feb-beea-1499d25b3fac/image.png"/></a></figure></div><div id="84bb4241-5e5e-40c0-8e94-55bd679ca06d" style="width:33.333333333333336%" class="column" data-notion-column-ratio="0.33333333333333337" dir="auto"><figure id="588bca3d-d588-46af-8ca5-6c58e7436fbf" class="image" data-notion-image="../../../../../../attachments/1c0ba045-329a-4c5e-b020-24f43e3d7990/image.png" dir="ltr"><a href="../../../../../../attachments/1c0ba045-329a-4c5e-b020-24f43e3d7990/image.png"><img style="width:330.9921875px" src="../../../../../../attachments/1c0ba045-329a-4c5e-b020-24f43e3d7990/image.png"/></a></figure></div><div id="33b0c257-7eba-4ae8-97c9-e048712cce5f" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="49be7bd9-df4e-4594-bd3a-64cbab664bd2" class="image" data-notion-image="../../../../../../attachments/f04ca1f7-c0ce-4c85-96e2-d0f3411a566e/image.png" dir="ltr"><a href="../../../../../../attachments/f04ca1f7-c0ce-4c85-96e2-d0f3411a566e/image.png"><img style="width:342px" src="../../../../../../attachments/f04ca1f7-c0ce-4c85-96e2-d0f3411a566e/image.png"/></a></figure><figure id="a08f0d57-af61-4633-88bb-a3c18f924160" class="image" data-notion-image="../../../../../../attachments/89fa0288-cf4c-4346-bf15-4c45310139ca/IMG_1302.jpeg" dir="ltr"><a href="../../../../../../attachments/89fa0288-cf4c-4346-bf15-4c45310139ca/IMG_1302.jpeg"><img style="width:205.3203125px" src="../../../../../../attachments/89fa0288-cf4c-4346-bf15-4c45310139ca/IMG_1302.jpeg"/></a></figure></div></div><p id="c556f659-4be3-46ad-b560-efcda8c043ec" class="" dir="auto">
+</p><ol type="1" id="0c554b1f-88c2-4a05-8f63-04b78cc6d1f0" class="numbered-list" start="3" dir="auto"><li><strong>세련, 심플</strong><ol type="a" id="de7d66a9-ae99-4ea1-b0c6-32c44d8449c3" class="numbered-list" start="1" dir="auto"><li>아무래도 구획적이고 정돈된 사고를 해야한다. → 그렇다면 선도 정갈하고 깔끔해야 한다.</li></ol><ol type="a" id="4c1b3ef2-044b-4a3c-b639-74e33e49be24" class="numbered-list" start="2" dir="auto"><li>단번에 가위, 바위, 보를 구분할 수 있도록 - 얇고 심플한 선으로 구성한 손 이미지만 크게 배치, 텍스트는 최소화, 극도의 심플</li></ol><p id="18042120-94bf-4ef5-9849-7efd8b8cc9a6" class="" dir="auto">
+</p></li></ol><figure id="09bd3ec2-fdcc-4f72-8e2c-0a9c301df34a" class="image" data-notion-image="../../../../../../attachments/ee34e535-1e00-42a8-b888-32e353adf9d6/image.png" dir="ltr"><a href="../../../../../../attachments/ee34e535-1e00-42a8-b888-32e353adf9d6/image.png"><img style="width:679.9921875px" src="../../../../../../attachments/ee34e535-1e00-42a8-b888-32e353adf9d6/image.png"/></a></figure><p id="cd11e3a2-b026-437a-9743-8f14179e8ee1" class="" dir="auto">
+</p><ol type="1" id="764d6800-9479-4ca0-9ed2-81e04ec22e4e" class="numbered-list" start="4" dir="auto"><li><strong>리이오</strong></li></ol><ul id="69dad7cf-56e0-459e-a9d8-72c50e8e0038" class="bulleted-list" dir="auto"><li style="list-style-type:disc">장난스러워 보이는데 똑똑한 이미지</li></ul><div id="4c81bdb7-9ff2-4f4b-ab22-14ced9a4858a" class="column-list" data-notion-column-list="" dir="auto"><div id="35705007-1d85-42a3-9025-62f2f5cf2547" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="05a76c2d-cce7-49a7-b0e0-3ffea365b3cc" class="image" data-notion-image="../../../../../../attachments/50d40a22-d07a-4e7e-953e-107c76be9dff/image.png" dir="ltr"><a href="../../../../../../attachments/50d40a22-d07a-4e7e-953e-107c76be9dff/image.png"><img style="width:336px" src="../../../../../../attachments/50d40a22-d07a-4e7e-953e-107c76be9dff/image.png"/></a><figcaption>낙서 같은데 올곳다.</figcaption></figure><p id="6fc43573-80c5-4d4f-b524-4d6b01be5ae0" class="" dir="auto">
+</p></div><div id="c7621bfb-7afb-4493-b249-c9415ff10d04" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="09fe783b-e95a-4678-ba35-2ac780b91916" class="image" data-notion-image="../../../../../../attachments/88dd1d77-f364-4e23-8d11-b4cd316e652f/image.png" dir="ltr"><a href="../../../../../../attachments/88dd1d77-f364-4e23-8d11-b4cd316e652f/image.png"><img style="width:330.9921875px" src="../../../../../../attachments/88dd1d77-f364-4e23-8d11-b4cd316e652f/image.png"/></a><figcaption>기하학도형을 응용하여 유연한 형태로</figcaption></figure></div><div id="9b23bb3f-ab8c-41ca-8e86-8523be47cea8" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="e1af7e13-693a-4830-b8ec-e9ff9086a2fa" class="image" data-notion-image="../../../../../../attachments/adc25091-7b92-4c5d-8eaf-b9a5ef5d03da/image.png" dir="ltr"><a href="../../../../../../attachments/adc25091-7b92-4c5d-8eaf-b9a5ef5d03da/image.png"><img style="width:330.9921875px" src="../../../../../../attachments/adc25091-7b92-4c5d-8eaf-b9a5ef5d03da/image.png"/></a></figure><figure id="90b7b911-b576-4f21-adfb-a7890cbb5747" class="image" data-notion-image="../../../../../../attachments/b536f582-7495-48f2-811e-401c7d0cad84/image.png" dir="ltr"><a href="../../../../../../attachments/b536f582-7495-48f2-811e-401c7d0cad84/image.png"><img style="width:205.3125px" src="../../../../../../attachments/b536f582-7495-48f2-811e-401c7d0cad84/image.png"/></a></figure><figure id="4dc582ba-4636-49f5-853d-230da6fe19ee" class="image" data-notion-image="../../../../../../attachments/2992e7c3-4444-4ec0-8a84-b7ffa6e9c090/image.png" dir="ltr"><a href="../../../../../../attachments/2992e7c3-4444-4ec0-8a84-b7ffa6e9c090/image.png"><img style="width:342px" src="../../../../../../attachments/2992e7c3-4444-4ec0-8a84-b7ffa6e9c090/image.png"/></a><figcaption>카툰스러운 그림과 정갈한 폰트조합</figcaption></figure></div></div><h2 id="e4ad769d-135b-4180-938a-9ffd04d6a6c4" class="" dir="auto">전략 2</h2><p id="55bfee7c-48da-476e-b7f9-efd14e141d82" class="" dir="auto">몰입할 수 있는 상황 배경을 제공한다.</p><h3 id="15c2c709-e126-4428-bfe8-87e63c6da536" class="" dir="auto">1. 서부극 총격 대결을 적당히 변형한 분위기의..(아무말)</h3><figure id="9da70ad3-c852-40fa-bc09-0a9903009d0e" class="image" data-notion-image="../../../../../../attachments/a18c00f1-af75-4d52-a183-41d78756a62a/image.png" dir="ltr"><a href="../../../../../../attachments/a18c00f1-af75-4d52-a183-41d78756a62a/image.png"><img style="width:192px" src="../../../../../../attachments/a18c00f1-af75-4d52-a183-41d78756a62a/image.png"/></a></figure><blockquote id="540a94b8-50b9-4522-9c2f-24de405f3612" class="" dir="auto">모든 생명체의 두뇌회전이 가장 빨라질 때는 <strong>바로 목숨이 달렸을 때.</strong><br/>대표적인 목숨걸고 하는 빠른 승부 중 하나로 서부의 총 대결이 있다.</blockquote><ul id="920f6a59-d89a-4516-b4e2-2736c505de66" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><a href="https://namu.wiki/w/%EC%84%9C%EB%B6%80%EA%B7%B9#s-4.4">나무위키 참조</a></li></ul><ul id="565913be-4abb-4877-bbcc-b969c2450f05" class="bulleted-list" dir="auto"><li style="list-style-type:disc">뭘 내는지에 따라 단판에 각 대결의 승부가 결정된다 + 여러 반칙들(일종의 전략들)이 난무했다.</li></ul><ul id="e464f9f4-c642-44da-b28b-326b3f467666" class="bulleted-list" dir="auto"><li style="list-style-type:disc">공격 토큰(프로토타입에서 하트였던 것) - 총 모형</li></ul><ul id="ba46f718-c493-4e32-adbf-55e952cdc305" class="bulleted-list" dir="auto"><li style="list-style-type:disc">대결 참가 티켓 - 총알 모형</li></ul></div></article></body></html>

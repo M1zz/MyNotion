@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>3. 효율적으로 해결하기</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="238e264a-0fdc-80e4-a0ad-d40293cb195f" class="page sans" data-notion-page-icon="🌡️"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🌡️"></span></div><h1 class="page-title" dir="auto">3. 효율적으로 해결하기</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><nav id="238e264a-0fdc-81ab-9b42-c5e16396e98d" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#277e264a-0fdc-80c8-b2e4-c2ccc91a1e05">3-1. 반복 쉽게하기 </a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#281e264a-0fdc-80d3-ad7f-d0390f3a0c0c">학습의 목표</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#281e264a-0fdc-802a-96ff-e606d5805228">함수 다음에 배워야 하는 것</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#282e264a-0fdc-8016-bf19-e39062b3044a">반복문이 가지고 있는 요소</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#277e264a-0fdc-8060-8dc6-c797cb621c23">리이오의 생각</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#282e264a-0fdc-8004-838a-e4f3999a8bb1">연습해보기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#282e264a-0fdc-8089-a2f9-faf603e201a2">For loop에 익숙해지기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#282e264a-0fdc-80ed-84ba-d3f08d17ed23">문제 쪼개고 패턴 찾아 반복하기 - 난이도 하</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#282e264a-0fdc-8012-b73e-db3a99d595f2">문제 쪼개고 패턴 찾아 반복하기 - 난이도 중</a></div></nav><p id="238e264a-0fdc-81cb-9451-c0678905bdb9" class="" dir="auto">
+</p><figure id="238e264a-0fdc-81da-8317-eef06bb84583" class="image" data-notion-image="../../../../../../../../attachments/178990da-019d-49c0-ad04-30ec40cb1b02/image.png" dir="ltr"><a href="../../../../../../../../attachments/178990da-019d-49c0-ad04-30ec40cb1b02/image.png"><img style="width:493.99554443359375px" src="../../../../../../../../attachments/178990da-019d-49c0-ad04-30ec40cb1b02/image.png"/></a></figure><p id="277e264a-0fdc-8064-851a-f1bf3c7bbf7b" class="" dir="auto">
+</p><h1 id="277e264a-0fdc-80c8-b2e4-c2ccc91a1e05" class="" dir="auto">3-1. 반복 쉽게하기 </h1><h2 id="281e264a-0fdc-80d3-ad7f-d0390f3a0c0c" class="" dir="auto">학습의 목표</h2><p id="281e264a-0fdc-80a0-b0a7-edff69f00aca" class="" dir="auto">반복되는 문제 상황을 식별하고, 이를 반복문으로 표현할 수 있다.</p><p id="281e264a-0fdc-8014-83c2-f9d0fa47954d" class="" dir="auto">
+</p><h1 id="281e264a-0fdc-802a-96ff-e606d5805228" class="" dir="auto">함수 다음에 배워야 하는 것</h1><p id="282e264a-0fdc-80be-a17d-e3c2165b8f41" class="" dir="auto">함수를 배우는 과정에서 우리는 <strong>문제를 쪼개는 방법</strong>과 <strong>패턴을 파악하는 사고 방식</strong>을 학습했습니다. 복잡한 문제를 작게 나누어 보기도 했고, 그 안에서 반복적으로 등장하는 구조나 규칙에 이름을 붙이기도 했습니다. 이렇게 쪼개기와 패턴 인식이 가능해지면, 우리는 문제를 더 효율적으로 다룰 수 있게 됩니다.</p><p id="282e264a-0fdc-80b1-852d-eec4e69f2c5d" class="" dir="auto">
+</p><p id="282e264a-0fdc-806b-8f83-e32439c7f85a" class="" dir="auto">이제 다음 단계로는 <strong>반복문</strong>을 배워야 합니다. 그 이유는 사람이 직접 반복해야 하는 작업을 <strong>컴퓨터가 자동으로 수행하도록 표현하는 법</strong>을 배우기 위함입니다. 함수가 “문제를 작게 나누는 기술”이라면, 반복문은 “그 작은 문제를 여러 번 처리하는 기술”입니다. 반복문을 사용하면 우리는 일정한 규칙이 있는 작업을 일일이 쓰지 않고도 처리할 수 있게 됩니다.</p><p id="28ae264a-0fdc-805e-b623-ddb6a6821097" class="" dir="auto">
+</p><p id="282e264a-0fdc-802e-80e0-d627bb719d02" class="" dir="auto">이번 단원에서는 함수를 통해 배운 사고를 바탕으로 규칙적인 패턴을 반복문으로 자동화하는 훈련을 하는 것이 이번 단원의 목표입니다. 이 부분이 프로그래밍 사고의 기초를 다지는 핵심 흐름입니다.</p><p id="282e264a-0fdc-8034-bdc1-e5dba20326b3" class="" dir="auto">
+</p><h1 id="282e264a-0fdc-8016-bf19-e39062b3044a" class="" dir="auto">반복문이 가지고 있는 요소</h1><p id="282e264a-0fdc-80b2-91ac-c8a25597385f" class="" dir="auto">언어마다 반복문을 쓰는 방법은 조금씩 다르지만 그 핵심 개념은 모두 닮아있습니다. 이번에는 정확한 사용 방법보다는 반복문이라는 녀셕이 가지고있는 요소들이 무엇인지 알아봅시다.</p><p id="282e264a-0fdc-80be-9bf3-e1e9babade54" class="" dir="auto">
+</p><p id="282e264a-0fdc-80e3-837a-f3290f415022" class="" dir="auto">반복문을 배울 때는 문법보다도, 반복문이라는 구조가 가지고 있는 <strong>핵심 요소</strong>들을 이해하는 것이 더 중요합니다. 반복문은 단순히 어떤 작업을 여러 번 수행하기 위한 도구가 아니라, <strong>문제를 절차적으로 사고하는 법</strong>을 배우는 중요한 발판이 됩니다.</p><p id="282e264a-0fdc-804b-b488-d8951b710d2a" class="" dir="auto">
+</p><p id="282e264a-0fdc-8097-ba9c-ec2668222020" class="" dir="auto">반복문이 작동하려면 두 가지 핵심 요소가 필요합니다.</p><p id="282e264a-0fdc-8019-89f2-cbf1981ee6ab" class="" dir="auto">
+</p><p id="282e264a-0fdc-807b-84e2-f67a872bab40" class="" dir="auto">하나는 <strong>종료 조건</strong>입니다. 조건은 반복이 계속될지 멈출지를 판단하는 기준입니다. 예를 들어 “반복 횟수가 10보다 작을 때까지만 반복한다”와 같은 표현을 통해, 반복의 범위와 종료 시점을 스스로 정하게 됩니다. 이 과정에서 우리는 <strong>논리적 경계 설정 능력</strong>을 배우게 됩니다. 즉, 언제까지 해야 하는가, 얼마나 반복해야 하는가, 무엇이 끝의 기준이 되는가를 스스로 판단할 수 있어야 합니다.</p><p id="282e264a-0fdc-8041-8643-d61e6c61b453" class="" dir="auto">
+</p><p id="282e264a-0fdc-8099-8675-ff5b240a50e9" class="" dir="auto">예를 들어 6만 원이 들어 있는 통장에서 5만 원이 될 때까지만 매일 천 원짜리 간식을 사 먹는다고 가정해보겠습니다. 처음에는 “통장 잔액이 5만 원이 될 때까지”라는 조건으로 반복을 표현할 수 있습니다. 하지만 익숙해지면 이 과정을 “10번 사 먹기”라는 형태로 단축해 표현할 수 있습니다. 같은 행동이지만 조건을 다르게 정의한 것이죠. 하나는 결과(잔액)를 기준으로, 다른 하나는 횟수(반복 수)를 기준으로 종료 조건을 정의한 것입니다.</p><p id="282e264a-0fdc-8062-917d-fe351cbdacbb" class="" dir="auto">
+</p><p id="282e264a-0fdc-80ba-bf32-c6eacb16a055" class="" dir="auto">이처럼 반복문의 종료 조건은 <strong>행동을 구체적으로 정의하고</strong>, 동시에 <strong>그 행동을 단순화하는 사고 과정</strong>을 훈련하게 해줍니다.</p><div id="282e264a-0fdc-8060-945f-dee81830f693" class="column-list" data-notion-column-list="" dir="auto"><div id="282e264a-0fdc-80d1-895b-ff6e65bcd611" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="282e264a-0fdc-8083-9d1a-c99fb7b8ac68" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 아이스크림 천원, 지금 잔액 6만원 
+// 10번먹으면 5만원
+// 아이스크림 사먹기 
+// 아이스크림 사먹기 
+// 아이스크림 사먹기 
+// 아이스크림 사먹기 
+// 아이스크림 사먹기 
+// 아이스크림 사먹기 
+// 아이스크림 사먹기 
+// 아이스크림 사먹기 
+// 아이스크림 사먹기 
+// 아이스크림 사먹기 </code></pre></div><div id="282e264a-0fdc-80cc-873d-f75dc58c8540" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="282e264a-0fdc-8047-b009-facf122ae331" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 아이스크림 1000원 지금 잔액 6만원 
+// 10번먹으면 5만원
+// 아이스크림 10번 사먹기 </code></pre></div></div><p id="282e264a-0fdc-807f-9f03-f6ab11eb6b4a" class="" dir="auto">
+</p><p id="282e264a-0fdc-807d-b623-d7cc1d43cdc1" class="" dir="auto">반복문이 작동하기 위해 필요한 또 하나의 핵심 요소는 <strong>반복 동작</strong>, 즉 <strong>변화</strong>입니다.</p><p id="282e264a-0fdc-803e-9d84-d3e1f333ff15" class="" dir="auto">
+</p><p id="282e264a-0fdc-80bd-a879-deb3327c159d" class="" dir="auto">조건만 있고 변화가 없다면, 반복문은 결코 끝나지 않습니다. 예를 들어 “통장 잔액이 5만 원이 될 때까지”라는 조건을 걸어놓고도 잔액이 줄어드는 동작을 코드에 넣지 않으면, 프로그램은 영원히 반복을 멈추지 못합니다.</p><p id="282e264a-0fdc-8004-9c5b-eec7a0fcf562" class="" dir="auto">
+</p><p id="282e264a-0fdc-80a7-a650-e5bd3f579277" class="" dir="auto">이때 우리는 <strong>변화의 방향과 단위</strong>를 함께 생각해야 합니다. 하루에 천 원씩 쓰는지, 일주일에 만 원씩 쓰는지, 혹은 조건이 변할 때마다 자동으로 계산되는지에 따라 반복의 결과가 달라집니다. 즉, 반복문은 단순히 같은 일을 반복하는 것이 아니라, <strong>조금씩 상태를 변화시키며 목표에 다가가는 구조</strong>를 학습하는 것입니다.</p><p id="282e264a-0fdc-808d-8772-dc9de867b12e" class="" dir="auto">
+</p><p id="282e264a-0fdc-8081-80d7-c6df470aa0c5" class="" dir="auto">이 원리를 이해하면, 단순히 “반복문을 돌린다”가 아니라 “조건을 향해 나아가게 만드는 변화의 패턴을 설계한다”로 사고가 바뀝니다. 위와 같은 예를 들어 구매를 할 때도 “예산 안에 도달할 때까지 매일 천원을 소비한다.”는 사고방식이 반복문과 같습니다. 조건(예산)과 변화(지출)가 함께 있을 때, 비로소 루프(반복)는 의미 있는 방향으로 작동합니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="282e264a-0fdc-805a-a62a-e40dfb2d5e22" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 아이스크림 천원, 지금 잔액 6만원 
+// 10번먹으면 5만원
+// 아이스크림 사먹기 59000
+// 아이스크림 사먹기 58000
+// 아이스크림 사먹기 57000
+// 아이스크림 사먹기 56000
+// 아이스크림 사먹기 55000
+// 아이스크림 사먹기 54000
+// 아이스크림 사먹기 53000
+// 아이스크림 사먹기 52000
+// 아이스크림 사먹기 51000
+// 아이스크림 사먹기 50000</code></pre><p id="282e264a-0fdc-8056-9a82-d95726ffe110" class="" dir="auto">결국 반복문은 우리에게 “변화가 있어야 진전이 있다”는 원리를 가르칩니다. 조건은 언제 멈출지를 알려주는 목표의 기준이고, 변화는 그 목표로 가는 경로를 만듭니다. 프로그래밍적 사고에서 반복문은 단순한 문법이 아니라, <strong>목표를 향해 점진적으로 개선해 나가는 사고</strong>를 훈련하는 도구입니다.</p><p id="282e264a-0fdc-803c-8c7f-d33a188a3a35" class="" dir="auto">
+</p><p id="282e264a-0fdc-802c-b9d5-cfef35743e2d" class="" dir="auto">이 두 가지 요소가 조화를 이루면, 반복문은 단순한 문법 구조를 넘어 “규칙적인 변화 속에서 목표에 도달하는 과정”을 표현하는 강력한 도구가 됩니다. 결국 반복문 학습의 핵심은 코드를 외우는 것이 아니라, <strong>변화를 다루는 사고력</strong>을 기르는 데 있습니다.</p><p id="282e264a-0fdc-80d6-884d-dd8038e9b7d1" class="" dir="auto">
+</p><h1 id="277e264a-0fdc-8060-8dc6-c797cb621c23" class="" dir="auto">리이오의 생각</h1><p id="277e264a-0fdc-8088-b6b6-eb8f85363b12" class="" dir="auto">반복문을 쓰는 이유는 반복하는 것이 너무 힘들기 때문입니다. 같은 것을 여러번 반복하는 작업을 하는 것은 비용과 시간이 많이 들기에 기계에게 맡기게되었죠. 만약 내가 기계에게 반복 시키는 것이 내가하는 것 보다 힘들면 먼저 직접해보세요!</p><p id="282e264a-0fdc-800f-9f99-f98e1a63128a" class="" dir="auto">
+</p><p id="282e264a-0fdc-80a8-afac-c36d5d781145" class="" dir="auto">반복문을 사용하지 않고 개발하는 것이 더 쉽다면 반복문을 사용하지 않아도 됩니다. 여러분을 위한 편리한 도구이기에 편리하지 않다면 아직 사용할 준비가 되지 않은 것 입니다.</p><p id="282e264a-0fdc-809f-ad71-d56fed7719aa" class="" dir="auto">
+</p><p id="277e264a-0fdc-80c5-9e67-fabacc97efe8" class="" dir="auto">일단은 문제를 더 [작게 쪼개고] &gt;&gt; [패턴을 발견하고] &gt;&gt; [반복되는 부분을 반복문을 통해서 쉽게 동작하게] 해결해봅시다. 앞 부분이 잘 되지 않는다면 뒷 부분은 동작하기 어렵습니다. 우리가 For loop가 무엇인지 알고 문법도 정확하게 알고 있음에도 불과하고 반복문을 쓸 수 없습니다.</p><p id="282e264a-0fdc-8030-a8ae-cf4ead79a7d7" class="" dir="auto">
+</p><p id="282e264a-0fdc-8068-8bfc-fca73b64ae51" class="" dir="auto">반복문을 사용해서 문제를 해결하는 것은 굉장히 많은 과정이 들어가 있습니다. 하나씩 차근차근 연습하면서 실력을 길러보세요.</p><p id="282e264a-0fdc-8019-b34c-c42b28783da4" class="" dir="auto">
+</p><h1 id="282e264a-0fdc-8004-838a-e4f3999a8bb1" class="" dir="auto">연습해보기</h1><p id="282e264a-0fdc-8053-8ab5-ee58bb88fa98" class="" dir="auto">반복문을 사용해서 문제를 해결해봅시다.</p><ul id="282e264a-0fdc-8049-8a1b-dc4ca532d75d" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제를 해결하기 위한 전체 로직 작성하기</span><div class="indented"></div></li></ul><ul id="28ae264a-0fdc-800e-9cb6-f0321b10a6cb" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">의미있는 부분에 이름 붙여주기(함수로 만들기)</span><div class="indented"></div></li></ul><ul id="283e264a-0fdc-8090-ae4b-dfd2eb996d2e" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">패턴을 파악하고 반복되는 부분 찾기</span><div class="indented"></div></li></ul><ul id="283e264a-0fdc-80a6-acd1-e218f3c2a782" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">반복되는 부분 반복문으로 묶기</span><div class="indented"></div></li></ul><p id="282e264a-0fdc-8030-821d-cb9858c0c933" class="" dir="auto">
+</p><p id="282e264a-0fdc-80aa-b228-cbe10dc2b261" class="" dir="auto">아래의 챕터들을 사용해서 연습해보세요</p><h3 id="282e264a-0fdc-8089-a2f9-faf603e201a2" class="" dir="auto">For loop에 익숙해지기</h3><ul id="282e264a-0fdc-8095-a321-c5f6784da586" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">루프 사용하기</span><div class="indented"></div></li></ul><ul id="282e264a-0fdc-8043-948e-d9d4f7f844ed" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">모든 면을 루프로 해결하기</span><div class="indented"></div></li></ul><h3 id="282e264a-0fdc-80ed-84ba-d3f08d17ed23" class="" dir="auto">문제 쪼개고 패턴 찾아 반복하기 - 난이도 하</h3><ul id="282e264a-0fdc-8054-aea4-e89cca6b3630" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">끝까지 갔다가 되돌아 오기</span><div class="indented"></div></li></ul><ul id="282e264a-0fdc-80a0-83a7-c01b80b030d9" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">루프 점프</span><div class="indented"></div></li></ul><ul id="282e264a-0fdc-805f-9c86-da7c72380c2d" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">기술 확장하기</span><div class="indented"></div></li></ul><h3 id="282e264a-0fdc-8012-b73e-db3a99d595f2" class="" dir="auto">문제 쪼개고 패턴 찾아 반복하기 - 난이도 중</h3><ul id="282e264a-0fdc-8093-b6a5-ee26003b7e30" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">보석 농장</span><div class="indented"></div></li></ul><ul id="282e264a-0fdc-8014-9d99-d02ba722d97b" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">네 번 돌아가기</span><div class="indented"></div></li></ul><p id="287e264a-0fdc-80f9-8313-c05bd1b42145" class="" dir="auto">
+</p></div></article></body></html>

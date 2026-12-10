@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>회의록</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="30529c40-0f78-4ea4-b497-fc14ed9128bd" class="page sans" data-notion-page-icon="📝"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="📝"></span></div><h1 class="page-title" dir="auto">회의록</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="🛠" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="c92d7397-f4d7-4046-9b51-937cdf79fba7" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="🛠"></span></div><div style="width:100%">구글 드라이브<br/><a href="https://drive.google.com/drive/folders/1slhdqI5pJu5k2kkADv8BIS1M-KTHCLytPavlvxXC0iq68VbpLaP8AvD9QA1z1tjTqGSbp7Ki?usp=sharing">https://drive.google.com/drive/folders/1slhdqI5pJu5k2kkADv8BIS1M-KTHCLytPavlvxXC0iq68VbpLaP8AvD9QA1z1tjTqGSbp7Ki?usp=sharing</a></div></aside><h1 id="503fdafd-81f5-4b19-a5ed-0c64b616ada7" class="" dir="auto">컨퍼런스</h1><p id="32f0cd5a-bb68-4c79-bebd-878cffdd7b44" class="" dir="auto">
+</p><h3 id="d36e425f-9bbb-4eef-bea3-d5a91da00b49" class="" dir="auto">3회 행사</h3><figure id="ba71c95b-1338-43fa-be06-30b248c09c00" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@August%2021,%202024%20ba71c95b133843fabe0630b248c09c00.html" data-notion-page-id="ba71c95b-1338-43fa-be06-30b248c09c00" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@August 21, 2024 </a></figure><figure id="3d5479dd-0aac-4c9f-96ae-a107eb207d71" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@August%202,%202024%202%EC%B0%A8%20%ED%9A%8C%EC%9D%98%203d5479dd0aac4c9f96aea107eb207d71.html" data-notion-page-id="3d5479dd-0aac-4c9f-96ae-a107eb207d71" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@August 2, 2024 2차 회의</a></figure><figure id="5919127c-aa49-43e1-89e6-59fbd4be3690" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@July%2026,%202024%201%20%EC%B0%A8%20%ED%9A%8C%EC%9D%98%20-%20%EC%98%A4%EB%B2%84%EB%B7%B0%205919127caa4943e189e659fbd4be3690.html" data-notion-page-id="5919127c-aa49-43e1-89e6-59fbd4be3690" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@July 26, 2024 1 차 회의 - 오버뷰</a></figure><figure id="a2c06fbb-0c86-44f1-aac7-a6c0103845df" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@July%2024,%202024%20%EB%A7%81%EA%B3%A0%20%EB%AF%B8%ED%8C%85%20%EC%A0%84%20%EC%82%AC%EC%A0%84%20%ED%9A%8C%EC%9D%98%20a2c06fbb0c8644f1aac7a6c0103845df.html" data-notion-page-id="a2c06fbb-0c86-44f1-aac7-a6c0103845df" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@July 24, 2024 링고 미팅 전 사전 회의</a></figure><h3 id="78cef7c2-6564-429c-b29f-2d669a1e7ac3" class="" dir="auto">NEXT</h3><figure id="a4c6efee-a15c-4411-add1-7a046355453a" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@December%2023,%202023%20a4c6efeea15c4411add17a046355453a.html" data-notion-page-id="a4c6efee-a15c-4411-add1-7a046355453a" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@December 23, 2023 </a></figure><figure id="78e58b98-9053-466a-8a1f-a5cb9424fdef" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@December%2015,%202023%20(3%ED%9A%8C%20%EC%BB%A8%ED%8D%BC%EB%9F%B0%EC%8A%A4%20IGA%EC%99%80%20%EB%8C%80%ED%99%94%ED%95%98%EA%B8%B0)%2078e58b989053466a8a1fa5cb9424fdef.html" data-notion-page-id="78e58b98-9053-466a-8a1f-a5cb9424fdef" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@December 15, 2023 (3회 컨퍼런스 / IGA와 대화하기)</a></figure><figure id="55cfef32-6c7d-4846-9618-cee1553c9940" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@December%201,%202023%20(%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EB%B0%A9%ED%96%A5%EC%84%B1%20%ED%86%A0%ED%82%B9%ED%86%A0%ED%82%B9)%2055cfef326c7d48469618cee1553c9940.html" data-notion-page-id="55cfef32-6c7d-4846-9618-cee1553c9940" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@December 1, 2023 (프로젝트 방향성 토킹토킹)</a></figure><figure id="7dda6ef5-de81-4186-84a4-96c2c315f564" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@November%2015,%202023%20(%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EC%A7%84%ED%96%89%20%EB%B0%A9%ED%96%A5)%207dda6ef5de81418684a496c2c315f564.html" data-notion-page-id="7dda6ef5-de81-4186-84a4-96c2c315f564" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@November 15, 2023 (프로젝트 진행 방향)</a></figure><figure id="c6bf67cd-f397-48d7-a25f-6dc29399e1fc" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@November%208,%202023%20(%EC%A0%95%EA%B8%B0%20%EC%BB%A8%ED%85%90%EC%B8%A0%20%ED%9A%8C%EC%9D%98)%20c6bf67cdf39748d7a25f6dc29399e1fc.html" data-notion-page-id="c6bf67cd-f397-48d7-a25f-6dc29399e1fc" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@November 8, 2023 (정기 컨텐츠 회의)</a></figure><figure id="8c0ac4ad-62c1-464b-aff0-1057cfccb27c" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@October%2011,%202023%20(%EC%83%88%EB%A1%9C%EC%9A%B4%20%EC%8B%9C%EC%9E%91!)%208c0ac4ad62c1464baff01057cfccb27c.html" data-notion-page-id="8c0ac4ad-62c1-464b-aff0-1057cfccb27c" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@October 11, 2023 (새로운 시작!)</a></figure><h3 id="1f8aee80-f563-4196-8356-178eec54eaa7" class="" dir="auto">2회 행사</h3><figure id="311dad0c-77b1-49ea-b1cc-b0ea4ec91ee8" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@October%204,%202023%20(2%ED%9A%8C%20%ED%96%89%EC%82%AC%20%ED%9A%8C%EA%B3%A0)%20311dad0c77b149eab1ccb0ea4ec91ee8.html" data-notion-page-id="311dad0c-77b1-49ea-b1cc-b0ea4ec91ee8" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@October 4, 2023 (2회 행사 회고)</a></figure><figure id="ff199ffd-d50a-4a2d-ac73-44f3f0b2da10" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@September%2021,%202023%20%EC%8A%A4%ED%83%80%EB%B2%85%EC%8A%A4%20%EC%A3%BC%EB%AC%B8%20ff199ffdd50a4a2dac7344f3f0b2da10.html" data-notion-page-id="ff199ffd-d50a-4a2d-ac73-44f3f0b2da10" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1"><img class="icon" src="../../../../attachments/1de8eb5e-9cbc-493d-b995-9783d9f32044/pngwing%20com.png"/>@September 21, 2023 스타벅스 주문</a></figure><figure id="31aecb0b-e6d8-486b-b65c-6ba89937ae33" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@September%2020,%202023%20(%EB%8B%A4%EA%B3%BC%20%EC%BB%A4%ED%94%BC%20%EA%B5%AC%EB%A7%A4,%20%EB%AA%85%EC%B0%B0,%20%EB%AC%BC%ED%92%88%20%ED%99%95%EC%9D%B8,%20%EC%A0%84%EC%95%BC%20%ED%9A%8C%EC%9D%98)%2031aecb0be6d8486bb65c6ba89937ae33.html" data-notion-page-id="31aecb0b-e6d8-486b-b65c-6ba89937ae33" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@September 20, 2023 (다과/커피 구매, 명찰, 물품 확인, 전야 회의)</a></figure><figure id="df5cc7a4-83ac-4aca-b242-e5c8f04b7206" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@September%2019,%202023%20%EC%8A%A4%ED%8E%98%EC%85%9C%20%EC%9D%B4%EB%B2%A4%ED%8A%B8%20%ED%9A%8C%EC%9D%98%EB%A1%9D%20df5cc7a483ac4acab242e5c8f04b7206.html" data-notion-page-id="df5cc7a4-83ac-4aca-b242-e5c8f04b7206" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@September 19, 2023 스페셜 이벤트 회의록</a></figure><figure id="19daff0a-0e91-427e-912f-e894d82b1603" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@September%2016,%202023%20(%EB%B0%9C%ED%91%9C%EC%9E%90%20%EC%BC%80%EC%96%B4%20%EB%B9%84%EC%83%81%20%ED%9A%8C%EC%9D%98%20%ED%85%9C%ED%94%8C%EB%A6%BF,%20%EB%A6%AC%ED%97%88%EC%84%A4)%2019daff0a0e91427e912fe894d82b1603.html" data-notion-page-id="19daff0a-0e91-427e-912f-e894d82b1603" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@September 16, 2023 (발표자 케어 비상 회의: 템플릿, 리허설)</a></figure><figure id="973c0d67-d024-4593-881e-5e2b2068279d" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@September%2013,%202023%20(%EC%83%81%ED%99%A9%20%EA%B3%B5%EC%9C%A0)%20973c0d67d0244593881e5e2b2068279d.html" data-notion-page-id="973c0d67-d024-4593-881e-5e2b2068279d" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@September 13, 2023 (상황 공유)</a></figure><figure id="f67aaa69-af94-4275-9cc6-c441481e0e38" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@September%208,%202023%20(%EC%97%90%ED%83%80,%20%EC%98%B5%EC%B1%97%20%ED%99%8D%EB%B3%B4%20%ED%85%8D%EC%8A%A4%ED%8A%B8)%20f67aaa69af9442759cc6c441481e0e38.html" data-notion-page-id="f67aaa69-af94-4275-9cc6-c441481e0e38" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@September 8, 2023 (에타, 옵챗 홍보 텍스트)</a></figure><figure id="fd26b538-b8a4-463b-823c-cb7d35cfe263" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@September%207,%202023%20(%EC%98%88%EC%82%B0%EC%95%88%20%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8)%20fd26b538b8a4463b823ccb7d35cfe263.html" data-notion-page-id="fd26b538-b8a4-463b-823c-cb7d35cfe263" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@September 7, 2023 (예산안 업데이트)</a></figure><figure id="74a2757c-b305-4b80-b2af-1f2788ec5877" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@September%206,%202023%20(%EB%B0%9C%ED%91%9C%EC%9E%90%EC%A3%BC%EC%A0%9C,%20USG,%20%ED%99%8D%EB%B3%B4)%2074a2757cb3054b80b2af1f2788ec5877.html" data-notion-page-id="74a2757c-b305-4b80-b2af-1f2788ec5877" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@September 6, 2023 (발표자주제, USG, 홍보)</a></figure><figure id="8e935cf8-fbea-4aa2-acef-0f65dc90e22a" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@August%2030,%202023%20(%EA%B5%BF%EC%A6%88%20%ED%9A%8C%EC%9D%98)%208e935cf8fbea4aa2acef0f65dc90e22a.html" data-notion-page-id="8e935cf8-fbea-4aa2-acef-0f65dc90e22a" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@August 30, 2023 (굿즈 회의)</a></figure><figure id="cda98e12-02aa-4dd8-aaa0-d9c70755b79d" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@August%2030,%202023%20%ED%9A%8C%EC%9D%98%20(%ED%99%95%EC%A0%95%EB%90%9C%20%EC%82%AC%ED%95%AD%20%EA%B3%B5%EC%9C%A0%20%EB%8B%A4%EC%9D%8C%20%EC%9D%BC%EC%A0%95)%20cda98e1202aa4dd8aaa0d9c70755b79d.html" data-notion-page-id="cda98e12-02aa-4dd8-aaa0-d9c70755b79d" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@August 30, 2023 회의 (확정된 사항 공유 / 다음 일정)</a></figure><figure id="bbfbaa87-d921-4c06-b77f-bd8212114f28" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@August%2023,%202023%20(%EC%83%81%ED%99%A9%20%EA%B3%B5%EC%9C%A0%20%EC%A7%80%EA%B8%88%EA%B9%8C%EC%A7%80%20%ED%95%B4%EC%95%BC%ED%95%98%EB%8A%94%20%EC%9D%BC%EB%93%A4%20check)%20bbfbaa87d9214c06b77fbd8212114f28.html" data-notion-page-id="bbfbaa87-d921-4c06-b77f-bd8212114f28" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@August 23, 2023 (상황 공유 / 지금까지 해야하는 일들 check)</a></figure><figure id="822bb1c9-ed3f-4c12-b0c1-693502c26588" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@August%2017,%202023%20%ED%8E%98%EC%8A%A4%ED%83%80%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EC%9E%91%EC%84%B1%20822bb1c9ed3f4c12b0c1693502c26588.html" data-notion-page-id="822bb1c9-ed3f-4c12-b0c1-693502c26588" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@August 17, 2023 / 페스타 페이지 작성</a></figure><figure id="387e4620-7271-4cd4-889b-aecd0a6915ac" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@August%2016,%202023%20%EC%9D%B4%EB%B2%A4%ED%8A%B8%20%EB%8B%B4%EB%8B%B9%EC%9E%90%20%EC%A0%95%ED%95%98%EA%B8%B0!%20387e462072714cd4889baecd0a6915ac.html" data-notion-page-id="387e4620-7271-4cd4-889b-aecd0a6915ac" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@August 16, 2023 / 이벤트 담당자 정하기!</a></figure><figure id="0a5019a9-0ccd-46f4-9caa-1664bd3db6bc" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@August%2014,%202023%20%ED%9A%8C%EA%B3%84%ED%8C%80%20(%EC%98%88%EC%83%81%20%EB%AC%BC%ED%92%88%20%EB%A6%AC%EC%8A%A4%ED%8A%B8%20%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8,%20%EC%8A%A4%ED%8B%B0%EC%BB%A4%20%EB%94%94%EC%9E%90%EC%9D%B8%20%EB%B0%8F%20%ED%99%8D%EB%B3%B4%200a5019a90ccd46f49caa1664bd3db6bc.html" data-notion-page-id="0a5019a9-0ccd-46f4-9caa-1664bd3db6bc" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@August 14, 2023 / 회계팀 (예상 물품 리스트 업데이트, 스티커 디자인 및 홍보팀 질문 사항 확인)</a></figure><figure id="8bb1e528-9551-457b-8892-b57a73f142fe" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@August%2011,%202023%20%ED%99%8D%EB%B3%B4%ED%8C%80%20(%ED%96%89%EC%82%AC%20%EC%8B%9C%EA%B0%84%ED%91%9C,%20%EC%9D%B4%EB%B2%A4%ED%8A%B8%20%EA%B8%B0%ED%9A%8D,%20%ED%99%8D%EB%B3%B4%20%EA%B2%8C%EC%8B%9C%EB%AC%BC%20%EC%97%85%EB%A1%9C%EB%93%9C)%208bb1e5289551457b8892b57a73f142fe.html" data-notion-page-id="8bb1e528-9551-457b-8892-b57a73f142fe" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@August 11, 2023 / 홍보팀 (행사 시간표, 이벤트 기획, 홍보 게시물 업로드)</a></figure><figure id="fb0db9d8-f491-44f8-9e27-5b2d715a6ed5" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@August%209,%202023%20(%ED%9B%84%EC%9B%90%EC%82%AC%20%EA%B4%80%EB%A0%A8%20with%20%EB%A7%81%EA%B3%A0%20%EC%83%81%ED%99%A9%20%EA%B3%B5%EC%9C%A0%20%ED%95%A0%20%EC%9D%BC%20%EC%A0%95%EB%A6%AC)%20fb0db9d8f49144f89e275b2d715a6ed5.html" data-notion-page-id="fb0db9d8-f491-44f8-9e27-5b2d715a6ed5" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@August 9, 2023 (후원사 관련 with 링고 / 상황 공유 / 할 일 정리)</a></figure><figure id="40f831fa-9357-455d-a780-d226e9045392" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@August%203,%202023%20%ED%99%8D%EB%B3%B4%ED%8C%80%20(%ED%99%8D%EB%B3%B4%20%ED%8F%AC%EC%8A%A4%ED%84%B0)%2040f831fa9357455da780d226e9045392.html" data-notion-page-id="40f831fa-9357-455d-a780-d226e9045392" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@August 3, 2023 / 홍보팀 (홍보 포스터)</a></figure><figure id="eb8c5a9e-6bf3-48c8-9f7b-ed11a93c86ff" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@August%202,%202023%20(%EC%83%81%ED%99%A9%20%EA%B3%B5%EC%9C%A0%20%EB%8B%A4%EC%9D%8C%20%ED%95%A0%20%EC%9D%BC%20%EC%A0%95%EB%A6%AC)%20eb8c5a9e6bf348c89f7bed11a93c86ff.html" data-notion-page-id="eb8c5a9e-6bf3-48c8-9f7b-ed11a93c86ff" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@August 2, 2023 (상황 공유 / 다음 할 일 정리)</a></figure><figure id="73215501-f700-43f2-9cb0-ed80145c06f4" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@July%2029,%202023%20%ED%99%8D%EB%B3%B4%ED%8C%80%20(SNS%20%EA%B2%8C%EC%8B%9C%EB%AC%BC)%2073215501f70043f29cb0ed80145c06f4.html" data-notion-page-id="73215501-f700-43f2-9cb0-ed80145c06f4" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@July 29, 2023 / 홍보팀 (SNS 게시물)</a></figure><figure id="be5ec6d3-f759-4307-bf5d-e6b9bbcaea6d" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@July%2027,%202023%20%ED%9A%8C%EA%B3%84%ED%8C%80%20(%EC%98%88%EC%83%81%20%EB%AC%BC%ED%92%88%20%EB%A6%AC%EC%8A%A4%ED%8A%B8)%20be5ec6d3f7594307bf5de6b9bbcaea6d.html" data-notion-page-id="be5ec6d3-f759-4307-bf5d-e6b9bbcaea6d" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@July 27, 2023 / 회계팀 (예상 물품 리스트)</a></figure><figure id="5b168f4c-4b10-4678-8672-928dd03362ce" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@July%2026,%202023%20(%ED%99%8D%EB%B3%B4%20%EB%B0%9C%ED%91%9C%EC%9E%90%20%ED%9B%84%EC%9B%90%EC%82%AC%20%EC%A0%95%EA%B8%B0%ED%9A%8C%EC%9D%98)%205b168f4c4b1046788672928dd03362ce.html" data-notion-page-id="5b168f4c-4b10-4678-8672-928dd03362ce" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@July 26, 2023 (홍보 / 발표자 / 후원사 / 정기회의)</a></figure><figure id="bef69f9a-c95f-47ed-a621-4a5a014e959c" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@July%2024,%202023%20%ED%99%8D%EB%B3%B4%ED%8C%80%20bef69f9ac95f47eda6214a5a014e959c.html" data-notion-page-id="bef69f9a-c95f-47ed-a621-4a5a014e959c" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@July 24, 2023 / 홍보팀</a></figure><figure id="cff347eb-1bc6-49d1-a94a-8e03c53d148a" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@July%2012,%202023%20(%EC%A3%BC%EC%A0%9C%20%ED%99%95%EC%A0%95%20%EB%B0%8F%20%EC%9D%BC%EC%A0%95%20%EC%9E%A1%EA%B8%B0)%20cff347eb1bc649d1a94a8e03c53d148a.html" data-notion-page-id="cff347eb-1bc6-49d1-a94a-8e03c53d148a" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@July 12, 2023 (주제 확정 및 일정 잡기)</a></figure><figure id="7da1b3c5-5ac3-4d4f-b40f-e4f96f4107b1" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@June%2030,%202023%20(%EB%A6%AC%EC%9D%B4%EC%98%A4%EB%8B%98%EA%B3%BC%EC%9D%98%20%ED%94%BC%EB%93%9C%EB%B0%B1%20%EC%8B%9C%EA%B0%84)%207da1b3c55ac34d4fb40fe4f96f4107b1.html" data-notion-page-id="7da1b3c5-5ac3-4d4f-b40f-e4f96f4107b1" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@June 30, 2023 (리이오님과의 피드백 시간)</a></figure><figure id="f6c2186c-9188-4dfc-a694-3c3b4c0643a6" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@June%2027,%202023%20(9%209%20%ED%96%89%EC%82%AC%20%EC%A3%BC%EC%A0%9C%20%EC%84%A0%EC%A0%95%ED%95%98%EA%B8%B0)%20f6c2186c91884dfca6943c3b4c0643a6.html" data-notion-page-id="f6c2186c-9188-4dfc-a694-3c3b4c0643a6" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@June 27, 2023 (9/9 행사 주제 선정하기)</a></figure><figure id="bb88bee3-15d5-4d45-803f-b04bfbeff7e4" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@June%206,%202023%20(2%EC%B0%A8%20%EC%BB%A8%ED%8D%BC%EB%9F%B0%EC%8A%A4%20%EC%A4%80%EB%B9%84%20%EC%97%AD%ED%95%A0%20%EB%B6%84%EB%8B%B4)%20bb88bee315d54d45803fb04bfbeff7e4.html" data-notion-page-id="bb88bee3-15d5-4d45-803f-b04bfbeff7e4" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@June 6, 2023 (2차 컨퍼런스 준비: 역할 분담)</a></figure><h3 id="202b86fe-f3df-49ae-ba18-cedae9edcaf1" class="" dir="auto">1회 행사</h3><figure id="972c5b19-5696-4edb-a985-baf135108ec9" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@May%2023,%202023%20(%EC%BB%A8%ED%8D%BC%EB%9F%B0%EC%8A%A4%20%EC%88%98%EC%9D%B5%EA%B8%88%20%EC%82%AC%EC%9A%A9%EC%B2%98)%20972c5b1956964edba985baf135108ec9.html" data-notion-page-id="972c5b19-5696-4edb-a985-baf135108ec9" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@May 23, 2023 (컨퍼런스 수익금 사용처)</a></figure><figure id="4a01d0ca-c3a9-4442-a1bf-3f34f210f5ec" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@May%202,%202023%20(%EC%B1%B0%EC%8A%A4%20%EC%BB%A4%EB%AE%A4%EB%8B%88%ED%8B%B0)%204a01d0cac3a94442a1bf3f34f210f5ec.html" data-notion-page-id="4a01d0ca-c3a9-4442-a1bf-3f34f210f5ec" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@May 2, 2023 (챰스 커뮤니티)</a></figure><figure id="8d231b9c-bc12-4688-b0ed-924ff1754da4" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@April%2026,%202023%20(%EC%B0%BD%EC%9B%90%20%EC%BB%A8%EB%B2%A4%EC%85%98%20%EC%84%BC%ED%84%B0%20%EC%A0%84%EC%95%BC%ED%9A%8C%EC%9D%98)%208d231b9cbc124688b0ed924ff1754da4.html" data-notion-page-id="8d231b9c-bc12-4688-b0ed-924ff1754da4" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@April 26, 2023 (창원 컨벤션 센터 전야회의)</a></figure><figure id="675c0f0d-1665-4297-9206-2576966fec87" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@April%2026,%202023%20(4%2027%20%EC%B0%BD%EC%9B%90%20%EC%BB%A8%EB%B2%A4%EC%85%98%EC%84%BC%ED%84%B0%20%EB%B0%9C%ED%91%9C%20%EB%8C%80%EB%B3%B8)%20675c0f0d1665429792062576966fec87.html" data-notion-page-id="675c0f0d-1665-4297-9206-2576966fec87" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@April 26, 2023 (4/27 창원 컨벤션센터 발표 대본)</a></figure><figure id="cad951dd-bbb2-4515-a462-b2f5b0f1ffac" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@April%2025,%202023%20cad951ddbbb24515a462b2f5b0f1ffac.html" data-notion-page-id="cad951dd-bbb2-4515-a462-b2f5b0f1ffac" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@April 25, 2023 </a></figure><figure id="6a28f81c-7652-4f53-89dc-25c12c72f9d2" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@April%2023,%202023%20(%ED%82%A4%EB%85%B8%ED%8A%B8%20%EC%9E%90%EB%A3%8C%ED%8C%80)%206a28f81c76524f5389dc25c12c72f9d2.html" data-notion-page-id="6a28f81c-7652-4f53-89dc-25c12c72f9d2" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@April 23, 2023 (키노트 자료팀)</a></figure><figure id="5d9f0567-f322-480f-b5cb-39c9d015336a" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@April%2023,%202023%20(%EC%98%81%EC%83%81%ED%8C%80)%205d9f0567f322480fb5cb39c9d015336a.html" data-notion-page-id="5d9f0567-f322-480f-b5cb-39c9d015336a" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@April 23, 2023  (영상팀)</a></figure><figure id="9e194cdf-d1a8-4c39-b408-a1996af4ecb3" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@April%2021,%202023%20%EC%B0%BD%EC%9B%90%20%EC%BB%A8%EB%B2%A4%EC%85%98%20%EC%84%BC%ED%84%B0%20%ED%96%89%EC%82%AC%20%EC%A4%80%EB%B9%84%209e194cdfd1a84c39b408a1996af4ecb3.html" data-notion-page-id="9e194cdf-d1a8-4c39-b408-a1996af4ecb3" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@April 21, 2023 : 창원 컨벤션 센터 행사 준비</a></figure><figure id="f9a5b8ca-2ac5-4a39-b717-2b8596ac3fef" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@April%2020,%202023%20-%20%ED%96%89%EC%82%AC%20%EA%B4%80%EA%B3%84%EC%9E%90%20%EC%97%B0%EB%9D%BD%20%EB%82%B4%EC%9A%A9%20%EC%A0%95%EB%A6%AC%20f9a5b8ca2ac54a39b7172b8596ac3fef.html" data-notion-page-id="f9a5b8ca-2ac5-4a39-b717-2b8596ac3fef" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@April 20, 2023 - 행사 관계자 연락 내용 정리</a></figure><figure id="738334f7-c3a7-423c-b201-868c86a33b79" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@April%2018,%202023%20738334f7c3a7423cb201868c86a33b79.html" data-notion-page-id="738334f7-c3a7-423c-b201-868c86a33b79" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@April 18, 2023 </a></figure><figure id="7e708a71-6931-47b3-acb7-97e5f93638b7" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@April%2013,%202023%207e708a71693147b3acb797e5f93638b7.html" data-notion-page-id="7e708a71-6931-47b3-acb7-97e5f93638b7" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@April 13, 2023 </a></figure><figure id="ba06ff40-032e-4c19-acb3-85f0e7b03251" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@April%2011,%202023%20%EB%94%94%EC%8A%A4%EC%BD%94%EB%93%9C%20%EC%B1%84%EB%84%90%20%EC%9D%98%EB%85%BC%20ba06ff40032e4c19acb385f0e7b03251.html" data-notion-page-id="ba06ff40-032e-4c19-acb3-85f0e7b03251" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@April 11, 2023 디스코드 채널 의논</a></figure><figure id="d3100f21-64da-4646-98b8-9c277204814c" class="link-to-page"><a href="%ED%9A%8C%EC%9D%98%EB%A1%9D/@April%209,%202023%20(%ED%96%89%EC%82%AC%20%EC%A2%85%EB%A3%8C,%20%ED%95%84%EC%9A%94%ED%95%9C%20%EC%82%AC%ED%95%AD%EB%93%A4)%20d3100f2164da464698b89c277204814c.html" data-notion-page-id="d3100f21-64da-4646-98b8-9c277204814c" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">@April 9, 2023 (행사 종료, 필요한 사항들)</a></figure><p id="82a06b49-d24d-4f38-a5e1-b699c1cf8bec" class="" dir="auto">
+</p></div></article></body></html>

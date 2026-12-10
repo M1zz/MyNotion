@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>2. git을 쓰지 않으면 불편한 이유</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="7a8c7413-ffaa-482b-9956-c61a1ddf91a5" class="page sans" data-notion-page-icon="🙇"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🙇"></span></div><h1 class="page-title" dir="auto">2. git을 쓰지 않으면 불편한 이유</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><p id="05769890-a970-482b-9894-5a2b3469821f" class="" dir="auto">git을 왜 써야하는가에 대한 이야기는 많이 있습니다. </p><p id="ce412c2e-dda0-4701-9be0-6b146c9fa0c2" class="" dir="auto">‘버전관리가 용이하고 다른사람과 협업하기가 편하다’ 와 같은 내용들이 주를 이룹니다. 하지만 무엇이 좋은지 보다는 안쓰면 <em><strong>이런 상황에서 힘들텐데 괜찮겠어?</strong></em> 가 좀 더 와 닿고 공부하는 사람들의 퇴근 시간을 당겨줄 팁을 얻어갈 수 있을 것 같아서 거꾸로 정리하겠습니다. 이유와 상황들은 주로 게임을 예로들어 설명하겠습니다. </p><p id="e3a150f4-7cf8-4eef-849f-655de39998b5" class="" dir="auto">왜냐하면 코딩이 조금이라도 게임 같이 느껴졌으면 해서입니다!</p><p id="eb661bb6-9a73-41ae-ae70-3f2681aa0dd3" class="" dir="auto">
+</p><h2 id="b7aacf1e-0e92-4f66-9ddd-b16e406c4360" class="" dir="auto">버전관리 할 수 있겠어?</h2><p id="9d5111d4-0572-4422-a24c-abc16bc8b087" class="" dir="auto"><strong>버전관리</strong>는 가장 큰 이유 중 하나 입니다. 개발자는 자신이 작성한 코드가 언제든지 과거로 돌아갈 수 있기를 희망합니다. 왜냐하면 문제는 내가 예상하지 못하는 시점에 발생하고 하나하나 되돌리는 것 보다 문제가 없었던 지점에서 다시 시작하는게 더 빠르기 때문이죠.</p><p id="e482e06f-adbd-4e7e-9ced-dc09208c7e87" class="" dir="auto">
+</p><figure id="42749e73-7efe-4e30-9d8e-813a85d9e37c" class="image" data-notion-image="../../../attachments/61b0e8fc-cd77-4f55-a7f4-8442bb3f0d2b/Screen_Shot_2022-03-07_at_11%2056%2057_AM.png" dir="ltr"><a href="../../../attachments/61b0e8fc-cd77-4f55-a7f4-8442bb3f0d2b/Screen_Shot_2022-03-07_at_11%2056%2057_AM.png"><img style="width:288px" src="../../../attachments/61b0e8fc-cd77-4f55-a7f4-8442bb3f0d2b/Screen_Shot_2022-03-07_at_11%2056%2057_AM.png"/></a><figcaption>문제를 만나 처음으로 돌아가는 그림</figcaption></figure><p id="1f60efeb-14d6-474c-8ebe-cda2d8a05b5e" class="" dir="auto">
+</p><p id="7ea901e9-edc2-49b5-913c-5dec763fda76" class="" dir="auto">마치 게임을 하다가 이전 세이브 포인트 혹은 과거의 세이브 포인트로 돌아가고 싶은 마음이 드는 것 처럼 말이죠.</p><p id="7cfc04a2-1218-4d1f-81b2-819c81195761" class="" dir="auto">우리는 게임을 할 때 보스를 깨거나 중간중간 가능할 때 마다 세이브를 합니다. <em><strong>왜냐구요?</strong></em> 게임오버로 게임이 끝버리거나 아이템을 모으는 중간에 문제가 생겼을 때 저장한 시점부터 다시 하고싶은 것 등의 여러 이유들 때문입니다. </p><p id="cac308fc-4737-463e-9c18-56ee9ddde89d" class="" dir="auto">심지어 저는 <code>포켓몬스터</code>라는 게임을 할 때는 세이브 하기전에 항상 포켓몬 센터에 방문해서 모든 나의 포켓몬의 체력을 가득 채워놓기도 했습니다. 다음에 다시 시작했을 때, 바로 싸우러 갈 수 있게 해두고 싶어서 이죠. 비슷하게 상점에 들러서 사냥해서 얻은 아이템을 다 팔고 물약까지 산 다음에 저장하고 종료한 경험 다들 있지 않으신가요?</p><p id="34f563b4-5966-48bd-a80c-8a62761d947e" class="" dir="auto">
+</p><figure id="d8e10498-521f-40ee-ac69-078cde866665" class="image" data-notion-image="../../../attachments/0abc747b-d061-4db7-9fbf-4869d009e531/32.png" dir="ltr"><a href="../../../attachments/0abc747b-d061-4db7-9fbf-4869d009e531/32.png"><img style="width:312px" src="../../../attachments/0abc747b-d061-4db7-9fbf-4869d009e531/32.png"/></a><figcaption>세이브 포인트의 마음이 편해지는 조건</figcaption></figure><p id="e686e5ab-0ba0-4438-a66f-b2f9838d4de6" class="" dir="auto">
+</p><p id="d3415471-c789-4eb9-9877-c7d4f8c396b8" class="" dir="auto">이번엔 쉬운 개발 예를 하나 들어보겠습니다. 네이버 아이디로 로그인을 구현한 다음에 애플 아이디로 로그인을 구현하던 중간에 어떤 문제가 생긴다면 어떨까요?</p><p id="6ce49055-df10-4d9b-8725-895cad20bb74" class="" dir="auto">네이버 아이디로 로그인이 잘 동작하던 순간까지의 코드까지 되돌리려면 어떻게 해야할까요? 어휴... 상상만 해도 땀이 납니다. 컨트롤 z키를 연발한다면 갈 수 있을까요...?</p><p id="f05c523e-c8f9-4b34-b3eb-5d0209486fbd" class="" dir="auto">
+</p><p id="9272402a-7b90-4317-815c-bed85d71212e" class="" dir="auto">개발 말고 다른 예도 하나 들어볼까요? 자기 소개서를 썼는데, 처음에 주변 지인들에게 보여주고 괜찮은 반응을 얻어 좀 더 고쳐쓴 다음 보여줬습니다. 근데 반응이 이전보다 부정적 이었다면 저장하거나 이전 버전의 문서를 남겨놓지 않고 여러분은 어떻게 되돌아 가시겠습니까? </p><p id="9af08759-bf7c-442f-955f-819ec61627fb" class="" dir="auto">
+</p><p id="1c94229a-55f7-46bd-99d0-55a012f17177" class="" dir="auto">이럴 때 버전관리가 필요합니다. 내가 생각하기에 괜찮은 상태의 코드가 있을 때 저장 해놓고 새로운 기능을 개발하다가 문제가 생기면 되돌릴 지점을 만들고 되돌아 간다. 듣기만 해도 너무 좋지 않나요? 개발에서도 이런 기능이 필요하다고 많은 사람들이 생각했고 그래서 git을 사용하기도 합니다.</p><h2 id="2f256c4f-b842-49d5-bcf1-c52e87c256fa" class="" dir="auto">다른사람과 협업할 수 있겠어?</h2><p id="236486d4-1f71-4673-bcf9-8f98381300c2" class="" dir="auto">또 다른 큰 이유중 하나는 바로 협업입니다. 혼자 개발하는 속도보다 여러명이 개발하는게 더 빠르기 때문에 우리는 협업을 해야합니다. 물론 몇명인지에 상관없이 더 빠른 개발속도를 자랑하시는 분 이라면 협업이 필요없겠지만, 대부분의 개발자는 힘을 합쳐 일 하기를 원합니다.</p><p id="a5a8ece3-93bc-40e8-88e5-3495a87e3c06" class="" dir="auto">
+</p><p id="f0d4f0e4-8ac2-42e6-a3bf-f8909ef6e4f4" class="" dir="auto">이번엔 일상에서의 예 부터 들어볼까요? 우리가 챕처 10개짜리 책을 번역해야한다고 가정해봅시다. 번역속도가 비슷한 사람이 번역을 한다고 했을 때, 1명 보다는 3명이 빠르겠죠? 물론 3배 빨라지지는 않습니다. 취합하고 의견 나누는 추가적인 시간이 필요할테니까요.</p><p id="0b0abc5d-e6cd-43ee-9754-04b7649de9c2" class="" dir="auto">
+</p><p id="6bcaba83-8e68-4f45-9835-12c75955b67e" class="" dir="auto">3명이 번역을 한다고 했을 때, 1~3, 4~7, 8~10 뭐 이런식으로 나눠서 작업을 하는게 일반적일 것 입니다. 일반적으로 생각할 수 있는 방법으로 일을 해봅시다. 어떤 문제가 있는지.</p><p id="e65196e3-667d-4b44-aadc-aefa329fd2ca" class="" dir="auto">
+</p><ol type="1" id="76c3930c-a640-4891-acc3-3a9bb2859ba8" class="numbered-list" start="1" dir="auto"><li>각자 파일을 번역한다 </li></ol><ol type="1" id="5ac3368b-6b29-42da-8cb1-5f651212feba" class="numbered-list" start="2" dir="auto"><li>번역한 파일을 한명이 취합해서 붙여 1~10 한 개의 파일로 만든다 </li></ol><p id="b9821819-49f4-4c44-a317-5ab0138ef1b7" class="" dir="auto">
+</p><p id="ec0db997-0e64-4a5c-8300-9edac02b534e" class="" dir="auto">쉽네요.  그 다음에 오탈자는 없는지 다같이 한 번 검사해 보겠습니다. 완성 번역본 나눠드릴게요! </p><p id="ff37e426-5c6b-492d-8c7f-7d316e2f05b4" class="" dir="auto">&gt; 앗 저는 1~3을 번역하긴 했지만 6에서 오탈자가 나와서 수정했습니다. → 완성 번역본 - 1</p><p id="f5dac862-066f-4a05-bb55-d8d4e75bacb9" class="" dir="auto">&gt; 저는 4~7에서 번역했는데 7에서 오탈자를 찾았습니다. → 완성 변역본 - 2</p><p id="b624eea8-3913-4a12-a837-4c7fa66146c5" class="" dir="auto">&gt; 저는 8~10 번역했는데 1, 2, 10 에서 오탈자를 찾았습니다. → 완성 번역본 - 3</p><p id="b3db7ad8-740f-4b37-a0b6-be28e854eda6" class="" dir="auto">역시 같이 일하니까 좋네요!</p><p id="d2833552-895e-4ed9-b69c-8ac3c7e1fa61" class="" dir="auto">
+</p><p id="af1f83e3-ec6d-4b28-a4ee-0ff99eb103ab" class="" dir="auto">그런데 이거 어떻게 하나로 합치죠? 음.... 구글독스 쓰면 편한데말이죠...!</p><p id="5cf2f33c-e16a-41b8-ba4e-8fc3bd7795e0" class="" dir="auto">
+</p><p id="f92d9083-8bde-4bc5-a78d-e0328e0f186c" class="" dir="auto">협업을 할 때는 협업이 가능한 도구가 필요하다는 것을 느낄 수 있습니다. </p><p id="2f1811bd-851f-4729-b0ab-5e07ab8eddf3" class="" dir="auto">
+</p><p id="f7ec7b11-c03a-4398-81cd-45ed49594009" class="" dir="auto">게임에는 이런 기능이 없는데 말이죠! 같이 보스몹을 잡는 경우는 있지만 퀘스트를 나눠서 클리어 해서 보상을 받을 수 있다면! 협업이 가능하다면! 빠르게 부를 축적할 수 있을 텐데 말이죠...쩝</p><p id="c44b8ea2-3209-4cb0-bcc2-beea0b2c402b" class="" dir="auto">
+</p><p id="291f4699-d4b3-4b58-ae86-e52a5732e9aa" class="" dir="auto">개발도 마찬가지 입니다. 우리가 개발해야 할 기능들은 항상 todo-list를 뚫을 만큼 많죠! 그러면 하나의 앱을 만드는데 어떻게 협업할 수 있을까요? 이 때 필요한게 바로 git 입니다. </p><p id="5b9a9f3f-26d5-47ee-8b5b-5143cd9e8b12" class="" dir="auto">한 세이브 포인트에서 시작해서 너는 왼쪽으로 가서 퀘스트를 클리어 하고 보상을 가져와 나는 오른쪽으로 가서 퀘스트 클리어 하고 보상 받아올게 가운데서 다시 만나자! 를 가능하게 해주는 도구가 바로 git 입니다.</p><p id="e9103344-6361-4fb7-b03f-f38d19d148c9" class="" dir="auto">
+</p><p id="98067ab2-980d-4af3-a0e3-697ceb8e3df3" class="" dir="auto">더더욱 왜 써야 하는지 쓰면 어떤 것들이 좋은지 감이 오시나요?</p><p id="56b4192f-99b9-4972-adfa-c6235e3f1bb2" class="" dir="auto">
+</p><p id="613726ed-1c62-4c3a-9962-a557958f82c9" class="" dir="auto">그럼 앞으로는 어떻게 쓰는것인지 차근차근 알아봅시다!</p><p id="39378946-dab6-4cee-af59-3c200d6f8cbd" class="" dir="auto">
+</p><p id="a1a75fdb-a68b-4cb5-850d-ade412c62fd0" class="" dir="auto">
+</p><p id="95663d95-6c5d-475a-8938-5739de141339" class="" dir="auto">
+</p></div></article></body></html>

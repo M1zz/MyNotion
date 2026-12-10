@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>[07/27] 디바이스별 사용자 특성 알아보기</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="23de264a-0fdc-8036-ae09-e578c6327596" class="page sans"><header><h1 class="page-title" dir="auto">[07/27] 디바이스별 사용자 특성 알아보기</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="status-value select-value-color-green"><div class="status-dot status-dot-color-green"></div>Done</span></td></tr><tr class="property-row property-row-person"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/friends_gray.svg" style="width:14px;height:14px;display:block"/></span>Assign</th><td><span class="user"><img src="../../../attachments/d62f2e21-c5cb-419a-b583-e52a8bcf557e/my-notion-face-transparent.png" class="icon user-icon"/>정승균</span></td></tr></tbody></table></header><div class="page-body"><h1 id="23de264a-0fdc-8005-afe7-d340004ebc37" class="" dir="auto">우린 어떤 디지털 기기를 이용할까?</h1><ul id="23de264a-0fdc-8002-8a6e-e55d03d12b00" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스마트폰</li></ul><ul id="23de264a-0fdc-8041-b7a3-dfa799fdff87" class="bulleted-list" dir="auto"><li style="list-style-type:disc">태블릿 PC</li></ul><ul id="23de264a-0fdc-8052-a18c-f30bdfd06b34" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Desktop</li></ul><ul id="23de264a-0fdc-80b9-a33e-d155b508bc09" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Laptop</li></ul><ul id="23de264a-0fdc-802d-90f5-f1168c57c349" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Wearable Device</li></ul><ul id="23de264a-0fdc-801a-8217-e7e640b818cc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">SmartTV</li></ul><ul id="23de264a-0fdc-80c9-af65-d77b2a5956c8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">특수 목적 기기<ul id="23de264a-0fdc-8007-bf8f-f531f59afada" class="bulleted-list" dir="auto"><li style="list-style-type:circle">스크린 골프</li></ul><ul id="23de264a-0fdc-8026-a69e-db7fda16b938" class="bulleted-list" dir="auto"><li style="list-style-type:circle">홈 IoT</li></ul><ul id="23de264a-0fdc-80f0-964e-e9ec9e76138b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">생성 공정</li></ul><ul id="23de264a-0fdc-80a4-8016-cc6643c075cd" class="bulleted-list" dir="auto"><li style="list-style-type:circle">게임 콘솔</li></ul><ul id="23de264a-0fdc-803f-a338-de1e4a93b93e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">카메라</li></ul><ul id="23de264a-0fdc-8007-99a4-f57532b6bb1f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">의료용 기기</li></ul><ul id="23de264a-0fdc-8011-a1a8-d806ac1eff97" class="bulleted-list" dir="auto"><li style="list-style-type:circle">네비게이션</li></ul><ul id="23de264a-0fdc-80b1-8fa8-e9c5be3666a5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">키오스크 등</li></ul></li></ul><figure id="23de264a-0fdc-80a3-8b06-d735a6c64b86" dir="ltr"><a href="https://www.savemyexams.com/igcse/ict/edexcel/17/revision-notes/1-digital-devices/types-of-digital-devices/types-of-digital-devices/" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">Digital Devices Examples - IGCSE ICT Revision Notes</div><div class="bookmark-description">Learn about digital devices examples for your IGCSE ICT exam. Find information on mainframes, microprocessors, and smartphones.</div></div><div class="bookmark-href"><img src="https://cdn.savemyexams.com/favicon/apple-touch-icon.png" class="icon bookmark-icon"/>https://www.savemyexams.com/igcse/ict/edexcel/17/revision-notes/1-digital-devices/types-of-digital-devices/types-of-digital-devices/</div></div><img src="https://cdn.savemyexams.com/images/misc/save-my-exams-og.jpg" class="bookmark-image"/></a></figure><h1 id="23de264a-0fdc-806f-86f7-d4cfd64f8889" class="" dir="auto">Laptop &amp; Desktop</h1><ul id="23de264a-0fdc-8034-9557-e5b4a5b2b805" class="bulleted-list" dir="auto"><li style="list-style-type:disc">비교적 큰 크기의 디스플레이를 가지고 있음</li></ul><ul id="23de264a-0fdc-80ee-b966-e523cee01e50" class="bulleted-list" dir="auto"><li style="list-style-type:disc">한 자리에 머물며 이용함</li></ul><ul id="23de264a-0fdc-80f7-8074-f2c7e67edb5e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">키보드, 마우스, 트랙패드와 같은 입력 장치를 이용함</li></ul><ul id="23de264a-0fdc-8004-a692-c937b49fbd79" class="bulleted-list" dir="auto"><li style="list-style-type:disc">수 분 ~ 수 시간 동안 기기를 사용함 → 넓은 범위의 작업 시간</li></ul><ul id="23de264a-0fdc-80cb-b971-fdb8e08ce705" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여러 앱을 동시에 이용함<ul id="23de264a-0fdc-80f1-ae3e-f0aadc08cab7" class="bulleted-list" dir="auto"><li style="list-style-type:circle">한 앱에서 다른 앱으로 전환할 때 활성 및 비활성 상태 간에 부드럽게 전환이 이루어지기를 기대</li></ul></li></ul><figure id="23de264a-0fdc-8061-ae28-c5b0cac47775" dir="ltr"><a href="https://developer.apple.com/kr/design/human-interface-guidelines/designing-for-macos" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">macOS용으로 디자인하기 | Apple Developer Documentation</div><div class="bookmark-description">사람들은 Mac의 성능, 넓은 공간, 유연성을 기반으로 심층적인 생산성 작업을 수행하고, 미디어 또는 콘텐츠를 보고, 게임을 플레이하며, 대개의 경우 동시에 여러 앱을 사용합니다.</div></div><div class="bookmark-href"><img src="https://developer.apple.com/favicon.ico" class="icon bookmark-icon"/>https://developer.apple.com/kr/design/human-interface-guidelines/designing-for-macos</div></div><img src="https://docs.developer.apple.com/tutorials/developer-og.jpg" class="bookmark-image"/></a></figure><h1 id="23de264a-0fdc-803b-ad20-fd2536f4791c" class="" dir="auto">Smartphone</h1><ul id="23de264a-0fdc-8027-a2c2-e781eae7f87e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">비교적 작은 크기의 디스플레이</li></ul><ul id="23de264a-0fdc-80fe-b2ef-fd88c21ecc3e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">가로와 세로의 화면을 목적에 따라 다르게 사용</li></ul><ul id="23de264a-0fdc-80eb-9c78-c7da683652ad" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Touch와 Gesture 등 디스플레이와 직접 상호작용</li></ul><ul id="23de264a-0fdc-8000-b01e-f884305892f8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">가상 키보드와 음성 명령을 사용하기도 함</li></ul><ul id="23de264a-0fdc-80ed-9536-c87dc4b55d81" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개인 데이터를 사용하기를 원하고 기기의 센서를 활용할 수도 있음</li></ul><ul id="23de264a-0fdc-808d-b272-ca5612aef25a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">짧은 시간 기기를 사용 함. 하지만 미디어를 감상하거나 게임을 할때는 오랜 시간 사용</li></ul><figure id="23de264a-0fdc-80ea-be4b-d2a83fb666cf" dir="ltr"><a href="https://developer.apple.com/kr/design/human-interface-guidelines/designing-for-ios" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">iOS용으로 디자인하기 | Apple Developer Documentation</div><div class="bookmark-description">사람들은 어디에서나 이동 중에도 iPhone을 통해 소통하고, 게임을 플레이하고, 미디어를 보고, 작업을 수행하고, 개인 데이터를 추적합니다.</div></div><div class="bookmark-href"><img src="https://developer.apple.com/favicon.ico" class="icon bookmark-icon"/>https://developer.apple.com/kr/design/human-interface-guidelines/designing-for-ios</div></div><img src="https://docs.developer.apple.com/tutorials/developer-og.jpg" class="bookmark-image"/></a></figure><h1 id="23de264a-0fdc-80d5-b8e5-d19a1cb240b9" class="" dir="auto">Wearable Device</h1><ul id="23de264a-0fdc-80f2-ac64-fd3291272429" class="bulleted-list" dir="auto"><li style="list-style-type:disc">소형 크기의 디스플레이</li></ul><ul id="23de264a-0fdc-803c-85cc-d3c603adedde" class="bulleted-list" dir="auto"><li style="list-style-type:disc">짧은 시간 디바이스를 보는 경험이 잦음</li></ul><ul id="23de264a-0fdc-80c7-8522-f6affc96f470" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Digital Crown을 이용하여 상호작용 하거나 기본 제스처를 활용</li></ul><ul id="23de264a-0fdc-80c5-aaf2-da4f6d4ce860" class="bulleted-list" dir="auto"><li style="list-style-type:disc">GPS, 혈중 산소 및 심장 기능 센서, 고도계, 가속도계, 자이로스코프와 같은 센서를 활용할 수 있음</li></ul><ul id="23de264a-0fdc-80bc-b2e1-c2c89e868573" class="bulleted-list" dir="auto"><li style="list-style-type:disc">자주 확인하면서 짧은 시간 내에 간단한 앱 상호작용을 수행</li></ul><ul id="23de264a-0fdc-80d2-860a-c1ff96a505c5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱 보다는 컴플리케이션, 알림, Siri 상호작용과 같은 경험을 더 많이 함</li></ul><figure id="23de264a-0fdc-8075-8053-cc55918ee767" dir="ltr"><a href="https://developer.apple.com/kr/design/human-interface-guidelines/designing-for-watchos" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">watchOS용으로 디자인하기 | Apple Developer Documentation</div><div class="bookmark-description">사람들은 Apple Watch를 사용할 때 한자리에 머물러 있거나 이동 중인지 여부에 상관없이 시기적절하게 필수 정보에 접근하고 간단한 작업을 수행할 수 있다는 것을 알 수 있습니다.</div></div><div class="bookmark-href"><img src="https://developer.apple.com/favicon.ico" class="icon bookmark-icon"/>https://developer.apple.com/kr/design/human-interface-guidelines/designing-for-watchos</div></div><img src="https://docs.developer.apple.com/tutorials/developer-og.jpg" class="bookmark-image"/></a></figure><h1 id="23de264a-0fdc-80c9-a5bb-e075a834214a" class="" dir="auto">Smart TV</h1><ul id="23de264a-0fdc-8019-8a99-d1aa325dca77" class="bulleted-list" dir="auto"><li style="list-style-type:disc">일반적으로 대형 디바이스를 사용</li></ul><ul id="23de264a-0fdc-8015-9df7-ef1ce76f9ded" class="bulleted-list" dir="auto"><li style="list-style-type:disc">멀리 떨어져서 상호작용하며, 돌아다니며 상호작용하기도 함</li></ul><ul id="23de264a-0fdc-800a-bafd-c3cb2ccea70a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">리모컨, 음성 등을 활용함</li></ul><ul id="23de264a-0fdc-807f-ba0e-e5820fcbbe97" class="bulleted-list" dir="auto"><li style="list-style-type:disc">한 가지 경험에 깊게 몰입하는 특성</li></ul><h1 id="23de264a-0fdc-80bc-a6e4-db363038f4cc" class="" dir="auto">Desktop &amp; Tablet &amp; Smartphone</h1><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="23de264a-0fdc-8064-bb2f-e22689b8cc23" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="23de264a-0fdc-809a-a5ec-c4a24269ef55" class="" dir="auto">기기 사용자 별로 달성하고자 하는 과업의 목적이 다른 것은 아님. 하지만 각자의 상황에 따라 사용하는 기기가 다르기 때문에 어떻게 전달하느냐가 중요함. 애플리케이션은 어떤 기기에든 접목할 수 있기 때문에 그 기기를 사용하는 사용자의 행동 특성을 이해하는 것이 중요한 것 같음</p></div></aside><figure id="23de264a-0fdc-80b4-92ed-f81cae794b12" class="image" data-notion-image="../../../attachments/d6f4f43f-bfb6-4de7-ab42-89cb977bc5dd/image.png" dir="ltr"><a href="../../../attachments/d6f4f43f-bfb6-4de7-ab42-89cb977bc5dd/image.png"><img style="width:596.9885864257812px" src="../../../attachments/d6f4f43f-bfb6-4de7-ab42-89cb977bc5dd/image.png"/></a><figcaption>Research conducted at Microsoft and by the Financial Times - 2011</figcaption></figure><ul id="23de264a-0fdc-800c-b40e-d04b8ab164be" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Desktop 사용자들은 오전 9시 ~ 저녁 6시 사이에 가장 큰 온라인 활동을 보임</li></ul><ul id="23de264a-0fdc-803d-a452-e629af8eaa2a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">SmartPhone 사용자는 아침 시간에 가장 큰 온라인 활동을 보임</li></ul><ul id="23de264a-0fdc-8021-ba63-ed135a916a3c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Tablet 사용자는 퇴근 이후 시간에 큰 온라인 활동을 보임</li></ul><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="23de264a-0fdc-8094-a092-cf7ba37a1531" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="23de264a-0fdc-80ac-8dee-dcb33fca8aee" class="" dir="auto">위 통계는 디바이스별 온라인 유입에 대한 자료이지만, 디지털 사용 기기 시간으로 봐도 무방할 것 같습니다. 사람들은 비교적 간단한 정보를 휴대폰을 통해서 오전 시간에 확인하고, 근무 시간 내에 Desktop을 이용하여 지속적으로 활동한 뒤, 퇴근 후 여가시간에는 Tablet을 활용하여 온라인 활동을 이어가는 특성이 있습니다.</p></div></aside><ul id="23de264a-0fdc-805d-b156-cb37c6aec997" class="bulleted-list" dir="auto"><li style="list-style-type:disc">모바일 사용자는 특정 정보를 집중적으로 빠르게 탐색하는 한 편, PC를 이용하여 정보를 탐색하는 경우에는 비교적 넓은 범위의 정보 탐색을 수행함</li></ul><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="23de264a-0fdc-80be-bd28-fa169039253d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="23de264a-0fdc-80df-bfeb-ff32e47dd75b" class="" dir="auto">모바일에서는 직관적이고 중요한 정보만을 나열하는 전략이 좋고, 데스크탑 유저를 상대하기는 조금 더 넓고, 깊은 다양한 정보를 전달하는 것이 적합함</p></div></aside><ul id="23de264a-0fdc-80be-8d2c-df2c94203203" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Desktop 사용자가 Mobile 사용자에 비해 컨텐츠에 3배정도 더 오래 머무는 경향이 있음</li></ul><figure id="23de264a-0fdc-801f-96e3-c29b4391ef6f" class="image" data-notion-image="../../../attachments/3aa75503-8849-45f4-8880-c2be204ae2cd/image.png" dir="ltr"><a href="../../../attachments/3aa75503-8849-45f4-8880-c2be204ae2cd/image.png"><img style="width:599.9857788085938px" src="../../../attachments/3aa75503-8849-45f4-8880-c2be204ae2cd/image.png"/></a></figure><ul id="23de264a-0fdc-80d0-b720-dc36608cdcdc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Mobile 사용자는 Web browser를 사용하는 것 보다 App을 이용하는 것을 선호</li></ul><ul id="23de264a-0fdc-80fc-99f0-c670929ee61b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Desktop 사용자는 Web browser를 사용하여 작업하는 것을 선호</li></ul><p id="23de264a-0fdc-80e8-8c11-e482df6e744f" class="" dir="auto">
+</p><figure id="23de264a-0fdc-802a-a3fc-fab1da5ec4f2" dir="ltr"><a href="https://www.justusapp.org/mobile-vs-desktop-13-essential-user-behaviors/" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">Mobile vs Desktop: 13 Essential User Behaviors</div><div class="bookmark-description">What do they actually click on, explore, download, buy and avoid on their mobile devices, versus doing the same actions on a desktop?</div></div><div class="bookmark-href"><img src="https://www.justusapp.org/wp-content/uploads/2022/03/cropped-appticles-1-1-192x192.png" class="icon bookmark-icon"/>https://www.justusapp.org/mobile-vs-desktop-13-essential-user-behaviors/</div></div><img src="https://www.justusapp.org/wp-content/uploads/2022/03/Mobile-vs-Desktop.jpg" class="bookmark-image"/></a></figure><h1 id="23de264a-0fdc-80fc-aa29-d31d32b9665d" class="" dir="auto">Smartphone &amp; Tablets</h1><figure id="23de264a-0fdc-8070-9485-f532d7aa160f" class="image" data-notion-image="../../../attachments/9f24d3cb-2699-4b96-aac9-983de92e3b28/image.png" dir="ltr"><a href="../../../attachments/9f24d3cb-2699-4b96-aac9-983de92e3b28/image.png"><img style="width:599.9888305664062px" src="../../../attachments/9f24d3cb-2699-4b96-aac9-983de92e3b28/image.png"/></a></figure><ul id="23de264a-0fdc-80df-bc06-d79fa3cd3946" class="bulleted-list" dir="auto"><li style="list-style-type:disc">저녁 시간에 Tablet을 더 많이 사용하는 특성</li></ul><figure id="23de264a-0fdc-804e-8653-e5075633370f" class="image" data-notion-image="../../../attachments/d91df1a6-a525-4593-8971-f00a5ef3433b/image.png" dir="ltr"><a href="../../../attachments/d91df1a6-a525-4593-8971-f00a5ef3433b/image.png"><img style="width:599.9857788085938px" src="../../../attachments/d91df1a6-a525-4593-8971-f00a5ef3433b/image.png"/></a></figure><ul id="23de264a-0fdc-8069-b9f6-e78ef276fe80" class="bulleted-list" dir="auto"><li style="list-style-type:disc">태블릿은 미디어 중심의 활동을 많이 함</li></ul><ul id="23de264a-0fdc-80d9-a9a0-fb56d24325dc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">생산성 활동을 하는 경향을 보임</li></ul><ul id="23de264a-0fdc-8028-870c-d88eaedb0627" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스마트폰은 소통 중심 활동을 많이 함</li></ul><ul id="23de264a-0fdc-80a8-81bc-dc2d8a8d1b2d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스마트폰의 경우 헬스와 피트니스, 라이프 스타일에 관련된 작업을 사용함</li></ul><figure id="23de264a-0fdc-800a-be27-eb582c3982f2" class="image" data-notion-image="../../../attachments/71b57fa3-d6b2-452b-8074-9c1793d1902a/image.png" dir="ltr"><a href="../../../attachments/71b57fa3-d6b2-452b-8074-9c1793d1902a/image.png"><img style="width:599.9888305664062px" src="../../../attachments/71b57fa3-d6b2-452b-8074-9c1793d1902a/image.png"/></a></figure><ul id="23de264a-0fdc-8014-994a-dd675ae03343" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스마트폰은 더 자주 사용하지만, 태블릿은 더 길게 사용함</li></ul><figure id="23de264a-0fdc-8059-acd4-f6473c0af9f2" dir="ltr"><a href="https://www.keepitusable.com/blog/consumer-insights-behaviour-smartphone-vs-tablet/" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">Keep It Usable — UX Research &amp; Usability Testing Experts</div><div class="bookmark-description">We help brands uncover UX issues, boost conversions and improve customer experiences.</div></div><div class="bookmark-href"><img src="https://www.keepitusable.com/favicon.png" class="icon bookmark-icon"/>https://www.keepitusable.com/blog/consumer-insights-behaviour-smartphone-vs-tablet/</div></div><img src="https://www.keepitusable.com/og-image.jpg" class="bookmark-image"/></a></figure><h1 id="23de264a-0fdc-8091-9718-e882f2d79b9c" class="" dir="auto">Smartwatch</h1><ul id="23de264a-0fdc-8051-ac95-c88fe0d2c599" class="bulleted-list" dir="auto"><li style="list-style-type:disc">워치의 사용 목적 (4.2 Findings: Understanding Temporal Wearing Behaviors)</li></ul><table id="23de264a-0fdc-80cd-bbcb-c404d8485faa" class="simple-table" dir="ltr"><tbody><tr id="23de264a-0fdc-809f-8df7-d05dffcaad10" dir="ltr"><td id="^RY\" class="">알림(Notification) 확인</td></tr><tr id="23de264a-0fdc-80f8-85c2-f9f4685d2261" dir="ltr"><td id="^RY\" class="">운동 추적(Exercise Tracking)</td></tr><tr id="23de264a-0fdc-804b-a58e-fe8f5ca14ba2" dir="ltr"><td id="^RY\" class="">시간 확인 / 알람 / 타이머</td></tr><tr id="23de264a-0fdc-80f7-9c7c-db8d12cd3dd4" dir="ltr"><td id="^RY\" class="">심박수 등 건강 모니터링</td></tr><tr id="23de264a-0fdc-80bf-9d09-e5b099c75dbc" dir="ltr"><td id="^RY\" class="">전화 수신 / 메시지 응답</td></tr><tr id="23de264a-0fdc-8089-8366-f376e18275b5" dir="ltr"><td id="^RY\" class="">수면 추적(Sleep tracking)</td></tr><tr id="23de264a-0fdc-8057-b341-d084ad40f0dc" dir="ltr"><td id="^RY\" class="">심미적 이유 - take-off</td></tr></tbody></table><ul id="23de264a-0fdc-8054-b365-e434de430e0c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">평균 사용 시간<ul id="23de264a-0fdc-80fb-b071-d210bb1bdf3e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">전체: <strong>10.48시간/day (SD = 3.47)</strong></li></ul><ul id="23de264a-0fdc-8095-aee4-d60775d8e9c4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">평일: <strong>11.32시간 (SD = 3.53)</strong></li></ul><ul id="23de264a-0fdc-809d-9cf3-cf107543f237" class="bulleted-list" dir="auto"><li style="list-style-type:circle">주말: <strong>8.66시간 (SD = 3.60)</strong></li></ul><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="23de264a-0fdc-80f7-8589-f61b35d778b4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="23de264a-0fdc-80e3-a281-edb970c1b0d8" class="" dir="auto">Watch 사용자는 하루 중 대부분을 워치를 착용하고 일상을 보냄</p></div></aside></li></ul><ul id="23de264a-0fdc-80b7-ad00-ebec75ca4acf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">주말보다 평일에 더 많이 착용하는 경향<ul id="23de264a-0fdc-80c8-8ea2-f1115613baff" class="bulleted-list" dir="auto"><li style="list-style-type:circle">The average wearing times are 11.32 hours (SD=3.53) and 8.66 hours (SD=3.60) on the weekdays and weekends</li></ul><figure id="23de264a-0fdc-803a-a83a-d4cd50df0c42" class="image" data-notion-image="../../../attachments/4c3bd1ec-3dea-49e3-a6ca-4c77f110db82/image.png" dir="ltr"><a href="../../../attachments/4c3bd1ec-3dea-49e3-a6ca-4c77f110db82/image.png"><img style="width:681.9885864257812px" src="../../../attachments/4c3bd1ec-3dea-49e3-a6ca-4c77f110db82/image.png"/></a></figure></li></ul><ul id="23de264a-0fdc-807f-8a7e-e29dbb9229ec" class="bulleted-list" dir="auto"><li style="list-style-type:disc">일하는 장소와 야외에서 더 많이 착용하는 경향<figure id="23de264a-0fdc-801c-9bd6-ccd845b5ff1d" class="image" data-notion-image="../../../attachments/ba5571e4-c917-4f1f-b0df-4ef9b78a1eea/image.png" dir="ltr"><a href="../../../attachments/ba5571e4-c917-4f1f-b0df-4ef9b78a1eea/image.png"><img style="width:681.9744262695312px" src="../../../attachments/ba5571e4-c917-4f1f-b0df-4ef9b78a1eea/image.png"/></a></figure></li></ul><ul id="23de264a-0fdc-804b-9101-c6e2e30d69dd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사용자 특성 클러스터링<figure id="23de264a-0fdc-802e-9d34-defeeb1dab73" class="image" data-notion-image="../../../attachments/43d97df6-039a-4247-8747-faa74914c6f9/image.png" dir="ltr"><a href="../../../attachments/43d97df6-039a-4247-8747-faa74914c6f9/image.png"><img style="width:681.9744262695312px" src="../../../attachments/43d97df6-039a-4247-8747-faa74914c6f9/image.png"/></a></figure></li></ul><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="23de264a-0fdc-8059-b597-fe8095fb687c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="23de264a-0fdc-80f0-84eb-c1f0437cffd2" class="" dir="auto">일하는 시간을 중심으로 많이 착용하는 경향성이 보이는 것으로 보아, 사람들은 Smartwatch를 업무 보조용으로 많이 활용하는 듯 함. 업무 중 빠르게 알림을 확인하고, 업무 중 연락을 더 잘받을 수 있게 하는 용도로 많이 사용하는 것 같음. 업무의 목적 뿐만 아니라, 개인의 필요한 정보를 워치를 통해 업무 중에 방해 받지 않고 확인할 수 있는 것이 워치 사용의 목적으로 보임.<br/><br/>Active-hour, All-day wearer를 보면, 업무외 개인의 생활에서도 활용하는 것으로 보임. 이 경우 운동을 하거나, 수면 시간을 트래킹 하는 등 웨어러블 기기의 센서 정보를 활용하는 것이 중요한 목적으로 보임.<br/><br/>→ 필요한 정보를 간단히 보여줄 수 있는 것은 무엇이 있을까를 고민해보는 것도 좋을 듯</p></div></aside><figure id="23de264a-0fdc-80a9-9a01-cc0d993f54f2" dir="ltr"><div class="source"><a href="../../../attachments/df11f710-0c72-4e34-80dd-d24b0aa70797/Smartwatch_Wearing_Behavior_Analysis_-_A_Longitudi.pdf" data-notion-file="../../../attachments/df11f710-0c72-4e34-80dd-d24b0aa70797/Smartwatch_Wearing_Behavior_Analysis_-_A_Longitudi.pdf" data-notion-file-alias="Smartwatch Wearing Behavior Analysis - A Longitudinal Study.pdf">Smartwatch Wearing Behavior Analysis - A Longitudinal Study.pdf</a></div></figure></div></article></body></html>

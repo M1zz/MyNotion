@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>문제를 던져주고 해결하면서 배울 수 있도록</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="225e264a-0fdc-80a0-850b-e2ffc34b5af6" class="page sans"><header><h1 class="page-title" dir="auto">문제를 던져주고 해결하면서 배울 수 있도록</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="status-value"><div class="status-dot"></div>Not started</span></td></tr></tbody></table></header><div class="page-body"><p id="232e264a-0fdc-8033-b70c-c5871a88d31d" class="" dir="auto">다음은 각 문제를 <strong>실습 시트(Lab Sheet)</strong> 형태로 정리한 예시입니다.</p><p id="232e264a-0fdc-80b0-b19e-fda726f1218f" class="" dir="auto">각 실습 시트는 다음 구성으로 이루어져 있습니다:</p><ol type="1" id="232e264a-0fdc-80f5-8494-d1c026841777" class="numbered-list" start="1" dir="auto"><li><strong>문제명</strong></li></ol><ol type="1" id="232e264a-0fdc-8086-b086-dd0d758bf984" class="numbered-list" start="2" dir="auto"><li><strong>문제 상황 (Problem Statement)</strong></li></ol><ol type="1" id="232e264a-0fdc-804a-946e-fa9d4366dbb4" class="numbered-list" start="3" dir="auto"><li><strong>학습 목표 (Learning Objectives)</strong></li></ol><ol type="1" id="232e264a-0fdc-8091-877e-e0b22e9d6578" class="numbered-list" start="4" dir="auto"><li><strong>문제 설명 (Task Description)</strong></li></ol><ol type="1" id="232e264a-0fdc-809b-8c40-dcbe7edee934" class="numbered-list" start="5" dir="auto"><li><strong>힌트 (Hints)</strong></li></ol><ol type="1" id="232e264a-0fdc-80a6-87db-f8056e8f50a5" class="numbered-list" start="6" dir="auto"><li><strong>추가 도전 (Bonus Challenge)</strong></li></ol><hr id="232e264a-0fdc-8019-98b3-e22f05ea3430" dir="auto"/><h2 id="232e264a-0fdc-80c1-981d-eb949eb8724b" class="" dir="auto"><strong>✅ Swift / iOS 실습 시트 (Problem-Based Learning Style)</strong></h2><hr id="232e264a-0fdc-8019-ab9a-ca08237c7fda" dir="auto"/><h3 id="232e264a-0fdc-8017-8eaf-c84479208eb3" class="" dir="auto"><strong>🧪 실습 1. 미아 찾기 알고리즘</strong></h3><ul id="232e264a-0fdc-8007-8873-ea385a7342d4" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 상황</strong>: 여러 명의 아이들이 놀이터에서 놀다가 한 명만 혼자 떨어졌습니다. 그 아이의 이름을 찾아야 합니다.</li></ul><ul id="232e264a-0fdc-807e-add0-ca4c6ba22093" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>학습 목표</strong>:<ul id="232e264a-0fdc-8054-89ee-f0603d791701" class="bulleted-list" dir="auto"><li style="list-style-type:circle">배열과 반복문 사용법 익히기</li></ul><ul id="232e264a-0fdc-807a-8c6c-faff06a0d681" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Dictionary를 이용한 데이터 집계</li></ul></li></ul><ul id="232e264a-0fdc-80a6-a310-f7546b5ed318" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 설명</strong>:<p id="232e264a-0fdc-80fe-ae47-fa10f047702d" class="" dir="auto">주어진 이름 배열에서 중복되지 않은 단 하나의 이름을 찾아 출력하세요.</p><p id="232e264a-0fdc-80f2-8399-c23f24445a05" class="" dir="auto">예: [&quot;Eunseo&quot;, &quot;Jiho&quot;, &quot;Mina&quot;, &quot;Eunseo&quot;, &quot;Mina&quot;] → 출력: &quot;Jiho&quot;</p></li></ul><ul id="232e264a-0fdc-801c-a35e-c945ee652582" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>힌트</strong>:<ul id="232e264a-0fdc-80b2-83fd-fcba6ce25f77" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Dictionary를 사용해 이름 등장 횟수를 세어보세요</li></ul><ul id="232e264a-0fdc-80a2-b352-c99dec5a1e3e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">for name in names { ... }</li></ul></li></ul><ul id="232e264a-0fdc-80b3-a972-de21ae4fbdb1" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>추가 도전</strong>:<ul id="232e264a-0fdc-8049-9795-fd66733ecbbd" class="bulleted-list" dir="auto"><li style="list-style-type:circle">복수의 아이가 남겨진 상황도 고려해 보세요 ([&quot;A&quot;, &quot;B&quot;, &quot;C&quot;] → 전부 1회 등장)</li></ul></li></ul><hr id="232e264a-0fdc-8067-8d4b-fb84daef90dc" dir="auto"/><h3 id="232e264a-0fdc-8005-8920-e92aa47b287a" class="" dir="auto"><strong>🧪 실습 2. 동물 병원 기록 Struct 만들기</strong></h3><ul id="232e264a-0fdc-80ec-801c-d2e4bcd94114" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 상황</strong>: 동물병원에서 고양이, 개의 정보를 구조체로 관리하려 합니다.</li></ul><ul id="232e264a-0fdc-8067-90ac-ef2614ac85ed" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>학습 목표</strong>:<ul id="232e264a-0fdc-80d6-989d-ecf9657176f2" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Struct 정의와 인스턴스 생성</li></ul><ul id="232e264a-0fdc-80c7-ac29-c5fd856e30c3" class="bulleted-list" dir="auto"><li style="list-style-type:circle">배열을 활용한 데이터 출력</li></ul></li></ul><ul id="232e264a-0fdc-809d-9464-c5271a6fcc40" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 설명</strong>:<p id="232e264a-0fdc-8005-a732-ecef936b94b6" class="" dir="auto">이름(name), 나이(age), 종(species)을 가지는 구조체 Animal을 만들고, 리스트를 출력해보세요.</p></li></ul><ul id="232e264a-0fdc-8067-a92c-fa471ff82006" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>힌트</strong>:</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="232e264a-0fdc-80ed-9262-e5cf2002e16d" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">struct Animal {
+  let name: String
+  let age: Int
+  let species: String
+}</code></pre><ul id="232e264a-0fdc-80b0-8292-d3929173b296" class="bulleted-list" dir="auto"><li style="list-style-type:disc"></li></ul><ul id="232e264a-0fdc-80b5-b652-fe71fbeda08e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>추가 도전</strong>:<ul id="232e264a-0fdc-80a0-9b9b-e7f07aea26b9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">.description 속성으로 출력 형식을 꾸며보세요</li></ul><ul id="232e264a-0fdc-80b5-a342-e84d10654976" class="bulleted-list" dir="auto"><li style="list-style-type:circle">고양이만 필터링해서 출력해보세요</li></ul></li></ul><hr id="232e264a-0fdc-80a8-a36b-db555a10c981" dir="auto"/><h3 id="232e264a-0fdc-8029-8ac8-d8de278f548d" class="" dir="auto"><strong>🧪 실습 3. 버튼을 누르면 배경색 변경</strong></h3><ul id="232e264a-0fdc-8051-8c60-c6be868e4576" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 상황</strong>: 유저가 버튼을 눌렀을 때 화면 배경색이 무작위로 바뀌는 기능을 만들고자 합니다.</li></ul><ul id="232e264a-0fdc-80c1-9b77-defe698aec01" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>학습 목표</strong>:<ul id="232e264a-0fdc-80f3-98d8-fd9692e892f6" class="bulleted-list" dir="auto"><li style="list-style-type:circle">UIKit에서 View와 버튼 연결</li></ul><ul id="232e264a-0fdc-80a1-9d3c-c7d0e1a42253" class="bulleted-list" dir="auto"><li style="list-style-type:circle">색상 및 IBAction 처리</li></ul></li></ul><ul id="232e264a-0fdc-8054-822f-ec3f97c27df6" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 설명</strong>:<p id="232e264a-0fdc-8018-9b7e-f9480f56b23e" class="" dir="auto">UIButton을 눌렀을 때 배경색이 랜덤한 색으로 바뀌는 앱을 구현하세요.</p></li></ul><ul id="232e264a-0fdc-80a5-9f25-c709ca1ee657" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>힌트</strong>:</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="232e264a-0fdc-80c9-bfc3-c97f0a4a385f" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">view.backgroundColor = UIColor(red: ..., green: ..., blue: ..., alpha: 1)</code></pre><ul id="232e264a-0fdc-8046-8539-f8ce0752e5b7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"></li></ul><ul id="232e264a-0fdc-802d-a046-e39b70a0400d" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>추가 도전</strong>:<ul id="232e264a-0fdc-8070-a53f-c822a933d349" class="bulleted-list" dir="auto"><li style="list-style-type:circle">UILabel을 함께 넣어 현재 색상 정보를 표시해보세요 (예: “현재 색상: 파랑”)</li></ul></li></ul><hr id="232e264a-0fdc-807b-9abb-c39cfc912cc6" dir="auto"/><h3 id="232e264a-0fdc-8040-87a6-db56d4c440d9" class="" dir="auto"><strong>🧪 실습 4. 책 검색기 만들기</strong></h3><ul id="232e264a-0fdc-80fc-b4f7-fd47ef2bc061" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 상황</strong>: Swift 관련 책을 검색해서 가장 첫 번째 책의 제목을 보고 싶습니다.</li></ul><ul id="232e264a-0fdc-8000-b3b8-df097800dbac" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>학습 목표</strong>:<ul id="232e264a-0fdc-80f9-997e-cbb4e30986be" class="bulleted-list" dir="auto"><li style="list-style-type:circle">URLSession 활용</li></ul><ul id="232e264a-0fdc-8090-8136-d2ff5279ad90" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Codable을 통한 JSON 디코딩</li></ul></li></ul><ul id="232e264a-0fdc-806d-a102-f21249b6824a" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 설명</strong>:<p id="232e264a-0fdc-80aa-9564-c5768d93ebd5" class="" dir="auto">https://openlibrary.org/search.json?q=swift API를 호출하여 docs[0].title 값을 콘솔에 출력하세요.</p></li></ul><ul id="232e264a-0fdc-80b7-8161-d88db03eb429" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>힌트</strong>:<ul id="232e264a-0fdc-8036-9b03-d1fa0a094b2f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">URLSession.shared.dataTask(with:)</li></ul><ul id="232e264a-0fdc-80d8-a276-c27108c8eb7f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Codable 구조체를 정의해야 합니다</li></ul></li></ul><ul id="232e264a-0fdc-8041-8455-f0b17053ba26" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>추가 도전</strong>:<ul id="232e264a-0fdc-800f-9f7b-cc98c1cc6fb0" class="bulleted-list" dir="auto"><li style="list-style-type:circle">첫 5개 책의 제목을 모두 출력해보세요</li></ul></li></ul><hr id="232e264a-0fdc-80ba-9a14-dc997f5df04e" dir="auto"/><h3 id="232e264a-0fdc-8003-9e6f-d4007d772882" class="" dir="auto"><strong>🧪 실습 5. 오늘 할 일 SwiftUI 앱 만들기</strong></h3><ul id="232e264a-0fdc-8021-b441-cffd4e1f6784" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 상황</strong>: 간단한 할 일 목록을 SwiftUI로 만들고 싶습니다.</li></ul><ul id="232e264a-0fdc-8087-8596-c2b3ee31e118" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>학습 목표</strong>:<ul id="232e264a-0fdc-80ba-947b-d7c0f7439f9c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">@State를 이용한 상태 관리</li></ul><ul id="232e264a-0fdc-802a-b94e-c299f2193be8" class="bulleted-list" dir="auto"><li style="list-style-type:circle">List, TextField, Button 활용</li></ul></li></ul><ul id="232e264a-0fdc-80ab-851e-ef0ba6abc51b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 설명</strong>:<p id="232e264a-0fdc-80fb-9a70-e9ccf5e0f114" class="" dir="auto">유저가 입력한 할 일을 리스트에 추가하고, 완료한 항목을 삭제할 수 있도록 구현하세요.</p></li></ul><ul id="232e264a-0fdc-804d-ae2c-f457f6e1e463" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>힌트</strong>:<ul id="232e264a-0fdc-80df-ac2b-d39fa1ccceb2" class="bulleted-list" dir="auto"><li style="list-style-type:circle">@State var todos: [String] = []</li></ul><ul id="232e264a-0fdc-80c3-a993-c76c5b5b546f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">List(todos, id: \.self)</li></ul></li></ul><ul id="232e264a-0fdc-806a-87b4-f1d6752a4e70" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>추가 도전</strong>:<ul id="232e264a-0fdc-8084-801c-f293e6a198c7" class="bulleted-list" dir="auto"><li style="list-style-type:circle">완료한 할 일은 줄 그은 텍스트로 표시되도록 바꿔보세요</li></ul></li></ul><hr id="232e264a-0fdc-8086-839d-f366dc0900ad" dir="auto"/><h3 id="232e264a-0fdc-8037-8ac3-c577cc64e8d0" class="" dir="auto"><strong>🧪 실습 6. 메시지 옵셔널 처리기</strong></h3><ul id="232e264a-0fdc-803f-9846-ee5b4df722b5" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 상황</strong>: 메시지가 있을 수도, 없을 수도 있는 서버 응답을 처리해야 합니다.</li></ul><ul id="232e264a-0fdc-804d-862c-ff3e01016f8a" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>학습 목표</strong>:<ul id="232e264a-0fdc-804c-8f17-d7315c65ba6e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Optional 처리 (if let, ??)</li></ul></li></ul><ul id="232e264a-0fdc-800c-aed2-db160057a846" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 설명</strong>:<p id="232e264a-0fdc-80b9-a88d-f4592d033b03" class="" dir="auto">메시지가 있을 경우: &quot;📩 새 메시지: [내용]&quot;</p><p id="232e264a-0fdc-8039-9c16-eb562a9fe97b" class="" dir="auto">없을 경우: &quot;📭 새 메시지가 없습니다&quot;</p><p id="232e264a-0fdc-8089-bcbc-dee0c7f87abc" class="" dir="auto">로 출력되도록 작성하세요.</p></li></ul><ul id="232e264a-0fdc-80c7-a81a-c0637d748da6" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>힌트</strong>:</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="232e264a-0fdc-8091-b878-cc22392478bf" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">let output = message ?? &quot;📭 새 메시지가 없습니다&quot;</code></pre><ul id="232e264a-0fdc-807d-8252-f09eb74c8c34" class="bulleted-list" dir="auto"><li style="list-style-type:disc"></li></ul><ul id="232e264a-0fdc-8039-aacd-f9d4c1d48cfb" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>추가 도전</strong>:<ul id="232e264a-0fdc-80bc-9487-e8a2a32875f8" class="bulleted-list" dir="auto"><li style="list-style-type:circle">메시지가 너무 길면 앞 20자만 출력하도록 처리해보세요</li></ul></li></ul><hr id="232e264a-0fdc-8032-a9e8-c82cd36eff11" dir="auto"/><h3 id="232e264a-0fdc-8075-b18a-e26831fd4054" class="" dir="auto"><strong>🧪 실습 7. 날씨에 따라 옷 추천기</strong></h3><ul id="232e264a-0fdc-80c4-88b5-cb2b41084490" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 상황</strong>: 오늘의 날씨에 따라 적절한 옷을 추천해주는 기능이 필요합니다.</li></ul><ul id="232e264a-0fdc-8032-92f5-df869c7d57b5" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>학습 목표</strong>:<ul id="232e264a-0fdc-80c0-999b-eee0151d21d4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">enum, switch 문 사용법</li></ul></li></ul><ul id="232e264a-0fdc-80ad-a62c-d3124e1baf05" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 설명</strong>:<p id="232e264a-0fdc-801d-a15e-d4ae7d6664a5" class="" dir="auto">Weather enum을 만들고, 각 케이스에 따른 옷차림을 추천하는 함수를 만드세요.</p></li></ul><ul id="232e264a-0fdc-80c0-b2fd-f92582f32b3e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>힌트</strong>:</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="232e264a-0fdc-80e8-bc4f-eec810322a2a" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">enum Weather {
+  case sunny, rainy, snowy, windy
+}</code></pre><ul id="232e264a-0fdc-801e-a660-c9faf305fc14" class="bulleted-list" dir="auto"><li style="list-style-type:disc"></li></ul><ul id="232e264a-0fdc-8040-98c3-c480dc180d73" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>추가 도전</strong>:<ul id="232e264a-0fdc-80cc-ac4f-ce53ed529ce6" class="bulleted-list" dir="auto"><li style="list-style-type:circle">온도(Int)를 받아 계절별 추천 기능으로 확장해보세요</li></ul></li></ul><hr id="232e264a-0fdc-80f6-ac54-c3bc50473d81" dir="auto"/><h3 id="232e264a-0fdc-80df-bddd-e6957728d706" class="" dir="auto"><strong>🧪 실습 8. 두 화면 간 이동 (UIKit)</strong></h3><ul id="232e264a-0fdc-8075-8e4a-cd0066adc834" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 상황</strong>: 첫 번째 화면에서 버튼을 누르면 두 번째 화면으로 이동해야 합니다.</li></ul><ul id="232e264a-0fdc-8019-bc12-e7227a21f7e1" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>학습 목표</strong>:<ul id="232e264a-0fdc-8056-b1cc-ef4698b4bde6" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Navigation Controller</li></ul><ul id="232e264a-0fdc-80c7-a496-f91498490677" class="bulleted-list" dir="auto"><li style="list-style-type:circle">pushViewController 사용법</li></ul></li></ul><ul id="232e264a-0fdc-80f3-84db-df663f1cc3ab" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 설명</strong>:<p id="232e264a-0fdc-80bd-8840-c19693676c24" class="" dir="auto">ViewController A → 버튼 → ViewController B로 화면이 전환되도록 구현하세요.</p></li></ul><ul id="232e264a-0fdc-8089-997f-c411a9fff273" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>힌트</strong>:<ul id="232e264a-0fdc-8038-9ae7-da23b7d0aa7c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">navigationController?.pushViewController(...)</li></ul><ul id="232e264a-0fdc-80dc-a99f-c5c7d9d7e6b0" class="bulleted-list" dir="auto"><li style="list-style-type:circle">ViewController B는 코드로 생성 가능</li></ul></li></ul><ul id="232e264a-0fdc-803b-aebb-c1c9221aaf92" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>추가 도전</strong>:<ul id="232e264a-0fdc-8028-87dc-d245ef18392f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">A에서 입력한 텍스트를 B에서 받아 출력해보세요 (데이터 전달)</li></ul></li></ul><hr id="232e264a-0fdc-80e4-9547-e26318856448" dir="auto"/><h3 id="232e264a-0fdc-80c4-a047-df944fee9469" class="" dir="auto"><strong>🧪 실습 9. 할 일 저장하기 (UserDefaults)</strong></h3><ul id="232e264a-0fdc-8052-9e91-e2d00debb561" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 상황</strong>: 앱을 껐다 켜도 할 일 목록이 사라지지 않게 하고 싶습니다.</li></ul><ul id="232e264a-0fdc-8042-a21d-db8bbc6053a2" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>학습 목표</strong>:<ul id="232e264a-0fdc-80cd-b923-c4afcd38e2d1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">UserDefaults 사용법</li></ul><ul id="232e264a-0fdc-803f-ba8c-c2d10bc69f6b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Codable로 데이터 저장/복원</li></ul></li></ul><ul id="232e264a-0fdc-80b3-9948-fdc36f512a71" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 설명</strong>:<p id="232e264a-0fdc-808a-9f94-cbb0418357da" class="" dir="auto">앱을 재실행해도 이전에 작성한 할 일 목록이 유지되도록 만들어보세요.</p></li></ul><ul id="232e264a-0fdc-8069-9eb8-e67c44622bf2" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>힌트</strong>:</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="232e264a-0fdc-80fe-af5d-cda01efe82de" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">UserDefaults.standard.set(data, forKey: &quot;todos&quot;)</code></pre><ul id="232e264a-0fdc-8084-8e60-dad1e768bc78" class="bulleted-list" dir="auto"><li style="list-style-type:disc"></li></ul><ul id="232e264a-0fdc-8076-bb44-cb1b00daaa89" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>추가 도전</strong>:<ul id="232e264a-0fdc-8034-972c-fcd04210dc78" class="bulleted-list" dir="auto"><li style="list-style-type:circle">JSONDecoder/Encoder를 이용해 [Todo] 구조체로 저장해보세요</li></ul></li></ul><hr id="232e264a-0fdc-8095-94cb-d12f7d850f78" dir="auto"/><h3 id="232e264a-0fdc-804f-8774-fdfff2dc72ed" class="" dir="auto"><strong>🧪 실습 10. 버튼 애니메이션</strong></h3><ul id="232e264a-0fdc-80e2-a018-c479afdfeaee" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 상황</strong>: 버튼을 눌렀을 때 귀여운 애니메이션 효과를 추가하고 싶습니다.</li></ul><ul id="232e264a-0fdc-80e0-81ed-ec2debea1d91" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>학습 목표</strong>:<ul id="232e264a-0fdc-805b-ab60-d0fc8bedd752" class="bulleted-list" dir="auto"><li style="list-style-type:circle">UIView.animate 사용법</li></ul><ul id="232e264a-0fdc-806a-b97c-ea88e70373f8" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Transform 및 애니메이션 처리</li></ul></li></ul><ul id="232e264a-0fdc-8000-96a8-fab3409a9800" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>문제 설명</strong>:<p id="232e264a-0fdc-80ed-a647-d1a3aaf8c61c" class="" dir="auto">버튼을 누르면 뷰가 작아졌다 커지는 애니메이션을 만들어보세요.</p></li></ul><ul id="232e264a-0fdc-8056-b629-c382a56bc4c7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>힌트</strong>:</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="232e264a-0fdc-8081-b3b8-f4c52ef08ce5" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">UIView.animate(withDuration: 0.2) {
+  view.transform = CGAffineTransform(scaleX: 0.95, y: 0.95)
+}</code></pre><ul id="232e264a-0fdc-800a-8d2a-e5b31c670a4a" class="bulleted-list" dir="auto"><li style="list-style-type:disc"></li></ul><ul id="232e264a-0fdc-8016-a636-e787864f6849" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>추가 도전</strong>:<ul id="232e264a-0fdc-8027-90a4-f331f62a4d94" class="bulleted-list" dir="auto"><li style="list-style-type:circle">스프링 애니메이션(usingSpringWithDamping)도 적용해보세요</li></ul></li></ul><hr id="232e264a-0fdc-804f-b62b-d719b75c0e34" dir="auto"/><p id="232e264a-0fdc-8036-b41b-d87483f95079" class="" dir="auto">필요하다면 <strong>노션, PDF, 구글 문서용 포맷</strong>으로도 재구성해드릴 수 있어요.</p><p id="232e264a-0fdc-8058-890d-ee27f6d1424b" class="" dir="auto">각 실습을 <strong>주차별 커리큘럼</strong>으로 구성하거나, 난이도별로 분류하는 것도 가능해요.</p><p id="232e264a-0fdc-8099-a3f3-d5b7b6b5278b" class="" dir="auto">어떤 용도로 활용하실 계획인지 알려주시면 맞춤화해드릴게요!</p></div></article></body></html>

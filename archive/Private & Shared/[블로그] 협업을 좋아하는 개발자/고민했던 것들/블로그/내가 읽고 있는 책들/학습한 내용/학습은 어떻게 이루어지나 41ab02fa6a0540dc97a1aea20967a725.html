@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>학습은 어떻게 이루어지나</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="41ab02fa-6a05-40dc-97a1-aea20967a725" class="page sans" data-notion-page-icon="✏️"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="✏️"></span></div><h1 class="page-title" dir="auto">학습은 어떻게 이루어지나</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/arrow-circle-down_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="selected-value select-value-color-default">배우는 방법</span></td></tr><tr class="property-row property-row-select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/arrow-circle-down_gray.svg" style="width:14px;height:14px;display:block"/></span>카테고리</th><td><span class="selected-value select-value-color-default">교수법</span></td></tr></tbody></table></header><div class="page-body"><p id="122e264a-0fdc-8011-ae66-dcb626bb36db" class="" dir="auto">
+</p><nav id="122e264a-0fdc-807f-8373-e5a58ea9ebc2" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11ae264a-0fdc-80c9-8dd6-c5e25537f23e">학습자의 사전지식은 학습에 도움이 될 수도 방해가 될 수도있다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ce264a-0fdc-803b-9abc-fd30dcfc206c">정확하거나 불충분한 사전지식</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#120e264a-0fdc-80f3-b7c7-e1f173d364fa">부적절한 사전지식</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#120e264a-0fdc-800d-a15f-e883a1d68503">정확하지 않은 사전지식</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#121e264a-0fdc-80d6-9d14-df6c7911e1ba">연구가 제안하는 전략</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#121e264a-0fdc-8016-ad9e-f5df6575e090">학습자가 지식을 구성하는 방법은 자신이 알고 있는 것을  학습하거나 활용하는 방법에 영향을 미친다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#121e264a-0fdc-8061-97e8-c7a3a31eaa20">지식구조: 기능에 맞는 형식</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#121e264a-0fdc-8015-8106-c8cea1cb58f9">연구가 제안하는 전략</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#122e264a-0fdc-8042-bc4a-f7b3459cfac4">학습자의 동기는 학습을 위해 무엇을 할지를 결정하고, 감독하고, 유지시켜 준다.</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#122e264a-0fdc-803d-8d13-ec87284e34f8">가치</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#122e264a-0fdc-80ac-82ea-f8fbfaf1b1d9">연구가 제안하는 전략</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#122e264a-0fdc-805a-83f4-ced9ab608aae">가치 설정을 위한 전략</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#123e264a-0fdc-809c-b453-e0379c38c3aa">학습자의 긍정적 기대의 설정을 돕기 위한 전략</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#123e264a-0fdc-8047-b15f-f3e6bfe63b15">가치와 기대를 강조하는 전략</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#123e264a-0fdc-80cc-a5fd-f8090a86a8fd">숙달을 이루기 위하여 학습자는 요소 기술을 획득하고 통합하는 방법을 훈련하여야 하며, 배운 것을 언제 적용해야 할지를 알아야 한다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#123e264a-0fdc-80a9-8c34-fe3b7e672236">연구가 제안하는 전략</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#123e264a-0fdc-8080-93ea-c4748c58ce93">요소 기술을 익히고 강화하는 전략</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#123e264a-0fdc-80a3-9dee-d5b7314c94c1">유창성을 기르고 통합을 촉진하는 전략</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#123e264a-0fdc-8095-bab1-cc0a0e27ab02">전이를 촉진하는 전략</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#123e264a-0fdc-806a-8d4b-e3ce58796d07">정확한 피드백과 결합된 목표지향적 훈련은 학습자의 학습의 질을 향상시킬 수 있다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#123e264a-0fdc-8079-b50b-dca4b2170bc2">연구가 제안하는 전략</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#124e264a-0fdc-801b-a43c-c9f0bd427414">목표지향적 훈련의 필요성을 강조하는 전략</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#124e264a-0fdc-8077-9d34-cefa92786b4c">정확한 피드백의 필요성을 강조하는 전략</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#124e264a-0fdc-8006-a6bf-e7894f9e795e">학습자의 현재 발달수준은 수업의 사회적, 정서적, 인지적 환경과 상호작용을하면서 학습에 영향을 미친다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#124e264a-0fdc-80dc-b707-fa4b442cf198">연구가 제안하는 전략</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#124e264a-0fdc-80cd-a01a-e67bd2542e81">학습자의 발달과 생산적인 분위기 향상을 위한 전략</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#124e264a-0fdc-8004-a149-f3f1e62a6182">자기주도적 학습자가 되기 위해 학습자는 과제의 요구사항을 평가하고, 자신의 지식과 기술을 평가하고, 자신의 점근방식을 계획하고, 자신의 진행과정을 검토하고, 필요에 따라 자신의 전략을 조정하는 것을 배워야 한다.</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#125e264a-0fdc-8075-837a-dee800e480ac">즉각적으로 과제 평가하기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#125e264a-0fdc-8054-85dd-f9086c24d061">자신의 강점과 약점 평가하기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#125e264a-0fdc-80c3-8c6b-da0434aa5951">다양한 접근방식 계획하기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#125e264a-0fdc-80bf-b711-dcad4250a331">전략을 적용하고 수행을 점검하기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#125e264a-0fdc-8056-9766-c3eab66ff17d">자신의 접근방식을 반성하고 조정하기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#125e264a-0fdc-80b8-88cb-fc9af5a80917">지능과 학습에 대한 신념</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#125e264a-0fdc-8009-868b-fd1d125fb46e">메타인지를 향상하기 위한 일반적인 전략</a></div></nav><h1 id="11ae264a-0fdc-80c9-8dd6-c5e25537f23e" class="" dir="auto">학습자의 사전지식은 학습에 도움이 될 수도 방해가 될 수도있다</h1><p id="11ae264a-0fdc-8024-bee9-ee3d7557cacd" class="" dir="auto">학습자의 사전지식을 어떻게 활성화 할 것인가?</p><p id="11be264a-0fdc-80f9-bf4f-e910ef359cec" class="" dir="auto"><br/>이미 그 사람이 알고있는 개념으로 부터 시작해서 새로운 것을 배울 수 있도록 돕기</p><p id="11be264a-0fdc-80d8-81dd-fcedb70656b3" class="" dir="auto">학습자가 자연스럽게 이미 알고있는 개념을 연결할 수 있을 것 이라고 생각하지 않기</p><p id="120e264a-0fdc-80dc-a857-f40c8eaadca8" class="" dir="auto">
+</p><h2 id="11ce264a-0fdc-803b-9abc-fd30dcfc206c" class="" dir="auto">정확하거나 불충분한 사전지식</h2><p id="11ce264a-0fdc-801f-9df9-fdb22c91b9f4" class="" dir="auto">명명적 지식 + 절차적 지식</p><p id="120e264a-0fdc-80a9-a51c-fec06693a6ee" class="" dir="auto">사실과 개념 + 언제 어떻게 적용해야하는가</p><p id="120e264a-0fdc-809a-b0ea-d55470c41169" class="" dir="auto">
+</p><h2 id="120e264a-0fdc-80f3-b7c7-e1f173d364fa" class="" dir="auto">부적절한 사전지식</h2><p id="120e264a-0fdc-8098-aa3a-df224ab921f5" class="" dir="auto">부정적 강화에 대한 이해 왜곡</p><p id="120e264a-0fdc-804e-8ba2-c85cb5b71b27" class="" dir="auto">외국어를 배울 때 모국어의 문법은 학습을 방해한다</p><p id="120e264a-0fdc-808f-98c6-ebd48adf52f1" class="" dir="auto">
+</p><h2 id="120e264a-0fdc-800d-a15f-e883a1d68503" class="" dir="auto">정확하지 않은 사전지식</h2><p id="120e264a-0fdc-8075-b7dc-eee1d5d25b48" class="" dir="auto">오개념은 여러 가지 이유로 반박이 힘듦</p><p id="120e264a-0fdc-80a5-8f30-fadffd9bf665" class="" dir="auto">시간이 흐르면서 강화된 것이기 때문에 다양한 맥락에 걸쳐 강화된다</p><p id="120e264a-0fdc-8026-a17c-d67dfe7e1464" class="" dir="auto">정확하지 않음과 동시에 정확한 요소를 포함하고 있다</p><p id="120e264a-0fdc-8075-af85-d496e7f77e91" class="" dir="auto">일상적인 상황에 대한 성공적인 설명과 예측을 가능하게 한다</p><p id="121e264a-0fdc-8054-bc7f-f8ac4eb24991" class="" dir="auto">
+</p><p id="121e264a-0fdc-809f-80d6-cbef0ae18bf9" class="" dir="auto">잘 계획된 수업은 연결 짓기(브릿징) 이라는 과정을 통해서 학습자의 오개념을 버리게한다</p><p id="121e264a-0fdc-8055-8e3f-e9c2a4e075fd" class="" dir="auto"><strong>나는 비유가 찰떡같은 것이 아니라 브릿징을 잘 하는 것 이었구나</strong></p><p id="121e264a-0fdc-805d-bbe7-d7f4e7c38a91" class="" dir="auto">
+</p><h2 id="121e264a-0fdc-80d6-9d14-df6c7911e1ba" class="" dir="auto">연구가 제안하는 전략</h2><p id="121e264a-0fdc-800b-a2f8-c28789031b2b" class="" dir="auto">학습자의 사전지식의 범위와 특성을 측정하는 방법</p><ul id="121e264a-0fdc-8022-90bd-de386960dfbe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">선수과목을 가르치는 동료와 이야기하기</li></ul><ul id="121e264a-0fdc-8094-b1ac-c013ecb9034a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">진단평가 실시하기 - 간단한 퀴즈도 오케이</li></ul><ul id="121e264a-0fdc-8032-b895-f2b7f2f47960" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습자 스스로 자신의 사전지식을 평가하게 하기 - 셀프 어세스먼트</li></ul><ul id="121e264a-0fdc-8064-a98d-d9f45cc5b431" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사전지식을 드러내기 위하여 브레인스토밍 활용 - 질문을 통하여 자연스럽게 호기심, 아이디어 도출</li></ul><ul id="120e264a-0fdc-80f1-b139-c2e14deada13" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개념도 활동 제시하기 - 관계 그려보기</li></ul><ul id="121e264a-0fdc-8024-a7b0-dc23d8981067" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습자의 과제에서 오류 패턴 찾아내기 - 오답을 통해 개선하기</li></ul><p id="121e264a-0fdc-80d1-8c4b-d2e8ae419cfe" class="" dir="auto">
+</p><p id="121e264a-0fdc-803e-9fa5-f4856c55a320" class="" dir="auto">정확한 사전지식을 활성화할 수 있는 방법</p><ul id="121e264a-0fdc-80b6-801e-caf567b98546" class="bulleted-list" dir="auto"><li style="list-style-type:disc">훈련을 통해 학습자의 사전지식 생성하기 - 브레인스토임</li></ul><ul id="121e264a-0fdc-80fc-ab12-cdc039a61fe2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이전 수업에서 배운 지식을 새로운 교재와 명시적으로 연결하기</li></ul><ul id="121e264a-0fdc-80ab-a240-dc281d1a1829" class="bulleted-list" dir="auto"><li style="list-style-type:disc">수업에서 획득한 사전지식을 새로운 교재와 명시적으로 연결하기 - 지금 내가배운 것을 과거에 알고 있는 것과 연결짓기</li></ul><ul id="121e264a-0fdc-80f9-b581-eed194502e0e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습자의 일상적인 지식과 연결되는 비유와 예를 사용하기</li></ul><ul id="121e264a-0fdc-8035-abb2-ddcb4ca3a2fb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">관련된 사전지식에 기초하여 사고하도록 요구하기</li></ul><p id="121e264a-0fdc-8079-850f-c0c62e6b8e8c" class="" dir="auto">
+</p><p id="121e264a-0fdc-8083-abf8-c6132be6d634" class="" dir="auto">불충분한 사전지식을 강조하는 방법</p><ul id="121e264a-0fdc-80f5-a9e2-c864feb63446" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습자가 지닌 것으로 기대되는 사전지식 밝히기 - 절차적지식과 명명적지식을 구분</li></ul><ul id="121e264a-0fdc-8009-bc17-ddbd7d2b4aa8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">불충분한 선행지식 교정하기</li></ul><p id="121e264a-0fdc-8084-8c41-f8f33d695c15" class="" dir="auto">
+</p><p id="121e264a-0fdc-8042-8a2d-c1585e62ec4c" class="" dir="auto">학습자가 부적절한 사전지식을 인지하도록 돕는 방법</p><ul id="121e264a-0fdc-800e-ad3a-f622c2022f0e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">적용 가능한 조건을 강조하기</li></ul><ul id="121e264a-0fdc-80e7-884b-d88c573471a7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">부적절한 지식의 적용을 막기 위해 학습자의 발견적 교수법 제공하기 - 만약 이 단어를 본다면 이미 알고있는  이런 내용이 아니라 이 내용으로 기억하라</li></ul><ul id="121e264a-0fdc-80c2-8ba9-f573c4ac88bb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">비유가 적절하지 않은 경우를 보여주기</li></ul><p id="121e264a-0fdc-808e-b075-edd0801a99d1" class="" dir="auto">
+</p><p id="121e264a-0fdc-80ed-9de6-cf8556a98ea2" class="" dir="auto">정확하지 않은 지식을 수정하는 방법</p><ul id="121e264a-0fdc-80ff-b487-fdc5351544fe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습자에게 예측이나 검증을 요구하기</li></ul><ul id="121e264a-0fdc-80d7-bb8f-c316ee0b4219" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습자에게 자신의 논리를 정당화하도록 요구하기</li></ul><ul id="121e264a-0fdc-8028-acfe-fe3929a8786a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습지가 정확한 지식을 사용할 수 있는 다양한 기회를 제공하기</li></ul><ul id="121e264a-0fdc-8036-89b2-c79c09cb71a2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">충분한 시간 허용하기</li></ul><p id="121e264a-0fdc-804e-99ce-e1b090116db0" class="" dir="auto">
+</p><h1 id="121e264a-0fdc-8016-ad9e-f5df6575e090" class="" dir="auto">학습자가 지식을 구성하는 방법은 자신이 알고 있는 것을  학습하거나 활용하는 방법에 영향을 미친다</h1><p id="121e264a-0fdc-8002-bedd-c7222f5f3838" class="" dir="auto">
+</p><h3 id="121e264a-0fdc-8061-97e8-c7a3a31eaa20" class="" dir="auto">지식구조: 기능에 맞는 형식</h3><p id="121e264a-0fdc-80ac-be22-dbf42ee2604e" class="" dir="auto">관계의 속성을 엮어내는 힘</p><p id="121e264a-0fdc-8078-bf86-f8493fc845e5" class="" dir="auto">여러가지 축으로 재정렬 할 수 있는 지식을 다루는 전문가들</p><p id="121e264a-0fdc-8022-8b5b-ccc2df4f6e0b" class="" dir="auto">
+</p><h2 id="121e264a-0fdc-8015-8106-c8cea1cb58f9" class="" dir="auto">연구가 제안하는 전략</h2><p id="121e264a-0fdc-8067-b382-f02be1fd8371" class="" dir="auto">자신의 지식구조를 분석하기 위한 개념도 그리기</p><ul id="121e264a-0fdc-80f8-834f-c5ef66c68b0b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">전문가 스스로도 지식을 구성하는 방법을 인지하기 어려움</li></ul><ul id="121e264a-0fdc-8050-995d-d0e7c55a1f16" class="bulleted-list" dir="auto"><li style="list-style-type:disc">전문가가 자신이 가진 지식을 개념도로 그리고 그 개념도를 바탕으로 학습자를 지도함</li></ul><p id="121e264a-0fdc-8003-baf8-c83e6ed32899" class="" dir="auto">
+</p><p id="121e264a-0fdc-8027-8dbd-d0b82d46496d" class="" dir="auto">최적의 지식구조임을 확인하기 위해 과제 분석하기</p><ul id="121e264a-0fdc-8047-814f-ea1467041f5e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">제작한 지식구조가 과제를 해결하는데 적절한지 그려서 파악해보기</li></ul><p id="121e264a-0fdc-80fe-8b79-d3ba209485d5" class="" dir="auto">
+</p><p id="121e264a-0fdc-8015-9da1-e942f12aabc9" class="" dir="auto">수업의 지식구조를 학습자게에 제공하기</p><ul id="122e264a-0fdc-8093-a542-f0fdd87f79d2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">교수자의 논리구조를 파악할 것 이라는 생각을 가지면 안됨</li></ul><ul id="122e264a-0fdc-80da-8a28-dd13ebd8f2f7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">시각적으로 제시</li></ul><p id="122e264a-0fdc-8078-94f7-c97d0f53bd96" class="" dir="auto">
+</p><p id="122e264a-0fdc-80e7-ba50-e4ef1180b5bb" class="" dir="auto">개별 강의, 실험 및 토의의 구성을 명시적으로 공유하기</p><ul id="122e264a-0fdc-808a-b1d3-eceab92b6cee" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개론, 토론, 복습과 같은 제목으로 일정한 형태를 제시</li></ul><p id="122e264a-0fdc-8021-b4ac-f1cc33d8a926" class="" dir="auto">
+</p><p id="122e264a-0fdc-809b-8b36-e05a77a29340" class="" dir="auto">구조화된 특성을 강조하기 위해 대조적인 사례나 모호한 사례 사용하기</p><ul id="122e264a-0fdc-80d4-bd5b-ea9656f7a8d9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">지식을 정교하고 미묘한 방법을 발달시키기 위해서느 대조적인 사례나 공유하는 특성은 많으니 결정적인 부분에서 차이가 나는 두 종류의 자료를 제시<ul id="122e264a-0fdc-80ff-b99e-fa5b648bd204" class="bulleted-list" dir="auto"><li style="list-style-type:circle">돌고래와 상어</li></ul></li></ul><p id="122e264a-0fdc-80d2-be66-c9cd05011095" class="" dir="auto">
+</p><p id="122e264a-0fdc-800c-a90f-e7c68984a832" class="" dir="auto">근본적인 특성을 명시적으로 강조하기</p><ul id="122e264a-0fdc-80ca-8897-dd57e766909c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제, 설계, 이론, 예제 등의 근본적인 특성을 강조</li></ul><p id="122e264a-0fdc-80d0-be7a-f81c3b6fe76e" class="" dir="auto">
+</p><p id="122e264a-0fdc-8024-81d3-f39c021e37b7" class="" dir="auto">개념 간의 연결을 명확하게 하기</p><ul id="122e264a-0fdc-8087-9e3c-d1e6ce85443f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습자에게 과거에 배운 것과 새로운 개념을 명시적으로 연결</li></ul><ul id="122e264a-0fdc-804f-a9f7-c61a2f526b24" class="bulleted-list" dir="auto"><li style="list-style-type:disc">대조되거나 모순되는것도 괜찮다</li></ul><p id="122e264a-0fdc-800c-a24a-d0c0193373a3" class="" dir="auto">
+</p><p id="122e264a-0fdc-802b-94fd-f6d77804ce7a" class="" dir="auto">학습자가 다양한 조직구조를 활용하도록 자극하기</p><p id="122e264a-0fdc-80c1-b327-e2b74af001f2" class="" dir="auto">
+</p><p id="122e264a-0fdc-8072-bf36-fce95363679d" class="" dir="auto">학습자의 지식구조를 나타내는 개념도 그리게 하기</p><p id="122e264a-0fdc-807d-909e-eae18c7cf819" class="" dir="auto">
+</p><p id="122e264a-0fdc-800c-a5cb-c07974275ad2" class="" dir="auto">학습자의 지식구조를 밝히기 위한 분류과제 사용하기</p><p id="122e264a-0fdc-80fd-b08e-e5cdc347c635" class="" dir="auto">
+</p><p id="122e264a-0fdc-809a-82da-e5b788a2a18d" class="" dir="auto">학습자의 지식구조가 지닌 문제점을 파악하기 위해 과제 검토하기</p><p id="122e264a-0fdc-8008-9ca7-c6aa3abaac99" class="" dir="auto">
+</p><h1 id="122e264a-0fdc-8042-bc4a-f7b3459cfac4" class="" dir="auto">학습자의 동기는 학습을 위해 무엇을 할지를 결정하고, 감독하고, 유지시켜 준다.</h1><p id="122e264a-0fdc-803a-9b14-d028ad429c32" class="" dir="auto">
+</p><p id="122e264a-0fdc-80cb-b3c0-eae65032c0d3" class="" dir="auto">기대 + 가치 → 동기(유도하는 것은) → 목표지향적 행동(지지하는 것은) → 학습과 성취</p><p id="122e264a-0fdc-800b-92b4-c70a6128e84d" class="" dir="auto">무엇을 하는데 동기를 가지게 되었다고 말하지 않는 것은 의미가 없다</p><p id="122e264a-0fdc-8031-8ef8-cc1fe3653cc6" class="" dir="auto">
+</p><p id="122e264a-0fdc-80bf-b71a-ffe6194bac23" class="" dir="auto">학생들의 목표와 학습목표가 일치하지 않음</p><p id="122e264a-0fdc-807c-88ab-c1f08c0e105c" class="" dir="auto">
+</p><p id="122e264a-0fdc-8048-919f-c47246d450a0" class="" dir="auto">수행접근적 목표와 수행회피적 목표</p><p id="122e264a-0fdc-80df-a511-f40f575d85f6" class="" dir="auto">
+</p><h3 id="122e264a-0fdc-803d-8d13-ec87284e34f8" class="" dir="auto">가치</h3><p id="122e264a-0fdc-80f6-9157-f948909857cb" class="" dir="auto">도달 가치 - 목표의 숙달, 성취</p><p id="122e264a-0fdc-80e9-8126-d95c94028c73" class="" dir="auto">내재적 가치 - 수행하는 것에서 얻어진 만족감 (내재적 동기)</p><p id="122e264a-0fdc-801e-8449-c3ab43e6e85d" class="" dir="auto">도구적 가치 - 다른 활동의 목표 (외재적 보상)</p><p id="122e264a-0fdc-80ef-b7f9-e5033f8c7234" class="" dir="auto">
+</p><p id="122e264a-0fdc-8024-a8ef-e23aedf560aa" class="" dir="auto">동기에 영향을 미치는 세 가지 중요한 요소</p><p id="122e264a-0fdc-8062-9a3b-e016694b6cb8" class="" dir="auto">가치, 효능기대, 환경의 지원적 속성</p><figure id="122e264a-0fdc-80a3-bb56-f9e7ebb70742" class="image" data-notion-image="../../../../../../attachments/b0b53f7d-d6a4-4852-86ad-37e952a11640/IMG_2619.jpg" dir="ltr"><a href="../../../../../../attachments/b0b53f7d-d6a4-4852-86ad-37e952a11640/IMG_2619.jpg"><img style="width:432px" src="../../../../../../attachments/b0b53f7d-d6a4-4852-86ad-37e952a11640/IMG_2619.jpg"/></a></figure><h2 id="122e264a-0fdc-80ac-82ea-f8fbfaf1b1d9" class="" dir="auto">연구가 제안하는 전략</h2><h2 id="122e264a-0fdc-805a-83f4-ced9ab608aae" class="" dir="auto">가치 설정을 위한 전략</h2><p id="122e264a-0fdc-80c6-84f3-e31a1f14baef" class="" dir="auto">학습자료를 학습자의 흥미에 연결하기</p><ul id="122e264a-0fdc-8079-af23-de290c32b526" class="bulleted-list" dir="auto"><li style="list-style-type:disc">일반적으로 학습을 하는 사람들이 흥미있는 것에 연결하라</li></ul><p id="123e264a-0fdc-80f0-9181-d37083591aaa" class="" dir="auto">
+</p><p id="123e264a-0fdc-8084-80db-e2a65896945f" class="" dir="auto">실제적이고 현실적인 과제 제공하기</p><ul id="123e264a-0fdc-800d-a9ed-d40877996a82" class="bulleted-list" dir="auto"><li style="list-style-type:disc">추상적 개념이나 이론이 지닌 관련성을 제시하거나 구체적으로 알게 해주는 문제나 과제를 제시한다</li></ul><p id="123e264a-0fdc-80aa-b7bb-c3bd1827e584" class="" dir="auto">
+</p><p id="123e264a-0fdc-80cd-b839-e027b89b8cae" class="" dir="auto">학습자에게 현재 학문적 과정과의 관련성 보여주기</p><ul id="123e264a-0fdc-8034-aab9-f3840f2d8cd2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습 과정에 대한 가치를 알지 못하기 때문에 학습 경험의 가치를 알지 못한다</li></ul><ul id="123e264a-0fdc-806b-805f-e0895fc84fff" class="bulleted-list" dir="auto"><li style="list-style-type:disc">심리학과 학생들은 수학경험의 가치를 알지 못 한다</li></ul><p id="123e264a-0fdc-80d2-9321-edd18b773c78" class="" dir="auto">
+</p><p id="123e264a-0fdc-8069-8a17-ef77f630ed1c" class="" dir="auto">높은 수준의 기술이 학습자의 미래 직업생활에 관련됨을 설명하기</p><p id="123e264a-0fdc-8000-818c-c26c2e6818aa" class="" dir="auto">
+</p><p id="123e264a-0fdc-8028-b779-d5d703da4f5f" class="" dir="auto">당신이 중요하게 생각하는 것을 명확히 하고 이에 대해 보상하기</p><p id="123e264a-0fdc-808a-a013-cfa770bf27f0" class="" dir="auto">
+</p><p id="123e264a-0fdc-807a-9e6d-cf537005ddb6" class="" dir="auto">학문에 대한 열정과 열의를 보여주기</p><p id="123e264a-0fdc-80ad-88c3-ec7a3e0fbb71" class="" dir="auto">
+</p><h3 id="123e264a-0fdc-809c-b453-e0379c38c3aa" class="" dir="auto">학습자의 긍정적 기대의 설정을 돕기 위한 전략</h3><p id="123e264a-0fdc-801a-b7f3-cde2a6b5a2f5" class="" dir="auto">목적, 평가, 수업전략의 연결성을 확실히 하기</p><ul id="123e264a-0fdc-80df-bd52-c9bc60f8548e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">목표를 알고 연습과 피드백의 기회를 가지며, 자신의 이해수준을 보여줄 수 있을 때 학습이 이루어진다</li></ul><p id="123e264a-0fdc-80b7-8ff8-c1f473dc5470" class="" dir="auto">
+</p><p id="123e264a-0fdc-80e3-ab0a-fb7cd8e2a258" class="" dir="auto">적절한 도전수준 파악하기</p><ul id="123e264a-0fdc-8057-8aa9-e242ca281aa8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">도전적이면서도 획득 가능한 목표를 제시</li></ul><ul id="123e264a-0fdc-802c-86be-d5acf7b53ca2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습자의 앞으로의 계획과 목표뿐 아니라 사전지식과 경험</li></ul><p id="123e264a-0fdc-8033-845e-d5820751242b" class="" dir="auto">
+</p><p id="123e264a-0fdc-80ce-8412-fbd20d6492ac" class="" dir="auto">적절한 도전수준을 제공하기 위한 과제 만들기</p><p id="123e264a-0fdc-8080-8a2e-d71ff8c9dece" class="" dir="auto">
+</p><p id="123e264a-0fdc-8075-ae61-d7f16b43ff0b" class="" dir="auto">초기에 성공기회 제공하기</p><p id="123e264a-0fdc-80f9-b243-d227414f2810" class="" dir="auto">
+</p><p id="123e264a-0fdc-80f6-bd2c-f32aa0f5ef8e" class="" dir="auto">당신의 기대수준을 명확히 제시하기</p><p id="123e264a-0fdc-8082-96fa-d528b7a6f812" class="" dir="auto">
+</p><p id="123e264a-0fdc-80e1-a27a-f2f1f519c4d6" class="" dir="auto">루브릭 제공하기</p><p id="123e264a-0fdc-80ac-ba18-c50b7198ef92" class="" dir="auto">
+</p><p id="123e264a-0fdc-8080-b826-c259c22779ff" class="" dir="auto">적절한 피드백 제공하기</p><p id="123e264a-0fdc-80f4-ad1c-fb8760ff1df4" class="" dir="auto">
+</p><p id="123e264a-0fdc-806b-b59f-cf51589c3331" class="" dir="auto">공평하게 평가하기</p><p id="123e264a-0fdc-80b0-97e3-d67a14bdc3b8" class="" dir="auto">
+</p><p id="123e264a-0fdc-8001-84a4-f0b7b0405058" class="" dir="auto">성공과 실패를 설명하는 방식에 대해 학습자에게 가르치기</p><ul id="123e264a-0fdc-8024-bbe5-e7b87dbb0fb4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">자신이 경험한 결과를 더 잘 통제할 수 있다는 느낌을 갖고 이후의 성공에 대한 자신의 기대를 가지게하기</li></ul><ul id="123e264a-0fdc-808a-875a-d3776e97f8ed" class="bulleted-list" dir="auto"><li style="list-style-type:disc">성공의 이유와 실패의 이유를 찾을 수 있도록</li></ul><p id="123e264a-0fdc-80cb-87d1-e76e81e6a86d" class="" dir="auto">
+</p><p id="123e264a-0fdc-8016-8ada-e36080689083" class="" dir="auto">효과적인 학습전략 설명하기</p><p id="123e264a-0fdc-808b-9679-ecda8f086c7c" class="" dir="auto">
+</p><h3 id="123e264a-0fdc-8047-b15f-f3e6bfe63b15" class="" dir="auto">가치와 기대를 강조하는 전략</h3><p id="123e264a-0fdc-80f9-bdff-edeb45ec46bd" class="" dir="auto">유연성과 통제를 제공하기</p><ul id="123e264a-0fdc-8038-a34b-de6a6621f322" class="bulleted-list" dir="auto"><li style="list-style-type:disc">선택할 수 있도록 허용하라, 통제감은 성공에 대한 기대를 제공한다</li></ul><p id="123e264a-0fdc-8010-92c4-d1cf19a68632" class="" dir="auto">
+</p><p id="123e264a-0fdc-80ca-bcee-d4a0e781054d" class="" dir="auto">학습자가 사고할 기회 주기</p><p id="123e264a-0fdc-80f9-bb17-f69556fec798" class="" dir="auto">
+</p><h1 id="123e264a-0fdc-80cc-a5fd-f8090a86a8fd" class="" dir="auto">숙달을 이루기 위하여 학습자는 요소 기술을 획득하고 통합하는 방법을 훈련하여야 하며, 배운 것을 언제 적용해야 할지를 알아야 한다</h1><p id="123e264a-0fdc-8018-874f-fc6ae12f45d3" class="" dir="auto">숙달 &gt; 기술을 언제 적용할지 알기 &gt; 기술을 통합하도록 훈련하기 &gt; 요소 기술 획득하기</p><p id="123e264a-0fdc-8021-becd-eb46915ccbc9" class="" dir="auto">
+</p><p id="123e264a-0fdc-80d4-bef0-cfa6a64f42b2" class="" dir="auto">전문성 - 숙달모델</p><p id="123e264a-0fdc-80fc-b829-eab482dd9d63" class="" dir="auto">무의식 무능감 → 의식 무능감 → 의식 유능감 → 무의식 유능감</p><h2 id="123e264a-0fdc-80a9-8c34-fe3b7e672236" class="" dir="auto">연구가 제안하는 전략</h2><h3 id="123e264a-0fdc-8080-93ea-c4748c58ce93" class="" dir="auto">요소 기술을 익히고 강화하는 전략</h3><p id="123e264a-0fdc-8086-a4fd-d15395099b97" class="" dir="auto">전문가 맹점 몰아내기</p><ul id="123e264a-0fdc-80a4-93a7-f5b9f07e5bc9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습에 필요한 요소기술 나열하기</li></ul><ul id="123e264a-0fdc-804d-8824-dd7bd333a1c5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">전문가가 보지 못하는 시선이 있다</li></ul><p id="123e264a-0fdc-8042-a6a0-ca7b9c1db764" class="" dir="auto">
+</p><p id="123e264a-0fdc-8079-b6fe-d1eecd9ddc1a" class="" dir="auto">조교나 대학원생들을 활용하여 과제 분석하기</p><p id="123e264a-0fdc-8056-ba50-caff8d08ddef" class="" dir="auto">
+</p><p id="123e264a-0fdc-8085-8eb8-d961b2f66cd5" class="" dir="auto">동료와 대화하기</p><p id="123e264a-0fdc-80d4-94ad-dcf350a1a4d3" class="" dir="auto">
+</p><p id="123e264a-0fdc-80b3-82be-f72b97fc406f" class="" dir="auto">전공분야 외분인에게 도움을 요청하기</p><p id="123e264a-0fdc-8093-bf26-f8067a45fd2b" class="" dir="auto">
+</p><p id="123e264a-0fdc-8001-9a0a-e1768794acb9" class="" dir="auto">활용 가능한 교육자료 탐색하기</p><p id="123e264a-0fdc-80a2-af00-cfd295643570" class="" dir="auto">
+</p><p id="123e264a-0fdc-8089-b15b-f46ab8a08c19" class="" dir="auto">학습자의 관심을 과제의 핵심적인 측면에 집중시키기</p><p id="123e264a-0fdc-805b-8576-e50c3622f0da" class="" dir="auto">
+</p><p id="123e264a-0fdc-80b6-88f9-e59976368500" class="" dir="auto">빈약하거나 결여된 요소 기술 진단하기</p><p id="123e264a-0fdc-800e-aa79-cf680266f117" class="" dir="auto">
+</p><p id="123e264a-0fdc-80be-9e47-ec093d802add" class="" dir="auto">빈약하거나 결여된 기술을 따로 훈련시키기</p><p id="123e264a-0fdc-80b9-b175-f2cf220d6dfb" class="" dir="auto">
+</p><h3 id="123e264a-0fdc-80a3-9dee-d5b7314c94c1" class="" dir="auto">유창성을 기르고 통합을 촉진하는 전략</h3><p id="123e264a-0fdc-8043-83e5-c8d5ef85c74c" class="" dir="auto">학습자의 유창성 증가를 위한 훈련하기</p><p id="123e264a-0fdc-8031-90fb-d900c3b045ec" class="" dir="auto">
+</p><p id="123e264a-0fdc-8035-88e0-c19480138d40" class="" dir="auto">일시적으로 과제의 범위를 제한하기</p><p id="123e264a-0fdc-8005-9ea6-cf0b764afb93" class="" dir="auto">
+</p><p id="123e264a-0fdc-8070-ae6e-ce7efb7187aa" class="" dir="auto">수행기준에 통합성을 명시적으로 포함하기</p><p id="123e264a-0fdc-8094-9ae7-ffdd7ed70a69" class="" dir="auto">
+</p><h3 id="123e264a-0fdc-8095-bab1-cc0a0e27ab02" class="" dir="auto">전이를 촉진하는 전략</h3><p id="123e264a-0fdc-8088-b593-c5db86ec9dc4" class="" dir="auto">적용 가능한 조건에 대해 논의하기</p><p id="123e264a-0fdc-803c-b352-d87e61d87f70" class="" dir="auto">
+</p><p id="123e264a-0fdc-802b-8d78-f7c919963f8e" class="" dir="auto">기술과 지식을 다양한 맥락에 응용할 기회 제공하기</p><p id="123e264a-0fdc-8099-904f-c7145322977f" class="" dir="auto">
+</p><p id="123e264a-0fdc-806f-89ae-cd626470a949" class="" dir="auto">보다 큰 원리를 일반화하도록 요구하기</p><p id="123e264a-0fdc-80ed-8db4-e4f89b4ff8b9" class="" dir="auto">
+</p><p id="123e264a-0fdc-80bb-acfc-d1adf89d9c86" class="" dir="auto">속성을 파악하도록 도와주는 비교 사용하기</p><p id="123e264a-0fdc-801f-bf54-d393d54944f4" class="" dir="auto">
+</p><p id="123e264a-0fdc-8015-aeb7-d4e353fb3818" class="" dir="auto">맥락을 구체적으로 말하여 적절한 기술과 지식을 파악하도록 요청하기</p><p id="123e264a-0fdc-8005-b543-eddf41ccec80" class="" dir="auto">
+</p><p id="123e264a-0fdc-80c7-b28b-e14f3a7c25dd" class="" dir="auto">기술과 지식을 구체적으로 말하여 응용 가능한 맥락을 파악하도록 요청하기</p><p id="123e264a-0fdc-8026-b8ab-f3b00b8ce4f0" class="" dir="auto">
+</p><p id="123e264a-0fdc-8040-b921-ef5856b41413" class="" dir="auto">적절한 지식에 대해 조언 제공하기</p><p id="123e264a-0fdc-8079-a6c0-eb99b7899b3e" class="" dir="auto">
+</p><h1 id="123e264a-0fdc-806a-8d4b-e3ce58796d07" class="" dir="auto">정확한 피드백과 결합된 목표지향적 훈련은 학습자의 학습의 질을 향상시킬 수 있다</h1><p id="123e264a-0fdc-806f-a4ed-d0adc4d7c31a" class="" dir="auto">[훈련] → 이끌어가고 → [관측된 수행] → 고려하는 → [정확한 피드백] → 계속해서 인내하고 → </p><p id="122e264a-0fdc-8077-add3-e484993af09e" class="" dir="auto">가운데에 목표는 훈련을 안내하고 목표는 수행을 평가하도록 도와주고 목표는 정확한 피드백을 형성</p><p id="123e264a-0fdc-80fd-9eb4-e97e03dae32b" class="" dir="auto">
+</p><h2 id="123e264a-0fdc-8079-b50b-dca4b2170bc2" class="" dir="auto">연구가 제안하는 전략</h2><p id="124e264a-0fdc-803d-97ec-d43bda54cf82" class="" dir="auto">
+</p><h3 id="124e264a-0fdc-801b-a43c-c9f0bd427414" class="" dir="auto">목표지향적 훈련의 필요성을 강조하는 전략</h3><p id="124e264a-0fdc-806b-858e-d5248cee544f" class="" dir="auto">적절한 도전수준을 목표로 한 사전지식 평가하기</p><ul id="124e264a-0fdc-80f7-bb16-fa247204d256" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습자의 강점과 단점을 평가하게 도와준다</li></ul><p id="124e264a-0fdc-80d7-a7c3-f4585722c762" class="" dir="auto">
+</p><p id="124e264a-0fdc-8064-ba93-ef70c50bbfe9" class="" dir="auto">강의자료에 목표를 보다 명확하게 하기</p><p id="124e264a-0fdc-8094-b6e0-f8be63a0c310" class="" dir="auto">
+</p><p id="124e264a-0fdc-80fa-b6ab-c57a29ae33e9" class="" dir="auto">수행준거를 자세히 드러내고 설명해주는 루브릭 사용하기</p><p id="124e264a-0fdc-800e-b58b-d93c3593a0ef" class="" dir="auto">
+</p><p id="124e264a-0fdc-8033-84f0-c8b2eb8ebefa" class="" dir="auto">훈련을 위한 다양한 기회 만들기</p><p id="124e264a-0fdc-8063-9b89-dd1533504a0a" class="" dir="auto">
+</p><p id="124e264a-0fdc-8085-9dda-c9237d6f5a3f" class="" dir="auto">과제를 위한 비계 설정하기</p><ul id="124e264a-0fdc-80fe-a95a-eaa251fc4408" class="bulleted-list" dir="auto"><li style="list-style-type:disc">숙달과 정교화를 발달시키게 되면 제거할 수 있는 장치들</li></ul><p id="124e264a-0fdc-8048-92dd-dd00bb6d44ca" class="" dir="auto">
+</p><p id="124e264a-0fdc-80e3-8ef8-dcd8062f2c41" class="" dir="auto">훈련을 위한 기대수준 설정하기</p><p id="124e264a-0fdc-80f3-adb7-f0c0bf8fa669" class="" dir="auto">
+</p><p id="124e264a-0fdc-8051-b680-f21bd7473d95" class="" dir="auto">목표한 성취수준의 사례와 모델을 제공하기</p><ul id="124e264a-0fdc-800b-ae4a-fc77451a8538" class="bulleted-list" dir="auto"><li style="list-style-type:disc">잘 된 사례를 공유하는 것이 강한 효과를 가지게 해준다</li></ul><p id="124e264a-0fdc-80ff-a07a-d81ba6fca247" class="" dir="auto">
+</p><p id="124e264a-0fdc-80dc-be23-c7173f3b7c2e" class="" dir="auto">원하지 않는 사례를 학습자에게 보여주기</p><p id="124e264a-0fdc-80cd-bc83-f9ac1f8cd284" class="" dir="auto">
+</p><p id="124e264a-0fdc-80d0-abdb-eaed9faffe51" class="" dir="auto">강의의 진행에 따라 당신의 목표와 수행기준을 수정하기</p><p id="124e264a-0fdc-8025-bf69-df6737d1f146" class="" dir="auto">
+</p><h3 id="124e264a-0fdc-8077-9d34-cefa92786b4c" class="" dir="auto">정확한 피드백의 필요성을 강조하는 전략</h3><p id="124e264a-0fdc-80ee-bc27-cf91ff958ace" class="" dir="auto">학습자의 작업에 오류 패턴 찾기</p><ul id="124e264a-0fdc-80d7-8590-f1c0b843a958" class="bulleted-list" dir="auto"><li style="list-style-type:disc">주로 틀리거나 어려워 하는 부분을 학습할 수 있도록 도와준다</li></ul><p id="124e264a-0fdc-8028-b18e-cc92e80dc456" class="" dir="auto">
+</p><p id="124e264a-0fdc-80b3-b8d3-c5bd3956226e" class="" dir="auto">피드백에 우선순위 매기기</p><ul id="124e264a-0fdc-8095-ba38-f7230c09d192" class="bulleted-list" dir="auto"><li style="list-style-type:disc">피드백을 듣는 사람에게 가장 유용할 정보가 무엇일지 생각하기</li></ul><p id="124e264a-0fdc-80e7-9f2f-ed2c3137ae9c" class="" dir="auto">
+</p><p id="124e264a-0fdc-8096-be94-e0375622beb7" class="" dir="auto">피드백의 강점과 약점의 균형 맞추기</p><ul id="124e264a-0fdc-80c6-b259-c66e6eb0ba31" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습자는 자신이 발달하고 있음을 인식하지 못 함</li></ul><p id="124e264a-0fdc-803c-b871-cbee0c9ce885" class="" dir="auto">
+</p><p id="124e264a-0fdc-80f0-a2b8-f066b9f76ced" class="" dir="auto">피드백을 주는 기회를 많이 만들기</p><ul id="124e264a-0fdc-80c9-be27-c8025883d65a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">단기적이고 규모가 작은 과제를 많이 만들면 학습자의 이해를 수정할 수 있는 피드백을 더 많이 제공할 수 있다</li></ul><p id="124e264a-0fdc-8025-ae4d-d2f7a8f4577a" class="" dir="auto">
+</p><p id="124e264a-0fdc-8000-bc46-e936d771281b" class="" dir="auto">집단수준에서 피드백 제공하기</p><p id="124e264a-0fdc-80cc-ae7a-c8aa19fc66bc" class="" dir="auto">
+</p><p id="124e264a-0fdc-8093-bedc-cd11e382fe24" class="" dir="auto">실시간으로 집단수준 피드백 제공하기</p><p id="124e264a-0fdc-8008-afc2-c5ef723323f3" class="" dir="auto">
+</p><p id="124e264a-0fdc-80bf-9154-cfa750bca509" class="" dir="auto">동료의 피드백 통합하기</p><p id="124e264a-0fdc-8012-a9aa-e3e5b4000ded" class="" dir="auto">
+</p><p id="124e264a-0fdc-802a-a801-e3e8d2df595a" class="" dir="auto">다음 과제에 피드백을 활용한 방법을 밝히도록 요구하기</p><p id="124e264a-0fdc-8026-a199-e4dfed561b37" class="" dir="auto">
+</p><h1 id="124e264a-0fdc-8006-a6bf-e7894f9e795e" class="" dir="auto">학습자의 현재 발달수준은 수업의 사회적, 정서적, 인지적 환경과 상호작용을하면서 학습에 영향을 미친다</h1><p id="124e264a-0fdc-80f2-a30b-e9ff96aa6514" class="" dir="auto">
+</p><p id="124e264a-0fdc-80bf-9c95-cb00e0942aeb" class="" dir="auto">학습자의 발달 + 환경 ⇒ 학습</p><p id="124e264a-0fdc-80c2-be14-cbf8c5955633" class="" dir="auto">
+</p><p id="124e264a-0fdc-8022-b8ae-e9c3cc4b705c" class="" dir="auto">유능감의 발달</p><p id="124e264a-0fdc-80de-b06b-c178072e6542" class="" dir="auto">정서 다루기</p><p id="124e264a-0fdc-8079-9c8b-d2bd6ba5f0c0" class="" dir="auto">자율성 발달</p><p id="124e264a-0fdc-80e4-9b96-f39db56f28f4" class="" dir="auto">정체성 확립</p><p id="124e264a-0fdc-80e4-8545-fc8ef9aeed07" class="" dir="auto">대인관계 발달</p><p id="124e264a-0fdc-80ed-b980-d0bdaff3d7bf" class="" dir="auto">목적 설정</p><p id="124e264a-0fdc-800d-9bcb-ee471961495f" class="" dir="auto">통합감의 발달</p><p id="124e264a-0fdc-80a9-9583-c92788683df7" class="" dir="auto">
+</p><h2 id="124e264a-0fdc-80dc-b707-fa4b442cf198" class="" dir="auto">연구가 제안하는 전략</h2><h3 id="124e264a-0fdc-80cd-a01a-e67bd2542e81" class="" dir="auto">학습자의 발달과 생산적인 분위기 향상을 위한 전략</h3><p id="124e264a-0fdc-8039-992f-e97595947a79" class="" dir="auto">불확실한 것을 안전하게 하기</p><ul id="124e264a-0fdc-8019-8bd7-c1a81ac5a4e8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">흑백논리에 익숙한 경우 모호한 것을 다룰 때 지원하는 것이 필요</li></ul><p id="124e264a-0fdc-8037-a603-e626848218f6" class="" dir="auto">
+</p><p id="124e264a-0fdc-80e9-849f-ec130fd29690" class="" dir="auto">하나의 정답 지양하기</p><p id="124e264a-0fdc-8002-8862-fe4e0781eaf2" class="" dir="auto">
+</p><p id="124e264a-0fdc-8067-b9a3-d9580d82f2dc" class="" dir="auto">수행과 채점기준에 대한 증거를 포함하기</p><p id="124e264a-0fdc-80bb-b51d-c6f9676723b4" class="" dir="auto">
+</p><p id="124e264a-0fdc-80ba-affa-c16cdcff1484" class="" dir="auto">학습자에 대한 당신의 가정을 검토하기</p><p id="124e264a-0fdc-802f-a5b4-e6c10de428a6" class="" dir="auto">
+</p><p id="124e264a-0fdc-8035-8a28-d51266d2b125" class="" dir="auto">낮은 능력에 대한 부정적 단서에 유의하기</p><p id="124e264a-0fdc-8091-9273-f4cac6c1381d" class="" dir="auto">
+</p><p id="124e264a-0fdc-809c-b525-c031a7659702" class="" dir="auto">개인에게 전체 집단을 대변하도록 요구하지 않기</p><p id="124e264a-0fdc-8093-beaa-c41b5940c8e2" class="" dir="auto">
+</p><p id="124e264a-0fdc-80f4-8da0-f876cbb81fa6" class="" dir="auto">익명성 줄이기</p><ul id="124e264a-0fdc-80ba-83aa-d1a17966a0aa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">한 개인으로 인정됨을 느끼게 하기</li></ul><p id="124e264a-0fdc-8081-a104-f5ed1d236de0" class="" dir="auto">
+</p><p id="124e264a-0fdc-8013-96bd-dba3cbb5e4a6" class="" dir="auto">통합적인 언어, 행동, 태도의 모델 제공하기</p><p id="124e264a-0fdc-8033-b8de-e3de981cbdf0" class="" dir="auto">
+</p><p id="124e264a-0fdc-8051-b482-e89eb2704374" class="" dir="auto">여러 가지 다양한 사례 사용하기</p><p id="123e264a-0fdc-8078-90c0-ef6a4b5e3bd5" class="" dir="auto">
+</p><p id="123e264a-0fdc-8067-b9e8-c35a59e8b0af" class="" dir="auto">상호작용을 위한 기본 원칙을 수립하고 강화하기</p><p id="124e264a-0fdc-80de-ab37-e5909e5e678e" class="" dir="auto">
+</p><p id="124e264a-0fdc-80a0-9edf-e62df462bf41" class="" dir="auto">강의내용이 학습자를 소외시키지 않는지 확인하기</p><p id="124e264a-0fdc-80f3-804f-ce6679fce7e5" class="" dir="auto">
+</p><p id="124e264a-0fdc-80c3-bb4f-ed5675d7ad1d" class="" dir="auto">학습환경 확립을 위한 강의계획서와 첫 강의 활용하기</p><ul id="124e264a-0fdc-8034-9c94-df5ff19d9534" class="bulleted-list" dir="auto"><li style="list-style-type:disc">첫 인상을 잘 남기기</li></ul><p id="124e264a-0fdc-80f2-a952-e8f1c842ce78" class="" dir="auto">
+</p><p id="124e264a-0fdc-8029-abbc-e9d65712a4cc" class="" dir="auto">분위기에 대한 피드백을 얻기 위한 절차 마련하기</p><p id="124e264a-0fdc-803a-883f-c85b429d9ff9" class="" dir="auto">
+</p><p id="124e264a-0fdc-8043-9432-dffa5f460acd" class="" dir="auto">잠재적으로 민감한 문제를 예측하고 대비하기</p><p id="124e264a-0fdc-805f-ad6a-ea307e66e425" class="" dir="auto">
+</p><p id="124e264a-0fdc-80b0-96b7-eaa122d68126" class="" dir="auto">초반부터 균형성에 역점을 두어 다루기</p><p id="124e264a-0fdc-8054-a46f-d4969f846819" class="" dir="auto">
+</p><p id="124e264a-0fdc-80da-a782-c3b207b06400" class="" dir="auto">불일치와 긴장을 학습기회로 변화시키기</p><ul id="124e264a-0fdc-8017-806f-ec2891c3f2e4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">토론 불일치 인지적 부조화는 학습자의 관점을 확장시킬 수 있는 기회이다</li></ul><p id="124e264a-0fdc-80db-a849-c50643cbad43" class="" dir="auto">
+</p><p id="124e264a-0fdc-8046-88bd-f465a858fdaa" class="" dir="auto">능동적 학습 촉진하기</p><p id="124e264a-0fdc-80a6-a24e-ddf3a5acb0e9" class="" dir="auto">
+</p><h1 id="124e264a-0fdc-8004-a149-f3f1e62a6182" class="" dir="auto">자기주도적 학습자가 되기 위해 학습자는 과제의 요구사항을 평가하고, 자신의 지식과 기술을 평가하고, 자신의 점근방식을 계획하고, 자신의 진행과정을 검토하고, 필요에 따라 자신의 전략을 조정하는 것을 배워야 한다.</h1><p id="124e264a-0fdc-80b4-a222-c330562a699c" class="" dir="auto">
+</p><p id="124e264a-0fdc-80ec-954a-e68437c50898" class="" dir="auto">더 고등한 학습을 할 수록 기간도 길어지고 범위도 넓어지면 독립적인 수행이 요구된다</p><ul id="124e264a-0fdc-8005-87c2-cc0ab9687177" class="bulleted-list" dir="auto"><li style="list-style-type:disc">과제 측정하기</li></ul><ul id="124e264a-0fdc-800d-83dc-e62711ac9b32" class="bulleted-list" dir="auto"><li style="list-style-type:disc">강점과 약점 평가하기</li></ul><ul id="124e264a-0fdc-80d9-998d-cf0b01058e99" class="bulleted-list" dir="auto"><li style="list-style-type:disc">계획하기</li></ul><ul id="124e264a-0fdc-8076-8b3b-ceb74828db85" class="bulleted-list" dir="auto"><li style="list-style-type:disc">전략을 적용하고 수행을 점검하기</li></ul><ul id="124e264a-0fdc-800b-a085-e13244334427" class="bulleted-list" dir="auto"><li style="list-style-type:disc">필요할 때 반성하고 조절하기</li></ul><p id="124e264a-0fdc-80f1-8f29-f488f3231614" class="" dir="auto">
+</p><p id="124e264a-0fdc-80da-89d6-cf653d78881f" class="" dir="auto">접근방식이 작동하는 정도를 반성적으로 사고한다</p><p id="125e264a-0fdc-8093-931e-d34235ff26d7" class="" dir="auto">지능과 학습에 대한 신념</p><ul id="125e264a-0fdc-80a6-981d-c24b3483c7c1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">믿음</li></ul><ul id="125e264a-0fdc-80a0-85f6-e580e7ee9ef4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">자기 효능감 </li></ul><ul id="125e264a-0fdc-809f-b632-da11467d85d4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">동기</li></ul><ul id="125e264a-0fdc-80af-97dc-c528c7b3e83f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">공부하는데 보낸 시간</li></ul><ul id="125e264a-0fdc-8069-a30c-df4951cde561" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습전략</li></ul><ul id="125e264a-0fdc-80dc-bc83-c1da41ef84ee" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습행동</li></ul><p id="125e264a-0fdc-808d-8572-f8742989d65c" class="" dir="auto">
+</p><h3 id="125e264a-0fdc-8075-837a-dee800e480ac" class="" dir="auto">즉각적으로 과제 평가하기</h3><p id="125e264a-0fdc-8043-9b07-d988dab5b8c0" class="" dir="auto">당신이 필요하다고 생각하는 것보다 더 명시적으로 제시하기</p><p id="125e264a-0fdc-8037-ba09-eeb693bc6b2b" class="" dir="auto">
+</p><p id="125e264a-0fdc-806c-91b4-f8e6628fa174" class="" dir="auto">당신이 원하지 않는 것을 학습자에게 말하기</p><p id="125e264a-0fdc-808c-922a-cb34eb938da1" class="" dir="auto">
+</p><p id="125e264a-0fdc-800c-934a-eb49f1049097" class="" dir="auto">과제에 대한 학습자의 이해를 검토하기</p><p id="125e264a-0fdc-809a-89e5-eeb9b6a952c3" class="" dir="auto">
+</p><p id="125e264a-0fdc-807d-824e-ea9f4aae8e8b" class="" dir="auto">과제에 대한 수행기준 제공하기</p><p id="125e264a-0fdc-8078-9299-c38911581641" class="" dir="auto">
+</p><h3 id="125e264a-0fdc-8054-85dd-f9086c24d061" class="" dir="auto">자신의 강점과 약점 평가하기</h3><p id="125e264a-0fdc-8088-8d13-ec232fde4da8" class="" dir="auto">수행에 기초한 평가를 일찍 제공하기</p><p id="125e264a-0fdc-8095-b875-ef01f52e6703" class="" dir="auto">
+</p><p id="125e264a-0fdc-8024-922a-c39509e8b658" class="" dir="auto">자기평가를 위한 기회 제공하기</p><p id="125e264a-0fdc-8067-b7fe-f9b8eb4f51c5" class="" dir="auto">
+</p><h3 id="125e264a-0fdc-80c3-8c6b-da0434aa5951" class="" dir="auto">다양한 접근방식 계획하기</h3><p id="125e264a-0fdc-802b-8682-edaa0c7b21ff" class="" dir="auto">당신이 제공한 계획을 학습자가 수행하게 하기</p><p id="125e264a-0fdc-8025-a77f-fb722a1f39dc" class="" dir="auto">
+</p><p id="125e264a-0fdc-80cc-8bf9-db2741fc8bab" class="" dir="auto">학습자 스스로 계획을 세우게 하기</p><p id="125e264a-0fdc-80f5-a8db-cecef18ab0d7" class="" dir="auto">
+</p><p id="125e264a-0fdc-80e9-bf3e-e0254d8f0d62" class="" dir="auto">과제의 핵심 목표를 계획하기 하기</p><p id="125e264a-0fdc-804c-a9ba-fedd0f00b238" class="" dir="auto">
+</p><h3 id="125e264a-0fdc-80bf-b711-dcad4250a331" class="" dir="auto">전략을 적용하고 수행을 점검하기</h3><p id="125e264a-0fdc-80fe-a040-ff0faebfb3f7" class="" dir="auto">자기수정을 위한 단순한 발견적 학습법 제공하기</p><ul id="125e264a-0fdc-8012-95ca-de18e7b2df39" class="bulleted-list" dir="auto"><li style="list-style-type:disc">주어진 문제에 이것은 타당한 해결책인가?</li></ul><p id="125e264a-0fdc-8015-a6bc-e7af40b42a21" class="" dir="auto">
+</p><p id="122e264a-0fdc-80c0-8f88-e10f901fe064" class="" dir="auto">학습자가 자기평가를 하도록 안내하기</p><p id="125e264a-0fdc-805b-96c5-ce225b095ca3" class="" dir="auto">
+</p><p id="125e264a-0fdc-8025-87d5-e3d2cba379ce" class="" dir="auto">학습자에게 과제에 대해 반성적으로 사고하고 해석하도록 요구하기</p><p id="125e264a-0fdc-80b4-b0df-f8faac5738e2" class="" dir="auto">
+</p><p id="125e264a-0fdc-806f-98d8-c5dc8a0bfc1a" class="" dir="auto">동료평가/독자반응 사용하기</p><p id="125e264a-0fdc-8004-b12c-c97f72bcb849" class="" dir="auto">
+</p><h3 id="125e264a-0fdc-8056-9766-c3eab66ff17d" class="" dir="auto">자신의 접근방식을 반성하고 조정하기</h3><p id="125e264a-0fdc-8081-b761-c370c3f374ed" class="" dir="auto">학습자의 수행을 반성적으로 사고하는 활동 제공하기</p><p id="125e264a-0fdc-802a-b804-dfbd0afa952d" class="" dir="auto">
+</p><p id="125e264a-0fdc-80aa-8074-fdd887b73953" class="" dir="auto">학습자가 자신의 학습기술의 효과를 분석하도록 자극하기</p><p id="125e264a-0fdc-8020-a567-c72cde1fbf1d" class="" dir="auto">
+</p><p id="125e264a-0fdc-80b7-9b10-ea974d7f0890" class="" dir="auto">다양한 전략 제시하기</p><p id="125e264a-0fdc-8007-a29c-eccc909bb5cb" class="" dir="auto">
+</p><p id="125e264a-0fdc-80b3-ac71-fc42516044cf" class="" dir="auto">수행보다는 전략을 세우는 데 초점을 둔 과제 만들기</p><ul id="125e264a-0fdc-8018-a539-da2510061e1f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다른 방식을 평가하는 기준을 제공</li></ul><p id="125e264a-0fdc-803e-b113-dd144d4b3316" class="" dir="auto">
+</p><h3 id="125e264a-0fdc-80b8-88cb-fc9af5a80917" class="" dir="auto">지능과 학습에 대한 신념</h3><p id="125e264a-0fdc-8006-a86d-d6c6045e40c0" class="" dir="auto">학습에 대한 학습자의 신념을 직접적으로 다루기</p><p id="125e264a-0fdc-80ca-8f40-ec62c3f58ab2" class="" dir="auto">
+</p><p id="125e264a-0fdc-80b3-8fde-ef5eca8ff82d" class="" dir="auto">학습에 대한 학습자의 이해 넓히기</p><p id="125e264a-0fdc-8050-bde9-c3f48f1bc42e" class="" dir="auto">
+</p><p id="125e264a-0fdc-8049-ab79-c8948e804553" class="" dir="auto">학습자가 현실적인 기대를 설정하도록 도와주기</p><p id="125e264a-0fdc-80d4-9c9f-ef91f7ea47f8" class="" dir="auto">
+</p><h3 id="125e264a-0fdc-8009-868b-fd1d125fb46e" class="" dir="auto">메타인지를 향상하기 위한 일반적인 전략</h3><p id="125e264a-0fdc-8030-b397-c97dd7ab0a40" class="" dir="auto">당신의 메타인지적 과정을 모델로 보여주기</p><p id="125e264a-0fdc-80ea-92a7-fdea48961833" class="" dir="auto">
+</p><p id="125e264a-0fdc-8050-a113-ec1d295d5da6" class="" dir="auto">학습자의 메타인지적 과정에 비계 설정하기</p><p id="122e264a-0fdc-8007-9262-f3da1ae56c60" class="" dir="auto">
+</p><p id="122e264a-0fdc-8004-a470-cb649b0fefc1" class="" dir="auto">
+</p><p id="122e264a-0fdc-8024-b2b9-cbc093aeb90e" class="" dir="auto">
+</p><p id="122e264a-0fdc-8054-8db5-d7cca7178409" class="" dir="auto">
+</p><p id="122e264a-0fdc-80f1-a811-c3856c0fdd64" class="" dir="auto">
+</p></div></article></body></html>

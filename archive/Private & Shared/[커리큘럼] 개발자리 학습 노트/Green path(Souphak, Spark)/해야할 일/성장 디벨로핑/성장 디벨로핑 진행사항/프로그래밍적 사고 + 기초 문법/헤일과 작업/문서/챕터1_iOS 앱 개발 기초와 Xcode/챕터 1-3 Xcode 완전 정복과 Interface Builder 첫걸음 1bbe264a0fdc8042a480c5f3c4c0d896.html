@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>챕터 1-3  : Xcode 완전 정복과 Interface Builder 첫걸음</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="1bbe264a-0fdc-8042-a480-c5f3c4c0d896" class="page sans" data-notion-page-icon="📕"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="📕"></span></div><h1 class="page-title" dir="auto">챕터 1-3  : <strong>Xcode 완전 정복과 Interface Builder 첫걸음</strong></h1><p class="page-description" dir="auto"></p></header><div class="page-body"><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8056-bfcf-f602cbbf1993" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/94dbaed9-349c-449d-bc43-25de3ae5a780/SpartaIconScale9.png"/></div><div style="width:100%"><strong>수업 목표</strong><ul id="1bfe264a-0fdc-80d9-97d5-cbe325128aba" class="bulleted-list" dir="auto"><li style="list-style-type:disc">code의 기능을 이해합니다.</li></ul><ul id="1bfe264a-0fdc-80c6-a446-f1460f6e9f01" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Interface Builder가 무엇인지 익힙니다.</li></ul><ul id="1bfe264a-0fdc-800b-bd5f-d2b8f17b75c2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">간단한 화면을 구현해 봅니다.</li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80cf-b890-d1c1118ae166" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/393cd135-1603-4797-8fa6-42abcfedd782/SpartaIconS24.png"/></div><div style="width:100%"><strong>목차</strong><nav id="1bfe264a-0fdc-80b7-aa72-ccdbf2c59ceb" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1bfe264a-0fdc-80fa-af87-e2b1c28036a5"><strong>Xcode의 주요 화면 구성 요소</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bfe264a-0fdc-8064-a0f0-de2dcce07572">프로젝트 탐색기 (Project Navigator)</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bfe264a-0fdc-8023-9f26-ddc7983e04da">코드 편집기 (Editor Area)</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bfe264a-0fdc-802a-a981-fb3e7257cb04">디버그 창 (Debug Area)</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bfe264a-0fdc-8014-9f6a-c9be79c3283e">유틸리티 영역 (Utilities Area)</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1bfe264a-0fdc-80a4-9aa0-f530d5a77208"><strong>Interface Builder란?</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bfe264a-0fdc-8022-bc5c-d5ec22fb25a8">Interface Builder 개념 소개</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1bfe264a-0fdc-8065-ad78-dea26b19eb06"><strong>첫 화면 구성하기 (개발 없이 UI 구성)</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bfe264a-0fdc-809d-b3f4-d9adeaeb4b89">ViewController와 View 개념 이해</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bfe264a-0fdc-80cd-8946-f6d1466158fe">Interface Builder에서 배경색, 크기 조절 등 간단한 설정 변경</a></div></nav></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-803f-aa22-dad85927ea52" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/11965e36-5cde-4d10-b470-06dfbe247327/scc%EC%BA%90%EB%A6%AD%ED%84%B0_%EC%95%84%ED%95%98_280x280.png"/></div><div style="width:100%"><strong>필수 프로그램 설치</strong><p id="1bfe264a-0fdc-8084-a99d-e18af7c53737" class="" dir="auto"><strong>✅ Xcode 16.2</strong></p></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="/icons/code_red.svg" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-802c-a52c-ec31a455a913" dir="ltr"><div style="font-size:1.5em"><img class="icon notion-static-icon" src="https://app.notion.com/icons/code_red.svg"/></div><div style="width:100%">모든 토글을 열고 닫는 단축키<br/>Windows : <code>Ctrl</code> + <code>alt</code> + <code>t</code> <br/>Mac : <code>⌘</code> + <code>⌥</code> + <code>t</code> </div></aside><p id="1bfe264a-0fdc-8080-9a29-e64592cd91c2" class="" dir="auto">
+</p><hr id="1bfe264a-0fdc-807f-be64-d722ce4e1a3b" dir="auto"/><h2 id="1bfe264a-0fdc-80fa-af87-e2b1c28036a5" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>Xcode의 주요 화면 구성 요소</strong></h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8035-bb0f-e94fe2aa6067" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1bfe264a-0fdc-8035-84c5-f934e1b6caae" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] print() 문으로 디버깅하기</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1bfe264a-0fdc-8027-90a6-df5507f5836a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let userName = &quot;Alice&quot;
+print(&quot;현재 사용자: \\(userName)&quot;)
+</code></pre></div></details><details id="1bfe264a-0fdc-80d1-a50e-faee97fd4d1b" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>LLDB 명령어 사용하기</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1bfe264a-0fdc-8069-8679-f78ec1379066" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">(lldb) po userName
+&quot;Alice&quot;
+(lldb) expr userName = &quot;Bob&quot;
+(lldb) po userName
+&quot;Bob&quot;
+</code></pre></div></details></div></aside><h3 id="1bfe264a-0fdc-8064-a0f0-de2dcce07572" class="" dir="auto">프로젝트 탐색기 (Project Navigator)</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80ec-a903-e9bff338793a" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-804d-ad20-d32af229adea" class="" dir="auto"><strong>프로젝트 탐색기 열기</strong></p><p id="1bfe264a-0fdc-8054-b978-df05ccc05970" class="" dir="auto">프로젝트 탐색기는 <strong>Xcode 좌측 패널</strong>에서 확인할 수 있습니다.</p><p id="1bfe264a-0fdc-80cc-a29b-d00c62ef7dbd" class="" dir="auto">만약 보이지 않는다면 <strong>단축키 </strong><code><strong>Command + 1</strong></code> 을 눌러 활성화할 수 있습니다.</p><p id="1bfe264a-0fdc-8090-9630-fa0321ac89ef" class="" dir="auto">또는 Xcode 상단 메뉴에서 <code><strong>View &gt; Navigators &gt; Project</strong></code>를 선택하면 됩니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80b9-858a-eabfe66bdfea" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8088-ad07-e37dbf1e0139" class="" dir="auto"><strong>프로젝트 탐색기의 주요 구성 요소</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80bc-887d-d7b358134a01" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8051-8cec-f66e5ed4449d" class="" dir="auto"><strong>프로젝트 루트 폴더</strong></p><ul id="1bfe264a-0fdc-8022-8b45-e1dafd6d9458" class="bulleted-list" dir="auto"><li style="list-style-type:disc">프로젝트의 최상위 폴더로, <strong>프로젝트의 모든 파일과 폴더를 포함</strong>합니다.</li></ul><ul id="1bfe264a-0fdc-8031-8a43-ee1bdea11dcc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">프로젝트 이름을 클릭하면 <strong>프로젝트 설정(Project Settings) 화면</strong>이 열립니다.</li></ul><ul id="1bfe264a-0fdc-80ad-a2a5-c66911fd7bb1" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>앱의 번들 ID, 배포 대상(iOS 버전), 빌드 설정</strong> 등을 변경할 수 있습니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8020-be8f-cfe7cde000ee" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-809a-9e29-e0c68c221da5" class="" dir="auto"><strong>주요 폴더와 파일</strong></p><p id="1bfe264a-0fdc-80e4-a995-f3d6f32670e3" class="" dir="auto">Xcode에서 프로젝트를 생성하면 기본적으로 다음과 같은 폴더와 파일이 포함됩니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-809e-8fc8-e7275dff4052" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80e5-8418-f87081f25460" class="" dir="auto"><strong>AppDelegate.swift / SceneDelegate.swift (UIKit 프로젝트의 경우)</strong></p><ul id="1bfe264a-0fdc-8082-af19-dfdba1735aa8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱의 <strong>시작 지점</strong>을 관리하는 파일입니다.</li></ul><ul id="1bfe264a-0fdc-8094-a7bf-e20674433d49" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱이 실행될 때 어떤 작업을 할지 정의합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80aa-845c-c881da3b39cb" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-803a-a0ef-da813754c124" class="" dir="auto"><strong>ContentView.swift (SwiftUI 프로젝트의 경우)</strong></p><ul id="1bfe264a-0fdc-80e8-81b7-c254fe096ad8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">SwiftUI 기반 프로젝트에서는 <code><strong>ContentView.swift</strong></code> 파일이 기본 UI 파일입니다.</li></ul><ul id="1bfe264a-0fdc-8057-a9ea-f5133bcc03d8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱의 첫 번째 화면을 구성합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-802f-858f-e0cfa52ebba8" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-801e-a874-f3af7f917b2f" class="" dir="auto"><strong>ViewController.swift (UIKit 프로젝트의 경우)</strong></p><ul id="1bfe264a-0fdc-80a5-b9fe-c49d80ee15b2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">UIKit 기반 프로젝트에서는 <code><strong>ViewController.swift</strong></code> 파일이 초기 화면의 뷰 컨트롤러 역할을 합니다.</li></ul><ul id="1bfe264a-0fdc-80c6-9b57-c8713c4c2906" class="bulleted-list" dir="auto"><li style="list-style-type:disc">UI와 사용자 이벤트를 처리하는 코드가 들어갑니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="4️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8041-b1d8-c8434c98c0eb" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="4️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8005-bfbc-ef50f41f6325" class="" dir="auto"><strong>Main.storyboard (UIKit 프로젝트의 경우)</strong></p><ul id="1bfe264a-0fdc-8075-a7af-c10ffa7dcbe0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱의 화면을 시각적으로 디자인할 수 있는 인터페이스 빌더 파일입니다.</li></ul><ul id="1bfe264a-0fdc-80c2-a262-dfb09f8af3bd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">SwiftUI 프로젝트에서는 사용되지 않습니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="5️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8055-a029-e6633a6ec631" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="5️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-800d-91d4-ccfc95d1007d" class="" dir="auto"><strong>Assets.xcassets</strong></p><p id="1bfe264a-0fdc-8024-90ea-ca5bf0ffebe2" class="" dir="auto">앱에서 사용하는 <strong>이미지</strong>, <strong>색상</strong>, <strong>아이콘</strong>, <strong>앱 아이콘</strong> 등 리소스를 관리하는 파일입니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="6️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8041-8a4b-ceb6c0fd67f5" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="6️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-803b-8bd7-e2fe9e9ec75b" class="" dir="auto"><strong>Info.plist</strong></p><ul id="1bfe264a-0fdc-8083-9f00-f16071f24b8b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱의 <strong>설정 정보</strong>가 포함된 파일입니다.</li></ul><ul id="1bfe264a-0fdc-80e1-9a97-c8f9a6bdccf3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">예를 들어, <strong>앱 이름, 권한 요청(카메라, 위치 정보 등), 실행 환경</strong> 등을 정의합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="7️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80f4-9234-d76d69176aa6" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="7️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-804f-8cdd-ecf19c128aa8" class="" dir="auto"><strong>Products</strong></p><ul id="1bfe264a-0fdc-8027-997b-deba53d716da" class="bulleted-list" dir="auto"><li style="list-style-type:disc">빌드된 앱의 실행 파일(<code>.app</code>)이 생성되는 폴더입니다.</li></ul><ul id="1bfe264a-0fdc-80e3-b89c-e2d7057f6144" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실제로 앱이 실행되면 여기에서 빌드된 파일이 사용됩니다.</li></ul></div></aside></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8052-abda-d53e27a4817f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80f4-892c-caba4ad596e4" class="" dir="auto"><strong>파일 및 폴더 관리 방법</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8036-83a7-c07523385379" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-802a-9060-d85a119dc350" class="" dir="auto"><strong>새로운 파일 추가하기</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-804a-9ad4-ea58f50602c8" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80ec-805b-e41f943cbf7b" class="" dir="auto"><strong>프로젝트 탐색기에서 원하는 폴더를 선택</strong>합니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-800a-96bb-ec89bc950bfd" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8087-8cc8-e5e5a1e381b4" class="" dir="auto"><code><strong>Command + N</strong></code><strong>을 누르거나, </strong><code><strong>File &gt; New &gt; File</strong></code><strong>을 선택합니다.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8055-b97b-fa785010e951" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-804b-b77a-d0ed0558b29f" class="" dir="auto"><strong>생성할 파일의 유형을 선택하고 추가합니다.</strong></p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80bf-afd8-c6a16a582117" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-801c-8815-d2ac733480ab" class="" dir="auto"><strong>폴더 생성하기</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-806d-8533-c77a907f3e07" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8044-a4b9-f2a145e79afe" class="" dir="auto"><strong>프로젝트 탐색기에서 원하는 위치를 우클릭</strong>합니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80ff-a453-fd179036fbb1" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8073-ae78-c62104bbf5ed" class="" dir="auto"><strong>New Group</strong>을 선택하면 새 폴더가 생성됩니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8036-80e4-d3f0aeb60d69" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-801b-8e52-d1849a779569" class="" dir="auto"><strong>폴더 이름을 변경하고 필요한 파일을 드래그하여 정리할 수 있습니다.</strong></p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8082-94b3-f79fc376fa71" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-806f-945b-ffd9d8a1556b" class="" dir="auto"><strong>파일 삭제하기</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8052-8135-fc6cd376523f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80c2-b739-c808813cd58b" class="" dir="auto"><strong>삭제할 파일을 선택</strong>한 후, <code><strong>Delete</strong></code> 키를 누릅니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8016-9e55-d30ce5ffbe6e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8012-a0d7-dae5c4d9468e" class="" dir="auto"><strong>Remove Reference</strong></p><p id="1bfe264a-0fdc-803a-9079-e6e668c5ee48" class="" dir="auto">Xcode 프로젝트에서만 제거되고 실제 파일은 유지됩니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80d0-bf7c-cd5d14cab8f2" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8047-803b-ef8fa19a83b7" class="" dir="auto"><strong>Move to Trash</strong></p><p id="1bfe264a-0fdc-803d-886b-ed1db17de8ee" class="" dir="auto">파일을 완전히 삭제합니다.</p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8089-9ec2-ddb86cbb6c85" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80a7-8da1-dc730edad14d" class="" dir="auto"><strong>파일 이동하기</strong></p><ul id="1bfe264a-0fdc-80da-bf69-c2685edc00a3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">파일을 클릭한 상태에서 <strong>드래그 앤 드롭</strong>으로 원하는 위치로 이동할 수 있습니다.</li></ul><ul id="1bfe264a-0fdc-801d-aeef-ef5774b94a1d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Xcode에서 폴더를 이동하면 <strong>Finder에서도 반영</strong>됩니다.</li></ul></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80c2-90b6-c1770644ae39" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8008-b9fc-ea291bb0eedd" class="" dir="auto"><strong>프로젝트 탐색기에서 파일 검색하기</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80db-856f-e163183d4287" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8084-a69c-ee5647e97bc6" class="" dir="auto"><strong>검색 기능 사용하기</strong></p><ul id="1bfe264a-0fdc-8026-ad52-c1cc5319b5fa" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Command + Shift + F</strong></code> 를 누르면 <strong>전체 프로젝트에서 코드 검색</strong>이 가능합니다.</li></ul><ul id="1bfe264a-0fdc-80ac-83ec-ed08a9f5cc49" class="bulleted-list" dir="auto"><li style="list-style-type:disc">특정 파일을 찾고 싶다면 <strong>프로젝트 탐색기 상단의 검색 창</strong>을 사용할 수 있습니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80e7-bfb3-f9c5fe92c91c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80d1-8e2f-db0551fbc40c" class="" dir="auto"><strong>파일 필터링하기</strong></p><ul id="1bfe264a-0fdc-804a-8cac-c4ab4b0fee7e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">프로젝트 탐색기 하단의 <strong>&quot;Filter&quot; 아이콘</strong>을 클릭하면 특정 유형의 파일만 표시할 수 있습니다.</li></ul><ul id="1bfe264a-0fdc-808a-80dc-d419645e92aa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">예를 들어, <code>.swift</code> 파일만 보이도록 설정할 수 있습니다.</li></ul></div></aside></div></aside><p id="1bfe264a-0fdc-80d4-9400-f8ac61473e11" class="" dir="auto">
+</p><h3 id="1bfe264a-0fdc-8023-9f26-ddc7983e04da" class="" dir="auto">코드 편집기 (Editor Area)</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-803a-b1f1-cf8f284531d1" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80b2-b768-f97bbc13a245" class="" dir="auto"><strong>코드 편집기 열기</strong></p><p id="1bfe264a-0fdc-80fe-bfdb-fe645e662f42" class="" dir="auto">Xcode에서 <strong>파일을 선택하면 코드 편집기 영역이 자동으로 열립니다.</strong></p><p id="1bfe264a-0fdc-809a-90a1-d449a5e3fdca" class="" dir="auto">기본적으로 <strong>중앙 패널</strong>에 위치하며, 한 번에 여러 개의 파일을 열 수도 있습니다.</p><p id="1bfe264a-0fdc-80cc-a7e9-cf03f59c7b92" class="" dir="auto">
+</p><p id="1bfe264a-0fdc-8081-a6a1-e19fa1b60f3b" class="" dir="auto">만약 코드 편집기가 보이지 않는다면 다음 방법으로 열 수 있습니다.</p><ul id="1bfe264a-0fdc-8070-8999-ff0072c5cd73" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>파일을 더블 클릭</strong>하면 편집기에 해당 파일이 표시됩니다.</li></ul><ul id="1bfe264a-0fdc-8084-add8-e859b87614d1" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Command + 0</strong></code>을 눌러 탐색기를 열고, 원하는 파일을 선택합니다.</li></ul><ul id="1bfe264a-0fdc-8014-9b97-ef4a9a9337e8" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Command + Shift + J</strong></code>를 누르면 현재 파일이 탐색기에서 강조 표시됩니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-806b-ac9f-f74f84390f9c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80d3-8cb6-cfbeac6a26b4" class="" dir="auto"><strong>코드 편집기의 주요 기능</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8081-ac41-f6c9bcdfc5af" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-801c-a0d9-d5a9370aaa03" class="" dir="auto"><strong>기본적인 코드 입력 및 편집</strong></p><ul id="1bfe264a-0fdc-80ea-8084-cc306e7d461e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Swift 코드를 작성하고 수정할 수 있습니다.</li></ul><ul id="1bfe264a-0fdc-8074-abca-da0c11f5f96f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">자동 완성 기능이 제공되어 코드 입력 속도를 높일 수 있습니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8059-955f-dee0c546f08f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8079-8368-dfc336b63151" class="" dir="auto"><strong>코드 자동 완성 기능</strong></p><ul id="1bfe264a-0fdc-8026-8684-e7b6dd9224c8" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>.</code> 을 입력하면 사용할 수 있는 속성 및 메서드 목록이 자동으로 나타납니다.</li></ul><ul id="1bfe264a-0fdc-80ad-8a20-ccc6a8a1258d" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Tab</strong></code><strong> 키</strong>를 눌러 자동 완성된 코드를 빠르게 입력할 수 있습니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8016-a28c-f5ebeef9b84b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8077-81f6-efa53b924ddf" class="" dir="auto"><strong>코드 폴딩 (Code Folding)</strong></p><ul id="1bfe264a-0fdc-80c4-acd2-cccf6a9a85c6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">긴 코드에서 특정 부분을 접어 보기 쉽게 정리할 수 있습니다.</li></ul><ul id="1bfe264a-0fdc-80e8-a1c9-f0ff70fc38a4" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Command + Option + ←</strong></code> : 현재 코드 블록을 접기</li></ul><ul id="1bfe264a-0fdc-80ce-9f26-c6c15117ef0c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Command + Option + →</strong></code> : 현재 코드 블록을 펼치기</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8067-8885-c12cceb331cf" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-807c-9819-c4ce29fd5d73" class="" dir="auto"><strong>코드 정리 (Re-Indentation)</strong></p><p id="1bfe264a-0fdc-80f8-b9d1-cf799168b8cc" class="" dir="auto"><code><strong>Command + A</strong></code> 로 전체 코드 선택 후 <code><strong>Control + I</strong></code> 를 누르면 <strong>들여쓰기(Indentation)</strong> 가 자동 정리됩니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80e6-a375-e5998c2c7f4b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8050-b6c1-c0e400d1411e" class="" dir="auto"><strong>코드 이동 및 복사</strong></p><ul id="1bfe264a-0fdc-80d2-90ef-ffb8e5a8e24f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>줄 이동</strong>: <code><strong>Option + Shift + ↑/↓</strong></code></li></ul><ul id="1bfe264a-0fdc-80b7-a61c-c850f0f56970" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>줄 복사</strong>: <code><strong>Command + C</strong></code> 후 같은 위치에서 <code><strong>Command + V</strong></code></li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8064-80af-f82783266166" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80c9-aa6c-fe8654973413" class="" dir="auto"><strong>코드 자동 오류 감지</strong></p><ul id="1bfe264a-0fdc-8077-a71c-e43345469795" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Xcode는 <strong>코드에 오류가 있으면 빨간색 경고 아이콘</strong>을 표시합니다.</li></ul><ul id="1bfe264a-0fdc-808e-850a-cf918f12a384" class="bulleted-list" dir="auto"><li style="list-style-type:disc">오류가 발생한 줄에 마우스를 올리면 <strong>오류 메시지와 해결 방법</strong>을 확인할 수 있습니다.</li></ul></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8014-9575-ccacac94b427" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80e5-9f7a-f2ebe2fc2d48" class="" dir="auto"><strong>코드 편집기에서 여러 파일 관리하기</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8057-ab6c-f7ab80ef5192" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-803a-8aac-e53f212ae5e1" class="" dir="auto"><strong>Assistant Editor 사용하기</strong></p><p id="1bfe264a-0fdc-8007-97bc-dc527f4f9cc3" class="" dir="auto">코드를 보면서 다른 파일을 동시에 열고 싶다면 <strong>Assistant Editor</strong>를 사용할 수 있습니다.</p><ul id="1bfe264a-0fdc-80fe-b07d-dfb2aff61d8c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Option + 클릭</strong></code> : 새로운 편집 창에서 파일을 엽니다.</li></ul><ul id="1bfe264a-0fdc-80a5-8d45-c9330b1a3f51" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Control + Command + T</strong></code> : Assistant Editor를 열거나 닫습니다.</li></ul><ul id="1bfe264a-0fdc-80b7-b884-ce39601a95b8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Swift 파일을 보면서 <strong>Storyboard나 Preview 화면을 함께 열 수도 있습니다.</strong></li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-802c-b197-d47f0d509db5" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8087-9ea6-fec070ee63f1" class="" dir="auto"><strong>Split View 사용하기</strong></p><ul id="1bfe264a-0fdc-801c-8c98-fae983a0c027" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Command + D</strong></code> : 코드 편집 창을 가로로 분할하여 같은 파일을 두 개의 창에서 편집할 수 있습니다.</li></ul><ul id="1bfe264a-0fdc-805b-b6da-f9b3457fcbf1" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Control + Command + ←/→</strong></code> : 여러 개의 파일을 빠르게 전환할 수 있습니다.</li></ul></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8057-ab6f-fed44f7d53f0" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8005-a02b-c91b7c9cbfac" class="" dir="auto"><strong>SwiftUI 미리보기 (Canvas) 사용하기</strong></p><p id="1bfe264a-0fdc-80f1-a514-c943dbaa54ee" class="" dir="auto">SwiftUI 프로젝트에서는 코드 편집기 오른쪽에 <strong>Canvas(미리보기 화면)</strong> 가 나타납니다.</p><p id="1bfe264a-0fdc-80be-82d3-efd385aade79" class="" dir="auto">코드를 수정하면 <strong>실시간으로 화면이 업데이트</strong>되며, UI를 직접 조작하면서 수정할 수도 있습니다.</p><ul id="1bfe264a-0fdc-804d-932a-f2f945f76e3a" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Option + Command + P</strong></code> : SwiftUI 미리보기 업데이트</li></ul><ul id="1bfe264a-0fdc-80e3-942c-c2a3c695377c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Option + 클릭</strong></code> : 미리보기 화면에서 요소를 편집</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80ab-b34d-c5ca28c4ceb8" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80a8-b8ad-ff2821d42d86" class="" dir="auto"><strong>디버깅 및 오류 수정 기능</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8049-92ca-c66336f859e3" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80e7-90b2-f6611e682c60" class="" dir="auto"><strong>오류 및 경고 메시지 확인</strong></p><p id="1bfe264a-0fdc-8076-a437-ceb003bef532" class="" dir="auto">코드에 오류가 있으면 <strong>빨간색 아이콘(에러)</strong> 이 나타나고, 경고가 있으면 <strong>노란색 아이콘(경고)</strong> 이 표시됩니다.</p><ul id="1bfe264a-0fdc-803b-8f42-caad27c22cac" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Command + Shift + M</strong></code> : 현재 파일의 오류 및 경고 목록 확인</li></ul><ul id="1bfe264a-0fdc-8026-9c7c-fa80179de2de" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Click to Fix</strong></code> 버튼을 클릭하면 자동으로 수정할 수 있는 옵션이 제공됩니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8082-b183-db2df3404b5d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-808d-afd8-ed1d0d606503" class="" dir="auto"><strong>코드에서 직접 디버깅하기</strong></p><ul id="1bfe264a-0fdc-80bc-93c6-ef8291b4bb6e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Breakpoints(중단점) 추가</strong>: 코드 라인 번호 왼쪽을 클릭하면 중단점이 추가됩니다.</li></ul><ul id="1bfe264a-0fdc-805b-890b-ed456be5732e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>디버그 콘솔(Debug Console)</strong>: <code><strong>Command + Shift + C</strong></code> 를 눌러 실행 중 로그를 확인할 수 있습니다.</li></ul></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8080-aefd-cf53b5c92373" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-802c-a598-fc663c61bfd3" class="" dir="auto"><strong>코드 편집기에서 Git 사용하기</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8010-bc85-cedfd2609b87" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80a4-bb1e-c12a15b7a79b" class="" dir="auto"><strong>변경 사항 확인하기</strong></p><p id="1bfe264a-0fdc-8094-97db-fdb0be1c4a92" class="" dir="auto">Xcode는 Git을 지원하며, 코드 편집기에서 바로 <strong>파일의 변경 사항</strong>을 확인할 수 있습니다.</p><p id="1bfe264a-0fdc-8001-a28e-eb2fc3848cd8" class="" dir="auto">변경된 코드 왼쪽에 <strong>파란색, 빨간색, 녹색 라인</strong>이 표시됩니다.</p><ul id="1bfe264a-0fdc-8045-a18b-cf5063b130ec" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>파란색</strong> : 수정된 코드</li></ul><ul id="1bfe264a-0fdc-8000-aeda-cef3b617ba6a" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>빨간색</strong> : 삭제된 코드</li></ul><ul id="1bfe264a-0fdc-80ca-9849-f825c3338c30" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>녹색</strong> : 새로 추가된 코드</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80c4-aa76-c9d8f6efe46c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8050-9cc6-f0f9c3b0df42" class="" dir="auto"><strong>버전 관리하기</strong></p><ul id="1bfe264a-0fdc-803a-88b6-f81b22595de4" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Source Control &gt; Commit</strong></code> 을 선택하면 변경된 내용을 저장할 수 있습니다.</li></ul><ul id="1bfe264a-0fdc-80b0-ad24-f74c76d9fae3" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Command + Shift + 9</strong></code> 를 누르면 Git 기록을 확인할 수 있습니다.</li></ul></div></aside></div></aside><details id="1bfe264a-0fdc-8030-8619-fe5e7b9e25c9" open="" class="toggle" dir="auto"><summary><strong>💡 코드 편집기 단축키 정리</strong></summary><div class="indented"><table id="1bfe264a-0fdc-8043-8627-df0d6586ca8d" class="simple-table" dir="ltr"><tbody><tr id="1bfe264a-0fdc-8091-8ed4-c0e05cafdb15" dir="ltr"><td id=";L@W" class="">기능</td><td id="tUsl" class="">단축키</td></tr><tr id="1bfe264a-0fdc-8057-b5d2-c5cb188873aa" dir="ltr"><td id=";L@W" class="">자동 들여쓰기</td><td id="tUsl" class=""><code>Control + I</code></td></tr><tr id="1bfe264a-0fdc-806b-9e5f-fde4e53d1308" dir="ltr"><td id=";L@W" class="">코드 접기/펼치기</td><td id="tUsl" class=""><code>Command + Option + ←/→</code></td></tr><tr id="1bfe264a-0fdc-80e1-a1a0-f9686cf621fd" dir="ltr"><td id=";L@W" class="">코드 줄 이동</td><td id="tUsl" class=""><code>Option + Shift + ↑/↓</code></td></tr><tr id="1bfe264a-0fdc-80f6-bb6f-ea44286cd634" dir="ltr"><td id=";L@W" class="">코드 줄 복사</td><td id="tUsl" class=""><code>Command + C</code> 후 <code>Command + V</code></td></tr><tr id="1bfe264a-0fdc-80ea-8d3c-e35e0f923ce4" dir="ltr"><td id=";L@W" class="">Split View 열기</td><td id="tUsl" class=""><code>Command + D</code></td></tr><tr id="1bfe264a-0fdc-806d-ad6d-ec9908f955e3" dir="ltr"><td id=";L@W" class="">Assistant Editor 열기</td><td id="tUsl" class=""><code>Control + Command + T</code></td></tr><tr id="1bfe264a-0fdc-8019-b32e-f44d013f9003" dir="ltr"><td id=";L@W" class="">전체 오류 목록 보기</td><td id="tUsl" class=""><code>Command + Shift + M</code></td></tr><tr id="1bfe264a-0fdc-8079-b472-d6379a7b6bb3" dir="ltr"><td id=";L@W" class="">디버그 콘솔 열기</td><td id="tUsl" class=""><code>Command + Shift + C</code></td></tr></tbody></table></div></details><p id="1bfe264a-0fdc-8017-8606-f0a6fec85110" class="" dir="auto">
+</p><h3 id="1bfe264a-0fdc-802a-a981-fb3e7257cb04" class="" dir="auto">디버그 창 (Debug Area)</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8054-859c-c5ddec6fe687" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8077-b29a-f0bb83e98b16" class="" dir="auto"><strong>디버그 창 열기 및 닫기</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-803a-8dfa-fb562042271d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80ea-bd84-c3e5825457b6" class="" dir="auto"><strong>단축키 사용하기</strong></p><ul id="1bfe264a-0fdc-8055-9a06-ed5f7ef47236" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Command + Shift + Y</strong></code> : 디버그 창을 열거나 닫을 수 있습니다.</li></ul><ul id="1bfe264a-0fdc-8066-9085-d5344dd5f6df" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Command + Option + Y</strong></code> : 디버그 창을 열고 앱을 다시 실행합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8060-ac3f-e1d88a8c08ab" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80c3-a924-c875e7a70f59" class="" dir="auto"><strong>Xcode 메뉴에서 열기</strong></p><p id="1bfe264a-0fdc-8053-b898-eb34a6165c48" class="" dir="auto">상단 메뉴에서 <code><strong>View &gt; Debug Area &gt; Show Debug Area</strong></code> 를 선택하면 열 수 있습니다.</p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8044-83d5-cb98b6f3b6f4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-801c-8fd3-c4bc2bf41fa1" class="" dir="auto"><strong>디버그 창의 주요 구성 요소</strong></p><p id="1bfe264a-0fdc-806d-a76e-ca4729b1e6d9" class="" dir="auto">디버그 창은 크게 <strong>&quot;변수 창(Variables View)&quot;</strong> 와 <strong>&quot;콘솔 창(Console)&quot;</strong> 으로 나뉩니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-801d-b712-d4c8fb694426" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8029-9199-c150ed7b266a" class="" dir="auto"><strong>변수 창 (Variables View)</strong></p><ul id="1bfe264a-0fdc-804c-b8be-e04936e4e902" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱 실행 중 현재 변수들의 값을 실시간으로 확인할 수 있습니다.</li></ul><ul id="1bfe264a-0fdc-80bb-a7b6-e70c9eaa6832" class="bulleted-list" dir="auto"><li style="list-style-type:disc">변수 값을 변경할 수도 있어, 특정 값이 어떻게 변경되는지 테스트할 수 있습니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80b8-9db0-dc126828890b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8014-b2c5-fe3cf8220a14" class="" dir="auto"><strong>콘솔 창 (Console)</strong></p><ul id="1bfe264a-0fdc-8070-b516-da55c823c496" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>print()</strong></code> 문을 사용해 디버깅 메시지를 출력할 수 있습니다.</li></ul><ul id="1bfe264a-0fdc-8007-84d2-c7162ca27954" class="bulleted-list" dir="auto"><li style="list-style-type:disc">오류 메시지, 네트워크 요청 결과, 로그 기록 등을 확인할 수 있습니다.</li></ul></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8020-96e0-ddb3eb63aed3" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-805d-b77c-d9efe88ea433" class="" dir="auto"><strong>디버그 창 사용 방법</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8035-9438-d8593cd65d62" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-800a-9bb6-eb6d2a558b3b" class="" dir="auto"><strong>print() 문으로 디버깅하기</strong></p><p id="1bfe264a-0fdc-805d-9238-d0e9412f2bdf" class="" dir="auto">코드에서 <code><strong>print()</strong></code> 를 사용하면 <strong>콘솔 창에 원하는 값을 출력할 수 있습니다.</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1bfe264a-0fdc-8088-b4c8-d481acaf4f80" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let userName = &quot;Alice&quot;
+print(&quot;현재 사용자: \\(userName)&quot;)
+</code></pre><p id="1bfe264a-0fdc-805e-b160-d11f88350345" class="" dir="auto">이 코드를 실행하면 <strong>&quot;현재 사용자: Alice&quot;</strong> 가 콘솔 창에 출력됩니다.</p><details id="1bfe264a-0fdc-805f-abb6-ca6e0d12aa0b" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] print() 문으로 디버깅하기</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1bfe264a-0fdc-8064-98b4-da02243796f3" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let userName = &quot;Alice&quot;
+print(&quot;현재 사용자: \\(userName)&quot;)
+</code></pre></div></details></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8032-9c66-ffaf6af4358f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8079-ac73-c776362e4d0e" class="" dir="auto"><strong>변수 값 확인하기</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80b9-b265-e631511a7936" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8007-8b86-e16ace19cc31" class="" dir="auto">실행 중인 코드에서 <strong>중단점(Breakpoint)</strong> 을 설정합니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8019-93f3-ca9119ad7ea7" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80d4-a5f1-c6a1524a0b8b" class="" dir="auto">앱을 실행한 후 해당 코드가 실행되면 멈추고 변수 창에서 값을 확인할 수 있습니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8024-941d-dfe14535c641" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80aa-9c48-e97fb2e362e1" class="" dir="auto">변수 값을 직접 변경할 수도 있습니다.</p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80bc-b4f2-d4087293ced8" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8017-b5f3-db8c22116ff2" class="" dir="auto"><strong>LLDB 명령어 사용하기</strong></p><p id="1bfe264a-0fdc-809a-aa92-cd4e717d3381" class="" dir="auto">Xcode는 <strong>LLDB(Low-Level Debugger)</strong> 를 지원하며, 콘솔에서 명령어를 입력해 디버깅할 수 있습니다.</p><ul id="1bfe264a-0fdc-80a8-a94a-dd669a652813" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>po 변수명</strong></code> : 변수 값을 출력합니다.</li></ul><ul id="1bfe264a-0fdc-8094-a4a6-cfc583af68c5" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>p 변수명</strong></code> : 변수 값을 출력하는데, 타입 정보도 함께 표시됩니다.</li></ul><ul id="1bfe264a-0fdc-80c8-85a5-d61e71236977" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>expr 변수명 = 새로운 값</strong></code> : 변수 값을 변경합니다.</li></ul><p id="1bfe264a-0fdc-8055-9cb0-decdae413929" class="" dir="auto">
+</p><p id="1bfe264a-0fdc-80f4-bb28-ea0a75a0e1c9" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">예시</span></strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1bfe264a-0fdc-8031-b220-e9e124f6fe4b" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">(lldb) po userName
+&quot;Alice&quot;
+(lldb) expr userName = &quot;Bob&quot;
+(lldb) po userName
+&quot;Bob&quot;
+</code></pre><p id="1bfe264a-0fdc-8006-b972-d65641857bca" class="" dir="auto">이렇게 하면 실행 중인 코드에서 <code>userName</code> 값을 <code>Bob</code>으로 변경할 수 있습니다.</p><details id="1bfe264a-0fdc-8044-a163-c34fb4db14d1" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>LLDB 명령어 사용하기</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1bfe264a-0fdc-8055-ac75-c345da83d300" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">(lldb) po userName
+&quot;Alice&quot;
+(lldb) expr userName = &quot;Bob&quot;
+(lldb) po userName
+&quot;Bob&quot;
+</code></pre></div></details></div></aside></div></aside><p id="1bfe264a-0fdc-8041-979e-fc676a4420ad" class="" dir="auto">
+</p><h3 id="1bfe264a-0fdc-8014-9f6a-c9be79c3283e" class="" dir="auto">유틸리티 영역 (Utilities Area)</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-803e-aab8-c59d691d3f23" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8005-ac9b-e46869bca335" class="" dir="auto"><strong>유틸리티 영역 열기 및 닫기</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8065-8c66-d923f1ccee5c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8071-bc58-cb52fff62589" class="" dir="auto"><strong>단축키 사용하기</strong></p><p id="1bfe264a-0fdc-800e-bd87-ede6cffc8071" class="" dir="auto"><code><strong>Command + Option + 1</strong></code> : 유틸리티 영역을 열거나 닫을 수 있습니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8032-9969-f5708dfedf11" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8029-ac3b-c10b43c02902" class="" dir="auto"><strong>Xcode 메뉴에서 열기</strong></p><p id="1bfe264a-0fdc-80c3-9e80-ece45a04b080" class="" dir="auto">상단 메뉴에서 <code><strong>View &gt; Utilities &gt; Show Utilities</strong></code>를 선택하면 유틸리티 영역이 나타납니다.</p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80dd-a769-df5228d71f51" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-806b-b76a-d04180072faf" class="" dir="auto"><strong>유틸리티 영역의 주요 구성 요소</strong></p><p id="1bfe264a-0fdc-80d9-8bcf-e0bd167bda6e" class="" dir="auto">유틸리티 영역은 <strong>&quot;속성 검사기(Inspector Pane)&quot;</strong> 와 <strong>&quot;라이브러리 패널(Library Pane)&quot;</strong> 로 구성됩니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-809f-b04e-fea4bf2492f4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80dc-b61e-c041d81005c1" class="" dir="auto"><strong>속성 검사기 (Inspector Pane)</strong></p><ul id="1bfe264a-0fdc-8094-be7f-e9c0fa332e33" class="bulleted-list" dir="auto"><li style="list-style-type:disc">현재 선택한 파일이나 UI 요소의 속성을 편집하는 영역입니다.</li></ul><ul id="1bfe264a-0fdc-80b9-8d2d-d6b56c90131f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Xcode 화면 오른쪽 상단에서 <strong>각종 아이콘을 클릭하면 서로 다른 검사기가 표시</strong>됩니다.</li></ul><p id="1bfe264a-0fdc-807f-ae4a-d15b9459f5a1" class="" dir="auto">
+</p><p id="1bfe264a-0fdc-80c7-9e78-d34c0b278c0e" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">주요 속성 검사기 종류</span></strong></p><table id="1bfe264a-0fdc-80f9-bc41-d1daa40d46d1" class="simple-table" dir="ltr"><tbody><tr id="1bfe264a-0fdc-80e1-af4d-cc0e9a68d3d1" dir="ltr"><td id="@hW]" class="">검사기 이름</td><td id="gzR;" class="">설명</td></tr><tr id="1bfe264a-0fdc-8072-946c-d659bd7c103c" dir="ltr"><td id="@hW]" class=""><strong>File Inspector</strong></td><td id="gzR;" class="">현재 선택한 파일의 위치, 타겟 설정 등을 확인하고 변경합니다.</td></tr><tr id="1bfe264a-0fdc-8051-863b-cef690ea057c" dir="ltr"><td id="@hW]" class=""><strong>Quick Help Inspector</strong></td><td id="gzR;" class="">선택한 요소에 대한 간단한 도움말을 제공합니다.</td></tr><tr id="1bfe264a-0fdc-8033-a62f-d40758ed6fae" dir="ltr"><td id="@hW]" class=""><strong>Identity Inspector</strong></td><td id="gzR;" class="">UI 요소나 객체의 식별자 및 클래스 정보를 설정할 수 있습니다.</td></tr><tr id="1bfe264a-0fdc-8055-b41f-c41174c6be79" dir="ltr"><td id="@hW]" class=""><strong>Attributes Inspector</strong></td><td id="gzR;" class="">버튼, 레이블, 뷰 등의 속성을 변경할 수 있습니다. (텍스트, 색상, 폰트 등)</td></tr><tr id="1bfe264a-0fdc-807d-8904-d466a9dca4d0" dir="ltr"><td id="@hW]" class=""><strong>Size Inspector</strong></td><td id="gzR;" class="">뷰의 크기 및 위치를 설정할 수 있습니다.</td></tr><tr id="1bfe264a-0fdc-80e6-94cc-d0eb886a8aec" dir="ltr"><td id="@hW]" class=""><strong>Connections Inspector</strong></td><td id="gzR;" class="">UI 요소와 코드 사이의 연결 상태(액션, 아웃렛 등)를 확인할 수 있습니다.</td></tr></tbody></table><p id="1bfe264a-0fdc-802e-b347-ee041c0caab6" class="" dir="auto">
+</p><p id="1bfe264a-0fdc-801b-b0c2-f8e133fb16d4" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">예제: 버튼의 속성 변경하기</span></strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80bc-b23c-faa279915305" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-808f-91ec-f54e94316c1c" class="" dir="auto"><strong>스토리보드</strong>에서 버튼을 클릭합니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80bf-b746-dd1b1277348c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8026-9589-f73404fbe126" class="" dir="auto"><strong>Attributes Inspector(속성 검사기)</strong>를 선택합니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8011-a9a7-f374c712db1d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80eb-a4fb-c59e61cbe432" class="" dir="auto">버튼의 <strong>Title, Color, Font</strong> 등을 원하는 값으로 변경할 수 있습니다.</p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80b9-acc7-e86c2847e0f4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8003-a7ae-e70d36bf2f6d" class="" dir="auto"><strong>라이브러리 패널 (Library Pane)</strong></p><ul id="1bfe264a-0fdc-806b-9d4e-c507f36883a5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">프로젝트에서 사용할 수 있는 <strong>UI 요소, 코드 조각(Snippets), 미디어 파일</strong> 등을 제공합니다.</li></ul><ul id="1bfe264a-0fdc-809b-ab68-f098cf30c06f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>Shift + Command + L</strong></code> 단축키를 사용하여 빠르게 열 수 있습니다.</li></ul><p id="1bfe264a-0fdc-80f8-b9c6-d0bd59c2591d" class="" dir="auto">
+</p><p id="1bfe264a-0fdc-8073-902a-c42794bc01ad" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">라이브러리 패널의 주요 기능</span></strong></p><table id="1bfe264a-0fdc-808d-a0cd-c216bd64272b" class="simple-table" dir="ltr"><tbody><tr id="1bfe264a-0fdc-8029-b653-da7fbfcbf838" dir="ltr"><td id="CGBm" class="">라이브러리 종류</td><td id="Ca|e" class="">설명</td></tr><tr id="1bfe264a-0fdc-803c-a28c-e58bd14237ca" dir="ltr"><td id="CGBm" class=""><strong>Object Library</strong></td><td id="Ca|e" class="">버튼, 레이블, 이미지 뷰 등 UI 요소를 추가할 수 있습니다.</td></tr><tr id="1bfe264a-0fdc-8056-a8bc-ef3c836082f1" dir="ltr"><td id="CGBm" class=""><strong>Media Library</strong></td><td id="Ca|e" class="">프로젝트에서 사용하는 이미지, 동영상, 오디오 파일을 관리할 수 있습니다.</td></tr><tr id="1bfe264a-0fdc-8015-8fd7-f93defc945b6" dir="ltr"><td id="CGBm" class=""><strong>Code Snippet Library</strong></td><td id="Ca|e" class="">자주 사용하는 코드 조각을 저장하고 쉽게 재사용할 수 있습니다.</td></tr></tbody></table><p id="1bfe264a-0fdc-8056-9707-d555fe93b130" class="" dir="auto">
+</p><p id="1bfe264a-0fdc-80f3-8dbb-d1bc5a02bf51" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">예제: 스토리보드에 버튼 추가하기</span></strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8062-8695-ce4b3e6157d5" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80ee-8972-d3ad33b3b92a" class="" dir="auto"><code><strong>Shift + Command + L</strong></code> 을 눌러 <strong>Object Library</strong>를 엽니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8007-be90-f89db3153a05" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8050-8024-fdf480ace2b4" class="" dir="auto">검색창에 <strong>Button</strong>을 입력합니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80e1-a42e-da6eb4e26009" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80c5-84e2-cfb1acb2e057" class="" dir="auto">원하는 버튼을 드래그하여 <strong>스토리보드</strong>에 추가합니다.</p></div></aside></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80ad-a018-de473e3ec78f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8045-8d2d-c9ea8a918af5" class="" dir="auto"><strong>유틸리티 영역 활용 방법</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8010-9143-c1665b577dcd" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8004-9107-c15f0edfbf73" class="" dir="auto"><strong>속성 검사기 활용하기</strong></p><ul id="1bfe264a-0fdc-8099-acf6-f796c5af0ef7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">UI 요소의 <strong>색상, 크기, 폰트, 배경 이미지</strong> 등을 변경할 수 있습니다.</li></ul><ul id="1bfe264a-0fdc-804d-be87-c19eb9eeed66" class="bulleted-list" dir="auto"><li style="list-style-type:disc">예를 들어, 버튼의 <strong>배경 색상</strong>을 변경하려면 <strong>Attributes Inspector</strong>에서 색상을 선택하면 됩니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-809d-adec-d04ecc467eee" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80b3-9ca8-e158f4963bdb" class="" dir="auto"><strong>크기 조정 및 자동 레이아웃 설정하기</strong></p><ul id="1bfe264a-0fdc-80b9-a4df-d61aa7dd2688" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Size Inspector</strong>를 사용하여 뷰의 크기 및 위치를 조정할 수 있습니다.</li></ul><ul id="1bfe264a-0fdc-80e3-afc2-d7f7432c2026" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Auto Layout</strong>을 설정하면 다양한 화면 크기에 맞게 UI가 자동으로 조정됩니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80ad-a0cc-dc1e22c080c7" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-806f-bf5c-c54a2a27c3c5" class="" dir="auto"><strong>코드와 UI 요소 연결하기</strong></p><ul id="1bfe264a-0fdc-802e-8f22-d6e416822b5c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Connections Inspector</strong>를 사용하여 스토리보드에서 UI 요소를 코드와 연결할 수 있습니다.</li></ul><ul id="1bfe264a-0fdc-803c-a21c-e064c283aa71" class="bulleted-list" dir="auto"><li style="list-style-type:disc">예를 들어, 버튼을 클릭하면 특정 동작이 실행되도록 코드를 연결할 수 있습니다.</li></ul></div></aside></div></aside><p id="1bfe264a-0fdc-8076-bf11-cf39601142ef" class="" dir="auto">
+</p><hr id="1bfe264a-0fdc-80c7-915b-f06a636db3ef" dir="auto"/><h2 id="1bfe264a-0fdc-80a4-9aa0-f530d5a77208" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>Interface Builder란?</strong></h2><h3 id="1bfe264a-0fdc-8022-bc5c-d5ec22fb25a8" class="" dir="auto">Interface Builder 개념 소개</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8079-ad74-fa45267ca63f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8065-8566-fe97371937f9" class="" dir="auto"><strong>Interface Builder란?</strong></p><ul id="1bfe264a-0fdc-8096-87df-dc15c05e650c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Interface Builder</strong>는 Xcode에서 제공하는 그래픽 기반의 UI 디자인 도구입니다.</li></ul><ul id="1bfe264a-0fdc-8085-baa6-cc76884b9fc4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">코드를 직접 작성하지 않고도 UI 요소를 배치하고 설정할 수 있도록 도와줍니다. </li></ul><ul id="1bfe264a-0fdc-808e-aa2e-ca4714c481a7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Swift와 함께 사용하여 직관적으로 앱의 화면을 구성할 수 있습니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8003-b455-fe1b8c7ef13f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8029-ac30-c172d2a6e11b" class="" dir="auto"><strong>Interface Builder의 주요 기능</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8076-ab91-c51e5ebfa3eb" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8067-aab0-d06c1375b3c2" class="" dir="auto"><strong>스토리보드(Storyboard)</strong></p><p id="1bfe264a-0fdc-8022-bd72-c69f98b22bbf" class="" dir="auto">여러 개의 화면(ViewController)과 화면 전환(segue)을 한눈에 관리할 수 있는 파일입니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80f3-820a-fe9dec9e0623" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-803b-92c1-deed757b7bf7" class="" dir="auto"><strong>XIB(Interface Builder 파일)</strong></p><p id="1bfe264a-0fdc-8034-869e-fa4b62285338" class="" dir="auto">단일 화면 또는 뷰를 구성할 때 사용하는 파일입니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8015-9115-ec6c7bb06197" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-809b-b8c7-e5656d7698a7" class="" dir="auto"><strong>뷰와 객체 추가</strong></p><p id="1bfe264a-0fdc-8021-9592-f18c35ccc977" class="" dir="auto"><strong>버튼</strong>, <strong>레이블</strong>, <strong>이미지 뷰</strong> 등 다양한 UI 요소를 드래그 앤 드롭 방식으로 추가할 수 있습니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80b7-8559-cf240e32454f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80bb-90ad-d3c56ae9747f" class="" dir="auto"><strong>속성(Attributes) 설정</strong></p><p id="1bfe264a-0fdc-8099-89fd-e200ffcb1e99" class="" dir="auto">UI 요소의 크기, 색상, 폰트 등을 설정할 수 있습니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80b0-902c-fe3dffa6a1d8" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80fb-8531-f12f86efe0f9" class="" dir="auto"><strong>오토 레이아웃(Auto Layout) 지원</strong></p><p id="1bfe264a-0fdc-805a-963b-ec3f2b099b96" class="" dir="auto">다양한 화면 크기에 대응할 수 있도록 자동 레이아웃을 설정할 수 있습니다.</p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8046-b665-f75f6ef4d5cd" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80eb-b4a4-f7b61c6813eb" class="" dir="auto"><strong>Interface Builder의 장점</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8096-9ea0-ffc1633c8622" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8011-b000-dd1eb5b4fbde" class="" dir="auto"><strong>코드를 최소화하고 직관적인 UI 설계 가능</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80c6-8b6a-f82cfb9060f2" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80e1-a2e4-d8dff786eef6" class="" dir="auto"><strong>실시간 미리 보기 기능 제공</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8095-9b44-c4b8fbff4059" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8011-9458-fee5c08fdd0d" class="" dir="auto"><strong>스토리보드와 XIB를 활용한 빠른 UI 개발 가능</strong></p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8033-929e-f613faadb0e4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80e9-afed-f69d09d5c3fb" class="" dir="auto"><strong>코드와의 연결</strong></p><p id="1bfe264a-0fdc-80da-a72f-c82a02f964f5" class="" dir="auto"><strong>Interface Builder</strong>에서 만든 UI 요소들은 <code><strong>IBOutlet</strong></code>과 <code><strong>IBAction</strong></code>을 사용하여 코드와 연결할 수 있습니다. <code><strong>IBOutlet</strong></code>을 통해 UI 요소를 프로그래밍적으로 제어할 수 있고, <code><strong>IBAction</strong></code>을 사용하여 버튼 클릭과 같은 사용자 상호작용을 처리할 수 있습니다.</p></div></aside><p id="1bfe264a-0fdc-80e2-8494-cee79c609af1" class="" dir="auto">
+</p><hr id="1bfe264a-0fdc-80c2-aac6-da8ad021b040" dir="auto"/><h2 id="1bfe264a-0fdc-8065-ad78-dea26b19eb06" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>첫 화면 구성하기 (개발 없이 UI 구성)</strong></h2><h3 id="1bfe264a-0fdc-809d-b3f4-d9adeaeb4b89" class="" dir="auto">ViewController와 View 개념 이해</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-806a-a811-dddf6f453d1a" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-806b-8a36-ea21f3a5bbdb" class="" dir="auto"><strong>View란?</strong></p><p id="1bfe264a-0fdc-8035-9a3a-e3c05052f194" class="" dir="auto">View는 앱의 화면을 구성하는 UI 요소들을 말합니다.</p><p id="1bfe264a-0fdc-80c1-af7e-e467a14acbb1" class="" dir="auto"><strong>버튼</strong>, <strong>레이블</strong>, <strong>이미지 뷰</strong> 등 다양한 UI 컴포넌트들이 View의 일부입니다.</p><p id="1bfe264a-0fdc-80fd-9f8e-f1e773b29efb" class="" dir="auto">View는 화면에 보이는 실제 콘텐츠를 담당하며, 사용자가 상호작용할 수 있는 시각적인 부분을 제공합니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8077-a77e-fc15b6655960" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8074-a3d0-ed483eb1d271" class="" dir="auto"><strong>UIView</strong></p><p id="1bfe264a-0fdc-80d0-ba75-e8c357c92751" class="" dir="auto">모든 뷰는 기본적으로 <code><strong>UIView</strong></code> 클래스를 상속받습니다.</p><p id="1bfe264a-0fdc-8060-a92c-ec0bf545c047" class="" dir="auto"><code><strong>UIView</strong></code>는 화면에 표시되는 모든 UI 요소의 기본 클래스입니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-808e-b57a-e9e7e1bb614e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-804c-b3b1-c0b5c4f8322f" class="" dir="auto"><strong>오토 레이아웃</strong></p><p id="1bfe264a-0fdc-80f2-9177-d2a180a24b4f" class="" dir="auto">View는 화면 크기에 맞춰 자동으로 위치나 크기를 조정할 수 있도록 오토 레이아웃을 지원합니다.</p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80be-b41b-def9fa590592" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8082-bcac-fd1f5595bf38" class="" dir="auto"><strong>ViewController란?</strong></p><ul id="1bfe264a-0fdc-80b4-8237-d66fe9f4b600" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>ViewController</strong></code>는 하나의 화면을 관리하는 객체입니다.</li></ul><ul id="1bfe264a-0fdc-805a-b8fa-e8008e910d8e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>ViewController</strong></code>는 UI 요소들을 화면에 표시하고, 사용자가 상호작용할 때 발생하는 이벤트를 처리하는 역할을 합니다.</li></ul><ul id="1bfe264a-0fdc-8073-b6c3-ef8f3d379950" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code><strong>ViewController</strong></code>는 <code><strong>UIViewController</strong></code> 클래스를 상속받아 구현되며, 화면의 생명주기 메서드를 처리합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8081-8e7b-c8e8d75d0a47" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80fa-a0f5-ebfdd7827dce" class="" dir="auto"><strong>ViewController와 View의 관계</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80ad-a279-e93966397aa4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80dc-a98a-d399fca06d21" class="" dir="auto"><strong>ViewController는 View를 관리한다</strong></p><p id="1bfe264a-0fdc-806c-8202-dba2aa28116b" class="" dir="auto">하나의 <code><strong>ViewController</strong></code>는 하나의 View를 관리합니다. <code><strong>ViewController</strong></code>는 그 화면에 표시할 UI 요소를 설정하고, View에 추가된 버튼이나 텍스트 필드와 같은 UI 요소들이 어떻게 동작할지 정의합니다. 즉, <code><strong>ViewController</strong></code>는 View의 동작을 제어하는 코드 부분입니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8058-9b24-f56b1b4cc926" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8095-ad6b-e60f76d37158" class="" dir="auto"><strong>ViewController와 View의 상호작용</strong></p><p id="1bfe264a-0fdc-8092-80b3-f1c5b5b6cea0" class="" dir="auto"><code><strong>ViewController</strong></code>는 View의 이벤트를 처리하고, View에서 발생하는 사용자 입력을 받아 처리합니다.</p><p id="1bfe264a-0fdc-807a-b40c-fb890c9ace7a" class="" dir="auto">예를 들어, 버튼을 클릭하면 <code><strong>ViewController</strong></code>에서 해당 이벤트를 처리하여 특정 동작을 수행하도록 할 수 있습니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8093-9293-c69663d4c816" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80f9-92b0-ec47d8a351cf" class="" dir="auto"><strong>ViewController의 뷰</strong></p><p id="1bfe264a-0fdc-80a0-b969-eadcca385d48" class="" dir="auto"><code><strong>ViewController</strong></code>는 자신의 <code><strong>view</strong></code> 속성을 통해 화면에 표시할 View를 가집니다. <code><strong>view</strong></code> 속성은 화면에 표시되는 최상위 View로, 그 안에 여러 개의 하위 View(버튼, 레이블 등)가 배치될 수 있습니다.</p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-803f-877b-ca40da4e4d28" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80c8-b78d-df9e539c133c" class="" dir="auto"><strong>예시</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-802d-9886-f8d678e9c0c3" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80a0-9e55-e48f6b56355d" class="" dir="auto"><strong>View</strong></p><p id="1bfe264a-0fdc-80c9-bc7a-ce2164070e87" class="" dir="auto">버튼, 레이블, 텍스트 필드와 같은 UI 요소들이 <strong>View</strong>입니다.</p><p id="1bfe264a-0fdc-80ef-89ac-dd523ba2e3ab" class="" dir="auto">이들은 화면에 표시되고, 사용자가 상호작용할 수 있습니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8036-9976-c3e23ea6819e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80e3-80c0-e1fd85e1a90f" class="" dir="auto"><strong>ViewController</strong></p><p id="1bfe264a-0fdc-80e1-8aa7-e61c0756f9d9" class="" dir="auto">화면에서 사용자 입력을 받아 처리하거나, 특정 작업을 수행하는 역할을 합니다.</p><p id="1bfe264a-0fdc-805d-bbd9-c9eb2abd098e" class="" dir="auto">예를 들어, 버튼 클릭 시 해당 버튼에 대한 액션을 처리하는 메서드는 <code><strong>ViewController</strong></code>에 작성됩니다.</p></div></aside></div></aside><p id="1bfe264a-0fdc-80be-a2d9-cf80ceb15464" class="" dir="auto">
+</p><h3 id="1bfe264a-0fdc-80cd-8946-f6d1466158fe" class="" dir="auto">Interface Builder에서 배경색, 크기 조절 등 간단한 설정 변경</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80f4-956b-e76b378bd32d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8046-881a-de65cd1f9aa1" class="" dir="auto"><strong>배경색 변경하기</strong></p><p id="1bfe264a-0fdc-803b-b1d1-effbfdefb57e" class="" dir="auto">배경색을 변경하면 앱의 분위기나 디자인을 쉽게 조정할 수 있습니다.</p><p id="1bfe264a-0fdc-8029-ad87-c7b594547f58" class="" dir="auto"><strong>Interface Builder</strong>에서 View나 다른 UI 요소의 배경색을 변경하려면 다음과 같은 방법을 사용합니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80ad-8764-d296ee627207" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-803c-b1b5-ffe413b2b673" class="" dir="auto"><strong>배경색 변경하기 (View)</strong>:</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80c1-810d-ce2fec692364" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8093-9470-d830c647cf57" class="" dir="auto"><strong>Interface Builder</strong>에서 변경할 View를 선택합니다. 예를 들어, <code><strong>ViewController</strong></code>의 최상위 View나 특정 버튼을 선택할 수 있습니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8087-abdf-ec6df2ab4f7b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-801f-ba54-ef3f3686b3af" class="" dir="auto"><strong>오른쪽 속성 패널에서 Background 속성을 찾아 클릭합니다.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-803a-b83a-fe7196179324" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-800d-9a16-e2e93eef89aa" class="" dir="auto"><strong>색상 선택 도구에서 원하는 색을 선택하거나, 색상 코드(헥사값)를 입력하여 색상을 변경할 수 있습니다.</strong></p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8017-a3b2-cf5223dacd87" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80eb-8d39-d21ca14a6b4c" class="" dir="auto"><strong>배경색 변경하기 (UIButton, UILabel 등)</strong>:</p><p id="1bfe264a-0fdc-805f-b16e-f021128ec36a" class="" dir="auto">UI 요소를 선택한 후, 오른쪽 패널에서 <strong>Background</strong> 항목을 찾아 색을 변경할 수 있습니다. 버튼이나 레이블의 배경색을 개별적으로 변경할 수 있습니다.</p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-806f-82bd-f16405144948" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80be-857e-fc96e068cc45" class="" dir="auto"><strong>크기 조절하기</strong></p><p id="1bfe264a-0fdc-8049-bbff-f2d42c53376d" class="" dir="auto">UI 요소의 크기를 조정하는 방법은 크게 두 가지로 나뉩니다.</p><p id="1bfe264a-0fdc-80b0-98d0-ea94d92cd92e" class="" dir="auto">하나는 <strong>Interface Builder</strong> 내에서 직접 드래그하여 크기를 변경하는 방법이고, 다른 하나는 <strong>오토 레이아웃(Auto Layout)</strong>을 사용하여 동적으로 크기를 조절하는 방법입니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8084-8bfc-e384ceed965f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-808a-9d43-f7d80702da26" class="" dir="auto"><strong>직접 크기 조절하기</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-802d-afb4-de31cd153517" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-800d-9ca2-ddcb32c52a25" class="" dir="auto"><strong>UI 요소(예: 버튼, 레이블)를 선택합니다.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-806a-9f10-c46e66ece3eb" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80dd-af32-c2e513a00640" class="" dir="auto"><strong>요소의 크기 조정 핸들을 드래그하여 크기를 변경할 수 있습니다.</strong></p><p id="1bfe264a-0fdc-8031-8d03-c693d5217eae" class="" dir="auto">이렇게 하면 특정 크기로 고정됩니다.</p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8041-8c5a-c12720813436" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8093-9261-f0de89f0855a" class="" dir="auto"><strong>오토 레이아웃을 이용한 크기 조정</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80b2-90eb-f6813d67b865" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80a6-92be-d29c65221f4c" class="" dir="auto"><strong>UI 요소를 선택한 후, 오른쪽의 오토 레이아웃 옵션을 설정합니다.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8079-820d-e839e15a77b2" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8029-8e6a-e9f63671b4b2" class="" dir="auto"><strong>요소의 크기나 위치를 제약 조건(Constraints)으로 설정할 수 있습니다.</strong></p><p id="1bfe264a-0fdc-8008-8508-f3e8c7940746" class="" dir="auto">예를 들어, 특정 화면 크기에 맞게 요소가 자동으로 크기를 조절하도록 설정할 수 있습니다.</p></div></aside></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8035-8f93-d86f8521d80b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-803f-8106-dd2793c9849a" class="" dir="auto"><strong>텍스트 속성 변경하기 (UILabel, UIButton 등)</strong></p><p id="1bfe264a-0fdc-8052-9426-dd1252dc7025" class="" dir="auto">텍스트 속성을 변경하면 UI 요소의 내용을 더 잘 표현할 수 있습니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-800d-a3d2-da20d8637c0d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-801a-ba06-fdadf06bf0bf" class="" dir="auto"><strong>UILabel</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80e6-a2db-cd0b8b56a6dc" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-803f-98e0-eab05808bf65" class="" dir="auto"><strong>UILabel</strong>을 선택하고, 오른쪽 속성 패널에서 <strong>Text</strong> 속성에 원하는 텍스트를 입력합니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80ad-a82b-fd9cbf11aef4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80a0-b789-f626e0d48ebe" class="" dir="auto"><strong>Font</strong> 항목에서 폰트 크기, 스타일, 색상 등을 설정할 수 있습니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8050-a33d-f75946605e92" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80bd-86e5-c95dbd0b434e" class="" dir="auto"><strong>Alignment</strong>를 통해 텍스트의 정렬을 설정할 수 있습니다.</p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80cf-b168-f4cdd6c86b1a" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8079-98da-cea338a426f1" class="" dir="auto"><strong>UIButton</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8008-a7fe-f947c7e6a944" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80cc-b5a6-cbd10b45fe2d" class="" dir="auto"><code><strong>UIButton</strong></code>을 선택하고, <strong>Title</strong> 속성에서 버튼에 표시할 텍스트를 입력합니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80e8-a857-ee90e36d4ad9" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8096-9ced-e856b89ee905" class="" dir="auto">버튼의 텍스트 크기, 색상, 폰트 등을 <strong>Font</strong> 항목에서 설정할 수 있습니다.</p></div></aside></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80cc-a6f3-c997ad278024" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8055-b59b-d4a351e4f798" class="" dir="auto"><strong>아이콘, 이미지 추가하기 (UIImageView)</strong></p><p id="1bfe264a-0fdc-80e3-a966-e5b1f1805513" class="" dir="auto">이미지를 추가할 때는 <code><strong>UIImageView</strong></code>를 사용하여 화면에 이미지를 표시할 수 있습니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-8071-b363-fa85b168edba" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-807f-a0bc-e778c808c79d" class="" dir="auto"><strong>UIImageView 추가하기</strong></p><p id="1bfe264a-0fdc-8065-b4df-dab8aeef6dac" class="" dir="auto"><strong>Interface Builder</strong>에서 <code><strong>UIImageView</strong></code>를 드래그하여 화면에 배치합니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80c8-929e-feec6ba5b9e0" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-804d-a4eb-ed0da32b19d4" class="" dir="auto"><strong>이미지 설정</strong></p><p id="1bfe264a-0fdc-80f1-b294-cf10f94a2f10" class="" dir="auto">선택한 <code><strong>UIImageView</strong></code>에서 <strong>Image</strong> 속성에 이미지를 설정합니다.</p><p id="1bfe264a-0fdc-80fb-a118-d58eae9ba8c7" class="" dir="auto">이미지 에셋에서 이미지를 선택하거나, 프로젝트에 추가된 이미지를 선택할 수 있습니다.</p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-805a-b76d-ea7e75028c47" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8085-b627-c822a5f1756a" class="" dir="auto"><strong>요소 간 간격 조정하기</strong></p><p id="1bfe264a-0fdc-80b9-8cfa-c059b233a71f" class="" dir="auto">UI 요소들 간의 간격을 조정하여 화면을 깔끔하게 정리할 수 있습니다. 이 작업은 <strong>오토 레이아웃</strong>을 사용하여 정밀하게 조정할 수 있습니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80ae-af5f-fc092dce091e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8018-99ee-eab2e85b8d06" class="" dir="auto">UI 요소를 선택하고, <strong>오토 레이아웃</strong>을 사용하여 각 요소들 간의 간격을 설정합니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-807e-8c15-c4198097442f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8087-90c2-d536570c2596" class="" dir="auto">여러 요소를 선택한 후, <strong>Align</strong> 또는 <strong>Pin</strong> 옵션을 사용하여 간격을 조정할 수 있습니다.</p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-802a-b729-f427e71fcdec" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-8030-a22c-fd9bba072f44" class="" dir="auto"><strong>UI 요소의 모서리 둥글게 만들기 (UIButton, UIImageView 등)</strong></p><p id="1bfe264a-0fdc-8024-934a-d5f92cf07418" class="" dir="auto">UI 요소의 모서리를 둥글게 만들려면 <strong>Corner Radius</strong>를 설정합니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-803d-a46f-e0572438a276" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80bf-8202-c2ef20e9c473" class="" dir="auto">UI 요소를 선택한 후, 오른쪽 패널에서 <strong>Layer</strong> 항목을 찾아 <strong>Corner Radius</strong> 값을 설정합니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1bfe264a-0fdc-80dc-8307-c06cef5a20a8" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1bfe264a-0fdc-80fa-b6de-e39d1bcb7955" class="" dir="auto">값을 높이면 UI 요소의 모서리가 점점 둥글어집니다.</p></div></aside></div></aside><p id="1bfe264a-0fdc-8085-85fe-e410e97ec170" class="" dir="auto">
+</p><p id="1bfe264a-0fdc-808a-99a5-dfa69d14593f" class="" dir="auto">
+</p><hr id="1bfe264a-0fdc-80c1-9251-c74d37fe6ec6" dir="auto"/><p id="1bfe264a-0fdc-80fa-ba27-c648523fd8a4" class="" dir="auto"><mark class="highlight-gray" data-notion-highlight="gray">Copyright ⓒ TeamSparta All rights reserved.</mark></p></div></article></body></html>

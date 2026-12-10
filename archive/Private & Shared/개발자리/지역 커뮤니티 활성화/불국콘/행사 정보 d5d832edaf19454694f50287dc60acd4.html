@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>행사 정보</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="d5d832ed-af19-4546-94f5-0287dc60acd4" class="page sans"><header><h1 class="page-title" dir="auto">행사 정보</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><p id="fb4f6d56-f8e9-4c4f-8122-9fa51704c646" class="" dir="auto">
+</p><p id="2e280191-756d-48a7-bfa6-974c67a23bc4" class="" dir="auto">시간 : 8월 25~26일</p><p id="dfe55382-be9e-4744-b1e9-7cfc604ecf49" class="" dir="auto">장소 : 불국사</p><p id="a5257cf2-aea6-4b00-a950-e245b4b5d963" class="" dir="auto">불국사 예약링크 : <a href="https://www.templestay.com/reserv_temple.aspx?ProgramId=17146">https://www.templestay.com/reserv_temple.aspx?ProgramId=17146</a></p><p id="1c427181-34db-4c76-a162-9c4722c697d2" class="" dir="auto">행사 예약링크 : <a href="https://festa.io/events/3671">https://festa.io/events/3671</a></p><h2 id="b67fa0c4-188a-4deb-bbba-3d5d728ea3ff" class="" dir="auto">행사 시간표</h2><h3 id="e89f5919-f6ae-420b-95f9-5399648b4493" class="" dir="auto"><strong>1일차</strong></h3><table id="d7815b15-a81c-4ff4-b194-67700b29f06b" class="simple-table" dir="ltr"><tbody><tr id="02fb8b90-9a2f-4d08-ab93-0f4220a75fa6" dir="ltr"><td id="fyqE" class="" style="width:123px">시간</td><td id="XY^e" class="" style="width:277px">일정명</td></tr><tr id="f98b63ad-28ca-4b06-932e-4e78ddab0b46" dir="ltr"><td id="fyqE" class="" style="width:123px">14:00~14:30</td><td id="XY^e" class="" style="width:277px">도착</td></tr><tr id="60e5b356-762b-4db8-92cf-1443587e2292" dir="ltr"><td id="fyqE" class="" style="width:123px">14:30~15:00</td><td id="XY^e" class="" style="width:277px">방사안내 및 환복</td></tr><tr id="e6b285cc-d8e0-408e-a021-5b73647ba484" dir="ltr"><td id="fyqE" class="" style="width:123px">15:00~15:10</td><td id="XY^e" class="" style="width:277px">일정안내</td></tr><tr id="80b9c34c-6113-4f80-bc27-4afcc861ea02" dir="ltr"><td id="fyqE" class="" style="width:123px">15:10~16:00</td><td id="XY^e" class="" style="width:277px">사찰예절</td></tr><tr id="7c27ed33-6c13-40a1-8c27-8bcac10f1a32" dir="ltr"><td id="fyqE" class="" style="width:123px">16:00~18:00</td><td id="XY^e" class="" style="width:277px">불국사 문화재 알아보기</td></tr><tr id="5c3fc9d6-f560-4679-9505-6d6b94d96ae8" dir="ltr"><td id="fyqE" class="" style="width:123px">18:00~18:40</td><td id="XY^e" class="" style="width:277px">저녁공양</td></tr><tr id="b1cac19f-39f8-422f-bbc7-262ca2ecc828" dir="ltr"><td id="fyqE" class="" style="width:123px">18:40~19:00</td><td id="XY^e" class="" style="width:277px">사물소리명상</td></tr><tr id="c3b27864-28eb-4fb6-abe1-3ce25fbd08de" dir="ltr"><td id="fyqE" class="" style="width:123px">19:00~19:10</td><td id="XY^e" class="" style="width:277px">예불</td></tr><tr id="0664486a-741a-496a-bd2f-398fe63ea5bc" dir="ltr"><td id="fyqE" class="" style="width:123px">19:10~19:20</td><td id="XY^e" class="" style="width:277px">자유시간</td></tr><tr id="a39ae3e7-e5b4-4371-b7dd-c78f96b4b280" dir="ltr"><td id="fyqE" class="" style="width:123px">19:20~20:30</td><td id="XY^e" class="" style="width:277px">108배 및 염주만들기</td></tr><tr id="29bfdd6e-874a-4ff4-a4bc-e3278596cbed" dir="ltr"><td id="fyqE" class="" style="width:123px">20:30~21:00</td><td id="XY^e" class="" style="width:277px">&quot;천년의 탑에서 거닐다&quot;</td></tr><tr id="4dc1ab0e-5fe8-4760-916a-db4f8aab689b" dir="ltr"><td id="fyqE" class="" style="width:123px">21:00~22:00</td><td id="XY^e" class="" style="width:277px">불국사 앱 기획</td></tr><tr id="6f3e2bac-2a8b-46d8-8f3f-69f0951fad7f" dir="ltr"><td id="fyqE" class="" style="width:123px">22:00~24:00</td><td id="XY^e" class="" style="width:277px">2시간 컷으로 만드는 간단한 앱</td></tr><tr id="ba2eb299-51e7-47a7-9847-dba5a30e0516" dir="ltr"><td id="fyqE" class="" style="width:123px">아마</td><td id="XY^e" class="" style="width:277px">취침</td></tr></tbody></table><p id="759e3805-1221-41c8-8822-60ce54259dcf" class="" dir="auto">
+</p><h3 id="8e30c3df-f068-41b4-931a-07007b0e6a10" class="" dir="auto">2일차</h3><table id="1705e7c9-0a78-4cb5-81e7-527d501b6ea6" class="simple-table" dir="ltr"><tbody><tr id="264bb3cc-d866-4c8d-8881-224b462c1ba8" dir="ltr"><td id="lBfW" class="" style="width:127px">시작시간</td><td id="@bLm" class="" style="width:272.6796875px">일정명</td></tr><tr id="b4936af2-c495-4217-a2fd-dfdbc76177f6" dir="ltr"><td id="lBfW" class="" style="width:127px">05:00~05:10</td><td id="@bLm" class="" style="width:272.6796875px">기상 및 세면 ( 옵션 )</td></tr><tr id="070eedf0-13ce-4c03-a77f-1f2ed2501473" dir="ltr"><td id="lBfW" class="" style="width:127px">05:20~06:00</td><td id="@bLm" class="" style="width:272.6796875px">아침공양 ( 옵션 )</td></tr><tr id="7528e15b-e3d7-4fa6-a843-8861d09bf6e5" dir="ltr"><td id="lBfW" class="" style="width:127px">06:00~07:00</td><td id="@bLm" class="" style="width:272.6796875px">참선(參禪) ( 옵션 )</td></tr><tr id="abf30b89-31c3-4d9f-88db-66215c0b33c8" dir="ltr"><td id="lBfW" class="" style="width:127px">07:00~09:30</td><td id="@bLm" class="" style="width:272.6796875px">숲길 걷기명상 ( 옵션 )</td></tr><tr id="0a4c3a8b-7ea0-4a34-9c5e-db390df2441e" dir="ltr"><td id="lBfW" class="" style="width:127px">09:30~10:30</td><td id="@bLm" class="" style="width:272.6796875px">휴식 및 시상</td></tr><tr id="3ff8a73e-4de3-40e5-a5d9-b77eeef260b1" dir="ltr"><td id="lBfW" class="" style="width:127px">10:30~11:00</td><td id="@bLm" class="" style="width:272.6796875px">방사정리 및 소감문작성</td></tr></tbody></table><p id="321f1dac-4487-417c-bf77-84a966f04e91" class="" dir="auto">
+</p><h2 id="a81ce933-ec58-4cbb-b862-00e03ec668f4" class="" dir="auto">행사 소개 (작성중)</h2><p id="71ef2eaa-3dae-4947-9c8f-9fc07c963110" class="" dir="auto">1000년의 역사 속에서의 개발자들끼리 하룻밤 어떠신가요?</p><p id="3795b422-40d0-49ab-b371-db17df9c0ec5" class="" dir="auto">불국사에서 맥북을 펼쳐놓고, 코딩하는 밤이라니 상상만해도 짜릿하지 않으신가요?</p><p id="405aba10-0ded-4a1f-a345-48cb27d92111" class="" dir="auto">사실은 같이 템플스테이 가보고 싶었습니다.</p><p id="b97b31aa-c6f0-49ee-91a4-1e73f7defc17" class="" dir="auto">같이 불국사에서, 레드 불 마시면서 iOS 개발 이야기 해보시렵니까!</p><p id="aefcddea-186b-41f3-9222-c552d8af352d" class="" dir="auto">
+</p><p id="602da0c6-e1f3-461a-a464-3f6c12dfefa7" class="" dir="auto">매번 서울의 어느 컨퍼런스장 그리고 돼지고기 먹으러 가기</p><p id="fa0ad631-a94a-41ef-ac81-26a90cac29bf" class="" dir="auto">아니면 스터디 카페에서 이야기 하다가 치킨 먹으러 가기 이제는 질렸습니다.</p><p id="51cb3122-f345-4cf4-a79f-fff58fe8a587" class="" dir="auto">
+</p><p id="747fd022-c908-46f3-9947-f54386b71dc0" class="" dir="auto">iOS를 하는 사람들과 다른 장소에서, 다른 느낌으로 만나서 이야기를 나눠보고 싶었습니다.</p><p id="b1815042-e882-4cb0-a782-0804c029c692" class="" dir="auto">그리고 허락된 시간 안에서, 앱을 만들 수 있다면 더 좋구요!</p><p id="f72b053d-035d-43bc-8908-849480e9a94f" class="" dir="auto">
+</p><p id="ff0f6a20-116d-4829-b86f-ce020e891fd2" class="" dir="auto">그래서 하루만에 만드는 불국사 관련 앱 만들기 이제 시작해보려 합니다.</p><p id="92ec2bbc-68dd-4afb-885e-19062023449c" class="" dir="auto">
+</p><p id="c52dfd97-5bd2-493e-8705-d93b7f762282" class="" dir="auto">행사 비용은 다음과 같습니다</p><p id="7d6d329e-b651-459c-8d65-6be7e0f938bd" class="" dir="auto">템플 스테이 비용은 불국사 고정 금액입니다 (10만원)</p><p id="6d320322-634d-4684-ad08-ffdeed448d92" class="" dir="auto">음료나, 간단한 기념품 그리고 기타 비품을 제공합니다 (1만원)</p><p id="ccd48bcc-c668-45fe-a463-16f0dbad86d3" class="" dir="auto">
+</p><p id="1c0fd6f6-c20a-41e3-962d-e5d88d4dd31b" class="" dir="auto">식사나 추가 비용이 발생할 경우에는 행사장에서 수금이 있을 수 있습니다</p><p id="fea8d9a1-e8e7-41da-803c-926f489d4a50" class="" dir="auto">
+</p><p id="aa4cbee2-9d61-4123-8de9-3d8cb4e41533" class="" dir="auto">행사 예약을 하고 10만원을 계좌이체 해주셔야 합니다!</p><p id="e2bb0442-f6f7-493f-933b-653db29b1e71" class="" dir="auto">
+</p><p id="a5f5d521-8791-4d1f-8e2d-22b40c5ddfc2" class="" dir="auto">
+</p><p id="211db772-c0bd-443a-a2de-20b3f792cd75" class="" dir="auto">우려사항</p><ul id="047f5e55-05eb-4d67-8258-41428b5f575a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">금액은 티켓 가격만 책정해놓고 나머지는… 선택한 사람이 더 부담할 수 있게 하자<ul id="bb8c54ae-aea3-4ee6-b085-309e554ec40b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">다음 날 점심 겸 뒷풀이 <span class="user">@고경섭</span> 알아 볼 만한데가 있을까요?</li></ul><ul id="732b60e9-8783-41dc-b680-bad2a3ed0695" class="bulleted-list" dir="auto"><li style="list-style-type:circle">왕복 교통 알아봐주기 (버스 대절은 후순위</li></ul></li></ul><ul id="666c5a55-c861-40e3-aea7-85b25ca44f2a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">염주만들기에 쓸 스위프트 구슬 준비하기</li></ul><ul id="95a7d78e-b83e-4278-952d-9089ae9a7782" class="bulleted-list" dir="auto"><li style="list-style-type:disc">또 다른 굿즈 할 만한 것 없나 재밋는 거</li></ul><ul id="3407379f-a66c-4b33-9001-ee048e0ca845" class="bulleted-list" dir="auto"><li style="list-style-type:disc">뭔가 빈자리에 프로그램 할 만한 것 넣기</li></ul><ul id="5a70a8da-e729-4ded-b95d-89e94700f879" class="bulleted-list" dir="auto"><li style="list-style-type:disc">레드불에게 후원받기</li></ul><ul id="18b8c921-851c-4be2-8401-066a881fac4f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">주차는 어느정도 가능한가?</li></ul><ul id="731db9e6-50b7-4acc-bd7c-b0aeeadc349e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">시설에 대한 정보 받아보기</li></ul><p id="e84dc2e8-fd6e-418b-ab05-b80d913597fe" class="" dir="auto">
+</p><div id="b0583ffd-3f79-4c31-be35-ed85d558a6cf" class="collection-content" dir="ltr"><h4 class="collection-title">불국콘 해야할 일</h4><a href="%ED%96%89%EC%82%AC%20%EC%A0%95%EB%B3%B4/%EB%B6%88%EA%B5%AD%EC%BD%98%20%ED%95%B4%EC%95%BC%ED%95%A0%20%EC%9D%BC%20b0583ffd3f794c31be35ed85d558a6cf_all.csv"><code>행사 정보/불국콘 해야할 일 b0583ffd3f794c31be35ed85d558a6cf_all.csv</code></a><br/></div></div></article></body></html>

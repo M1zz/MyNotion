@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Week 1: AI에게 앱 주문하기</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="2e2e264a-0fdc-80d3-b0d4-f4db25bec6c0" class="page sans"><header><h1 class="page-title" dir="auto">Week 1: AI에게 앱 주문하기</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><h2 id="2e2e264a-0fdc-8032-9c54-c23543cb3b25" class="" dir="auto">상세 가이드</h2><hr id="2e2e264a-0fdc-80df-90ed-e88a9e5efc72" dir="auto"/><h2 id="2e2e264a-0fdc-809b-b765-d3142612cd98" class="" dir="auto">이번 주 목표</h2><blockquote id="2e2e264a-0fdc-8097-8a61-d12c31575da0" class="" dir="auto">&quot;코딩을 1도 몰라도, AI에게 말하면 앱이 생긴다&quot;를 경험한다.</blockquote><h3 id="2e2e264a-0fdc-80e2-8304-e14941f4552a" class="" dir="auto">이번 주가 끝나면</h3><ul id="2e2e264a-0fdc-8038-86c3-f1508f01c431" class="bulleted-list" dir="auto"><li style="list-style-type:disc">✅ 나만의 Date Planner 앱이 있다 (AI가 만들어준)</li></ul><ul id="2e2e264a-0fdc-8006-a1b3-f9e651772a3e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">✅ 앱을 실행해봤다</li></ul><ul id="2e2e264a-0fdc-80ae-8e0e-de5aeb127d9a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">✅ 앱을 수정해봤다</li></ul><ul id="2e2e264a-0fdc-80bf-a12e-e1c718aa1b44" class="bulleted-list" dir="auto"><li style="list-style-type:disc">✅ &quot;코드가 뭔지 모르겠지만, 일단 앱이 있다&quot;</li></ul><h3 id="2e2e264a-0fdc-80d4-84b7-d92fe056a4e8" class="" dir="auto">이번 주 핵심 메시지</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80a3-9c71-e662693d57ec" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;아직 아무것도 몰라도 됩니다.
+첫 날에 앱이 생기고,
+10주 후에 그 앱이 어떻게 작동하는지 알게 됩니다.&quot;</code></pre><hr id="2e2e264a-0fdc-8078-8b99-ff1a3392a188" dir="auto"/><h2 id="2e2e264a-0fdc-804f-b09e-c69d127aa5d5" class="" dir="auto">준비물 체크리스트</h2><p id="2e2e264a-0fdc-802b-bf4e-e639724270f9" class="" dir="auto">시작하기 전에 확인하세요:</p><ul id="2e2e264a-0fdc-8080-be74-ffa3133fef5a" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked"><strong>iPad</strong> 또는 <strong>Mac</strong> (둘 중 하나)</span><div class="indented"></div></li></ul><ul id="2e2e264a-0fdc-801c-8a79-f24018f4bfe5" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked"><strong>Swift Playgrounds</strong> 앱 설치 (무료, App Store)</span><div class="indented"></div></li></ul><ul id="2e2e264a-0fdc-8053-8651-da576018cb81" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked"><strong>Claude</strong> 계정 (무료, claude.ai)</span><div class="indented"></div></li></ul><ul id="2e2e264a-0fdc-8016-9c41-d544e9bc5aba" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked"><strong>30분</strong> 시간</span><div class="indented"></div></li></ul><hr id="2e2e264a-0fdc-8084-8cde-d73756734ffc" dir="auto"/><h1 id="2e2e264a-0fdc-80c4-89aa-d0e3297a9216" class="" dir="auto">1회차: AI에게 앱 주문하기</h1><h2 id="2e2e264a-0fdc-80c6-8532-fa8d9118b4d9" class="" dir="auto">소요 시간: 30분</h2><hr id="2e2e264a-0fdc-8091-8eac-e9e44b0c7be3" dir="auto"/><h3 id="2e2e264a-0fdc-80e3-a1ae-c7b23d3fea57" class="" dir="auto">Step 1: Claude 가입하기 (5분)</h3><ol type="1" id="2e2e264a-0fdc-80e6-89d3-eb658ae63797" class="numbered-list" start="1" dir="auto"><li>브라우저에서 <strong>claude.ai</strong> 접속</li></ol><ol type="1" id="2e2e264a-0fdc-8066-a9c5-fd2e42f2acf8" class="numbered-list" start="2" dir="auto"><li><strong>Sign up</strong> 클릭</li></ol><ol type="1" id="2e2e264a-0fdc-80b5-bdd0-cbae4299c995" class="numbered-list" start="3" dir="auto"><li>이메일로 가입 (Google 계정도 가능)</li></ol><ol type="1" id="2e2e264a-0fdc-804a-8d84-ef87dfa12d8b" class="numbered-list" start="4" dir="auto"><li>무료 플랜으로 시작</li></ol><blockquote id="2e2e264a-0fdc-80b9-b731-db31ddb8f6be" class="" dir="auto">💡 Claude는 Anthropic이 만든 AI입니다.<p id="2e2e264a-0fdc-8087-8e74-c63bfae6379f" class="" dir="auto">ChatGPT와 비슷하지만, 코드 작성에 특히 강합니다.</p></blockquote><hr id="2e2e264a-0fdc-8096-ad4c-d2f5d32ae06c" dir="auto"/><h3 id="2e2e264a-0fdc-8031-a6cb-ed561e750be4" class="" dir="auto">Step 2: 첫 번째 주문하기 (10분)</h3><p id="2e2e264a-0fdc-8053-91e7-c377290acb22" class="" dir="auto">Claude에게 이렇게 말해보세요:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8090-b5b3-cbf0cac01780" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Swift Playgrounds에서 돌아가는 간단한 Date Planner 앱을 만들어줘.
+
+요구사항:
+- 이벤트 목록이 보이고
+- 이벤트를 탭하면 상세 화면이 나오고
+- 이벤트에는 제목, 날짜, 메모가 있어
+- 이벤트 생성과 수정, 삭제도 가능하게 해줘
+- 샘플 이벤트 3개 넣어줘
+
+SwiftUI로 만들고, 하나의 파일에 모든 코드를 넣어줘.
+</code></pre><p id="2e2e264a-0fdc-80aa-947a-d898e23df344" class="" dir="auto"><strong>복사해서 그대로 붙여넣으세요!</strong></p><hr id="2e2e264a-0fdc-809b-9d31-f13ec47b40c4" dir="auto"/><h3 id="2e2e264a-0fdc-8054-b854-f8fa983c7330" class="" dir="auto">Step 3: 결과 확인하기 (5분)</h3><p id="2e2e264a-0fdc-80ab-97b4-eb0a59a1b608" class="" dir="auto">Claude가 코드를 생성해줍니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="2e2e264a-0fdc-80c9-9d72-e7f86b5a408c" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import SwiftUI
+
+struct Event: Identifiable {
+    let id = UUID()
+    var title: String
+    var date: Date
+    var memo: String
+}
+
+// ... (긴 코드)
+</code></pre><p id="2e2e264a-0fdc-8012-b78f-cb1ab3cecdf4" class="" dir="auto"><strong>지금은 이해 안 되는 게 정상입니다!</strong></p><p id="2e2e264a-0fdc-80a5-bf3b-d0a347fc0b29" class="" dir="auto">할 일:</p><ol type="1" id="2e2e264a-0fdc-8066-937a-c4b966613272" class="numbered-list" start="1" dir="auto"><li>코드 블록 오른쪽 위 <strong>Copy</strong> 버튼 클릭</li></ol><ol type="1" id="2e2e264a-0fdc-80ab-8f24-f2769265401b" class="numbered-list" start="2" dir="auto"><li>어딘가에 붙여넣기 해두기 (메모장, 노션 등)</li></ol><hr id="2e2e264a-0fdc-805b-aab3-d6ef1dbb25aa" dir="auto"/><h3 id="2e2e264a-0fdc-80da-9ce2-c61ab341a98e" class="" dir="auto">Step 4: 기록하기 (5분)</h3><h3 id="2e2e264a-0fdc-807f-8c41-ff027e9f58f4" class="" dir="auto">오늘의 끄적임</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80ad-9bc3-cbc59b5e74bc" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">날짜: ____년 __월 __일
+
+1. 오늘 한 것:
+   - Claude 가입함
+   - 앱 코드 받음
+
+2. 느낀 것:
+   -
+
+3. 궁금한 것:
+   -
+</code></pre><h3 id="2e2e264a-0fdc-802a-a62f-e20498e39e20" class="" dir="auto">체크리스트</h3><ul id="2e2e264a-0fdc-80c8-8dd0-f2be33188014" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Claude 가입 완료</span><div class="indented"></div></li></ul><ul id="2e2e264a-0fdc-80dd-b9c2-e8a525b7fc44" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">프롬프트 입력 완료</span><div class="indented"></div></li></ul><ul id="2e2e264a-0fdc-80d7-812d-ed013db5439f" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">코드 복사해둠</span><div class="indented"></div></li></ul><hr id="2e2e264a-0fdc-809f-ae7c-f68fbb5f243b" dir="auto"/><h3 id="2e2e264a-0fdc-806d-b823-e6cbb4402e64" class="" dir="auto">1회차 핵심 멘트</h3><blockquote id="2e2e264a-0fdc-8011-a5df-fffbaf9ab744" class="" dir="auto">&quot;방금 코딩을 1도 모르는 상태에서 앱 코드를 받았습니다.<p id="2e2e264a-0fdc-8056-af3b-fa5de6aa5606" class="" dir="auto">10년 전에는 개발자만 할 수 있었던 일이에요.</p><p id="2e2e264a-0fdc-80e8-8367-d3f7b77e70ba" class="" dir="auto">AI 시대에는 첫 날에 이게 가능합니다.&quot;</p></blockquote><hr id="2e2e264a-0fdc-80b3-be35-e2536a34d6ad" dir="auto"/><h1 id="2e2e264a-0fdc-8025-8080-f61e071c1b2d" class="" dir="auto">2회차: 내 앱 실행하기</h1><h2 id="2e2e264a-0fdc-8076-9026-db5678c203eb" class="" dir="auto">소요 시간: 40분</h2><hr id="2e2e264a-0fdc-803b-b268-c2aed88ef1d9" dir="auto"/><h3 id="2e2e264a-0fdc-8099-9fdd-db5b16aabaf1" class="" dir="auto">Step 1: Swift Playgrounds 열기 (5분)</h3><ol type="1" id="2e2e264a-0fdc-8082-8235-ca4393fca1f8" class="numbered-list" start="1" dir="auto"><li>iPad/Mac에서 <strong>Swift Playgrounds</strong> 앱 실행</li></ol><ol type="1" id="2e2e264a-0fdc-8029-9dc8-c10d3191de1c" class="numbered-list" start="2" dir="auto"><li>하단의 <strong>앱</strong> 탭 선택</li></ol><ol type="1" id="2e2e264a-0fdc-80c0-b914-e300506e729b" class="numbered-list" start="3" dir="auto"><li>우측 상단 <strong>+</strong> 버튼 → <strong>앱</strong> 선택</li></ol><ol type="1" id="2e2e264a-0fdc-8080-8217-d499d68954c6" class="numbered-list" start="4" dir="auto"><li>프로젝트 이름: <code>DatePlanner</code> (또는 원하는 이름)</li></ol><hr id="2e2e264a-0fdc-8023-b4c8-cb4d1d28a069" dir="auto"/><h3 id="2e2e264a-0fdc-8065-bea9-ed45c8408347" class="" dir="auto">Step 2: 코드 붙여넣기 (10분)</h3><ol type="1" id="2e2e264a-0fdc-8035-b3cb-c2f7fe903617" class="numbered-list" start="1" dir="auto"><li>새 프로젝트가 열리면 <strong>ContentView</strong> 파일이 보임</li></ol><ol type="1" id="2e2e264a-0fdc-808e-a552-f93c752bcfd8" class="numbered-list" start="2" dir="auto"><li>기존 코드 <strong>전체 선택</strong> (Cmd+A)</li></ol><ol type="1" id="2e2e264a-0fdc-8095-9970-c920f6a83352" class="numbered-list" start="3" dir="auto"><li><strong>삭제</strong></li></ol><ol type="1" id="2e2e264a-0fdc-80c9-9142-cb248f8b7cc6" class="numbered-list" start="4" dir="auto"><li>1회차에서 복사해둔 코드 <strong>붙여넣기</strong> (Cmd+V)</li></ol><hr id="2e2e264a-0fdc-80f0-9165-cc71916ccc62" dir="auto"/><h3 id="2e2e264a-0fdc-806a-ba65-e89cb51a18e0" class="" dir="auto">Step 3: 실행하기 (5분)</h3><ol type="1" id="2e2e264a-0fdc-804d-954e-c8c9539734ce" class="numbered-list" start="1" dir="auto"><li>우측 상단 <strong>▶️ 실행</strong> 버튼 클릭</li></ol><ol type="1" id="2e2e264a-0fdc-80d6-b48d-cf7a204c584e" class="numbered-list" start="2" dir="auto"><li>잠시 기다리기 (처음엔 좀 걸림)</li></ol><ol type="1" id="2e2e264a-0fdc-802f-b02b-c9f55b99de6f" class="numbered-list" start="3" dir="auto"><li>앱이 실행됨!</li></ol><h3 id="2e2e264a-0fdc-804e-8bd4-ebd8bd747faa" class="" dir="auto">🎉 성공하면</h3><ul id="2e2e264a-0fdc-80a8-8984-e8ef87b06e73" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이벤트 목록이 보임</li></ul><ul id="2e2e264a-0fdc-804d-9bf8-caf9815d53a1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">탭하면 상세 화면 나옴</li></ul><ul id="2e2e264a-0fdc-802a-8d4a-d9adffb9943c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>&quot;와, 진짜 앱이다!&quot;</strong></li></ul><h3 id="2e2e264a-0fdc-8075-ae9b-c3b749909d8a" class="" dir="auto">❌ 에러가 나면</h3><p id="2e2e264a-0fdc-80c7-ab72-dd8010c6daf4" class="" dir="auto">걱정 마세요! 다음 단계로.</p><hr id="2e2e264a-0fdc-80fc-8df8-d0038d861eec" dir="auto"/><h3 id="2e2e264a-0fdc-80fa-989c-d8fd23f09590" class="" dir="auto">Step 4: 에러 해결하기 (10분) — 에러 났을 때만</h3><p id="2e2e264a-0fdc-80e2-8ac5-e63383acb801" class="" dir="auto">에러가 나면 이렇게 하세요:</p><ol type="1" id="2e2e264a-0fdc-80c6-8ca1-c10a4e142f17" class="numbered-list" start="1" dir="auto"><li>에러 메시지 <strong>복사</strong></li></ol><ol type="1" id="2e2e264a-0fdc-80eb-a21f-f0922d6104d7" class="numbered-list" start="2" dir="auto"><li>Claude로 돌아가서:</li></ol><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-803f-9241-d28570721864" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">이 에러가 나는데 어떻게 해결해?
+
+[에러 메시지 붙여넣기]
+
+아까 만들어준 코드야:
+
+[전체 코드 붙여넣기]
+</code></pre><ol type="1" id="2e2e264a-0fdc-8038-9f5c-c41931fc8f1f" class="numbered-list" start="1" dir="auto"><li>Claude가 수정된 코드를 줌</li></ol><ol type="1" id="2e2e264a-0fdc-8003-b6c1-eb0d512bebfa" class="numbered-list" start="2" dir="auto"><li>다시 붙여넣고 실행</li></ol><p id="2e2e264a-0fdc-807a-bd2a-f870592614d3" class="" dir="auto"><strong>보통 1-2번이면 해결됩니다.</strong></p><hr id="2e2e264a-0fdc-80cd-8ca0-eef32d1e7597" dir="auto"/><h3 id="2e2e264a-0fdc-80f6-b234-d1a22f1f5db5" class="" dir="auto">Step 5: 기록하기 (5분)</h3><h3 id="2e2e264a-0fdc-8036-8ccc-cc780c61bb54" class="" dir="auto">오늘의 끄적임</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8065-b56f-c1def7354cec" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">날짜: ____년 __월 __일
+
+1. 오늘 한 것:
+   - Swift Playgrounds에서 앱 실행함
+   - 에러 해결함 (있었다면)
+
+2. 느낀 것:
+   -
+
+3. 앱에서 본 것:
+   -
+</code></pre><h3 id="2e2e264a-0fdc-80dd-8f5e-f8121412e342" class="" dir="auto">체크리스트</h3><ul id="2e2e264a-0fdc-8036-beda-f3343bc60c07" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Swift Playgrounds 프로젝트 생성</span><div class="indented"></div></li></ul><ul id="2e2e264a-0fdc-806b-ab50-ea2aeafd23e2" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">코드 붙여넣기 완료</span><div class="indented"></div></li></ul><ul id="2e2e264a-0fdc-80b9-bfb9-cf80a18f9305" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">▶️ 실행 성공</span><div class="indented"></div></li></ul><ul id="2e2e264a-0fdc-803a-a3c7-d1226a26a313" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">앱 화면 확인</span><div class="indented"></div></li></ul><hr id="2e2e264a-0fdc-8094-8f10-eae7a07ab2c4" dir="auto"/><h3 id="2e2e264a-0fdc-808c-a24e-ccd23e255d4f" class="" dir="auto">2회차 핵심 멘트</h3><blockquote id="2e2e264a-0fdc-8003-96ce-d19d3dcb9e51" class="" dir="auto">&quot;에러가 나도 괜찮아요.<p id="2e2e264a-0fdc-8030-aad4-de727cbf1aa3" class="" dir="auto">AI에게 에러 메시지를 보여주면 고쳐줍니다.</p><p id="2e2e264a-0fdc-800e-a193-ec35978dbbbf" class="" dir="auto">이게 AI 시대의 코딩이에요.</p><p id="2e2e264a-0fdc-8030-a0d4-fc6bb4dadd06" class="" dir="auto">혼자 끙끙대지 않아도 됩니다.&quot;</p></blockquote><hr id="2e2e264a-0fdc-8004-8a8e-cd62cdc0f9f9" dir="auto"/><h1 id="2e2e264a-0fdc-8016-9a85-f47560fb1d84" class="" dir="auto">3회차: 수정 요청하기</h1><h2 id="2e2e264a-0fdc-806e-aa13-fed905caacde" class="" dir="auto">소요 시간: 45분</h2><hr id="2e2e264a-0fdc-806b-bcce-ed400273cc93" dir="auto"/><h3 id="2e2e264a-0fdc-80b2-88cc-fb012676065a" class="" dir="auto">Step 1: 수정 요청 연습 (20분)</h3><p id="2e2e264a-0fdc-804f-b9e6-cd3b0e4e6095" class="" dir="auto">앱이 실행되고 있죠?</p><p id="2e2e264a-0fdc-8013-8496-eff4311357ed" class="" dir="auto">이제 <strong>내가 원하는 대로</strong> 바꿔봅시다.</p><h3 id="2e2e264a-0fdc-8030-bfa1-e1faabaea8d8" class="" dir="auto">수정 요청 1: 이벤트 추가</h3><p id="2e2e264a-0fdc-80c6-a62f-f9407a7a023c" class="" dir="auto">Claude에게:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8027-a9a4-d56788fb207b" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">이 앱에 새로운 이벤트를 추가하고 싶어.
+
+&quot;코딩 공부 시작한 날&quot;이라는 이벤트를 추가해줘.
+날짜는 오늘로 하고, 메모는 &quot;10주 여정의 시작!&quot;으로.
+
+기존 코드:
+[전체 코드 붙여넣기]
+</code></pre><h3 id="2e2e264a-0fdc-8064-a321-f5334a40bec7" class="" dir="auto">수정 요청 2: 색상 변경</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80e9-bae0-e6c9c89c3c23" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">이벤트 제목 색상을 파란색으로 바꿔줘.
+
+기존 코드:
+[전체 코드 붙여넣기]
+</code></pre><h3 id="2e2e264a-0fdc-80cc-88b2-f7467fa13def" class="" dir="auto">수정 요청 3: 아이콘 추가</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8090-89da-f4f4a0070d93" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">각 이벤트 옆에 캘린더 아이콘을 추가해줘.
+SF Symbols 사용해서.
+
+기존 코드:
+[전체 코드 붙여넣기]
+</code></pre><hr id="2e2e264a-0fdc-8034-8b71-fde7027b7f1f" dir="auto"/><h3 id="2e2e264a-0fdc-8098-b286-f00ff2219682" class="" dir="auto">Step 2: 직접 해보기 (15분)</h3><p id="2e2e264a-0fdc-8049-8f77-d1a6904fb2b5" class="" dir="auto">아래 중 <strong>1개 이상</strong> 직접 요청해보세요:</p><table id="2e2e264a-0fdc-80d5-a4d0-c5b8efc5f427" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-807b-9707-c6fccd2d6326" dir="ltr"><th id="[]@r" class="simple-table-header-color simple-table-header">요청</th><th id="WZum" class="simple-table-header-color simple-table-header">프롬프트 예시</th></tr></thead><tbody><tr id="2e2e264a-0fdc-809c-9ae6-e9095f9de9e7" dir="ltr"><td id="[]@r" class="">내 생일 추가</td><td id="WZum" class="">&quot;내 생일 이벤트 추가해줘. 날짜는 ○월 ○일&quot;</td></tr><tr id="2e2e264a-0fdc-802c-9772-c6b4c769946d" dir="ltr"><td id="[]@r" class="">배경색 변경</td><td id="WZum" class="">&quot;배경색을 연한 회색으로 바꿔줘&quot;</td></tr><tr id="2e2e264a-0fdc-8036-a724-d71fc1c8615f" dir="ltr"><td id="[]@r" class="">글꼴 크기</td><td id="WZum" class="">&quot;제목 글꼴을 더 크게 해줘&quot;</td></tr><tr id="2e2e264a-0fdc-8024-8b21-c5daafc821ac" dir="ltr"><td id="[]@r" class="">D-day 표시</td><td id="WZum" class="">&quot;각 이벤트에 D-day 표시해줘&quot;</td></tr><tr id="2e2e264a-0fdc-80ef-89d9-eff4773f6f7c" dir="ltr"><td id="[]@r" class="">이모지 추가</td><td id="WZum" class="">&quot;제목 앞에 📅 이모지 붙여줘&quot;</td></tr></tbody></table><p id="2e2e264a-0fdc-80ce-9ef8-e79d190e3173" class="" dir="auto"><strong>정답은 없습니다.</strong></p><p id="2e2e264a-0fdc-80a7-8d51-f76e8fd2a642" class="" dir="auto">원하는 거 아무거나 요청해보세요!</p><hr id="2e2e264a-0fdc-8083-915b-d48fd8ae03b7" dir="auto"/><h3 id="2e2e264a-0fdc-8098-a3ae-c8416e7eddf9" class="" dir="auto">Step 3: 주간 회고 (10분)</h3><h3 id="2e2e264a-0fdc-80bb-b811-fa08ada43961" class="" dir="auto">이번 주 질문</h3><ol type="1" id="2e2e264a-0fdc-806e-bdeb-e23388aeda87" class="numbered-list" start="1" dir="auto"><li><strong>AI가 코드를 다 짜주는데, 왜 코딩을 배워야 할까?</strong><p id="2e2e264a-0fdc-806f-b751-c37a26f65acc" class="" dir="auto">지금 느낀 대로 적어보세요:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80bc-97be-f1c073b66af6" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">
+
+</code></pre></li></ol><ol type="1" id="2e2e264a-0fdc-80bd-87fd-eaf1bc7112c7" class="numbered-list" start="2" dir="auto"><li><strong>AI가 준 코드, 지금 이해가 되나요?</strong><ul id="2e2e264a-0fdc-8039-a3b8-f998aefd4ad1" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">전혀 안 됨</span><div class="indented"></div></li></ul><ul id="2e2e264a-0fdc-80d7-bd14-cbc7a50cf82e" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">조금 됨 (일부 단어는 알겠음)</span><div class="indented"></div></li></ul><ul id="2e2e264a-0fdc-8096-b807-c0d7ef65064d" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">대충 됨</span><div class="indented"></div></li></ul></li></ol><ol type="1" id="2e2e264a-0fdc-801c-8830-ee20491bf198" class="numbered-list" start="3" dir="auto"><li><strong>이해 안 되는 게 불편한가요?</strong><ul id="2e2e264a-0fdc-8023-9d62-d47915fc0382" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">네, 불편해요</span><div class="indented"></div></li></ul><ul id="2e2e264a-0fdc-80b5-b21c-f90f9ee25018" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">아니요, 일단 되니까 괜찮아요</span><div class="indented"></div></li></ul><ul id="2e2e264a-0fdc-80d4-9bf4-ff647be022a1" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">궁금해요, 알고 싶어요</span><div class="indented"></div></li></ul></li></ol><h3 id="2e2e264a-0fdc-806b-b7f7-d52c7ee1b54e" class="" dir="auto">심어둘 질문들</h3><p id="2e2e264a-0fdc-80c1-8917-d5903fff31e4" class="" dir="auto">코드를 보면서 <strong>모르는 것</strong>을 적어보세요.</p><p id="2e2e264a-0fdc-8089-a2d7-fe8297c1ec71" class="" dir="auto">이 질문들은 앞으로 9주 동안 하나씩 해결됩니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8048-b2c4-cbdaabc1b1dc" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">□ struct가 뭐지?
+□ ForEach가 뭐지?
+□ if가 뭐지?
+□ func가 뭐지?
+□ var가 뭐지?
+□ @State가 뭐지?
+□ NavigationLink가 뭐지?
+□ (기타: ________________)
+</code></pre><hr id="2e2e264a-0fdc-80a6-b7a7-d35b98bf2942" dir="auto"/><h3 id="2e2e264a-0fdc-8046-99cf-efacbfb62bf9" class="" dir="auto">Step 4: 기록하기</h3><h3 id="2e2e264a-0fdc-806e-a7ce-ceaa7449b2e8" class="" dir="auto">오늘의 끄적임</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80a2-8141-e9fc1c1459a4" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">날짜: ____년 __월 __일
+
+1. 오늘 수정한 것:
+   -
+   -
+
+2. 신기했던 것:
+   -
+
+3. 다음 주에 궁금한 것:
+   -
+</code></pre><h3 id="2e2e264a-0fdc-80a2-9c93-df76112d70f1" class="" dir="auto">이번 주 완료 체크리스트</h3><ul id="2e2e264a-0fdc-8045-a3eb-d0c09f14f520" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Claude 가입 완료</span><div class="indented"></div></li></ul><ul id="2e2e264a-0fdc-8051-a9aa-fd435ebdcc34" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">앱 코드 생성 완료</span><div class="indented"></div></li></ul><ul id="2e2e264a-0fdc-80e1-94a3-c6b3c0c12d01" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Swift Playgrounds에서 실행 완료</span><div class="indented"></div></li></ul><ul id="2e2e264a-0fdc-8098-91b7-f89e5b1a71ad" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">수정 요청 1개 이상 완료</span><div class="indented"></div></li></ul><ul id="2e2e264a-0fdc-8075-9369-dfac74533af6" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">주간 회고 완료</span><div class="indented"></div></li></ul><hr id="2e2e264a-0fdc-8051-b629-fd3b9ec32a63" dir="auto"/><h3 id="2e2e264a-0fdc-8024-9fb2-fae8428f66a0" class="" dir="auto">3회차 핵심 멘트</h3><blockquote id="2e2e264a-0fdc-805b-bc34-f698e7c43623" class="" dir="auto">&quot;지금 이 앱, 코드가 외계어처럼 보이죠?<p id="2e2e264a-0fdc-8057-8afc-d404cb3e4731" class="" dir="auto">괜찮아요. 그게 정상이에요.</p><p id="2e2e264a-0fdc-80b8-9d38-d1c9ffea38b3" class="" dir="auto">9주 후에 다시 이 코드를 보면,</p><p id="2e2e264a-0fdc-80fb-968c-f0191bca8f37" class="" dir="auto">&#x27;아, ForEach로 반복하고, if로 조건 처리하는 거구나&#x27;</p><p id="2e2e264a-0fdc-807c-8cda-e4e8949b65f3" class="" dir="auto">이렇게 읽히게 됩니다.</p><p id="2e2e264a-0fdc-807e-bdf8-ff0c0099bd81" class="" dir="auto">그때 AI에게 더 정확하게 시킬 수 있게 됩니다.</p><p id="2e2e264a-0fdc-8027-adf7-eb1d80720db8" class="" dir="auto">지금은 질문만 품고 있으세요.&quot;</p></blockquote><hr id="2e2e264a-0fdc-803e-ae71-fe3cd39edfe9" dir="auto"/><h1 id="2e2e264a-0fdc-80a4-a05b-c1caad096711" class="" dir="auto">📎 부록</h1><h2 id="2e2e264a-0fdc-80d7-8409-d1b894fe242d" class="" dir="auto">A. AI 프롬프트 템플릿 모음</h2><h3 id="2e2e264a-0fdc-80a1-b46c-e368f1584b57" class="" dir="auto">앱 생성 프롬프트 (기본)</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8026-ad3c-cd7923a5bf05" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Swift Playgrounds에서 돌아가는 [앱 종류]를 만들어줘.
+
+요구사항:
+- [기능 1]
+- [기능 2]
+- [기능 3]
+
+SwiftUI로 만들고, 하나의 파일에 모든 코드를 넣어줘.
+</code></pre><h3 id="2e2e264a-0fdc-803e-aa8d-f0d0695167b5" class="" dir="auto">수정 요청 프롬프트 (기본)</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80b9-b767-f82264954f71" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">이 앱에서 [바꾸고 싶은 것]을 [어떻게] 바꿔줘.
+
+기존 코드:
+[코드 붙여넣기]
+</code></pre><h3 id="2e2e264a-0fdc-80d9-b82a-c976928dbacf" class="" dir="auto">에러 해결 프롬프트</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8033-9d62-d8bbc0fe9efd" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">이 에러가 나는데 어떻게 해결해?
+
+에러 메시지:
+[에러 메시지]
+
+코드:
+[코드 붙여넣기]
+</code></pre><h3 id="2e2e264a-0fdc-80bb-8386-f14884199a2a" class="" dir="auto">설명 요청 프롬프트</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80d2-bf83-de1ea4740c76" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">이 코드에서 [특정 부분]이 뭘 하는 건지 설명해줘.
+코딩 완전 초보한테 설명하듯이.
+
+[코드 일부]
+</code></pre><hr id="2e2e264a-0fdc-80e7-ae85-f35e6f033787" dir="auto"/><h2 id="2e2e264a-0fdc-8034-9776-ebdc72edfb72" class="" dir="auto">B. 자주 발생하는 에러와 해결법</h2><h3 id="2e2e264a-0fdc-8076-95e1-f168a18be403" class="" dir="auto">에러 1: &quot;Cannot find &#x27;xxx&#x27; in scope&quot;</h3><p id="2e2e264a-0fdc-8090-9845-ff71a032d2e6" class="" dir="auto"><strong>원인</strong>: 어떤 이름을 찾을 수 없음</p><p id="2e2e264a-0fdc-80fa-9efe-e2670f066cc7" class="" dir="auto"><strong>해결</strong>: 오타 확인, 또는 Claude에게 에러 메시지와 함께 물어보기</p><h3 id="2e2e264a-0fdc-80ef-a8b0-f193ac921c94" class="" dir="auto">에러 2: &quot;Expected &#x27;xxx&#x27; in yyy&quot;</h3><p id="2e2e264a-0fdc-8034-a00e-d3cbc7a5b895" class="" dir="auto"><strong>원인</strong>: 문법 오류 (괄호, 중괄호 등)</p><p id="2e2e264a-0fdc-8087-81d2-c3bfb95f8f6c" class="" dir="auto"><strong>해결</strong>: Claude에게 전체 코드와 에러 보여주기</p><h3 id="2e2e264a-0fdc-8058-b3de-efc5f395f281" class="" dir="auto">에러 3: 앱이 실행은 되는데 빈 화면</h3><p id="2e2e264a-0fdc-8022-9491-c32535308937" class="" dir="auto"><strong>원인</strong>: 데이터가 없거나 화면 구성 문제</p><p id="2e2e264a-0fdc-80f5-8f04-d024bdd8d1e3" class="" dir="auto"><strong>해결</strong>: Claude에게 &quot;빈 화면이 나온다&quot;고 말하기</p><h3 id="2e2e264a-0fdc-80f1-9341-e2e6b0f6e269" class="" dir="auto">일반 원칙</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-809a-a67a-c86f37477fc7" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">에러가 나면:
+1. 당황하지 않는다
+2. 에러 메시지를 복사한다
+3. Claude에게 보여준다
+4. 수정된 코드로 다시 시도한다
+</code></pre><hr id="2e2e264a-0fdc-80ec-8d04-cd95c73b154d" dir="auto"/><h2 id="2e2e264a-0fdc-806f-a11c-c0755d51bb9e" class="" dir="auto">C. 이번 주 산출물</h2><p id="2e2e264a-0fdc-80d3-b326-f36d8ae733f6" class="" dir="auto">Week 1이 끝나면 이것들이 있어야 합니다:</p><ol type="1" id="2e2e264a-0fdc-803d-a751-d32268f1d80f" class="numbered-list" start="1" dir="auto"><li><strong>나만의 Date Planner 앱</strong> (Swift Playgrounds에서 실행됨)</li></ol><ol type="1" id="2e2e264a-0fdc-8024-8adc-f58f4de5b164" class="numbered-list" start="2" dir="auto"><li><strong>수정된 버전</strong> (내가 요청해서 바꾼 것)</li></ol><ol type="1" id="2e2e264a-0fdc-8002-9a1d-f31c1272417b" class="numbered-list" start="3" dir="auto"><li><strong>질문 목록</strong> (모르는 것들)</li></ol><ol type="1" id="2e2e264a-0fdc-8060-9642-ee2569d30f23" class="numbered-list" start="4" dir="auto"><li><strong>오늘의 끄적임</strong> 3개</li></ol><hr id="2e2e264a-0fdc-80c4-ab6c-f72e692597bb" dir="auto"/><h2 id="2e2e264a-0fdc-80c5-9426-c314ff383197" class="" dir="auto">D. 다음 주 예고</h2><h3 id="2e2e264a-0fdc-80a9-9b4f-fa043c5fec17" class="" dir="auto">Week 2: 코드 구경하기</h3><p id="2e2e264a-0fdc-8044-a4e6-e0c68e657206" class="" dir="auto">다음 주에는:</p><ul id="2e2e264a-0fdc-8012-b3d4-e609b367c398" class="bulleted-list" dir="auto"><li style="list-style-type:disc">AI가 만들어준 코드를 <strong>천천히 살펴봅니다</strong></li></ul><ul id="2e2e264a-0fdc-80d2-bb58-ef3cd5ce656a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">파일 구조를 <strong>파악합니다</strong></li></ul><ul id="2e2e264a-0fdc-801d-bee0-f50249508bda" class="bulleted-list" dir="auto"><li style="list-style-type:disc">모르는 것을 <strong>정리합니다</strong></li></ul><p id="2e2e264a-0fdc-8081-9bea-eb038a1cc5cb" class="" dir="auto"><strong>예습 불필요!</strong></p><p id="2e2e264a-0fdc-80be-9e7d-cddead370946" class="" dir="auto">이번 주 할 것만 하면 됩니다.</p><hr id="2e2e264a-0fdc-80f7-8ae1-ee8e41e2ab4f" dir="auto"/><h2 id="2e2e264a-0fdc-804a-a590-fed15f7bbcb6" class="" dir="auto">E. 도움이 필요하면</h2><ul id="2e2e264a-0fdc-809a-9f34-fcd452f8a93c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>슬랙 채널</strong>: [링크]</li></ul><ul id="2e2e264a-0fdc-80ca-aeb7-ff045bb4c3b5" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>라이브 세션</strong>: 토요일 오전 10시</li></ul><p id="2e2e264a-0fdc-80b1-b2be-ffecd31b7337" class="" dir="auto">막히면 혼자 고민하지 말고 바로 물어보세요!</p><hr id="2e2e264a-0fdc-8031-8e0c-d1f21c49fac6" dir="auto"/><h1 id="2e2e264a-0fdc-8059-8193-ef2cd940c4a1" class="" dir="auto">📝 Week 1 요약</h1><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80d4-a633-d6e87da5244f" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">[1회차] AI에게 앱 주문하기
+        → Claude에서 코드 생성
+
+[2회차] 내 앱 실행하기
+        → Swift Playgrounds에서 실행
+        → 에러 나면 AI에게 물어보기
+
+[3회차] 수정 요청하기
+        → 색상, 내용 등 변경
+        → 주간 회고
+</code></pre><h3 id="2e2e264a-0fdc-8047-955e-fb628dd90093" class="" dir="auto">이번 주 핵심</h3><blockquote id="2e2e264a-0fdc-806e-a9cc-f2c1522da8fb" class="" dir="auto">&quot;아무것도 몰라도, 첫 날에 앱이 생긴다.<br/>이해는 나중에. 일단 경험.&quot;</blockquote><hr id="2e2e264a-0fdc-80cf-8134-f81b8fbd4989" dir="auto"/><p id="2e2e264a-0fdc-80b3-bec1-e0d30a7e7798" class="" dir="auto"><em>수고하셨습니다! 🎉</em></p><p id="2e2e264a-0fdc-804e-8a2d-cc977736ea41" class="" dir="auto"><em>다음 주에 만나요.</em></p></div></article></body></html>

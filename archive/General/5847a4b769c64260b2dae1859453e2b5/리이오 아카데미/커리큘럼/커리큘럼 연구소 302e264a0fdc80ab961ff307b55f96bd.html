@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>커리큘럼 연구소</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="302e264a-0fdc-80ab-961f-f307b55f96bd" class="page sans"><header><h1 class="page-title" dir="auto">커리큘럼 연구소</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><h1 id="00db24a1-5305-40f1-9c7b-ac30aeebcab8" class="" dir="auto">🔬 Growth Cycle Learning 프레임워크 개발 기록</h1><blockquote id="189bc0cf-1bc2-486a-932a-eab62907595d" class="" dir="auto"><strong>AGILE Learning Framework</strong> 기반의 학습 경험 설계 프레임워크 &quot;성장고리&quot;를 개발하고, 학습자용 인터랙티브 자료 + 멘토 훈련 자료 + 설계 가이드라인을 체계적으로 구축한 프로젝트 기록입니다.</blockquote><hr id="0bb08e4a-92c7-47f7-a074-4e97fdb2e209" dir="auto"/><h2 id="2176d31c-7fee-49f2-b373-10b51c98d360" class="" dir="auto">📋 프로젝트 개요</h2><p id="a3d852d4-9719-492d-8c22-241e0423ac65" class="" dir="auto"><strong>프로젝트명:</strong> Growth Cycle Learning (성장고리)</p><p id="1bef09b7-af8e-414e-9ce3-f1d0275c4c05" class="" dir="auto"><strong>기간:</strong> 2026년 2월 7일 ~ 9일</p><p id="3827e389-5c5a-4990-8b82-0c3b54dc900c" class="" dir="auto"><strong>목표:</strong> 빠르게 변하는 세상에서 가장 빠르게 학습하고 성장하는 교육 프레임워크를 설계하고, 학습자·멘토 양쪽을 위한 실용적 자료를 제작</p><p id="dd7c16cc-dd9b-4960-9fd8-8755960a690d" class="" dir="auto"><strong>핵심 공식:</strong></p><blockquote id="5fa8bf10-6e6c-4ae8-97f7-038994d9a778" class="" dir="auto"><strong>성장 속도 = 도전 강도 × 질문의 질 × 시도 횟수 × 성찰 깊이 × 전이 범위</strong></blockquote><hr id="935207bd-4c5d-41c9-8344-6f57fc603285" dir="auto"/><h2 id="94c72336-e3e4-47f0-b28f-19a4cbc7d09b" class="" dir="auto">📦 산출물 목록 (총 7개 파일)</h2><h3 id="ddbabcca-52bb-4e1b-92fc-aac201183774" class="" dir="auto">학습자용 자료</h3><table id="2aa16c77-1ad4-4d7a-ac4d-c55ba25e4dc9" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="56949144-2de1-446d-a0c8-dd0e64ef3db5" dir="ltr"><th id="cgQO" class="simple-table-header-color simple-table-header">파일명</th><th id="MyW`" class="simple-table-header-color simple-table-header">형식</th><th id="V@rg" class="simple-table-header-color simple-table-header">크기</th><th id="rilQ" class="simple-table-header-color simple-table-header">설명</th></tr></thead><tbody><tr id="48cd7370-023c-4fa0-95e9-5df06db6c72b" dir="ltr"><td id="cgQO" class="">growth-cycle-learning.html</td><td id="MyW`" class="">HTML</td><td id="V@rg" class="">104KB</td><td id="rilQ" class="">성장고리 v4 인터랙티브 웹 — 8단계 프로세스, 5가지 에너지 드라이버, 7개 도메인 예제, 5가지 평가도구</td></tr><tr id="1e5bef42-3d30-45e0-9066-c4279d3285bd" dir="ltr"><td id="cgQO" class="">growth-cycle-v5.html</td><td id="MyW`" class="">HTML</td><td id="V@rg" class="">114KB</td><td id="rilQ" class="">성장고리 v5 — 질문 스레딩 시스템 + 전이(Transfer) 9번째 단계 추가</td></tr><tr id="e7040bae-f140-49e2-9f8b-399ce9745e14" dir="ltr"><td id="cgQO" class="">growth-cycle-learning.docx</td><td id="MyW`" class="">DOCX</td><td id="V@rg" class="">27KB</td><td id="rilQ" class="">성장고리 Word 문서 버전 — 인쇄/배포용</td></tr></tbody></table><h3 id="c6e79db2-f150-40bb-aab1-33e2a910198e" class="" dir="auto">멘토 훈련 자료</h3><table id="c04ec8b4-accd-4136-8455-962bc3a09ccb" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="c14da141-956f-4915-bb2b-9f3c446048bd" dir="ltr"><th id="s^W;" class="simple-table-header-color simple-table-header">파일명</th><th id="Z\d|" class="simple-table-header-color simple-table-header">형식</th><th id="JWMc" class="simple-table-header-color simple-table-header">크기</th><th id="rNdH" class="simple-table-header-color simple-table-header">설명</th></tr></thead><tbody><tr id="33f893c7-9ad2-4e97-ae7e-f35b8b8365cb" dir="ltr"><td id="s^W;" class="">mentoring-guide-v5.docx</td><td id="Z\d|" class="">DOCX</td><td id="JWMc" class="">21KB</td><td id="rNdH" class="">멘토링 가이드 — 단계별 개입 시점/방법, 질문 진화 코칭, 흔한 실수</td></tr><tr id="f426b684-2c15-4393-9aae-114e49a94b6d" dir="ltr"><td id="s^W;" class="">mentor-training-v5.docx</td><td id="Z\d|" class="">DOCX</td><td id="JWMc" class="">19KB</td><td id="rNdH" class="">멘토 훈련 가이드 — 7대 의도적 연습 영역, 주간 루틴, 레벨업 경로</td></tr><tr id="8d71f8e5-71ba-4725-8d20-7c5456abb2ec" dir="ltr"><td id="s^W;" class="">mentor-training-resources.docx</td><td id="Z\d|" class="">DOCX</td><td id="JWMc" class="">19KB</td><td id="rNdH" class="">멘토 훈련 리소스 — 44개 학술 자료(논문 25편 + 도서 19권) 큐레이션</td></tr><tr id="eed7a83a-2aa4-431a-9b25-791d8dfee69e" dir="ltr"><td id="s^W;" class="">mentor-training-resources.html</td><td id="Z\d|" class="">HTML</td><td id="JWMc" class="">71KB</td><td id="rNdH" class="">리소스 인터랙티브 웹 버전 — 클릭 가능한 링크, 7영역 네비게이션</td></tr></tbody></table><hr id="840aceea-f065-4ee5-9f5c-c1723a0fc9a7" dir="auto"/><h2 id="fec1ce2f-1a56-4b0f-b33c-72e74910b9b4" class="" dir="auto">🔄 핵심 프레임워크: 8단계 학습 순환</h2><p id="3ba64c86-df3a-41d8-90ca-a4cf28ded255" class="" dir="auto">성장고리의 핵심은 아래 8단계를 <strong>빠르게 반복</strong>하는 것입니다.</p><table id="45efb8a5-e1db-4503-8929-dcc79f5a2909" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="576b878b-3b19-4ce0-bb60-844267e7143e" dir="ltr"><th id="^CyD" class="simple-table-header-color simple-table-header">단계</th><th id="{xot" class="simple-table-header-color simple-table-header">이름</th><th id="o`&gt;r" class="simple-table-header-color simple-table-header">영문</th><th id="vr;N" class="simple-table-header-color simple-table-header">핵심</th></tr></thead><tbody><tr id="1cdba40f-540b-43ed-b661-4f4540739132" dir="ltr"><td id="^CyD" class="">01</td><td id="{xot" class="">⚡ 도전과의 만남</td><td id="o`&gt;r" class="">ENCOUNTER</td><td id="vr;N" class="">ZPD 영역의 도전을 만난다</td></tr><tr id="bab8ad77-0da9-4bbc-b4ef-e7b3999d47c8" dir="ltr"><td id="^CyD" class="">02</td><td id="{xot" class="">💥 지식 격차 인식</td><td id="o`&gt;r" class="">GAP AWARENESS</td><td id="vr;N" class="">&quot;나는 이걸 모른다&quot; — 인지적 충돌 발생</td></tr><tr id="acae4c0b-71b4-49a4-b735-03e3982369d4" dir="ltr"><td id="^CyD" class="">03</td><td id="{xot" class="">❓ 질문이 태어난다</td><td id="o`&gt;r" class="">QUESTION BIRTH</td><td id="vr;N" class="">격차가 구체적 질문으로 전환된다</td></tr><tr id="bd2ecf82-c550-4abd-bcf1-84c2073f33d9" dir="ltr"><td id="^CyD" class="">04</td><td id="{xot" class="">🔬 시도와 탐구</td><td id="o`&gt;r" class="">ATTEMPT &amp; EXPLORE</td><td id="vr;N" class="">가설→시도→관찰 루프 실행</td></tr><tr id="1215fe24-4925-4cbe-8d7d-891e9b128d95" dir="ltr"><td id="^CyD" class="">05</td><td id="{xot" class="">🔥 실패 = 데이터 수집</td><td id="o`&gt;r" class="">PRODUCTIVE FAILURE</td><td id="vr;N" class="">실패는 가장 풍부한 학습 데이터</td></tr><tr id="8398b003-8d32-49b3-b701-aa819751a363" dir="ltr"><td id="^CyD" class="">06</td><td id="{xot" class="">🔄 성찰과 재구조화</td><td id="o`&gt;r" class="">REFLECT &amp; RESTRUCTURE</td><td id="vr;N" class="">멘탈 모델 업데이트</td></tr><tr id="453b7be0-fcf1-444c-80fe-b5a10a986dbb" dir="ltr"><td id="^CyD" class="">07</td><td id="{xot" class="">🎯 더 나은 재도전</td><td id="o`&gt;r" class="">REFINED RETRY</td><td id="vr;N" class="">수정된 전략으로 다시 도전</td></tr><tr id="53fd5108-e3c5-42ed-ab1c-a343aa46136a" dir="ltr"><td id="^CyD" class="">08</td><td id="{xot" class="">⭐ 성장 · 레벨업</td><td id="o`&gt;r" class="">LEVEL UP</td><td id="vr;N" class="">자기효능감 → 다음 도전의 연료</td></tr></tbody></table><p id="94e1e9bc-6d1a-48fc-ac5f-fcb3912a7f29" class="" dir="auto"><strong>v5에서 추가된 단계:</strong></p><ul id="82369bce-f8ee-4cb0-b70c-357aa3fb53dd" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>09. 전이 (TRANSFER)</strong> — 배운 원리를 새로운 맥락에 적용 (근접 전이 → 원거리 전이 → 창의적 전이)</li></ul><hr id="4cdafbad-02fd-4a70-b9f9-cebd5d3dd2d2" dir="auto"/><h2 id="3b9332ff-2d5f-4f73-8f7e-1cfe82670865" class="" dir="auto">🔋 5가지 에너지 드라이버</h2><p id="afbdf3ab-1327-4853-865c-30b17aa22ddf" class="" dir="auto">학습자의 지속적 성장을 이끄는 내적 동력 시스템:</p><table id="09cc9abf-09f2-404b-ad85-1ae134980f58" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="f80feffc-3eb1-451f-9d57-7077d1ff92f1" dir="ltr"><th id="SN?i" class="simple-table-header-color simple-table-header">드라이버</th><th id="VhOF" class="simple-table-header-color simple-table-header">이론적 기반</th><th id="BGyh" class="simple-table-header-color simple-table-header">핵심</th></tr></thead><tbody><tr id="72bb4b55-4003-4658-8f88-910a8e6944de" dir="ltr"><td id="SN?i" class="">🔍 호기심</td><td id="VhOF" class="">Loewenstein의 Information Gap Theory</td><td id="BGyh" class="">정보 격차를 의도적으로 설계</td></tr><tr id="e9375c3a-2b0a-4283-aa4f-c320a02af990" dir="ltr"><td id="SN?i" class="">🌱 성장 마인드셋</td><td id="VhOF" class="">Dweck의 Mindset Theory</td><td id="BGyh" class="">과정과 전략을 칭찬</td></tr><tr id="1b098e5d-f8a9-4a73-b805-373188220478" dir="ltr"><td id="SN?i" class="">⚡ 자기효능감</td><td id="VhOF" class="">Bandura의 Self-Efficacy Theory</td><td id="BGyh" class="">작은 성공 경험 축적</td></tr><tr id="f9c6b2b4-e645-4546-84f2-48f08c61a2b6" dir="ltr"><td id="SN?i" class="">🔥 실패 = 연료</td><td id="VhOF" class="">Kapur의 Productive Failure</td><td id="BGyh" class="">실패를 데이터로 프레이밍</td></tr><tr id="63fd3cfb-c071-446c-be98-3878f9238546" dir="ltr"><td id="SN?i" class="">🎯 몰입</td><td id="VhOF" class="">Csikszentmihalyi의 Flow Theory</td><td id="BGyh" class="">능력-도전 균형 유지</td></tr></tbody></table><hr id="39a15d30-bd5d-44f5-bf34-f14cb946cce2" dir="auto"/><h2 id="e747399b-255e-42c9-b363-1cbf413a246e" class="" dir="auto">❓ 질문의 진화 (v5 핵심 개선점)</h2><p id="baf7f048-eefe-4aea-b883-f4554d12348f" class="" dir="auto">v4에서는 질문이 Phase 3에만 있었으나, v5에서는 <strong>모든 단계를 관통하는 엔진</strong>으로 재설계되었습니다.</p><table id="2e2cd069-41c5-4c70-832f-85e346bcb864" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="e9ce0f46-bfc1-4e95-9e8d-b4489c3df0a1" dir="ltr"><th id="ySo_" class="simple-table-header-color simple-table-header">Level</th><th id="BL&gt;^" class="simple-table-header-color simple-table-header">유형</th><th id="Dbf_" class="simple-table-header-color simple-table-header">질문 예시</th></tr></thead><tbody><tr id="8a2421c2-82a3-4b21-b376-1a98913cff46" dir="ltr"><td id="ySo_" class="">1</td><td id="BL&gt;^" class="">인식</td><td id="Dbf_" class="">&quot;뭘 모르는 거지?&quot;</td></tr><tr id="af472c16-2011-4c1e-aafa-e982b227093e" dir="ltr"><td id="ySo_" class="">2</td><td id="BL&gt;^" class="">탐구</td><td id="Dbf_" class="">&quot;왜 이렇게 되는 거지?&quot;</td></tr><tr id="1dddeda5-8efc-4b3d-a5b8-ce9c7876c351" dir="ltr"><td id="ySo_" class="">3</td><td id="BL&gt;^" class="">가설</td><td id="Dbf_" class="">&quot;이렇게 하면 어떨까?&quot;</td></tr><tr id="1fd63f27-7dc7-49d9-a082-1f248827366c" dir="ltr"><td id="ySo_" class="">4</td><td id="BL&gt;^" class="">분석</td><td id="Dbf_" class="">&quot;왜 안 됐지? 뭘 놓쳤지?&quot;</td></tr><tr id="ce83674b-52a5-4ad6-97e3-b48148e5b240" dir="ltr"><td id="ySo_" class="">5</td><td id="BL&gt;^" class="">본질</td><td id="Dbf_" class="">&quot;진짜 원리가 뭐지?&quot;</td></tr><tr id="1f181f6c-32e3-45b6-8083-2ecba19a73e3" dir="ltr"><td id="ySo_" class="">6</td><td id="BL&gt;^" class="">확장</td><td id="Dbf_" class="">&quot;다음엔 뭘 해볼까?&quot;</td></tr></tbody></table><p id="3dc9ec1e-15cc-48d0-ba3a-b98adaf1b533" class="" dir="auto"><strong>질문의 깊이 = 이해의 깊이.</strong> 학습자의 질문이 이 단계를 따라 깊어지는 것이 성장의 가장 강력한 증거입니다.</p><hr id="6516fdee-a3f7-4429-b6f9-599f2511f677" dir="auto"/><h2 id="b4e007d1-fb25-40c4-83b0-e12533fe61c9" class="" dir="auto">📊 5가지 평가 도구</h2><p id="3499d0da-1090-46af-a9b0-961ba20ee6f8" class="" dir="auto">전통적 평가(학습 후 외부 측정)가 아닌, <strong>학습 중 자기 모니터링</strong> 기반 평가 체계:</p><table id="1f10ea3d-e35f-47f2-8c17-d5687b973aa9" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="15ec861f-6af3-4a7f-9108-0073a9628a4a" dir="ltr"><th id="VtB;" class="simple-table-header-color simple-table-header">도구</th><th id="`gid" class="simple-table-header-color simple-table-header">목적</th><th id="{mbX" class="simple-table-header-color simple-table-header">평가 기준</th></tr></thead><tbody><tr id="538448fc-f28c-46c7-a084-bc8aad3115a4" dir="ltr"><td id="VtB;" class="">📝 질문 저널</td><td id="`gid" class="">질문의 변화 추적</td><td id="{mbX" class="">질문이 표면→구조→본질로 깊어지는가?</td></tr><tr id="b2c23f72-5e7d-4d05-8e03-0144a467d4a2" dir="ltr"><td id="VtB;" class="">🔥 실패 분석 로그</td><td id="`gid" class="">실패 원인 분석·기록</td><td id="{mbX" class="">실패를 정확히 진단하고 전략에 반영하는가?</td></tr><tr id="1b0ebe19-4997-4458-b59c-8abdab777901" dir="ltr"><td id="VtB;" class="">🔄 성찰 일지</td><td id="`gid" class="">이해 변화 비교</td><td id="{mbX" class="">&#x27;어떻게 생각이 바뀌었나&#x27;를 설명하는가?</td></tr><tr id="20491852-f0f3-4658-8e48-4ae73aa6d26d" dir="ltr"><td id="VtB;" class="">⭐ 성장 포트폴리오</td><td id="`gid" class="">전체 여정 증거물</td><td id="{mbX" class="">변화의 과정과 원인을 서사로 설명할 수 있는가?</td></tr><tr id="17bee43e-57b6-428e-a066-69b943b89d71" dir="ltr"><td id="VtB;" class="">👥 동료 피드백</td><td id="`gid" class="">상호 설명·피드백</td><td id="{mbX" class="">자기 이해를 타인에게 명료하게 전달하는가?</td></tr></tbody></table><p id="19d93089-0a04-4062-b5f0-85c1088ebf6e" class="" dir="auto"><strong>핵심 원칙:</strong> 메타인지(자기 학습 모니터링) = 평가의 엔진. 학습자의 메타인지가 정교해질수록 외부 평가 의존도는 줄어들고, 자기주도 성장이 가속된다.</p><hr id="f23b9bf8-25f2-4007-a370-3cc93097e6ef" dir="auto"/><h2 id="8a198d70-ceed-4d1c-91c3-d061213bc76a" class="" dir="auto">🧑‍🏫 멘토 훈련 7대 영역</h2><p id="7b2ca77c-dcaa-4a05-8fc9-880e31f0536d" class="" dir="auto">mentoring-guide-v5.docx와 mentor-training-v5.docx에서 다루는 멘토 핵심 역량:</p><table id="de0a1831-91bf-40ea-95bb-237fcb409547" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="dbcfc0ea-711e-4d62-b160-5ebe642e66a5" dir="ltr"><th id="Bf?V" class="simple-table-header-color simple-table-header">#</th><th id="LXPU" class="simple-table-header-color simple-table-header">영역</th><th id="Bfj&gt;" class="simple-table-header-color simple-table-header">핵심 스킬</th></tr></thead><tbody><tr id="8f02de12-0fec-4acc-a09c-9f24496d4187" dir="ltr"><td id="Bf?V" class="">1</td><td id="LXPU" class="">소크라테스식 질문</td><td id="Bfj&gt;" class="">답 대신 질문으로 사고 촉진</td></tr><tr id="ed2195d7-b10f-42dd-9373-a8bb1c79dd6a" dir="ltr"><td id="Bf?V" class="">2</td><td id="LXPU" class="">기다림의 기술</td><td id="Bfj&gt;" class="">침묵을 통한 사고 공간 제공</td></tr><tr id="9b145467-fc90-472f-99bb-27a12da8f469" dir="ltr"><td id="Bf?V" class="">3</td><td id="LXPU" class="">감정 코칭</td><td id="Bfj&gt;" class="">좌절·불안을 학습 에너지로 전환</td></tr><tr id="c8376bdf-f9aa-4635-8725-362ef0126869" dir="ltr"><td id="Bf?V" class="">4</td><td id="LXPU" class="">전이 촉진</td><td id="Bfj&gt;" class="">배운 것을 새로운 맥락에 적용 유도</td></tr><tr id="e0f9c186-2ac0-460a-ac19-d395bae97b3e" dir="ltr"><td id="Bf?V" class="">5</td><td id="LXPU" class="">성장 마인드셋 칭찬</td><td id="Bfj&gt;" class="">결과가 아닌 과정·전략 인정</td></tr><tr id="39cb7caa-68d1-493c-9eb6-8f3c740e7714" dir="ltr"><td id="Bf?V" class="">6</td><td id="LXPU" class="">메타인지</td><td id="Bfj&gt;" class="">학습자의 자기 모니터링 능력 강화</td></tr><tr id="d77a414c-c24d-40bd-8c48-5901002a1b5d" dir="ltr"><td id="Bf?V" class="">7</td><td id="LXPU" class="">성찰적 실천</td><td id="Bfj&gt;" class="">멘토 자신의 실천 돌아보기</td></tr></tbody></table><p id="e05f38fa-1f58-4c33-824e-42ed816b9f44" class="" dir="auto"><strong>리소스:</strong> 44개 학술 자료(논문 25편 + 도서 19권)가 7영역별로 큐레이션됨 → mentor-training-resources.html에서 클릭 가능한 링크로 접근</p><hr id="a173d902-bb7d-4b0e-9c8c-155ecdc114a5" dir="auto"/><h2 id="52e33a12-7785-4d37-bae5-afdb3865c12d" class="" dir="auto">🎯 7개 도메인 성장 예제</h2><p id="28528e6c-c6e8-464d-8168-d5351afb488b" class="" dir="auto">동일한 8단계 프레임워크가 전혀 다른 영역에서 작동하는 것을 보여주는 구체적 시나리오:</p><ol type="1" id="bacc4c33-dd9d-450d-b76b-a51a533de02e" class="numbered-list" start="1" dir="auto"><li><strong>🍳 요리 배우기</strong> — 까르보나라 온도 컨트롤 마스터</li></ol><ol type="1" id="355040f7-6ce3-4e67-bfaf-664d5a346f3c" class="numbered-list" start="2" dir="auto"><li><strong>🖥️ 프로그래밍</strong> — HTML→CSS→JavaScript 웹사이트 구축</li></ol><ol type="1" id="6c26e82e-926a-4851-baa2-901e867f44f6" class="numbered-list" start="3" dir="auto"><li><strong>🎸 기타 연주</strong> — 코드 전환과 리듬 분리 연습</li></ol><ol type="1" id="b83dc033-979e-42d8-80c9-1bbb86a38794" class="numbered-list" start="4" dir="auto"><li><strong>🗣️ 외국어 회화</strong> — 패턴 학습으로 영어 말하기</li></ol><ol type="1" id="f8578db7-6b6e-4593-bba2-ac042f05aae8" class="numbered-list" start="5" dir="auto"><li><strong>🏃 운동/러닝</strong> — 점진적 과부하와 회복 원리</li></ol><ol type="1" id="3a0a2d05-7878-4a9a-b533-ebc953bda654" class="numbered-list" start="6" dir="auto"><li><strong>✍️ 글쓰기</strong> — 구조 설계의 중요성 발견</li></ol><ol type="1" id="0bcd741d-3de9-4d7a-afa4-a393d2e423d8" class="numbered-list" start="7" dir="auto"><li><strong>📐 수학 개념</strong> — 극한 개념으로 미분 이해</li></ol><hr id="a4d8a81e-0358-4205-9b6b-b96fbebfb671" dir="auto"/><h2 id="bc3049d9-8429-4e3c-9c0d-40b768680884" class="" dir="auto">📐 AGILE 학습경험설계 가이드라인 (별도 문서)</h2><p id="ec8e8e5f-28cc-4a8e-bb21-993d179d4890" class="" dir="auto">프로젝트 파일로 포함된 설계 가이드라인 문서의 구조:</p><ul id="5fe44ae8-a477-4668-9efd-2509b3a79b0a" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Part 1.</strong> 프레임워크 핵심 이해 — AGILE 의미, 핵심 공식, 5가지 에너지 드라이버, 설계자 역할 재정의</li></ul><ul id="aab7c3f2-1cee-4e5c-92b7-aea0d77701b2" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Part 2.</strong> 학습 순환 8단계 설계 가이드 — 각 단계별 원칙, 구체적 실행 지침, 주의사항</li></ul><ul id="269ad86d-5f96-43dc-9741-9dad6e34a9e5" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Part 3.</strong> 질문 설계 심화 — 설계자 질문 vs 학습자 질문, 메타인지 촉진 질문 툴킷, 질문 역량 발달 로드맵</li></ul><ul id="dbd3d658-c51e-441c-b88f-fdaf7d632261" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Part 4.</strong> 평가와 메타인지 통합 설계 — 3가지 평가 축(과정/성장궤적/메타인지), 5가지 평가도구</li></ul><ul id="92cca00d-690f-4a7e-af79-7aa0e408bc2f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Part 5.</strong> 학습 환경 설계 — 심리적 안전감, 시간 구조, 피드백 시스템</li></ul><ul id="d0e06acb-f067-4e47-8afd-e9f3dfdd7b51" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Part 6.</strong> 적용 예제 — 프로그래밍 4주, 수학 90분, 기타 개인코칭</li></ul><ul id="4b3e7d25-e9ec-49d8-b2d6-dd20b11abdc4" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Part 7.</strong> 흔한 실수와 대응 방법 — 10가지 공통 실수 및 해결책</li></ul><hr id="f44dede1-e92d-4c2d-8dd7-bc2cfe5c96e0" dir="auto"/><h2 id="00c76f32-6475-4b7b-9cee-b63a36af3ad2" class="" dir="auto">🔀 버전 변화 이력</h2><table id="e7f5e044-9342-40ae-bf9f-3b200a22d134" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="14af840f-2db5-4a29-a51c-e392e1f1b373" dir="ltr"><th id="\qAP" class="simple-table-header-color simple-table-header">버전</th><th id="CoDj" class="simple-table-header-color simple-table-header">날짜</th><th id="VfJO" class="simple-table-header-color simple-table-header">주요 변경</th></tr></thead><tbody><tr id="1a4d2aee-a0b6-475b-ab1c-343d078dbd93" dir="ltr"><td id="\qAP" class="">v1~v3</td><td id="CoDj" class="">2월 7일</td><td id="VfJO" class="">초기 React 프로토타입, HTML/DOCX/PDF 출력</td></tr><tr id="b56c2710-bd9e-4513-89a6-0c9eb413d4bc" dir="ltr"><td id="\qAP" class="">v4</td><td id="CoDj" class="">2월 7일</td><td id="VfJO" class="">완성된 8단계 + 5 에너지 드라이버 + 7 예제 + 5 평가도구, HTML(104KB)</td></tr><tr id="f7f9d78a-49a0-41fd-80c0-a22452426586" dir="ltr"><td id="\qAP" class="">v5</td><td id="CoDj" class="">2월 7일</td><td id="VfJO" class="">질문 스레딩 시스템 + 9번째 전이(Transfer) 단계, HTML(114KB)</td></tr><tr id="ceeb73d9-1473-4311-a41b-8f401a012f29" dir="ltr"><td id="\qAP" class="">DOCX 변환</td><td id="CoDj" class="">2월 8~9일</td><td id="VfJO" class="">성장고리 HTML → Word 문서 변환 (docx-js 활용)</td></tr><tr id="4a2f61c6-dbae-4651-8206-18e6a0ad9a7d" dir="ltr"><td id="\qAP" class="">멘토 자료</td><td id="CoDj" class="">2월 7일</td><td id="VfJO" class="">멘토링 가이드 + 훈련 가이드 + 리소스 가이드 (DOCX 3종 + HTML 1종)</td></tr></tbody></table><hr id="4c388387-4757-44d7-b810-ddf4c5289754" dir="auto"/><h2 id="af6475d8-9938-433b-aa78-7f0a679a8351" class="" dir="auto">💡 핵심 설계 원칙 요약</h2><ol type="1" id="84c42dab-af24-4fc0-8e49-ba06a8cd6b0c" class="numbered-list" start="1" dir="auto"><li><strong>순환 속도가 핵심이다</strong> — 8단계를 빠르게, 자주 반복할수록 성장이 가속된다</li></ol><ol type="1" id="6d2e725f-66ba-4056-93a9-754ec283f374" class="numbered-list" start="2" dir="auto"><li><strong>질문이 학습의 엔진이다</strong> — 설계자가 답을 주는 것이 아니라, 학습자가 스스로 질문을 만들도록 돕는다</li></ol><ol type="1" id="db89a767-ee3b-4754-acb3-149fc07b1bb3" class="numbered-list" start="3" dir="auto"><li><strong>메타인지가 운영체제다</strong> — 자기 학습을 모니터링하는 능력이 모든 성장의 기반</li></ol><ol type="1" id="0d93e93e-20f9-4340-9ca4-46365a82025c" class="numbered-list" start="4" dir="auto"><li><strong>실패는 데이터다</strong> — &quot;실패했다&quot;가 아니라 &quot;데이터를 수집했다&quot;로 프레이밍</li></ol><ol type="1" id="610e23a6-3a8d-4a65-8409-19514d63845f" class="numbered-list" start="5" dir="auto"><li><strong>최적 개입이 목표다</strong> — 방임도 아니고 과잉개입도 아닌, 학습 순환이 돌아가도록 하는 적절한 스캐폴딩</li></ol><ol type="1" id="c0cab156-87d2-4f84-9fdd-10f6148f730d" class="numbered-list" start="6" dir="auto"><li><strong>과정을 평가한다</strong> — 결과물의 질이 아니라 변화의 궤적과 메타인지의 정교함을 본다</li></ol><hr id="be899821-7acd-406b-a18b-68fc4c3a879f" dir="auto"/><h2 id="bbe1ece7-bcd4-4d9d-a55a-e6bcc21b9c24" class="" dir="auto">💬 대화별 상세 기록 &amp; 산출물</h2><p id="3ec3f320-8297-4646-8695-4c982ba4ab74" class="" dir="auto">이 프로젝트는 2026년 2월 7~9일, 총 8개 세션에 걸쳐 진행되었습니다. 각 세션의 맥락, 요청 내용, 핵심 결정, 산출물을 기록합니다.</p><hr id="2563312c-463c-4e13-a3a1-cf05dea133da" dir="auto"/><h3 id="a288598d-a534-4d8f-ade4-6f6e885bb5d2" class="" dir="auto">세션 1. Growth Cycle v4 — 3형식 변환 (DOCX/PDF/HTML)</h3><p id="3436e910-1adb-4e9b-a74b-a4dbca301dca" class="" dir="auto"><strong>일시:</strong> 2026-02-07 오전</p><p id="6cb9d10f-052b-4a30-b185-b8755eb67f29" class="" dir="auto"><strong>요청:</strong> 기존 React 컴포넌트(learning-flow-v2.jsx)를 DOCX, PDF, HTML 세 가지 형식으로 변환</p><p id="87dd3d2e-375e-4720-8458-747a67746705" class="" dir="auto"><strong>맥락:</strong> v1~v3을 거쳐 완성된 v4 React 프로토타입을 배포 가능한 문서로 출력하는 작업. 한국어 폰트 호환 이슈(PDF), 색상 코드 유효성 오류(DOCX) 등 기술적 문제를 해결하며 3차례 반복 생성.</p><p id="b20e2442-9f7d-4fc1-ae4b-b441b0b3e097" class="" dir="auto"><strong>핵심 기술 결정:</strong></p><ul id="42d6b69e-b919-4f30-8cd3-c953fab8cfc7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">DOCX: Node.js + docx-js 라이브러리, DXA 단위 테이블 폭 (Google Docs 호환)</li></ul><ul id="47a3737f-ccb6-43a8-825e-49cbfe8eba8f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">PDF: LibreOffice headless 변환</li></ul><ul id="4a524c32-7295-4f9f-b34a-8437ec380d60" class="bulleted-list" dir="auto"><li style="list-style-type:disc">HTML: 독립 실행형 SPA, CSS Grid + Flexbox</li></ul><p id="d30e6053-39eb-4447-bcc3-cf0bde52923f" class="" dir="auto"><strong>산출물:</strong></p><ul id="b3be658c-ac4e-43b7-a828-9714fe0e7a6e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>growth-cycle-learning.html</code> (v4, 104KB) — 8단계 프로세스, 5가지 에너지 드라이버, 7개 도메인 예제, 5가지 평가도구 포함 인터랙티브 웹</li></ul><ul id="f89bdaab-b2a3-4857-aebe-88445dfb6b60" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>growth-cycle-learning.docx</code> (v4 초기) — Word 문서 버전</li></ul><ul id="80b2bc58-544f-4a60-803d-0f867ba7f9c1" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>growth-cycle-learning.pdf</code> — PDF 버전</li></ul><hr id="fb1d1a03-3c8e-4f42-aac9-464d7b38d8f4" dir="auto"/><h3 id="37ded8b5-f1eb-4611-bbac-bae13320a4a2" class="" dir="auto">세션 2. Growth Cycle v5 — 질문 스레딩 + 전이 단계 (HTML)</h3><p id="2d664944-077f-454f-89b5-73062527e93b" class="" dir="auto"><strong>일시:</strong> 2026-02-07 오후</p><p id="7861aac4-a4ba-469f-9a02-6f084fef2d34" class="" dir="auto"><strong>요청:</strong> v4의 두 가지 약점 보완: (1) 질문이 Phase 3에만 국한됨 → 모든 단계 관통하도록 재설계, (2) 학습한 내용을 다른 영역에 적용하는 전이(Transfer) 역량 부재 → 9번째 단계 추가</p><p id="cc12e262-afbf-4d90-a260-1d1aae1fcfe2" class="" dir="auto"><strong>핵심 설계 결정:</strong></p><ul id="76f1de1d-ecf9-498e-aa6f-5beef2bb0214" class="bulleted-list" dir="auto"><li style="list-style-type:disc">질문 스레딩 시스템: 각 단계마다 해당 단계의 질문 역할(Question Role)을 명시</li></ul><ul id="7f01cea8-f9d4-4f10-bf7d-fd220293ce5f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">전이 3단계 프레임워크: 근접 전이(Near) → 원거리 전이(Far) → 창의적 전이(Creative)</li></ul><ul id="49cafae9-63f6-4bdb-b375-2e12614fc798" class="bulleted-list" dir="auto"><li style="list-style-type:disc">핵심 공식 업데이트: <code>성장속도 = 도전강도 × 질문의 질 × 시도횟수 × 성찰깊이 × 전이범위</code></li></ul><p id="446a6b3c-0d54-4cfe-ace6-4ac715955129" class="" dir="auto"><strong>산출물:</strong></p><ul id="58a587c0-0a3e-4744-bd0e-a6fb8cbf8c93" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>growth-cycle-v5.html</code> (114KB) — 9단계 학습 순환, 질문 진화 추적 시스템, 3수준 전이 프레임워크 포함</li></ul><hr id="fcabaa89-0312-4fe3-aca0-218656254ab6" dir="auto"/><h3 id="b9ba5580-5420-45f3-a65f-65306a9edb76" class="" dir="auto">세션 3. 멘토링 가이드 v5 (DOCX)</h3><p id="892135c2-f072-45af-83b4-e75a18e8bce4" class="" dir="auto"><strong>일시:</strong> 2026-02-07 오후</p><p id="8fb1f6a7-56e7-4aa4-a0f0-c598c64ed9df" class="" dir="auto"><strong>요청:</strong> Growth Cycle v5 기반으로 멘토가 각 단계에서 언제/어떻게 개입해야 하는지 안내하는 가이드 문서 제작</p><p id="a4b1731b-df24-41ff-919c-60d85e562042" class="" dir="auto"><strong>핵심 내용:</strong></p><ul id="23d05040-fb58-4104-97c2-b4d98b7d81ce" class="bulleted-list" dir="auto"><li style="list-style-type:disc">8단계 + 전이 단계별 멘토 개입 시점과 방법</li></ul><ul id="59e814ff-da8c-4f0f-9156-1a71bd00df78" class="bulleted-list" dir="auto"><li style="list-style-type:disc">질문 진화 코칭 전략 (Level 1~6 질문에 대응하는 멘토 반응)</li></ul><ul id="5a292a52-d0d8-491d-8077-94115e78ff1d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개입 타이밍 판단 기준: 같은 지점 3회 반복 실패, 명백한 잘못된 방향 등</li></ul><ul id="e14565b5-43a1-4592-9702-975c4ad30d31" class="bulleted-list" dir="auto"><li style="list-style-type:disc">흔한 실수 10가지와 대응법</li></ul><p id="8d0e4c64-552b-4fa7-99a8-abc4e81d16d1" class="" dir="auto"><strong>산출물:</strong></p><ul id="a406b1df-5bab-4323-8172-19cff23fbd90" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>mentoring-guide-v5.docx</code> (21KB) — 단계별 개입 가이드, 질문 진화 코칭, 타이밍 전략</li></ul><hr id="1ba4ed07-e313-42ab-a715-fdea08a71120" dir="auto"/><h3 id="f34a2e0d-fc93-4f69-ad95-55c1e922e469" class="" dir="auto">세션 4. 멘토 훈련 가이드 (DOCX)</h3><p id="caea3004-a57a-40d7-b6d2-4e298b9e1b7f" class="" dir="auto"><strong>일시:</strong> 2026-02-07 오후~저녁</p><p id="91c410c2-e8f5-479d-b63d-509a7a52c7fa" class="" dir="auto"><strong>요청:</strong> 멘토가 스스로를 훈련하기 위한 의도적 연습(Deliberate Practice) 영역, 키워드, 훈련 방법 체계화</p><p id="4201810d-55b1-448c-b942-150fd70804f5" class="" dir="auto"><strong>핵심 내용:</strong></p><ul id="9834a610-4657-48f9-b6f8-eb56c1f9d359" class="bulleted-list" dir="auto"><li style="list-style-type:disc">7대 의도적 연습 영역 정의:<ol type="1" id="ebef9035-e73c-4d1b-bcdb-8b50ebbd7d74" class="numbered-list" start="1" dir="auto"><li>소크라테스식 질문</li></ol><ol type="1" id="b561b355-f914-4dfa-bfef-3f003a18cc5f" class="numbered-list" start="2" dir="auto"><li>기다림의 기술 (Wait Time)</li></ol><ol type="1" id="16fede2e-e46b-4c54-b9fc-1a7da4ce118e" class="numbered-list" start="3" dir="auto"><li>감정 코칭 (Emotion Coaching)</li></ol><ol type="1" id="96acd952-5cb7-49fb-9d08-1f680704bba6" class="numbered-list" start="4" dir="auto"><li>전이 촉진 (Transfer Facilitation)</li></ol><ol type="1" id="2fc5b80b-a6bb-44cc-9e43-d3c369897c99" class="numbered-list" start="5" dir="auto"><li>성장 마인드셋 칭찬</li></ol><ol type="1" id="012774d6-09fe-4ff3-94ab-d6029ae2cc48" class="numbered-list" start="6" dir="auto"><li>메타인지 촉진</li></ol><ol type="1" id="95d23fd5-84d9-43d9-b8da-b3b37a1ad351" class="numbered-list" start="7" dir="auto"><li>성찰적 실천 (Reflective Practice)</li></ol></li></ul><ul id="e5278bd0-2c51-4401-bed5-d897ec619b40" class="bulleted-list" dir="auto"><li style="list-style-type:disc">각 영역별 일일 루틴, 주간 연습, 레벨업 경로</li></ul><ul id="733a6953-1648-4753-a69e-cec6fa7f2b6f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">주간 훈련 스케줄 템플릿</li></ul><p id="0eaae2bb-1bce-4726-8729-44b84ee304d0" class="" dir="auto"><strong>산출물:</strong></p><ul id="04194620-32a8-467f-8d28-15350d9d5bab" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>mentor-training-v5.docx</code> (19KB) — 7대 훈련 영역, 연습 방법, 주간 루틴, 레벨업 경로</li></ul><hr id="9e37b9fd-a7b0-43e3-b686-fb5b80e1e76b" dir="auto"/><h3 id="68af2cd6-5537-48bd-80f1-4fd2effd0073" class="" dir="auto">세션 5. 멘토 훈련 리소스 큐레이션 (DOCX)</h3><p id="f324b79f-6d57-42a2-9128-2b7e39c464ea" class="" dir="auto"><strong>일시:</strong> 2026-02-07 저녁</p><p id="e1d8f59c-6857-442d-8cd5-e39534a6bd69" class="" dir="auto"><strong>요청:</strong> 7대 훈련 영역별로 멘토가 참고할 학술 자료(논문, 도서) 큐레이션</p><p id="36b86190-500c-4451-9924-961b8d9cf8eb" class="" dir="auto"><strong>핵심 작업:</strong></p><ul id="1f3b7c82-086b-4d13-808d-91fec57fc9f5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">7개 영역별 학술 데이터베이스(Springer, PubMed Central, Google Scholar) 검색</li></ul><ul id="02d36651-83c5-4f3b-88c4-9f166e57bedb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">총 44개 리소스 선별: 논문 25편 + 도서 19권</li></ul><ul id="add0cb49-2e83-4994-9491-a4895cb99405" class="bulleted-list" dir="auto"><li style="list-style-type:disc">각 리소스별 1줄 요약 + 영역과의 연결점 설명</li></ul><ul id="ddd53e37-c6a2-49ea-bf52-06eca25c15eb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">영역별 추천 학습 순서(Reading Roadmap) 설계</li></ul><p id="9344918a-ac3e-4ebd-8d10-47b137328e53" class="" dir="auto"><strong>산출물:</strong></p><ul id="855ab33a-2d74-4bfc-8761-c65885759727" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>mentor-training-resources.docx</code> (19KB) — 44개 학술 자료, 7영역별 구조화, Reading Roadmap</li></ul><hr id="cb549157-ef95-4ccd-a047-b32c18b1f980" dir="auto"/><h3 id="72d5bf1d-b116-4658-a39a-954368a360ac" class="" dir="auto">세션 6. 멘토 훈련 리소스 인터랙티브 웹 (HTML)</h3><p id="714cdddb-a01e-400d-bcea-b5ccf912516f" class="" dir="auto"><strong>일시:</strong> 2026-02-08 새벽 ~ 2026-02-09</p><p id="f925fa9b-5916-42bd-9009-f36b2e368d2c" class="" dir="auto"><strong>요청:</strong> DOCX 리소스 가이드를 클릭 가능한 인터랙티브 HTML로 변환. 논문/도서에 실제 링크 연결.</p><p id="693fa494-e71d-4a5f-96a1-42d3b4616774" class="" dir="auto"><strong>핵심 작업:</strong></p><ul id="390fb714-4b63-43d9-8136-5de89b293f56" class="bulleted-list" dir="auto"><li style="list-style-type:disc">44개 리소스 각각에 대해 웹 검색으로 실제 URL 확보</li></ul><ul id="f3002055-b1e3-4f03-8101-521fe095c362" class="bulleted-list" dir="auto"><li style="list-style-type:disc">논문: DOI 링크, PubMed, Google Scholar 등</li></ul><ul id="57f7b080-43d8-404e-ac65-36714bf46b87" class="bulleted-list" dir="auto"><li style="list-style-type:disc">도서: Amazon, 출판사 페이지 등</li></ul><ul id="0c0736e6-04af-47a6-af5e-3f7c84defe24" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다크 테마 UI, 7영역 네비게이션, 필터 기능</li></ul><ul id="34b270b8-8df7-4851-9b0d-1daac070b662" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여러 세션에 걸쳐 링크 정확도 개선</li></ul><p id="0abfa5c3-8531-49c9-8f45-9538823e39ce" class="" dir="auto"><strong>산출물:</strong></p><ul id="630e6dc9-fc04-406a-bced-2bb6ea51f87d" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>mentor-training-resources.html</code> (71KB) — 44개 링크 연결된 인터랙티브 리소스 가이드, 7영역 네비게이션, 다크 테마</li></ul><hr id="aaa89149-3553-44c8-a8ff-ea78b2fb636c" dir="auto"/><h3 id="8f984552-6c4b-46de-ae58-7331b5578aeb" class="" dir="auto">세션 7. 성장고리 DOCX 변환 (Word 문서)</h3><p id="28e8f434-b07c-46de-819d-f98b63e70712" class="" dir="auto"><strong>일시:</strong> 2026-02-09</p><p id="01cfc953-b2d7-40dd-8e4b-f8cad00778bc" class="" dir="auto"><strong>요청:</strong> 완성된 HTML 성장고리 콘텐츠를 전문적인 Word 문서로 변환 (인쇄/배포용)</p><p id="5d73f5a0-d7c9-47c2-b9c9-7c2e3a87201c" class="" dir="auto"><strong>핵심 기술 구현:</strong></p><ul id="70804d6a-9896-46dd-a170-ddf2b12f0625" class="bulleted-list" dir="auto"><li style="list-style-type:disc">docx-js로 A4 문서 생성 (11906 × 16838 DXA)</li></ul><ul id="e66c5a4e-9dc7-4fad-b030-f06d4a0b96c4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">타이틀 페이지 + 4개 Part 구조</li></ul><ul id="119715a6-331c-4a3c-a802-eb12921df2dd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">헬퍼 함수 체계: accentBox, leftBorderBox, keyPointBox, twoColTable 등</li></ul><ul id="87c8d604-efb3-4692-aac7-08c0c08c996b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">각 Phase별 컬러 코딩 (6색 팔레트)</li></ul><ul id="da73be82-0ea0-411a-b94d-e6795250f0ee" class="bulleted-list" dir="auto"><li style="list-style-type:disc">한국어 유니코드 완벽 지원</li></ul><p id="b6303349-c215-4b23-b82c-05305328c01b" class="" dir="auto"><strong>문서 구조:</strong></p><ul id="6352bbd8-bb66-490a-bd70-a0b513012046" class="bulleted-list" dir="auto"><li style="list-style-type:disc">타이틀 페이지: 성장고리 + 핵심 공식</li></ul><ul id="5e880218-7d86-4b12-9aa4-ce7be7d0c46e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Part 1: 8단계 프로세스 (각 단계별 상세 설명 + 상상 시나리오 + KEY POINT)</li></ul><ul id="732144a9-45c7-453a-b1ea-50866549954f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Part 2: 5가지 에너지 드라이버 (활성화 방법 + 킬러 경고)</li></ul><ul id="3fc27da3-215d-4f65-a824-12975c2b5ca4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Part 3: 7개 도메인 성장 예제 (8단계 타임라인)</li></ul><ul id="5a67cc03-9e90-4c00-8e77-6f945daa4184" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Part 4: 5가지 평가 도구</li></ul><p id="708ffcd5-6909-4b62-8bb2-d039281c9053" class="" dir="auto"><strong>산출물:</strong></p><ul id="0e515552-fa4e-479f-a32a-cbbf802cd706" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>growth-cycle-learning.docx</code> (27KB) — 전체 성장고리 콘텐츠의 Word 문서 버전</li></ul><hr id="0815123b-06c5-4dde-8e80-e2e246f88b3b" dir="auto"/><h3 id="b2abd8bc-0efe-4b84-aaae-6a2ce7a1a1fa" class="" dir="auto">세션 8. 대화 기록 정리 및 Notion 정리 (현재)</h3><p id="ca829b59-b449-4090-b061-a617d54102bd" class="" dir="auto"><strong>일시:</strong> 2026-02-09</p><p id="3d87415d-56db-4ddc-8884-7a621ef93a5f" class="" dir="auto"><strong>요청:</strong> 전체 프로젝트 대화 이력과 산출물을 Notion 페이지에 체계적으로 정리</p><p id="6e81b318-8fb0-490b-bbb8-7107699e245b" class="" dir="auto"><strong>작업 내용:</strong></p><ul id="982940d1-1b81-4e0c-96ce-e6a5452362cb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">13개 트랜스크립트 파일 분석</li></ul><ul id="bd7acbc3-9b1c-40b7-919a-97a6c1694b6b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">8개 세션으로 통합 정리</li></ul><ul id="2238cb57-fa29-4445-9b1f-b49fdd9619ec" class="bulleted-list" dir="auto"><li style="list-style-type:disc">각 세션별 맥락, 핵심 결정, 산출물 기록</li></ul><hr id="90578ad6-6277-4699-90e4-cec987237987" dir="auto"/><h2 id="b423023a-1588-464d-8e58-387b759d6e54" class="" dir="auto">📊 기술 스택 &amp; 도구</h2><p id="6a07e72f-2e19-4f55-b892-a78ee751d722" class="" dir="auto"><strong>문서 생성:</strong></p><ul id="23c261b5-2e19-4791-8b51-106570154db5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Node.js + docx-js — DOCX 파일 프로그래매틱 생성</li></ul><ul id="80423e9b-c2ef-40d8-a175-dd3ba6872962" class="bulleted-list" dir="auto"><li style="list-style-type:disc">LibreOffice (headless) — DOCX → PDF 변환</li></ul><ul id="36031675-de1b-4616-8dba-dd459f4e4141" class="bulleted-list" dir="auto"><li style="list-style-type:disc">HTML/CSS/JS — 인터랙티브 웹 자료</li></ul><p id="c5c7e2ca-2380-4ca7-bdef-2b44f3f7d50c" class="" dir="auto"><strong>디자인 시스템:</strong></p><ul id="bc4eb718-f2d8-4b37-9cc3-c3e7fb656cb2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">6색 팔레트: Orange(#FF6B35), Yellow(#FFD166), Green(#06D6A0), Blue(#118AB2), Pink(#EF476F), Purple(#A78BFA)</li></ul><ul id="33aaec0b-8e2f-4439-bc5d-0677728d46d7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다크 테마 기반 (#07070c ~ #0f0f18)</li></ul><ul id="5c7ca7cf-bd2c-4570-ac3b-9db67520d3d9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Noto Sans KR + JetBrains Mono 폰트</li></ul><p id="1b851531-c1ac-42e2-af10-7e500bdfd5e8" class="" dir="auto"><strong>리소스 검색:</strong></p><ul id="34bfc668-454b-4d79-a9ed-73edad4ed219" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Springer, PubMed Central, Google Scholar</li></ul><ul id="6aef6363-07eb-4bcc-9409-464df1394f17" class="bulleted-list" dir="auto"><li style="list-style-type:disc">DOI 링크, Amazon, 출판사 페이지</li></ul><hr id="d2728719-ee93-4e0f-82b4-fbd04e4c6a19" dir="auto"/><h2 id="29e217c9-58dc-4ab2-b55b-879267e276c8" class="" dir="auto">🔗 관련 프로젝트 파일</h2><ul id="3055ecd0-7203-49bd-b54a-9cbf3ec001ff" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>AGILE 학습경험설계 가이드라인</strong> (AGILE_학습경험설계_가이드라인.docx) — 프레임워크의 이론적 기반이 되는 설계 실무 가이드</li></ul><ul id="813e3d5b-4c39-4417-a817-789ff4287e3a" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>learning-flow-v2.jsx</strong> — React 프로토타입 소스 코드 (v4 기반)</li></ul><hr id="345d29f6-6a4f-4ed2-bd50-0b70af88026c" dir="auto"/><h2 id="bb0a04ba-a84c-4f46-9647-c7d080bad90c" class="" dir="auto">📎 새로 추가된 파일 (2026-02-09)</h2><h3 id="80d38c94-577c-4ccb-910f-e6300cc2e659" class="" dir="auto">AGILE 학습경험설계 가이드라인</h3><p id="933b71ac-8496-4064-9527-7b167b36d3f3" class="" dir="auto">프레임워크의 이론적 기반이 되는 설계 실무 가이드입니다. 교사, 교육 설계자, 퍼실리테이터, 코치를 위한 종합 안내서로, 실제 학습 환경에서 AGILE Framework를 구현하기 위한 구체적인 설계 원칙, 단계별 실행 지침, 평가 방법, 주의사항을 담고 있습니다.</p><p id="45e916cd-28b7-4a37-9122-2ddcf5286ec9" class="" dir="auto"><strong>포함 내용:</strong></p><ul id="3343458c-727a-4951-9b45-466aa4e1e352" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Part 1: 프레임워크 핵심 이해 (AGILE 의미, 핵심 공식, 5가지 에너지 드라이버, 설계자 역할 재정의)</li></ul><ul id="473caff3-d6b3-4f4b-afcc-395483b35e4e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Part 2: 학습 순환 8단계 설계 가이드 (도전 설계, 격차 인식, 질문 탄생, 시도와 탐구, 실패 경험, 성찰, 재도전, 성장)</li></ul><ul id="dc67da53-009d-4d4e-ad9a-6a989f1b14ad" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Part 3: 질문 설계 심화 (설계자 질문 vs 학습자 질문, 메타인지 촉진 질문, 질문 역량 발달 로드맵)</li></ul><ul id="c13f5e6c-5315-4d5a-88dd-a5f2adf21a07" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Part 4: 평가와 메타인지 통합 설계 (3가지 평가 축, 5가지 평가도구)</li></ul><ul id="579844e0-3856-4fa1-8801-37da7aaec79b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Part 5: 학습 환경 설계 (심리적 안전감, 시간 구조, 피드백 시스템)</li></ul><ul id="88093328-8158-49fa-bf9a-11288e2e5c61" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Part 6: 적용 예제 (프로그래밍 4주, 수학 90분, 기타 개인코칭)</li></ul><ul id="9108c65e-cd70-4c00-bf50-8265fd64319c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Part 7: 흔한 실수와 대응 방법 (10가지 공통 실수 및 해결책)</li></ul><p id="c8759937-1640-4ebd-af96-60e3018f2f77" class="" dir="auto"><strong>다운로드:</strong></p><ul id="cc772a65-46c1-48fe-95d1-594c92dd70b3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">📄 DOCX: 14KB (편집/인쇄용 Word 문서)</li></ul><ul id="7423db23-4491-451b-835e-f93944f7f000" class="bulleted-list" dir="auto"><li style="list-style-type:disc">📕 PDF: 229KB (배포/공유용)</li></ul><ul id="4a5ab7b1-47cc-4b56-baf5-09052d7ae9d1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">🌐 HTML: 15KB (인터랙티브 웹뷰어)</li></ul><p id="7dae0d80-a70e-4353-a757-de6c277c7fb7" class="" dir="auto">파일들은 위에 제공된 다운로드 링크를 통해 받으실 수 있습니다.</p><p id="302e264a-0fdc-804d-8272-ce99af2c59fc" class="" dir="auto">
+</p><p id="302e264a-0fdc-8049-8b21-e232e4bc3b96" class="" dir="auto">
+</p><p id="302e264a-0fdc-80bd-be53-feb807d63730" class="" dir="auto">
+</p><p id="302e264a-0fdc-80fd-ab92-f70cd373eede" class="" dir="auto">
+</p><figure id="302e264a-0fdc-802a-9bf3-e2eef732e0e4" class="link-to-page"><a href="%EC%BB%A4%EB%A6%AC%ED%81%98%EB%9F%BC%20%EC%97%B0%EA%B5%AC%EC%86%8C/files3%20Import%20Feb%209,%202026%20302e264a0fdc802a9bf3e2eef732e0e4.html" data-notion-page-id="302e264a-0fdc-802a-9bf3-e2eef732e0e4" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">files3 Import Feb 9, 2026</a></figure><p id="302e264a-0fdc-80d5-9f17-e6f46dbce30c" class="" dir="auto">
+</p><p id="302e264a-0fdc-804e-96e4-f055bfdd627b" class="" dir="auto">
+</p><figure id="302e264a-0fdc-809a-abab-d2841db4b4f4" class="link-to-page"><a href="%EC%BB%A4%EB%A6%AC%ED%81%98%EB%9F%BC%20%EC%97%B0%EA%B5%AC%EC%86%8C/mentor-training-resources%20302e264a0fdc809aababd2841db4b4f4.html" data-notion-page-id="302e264a-0fdc-809a-abab-d2841db4b4f4" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">mentor-training-resources</a></figure><figure id="302e264a-0fdc-80b7-b79d-f17bfde5b9ea" dir="ltr"><div class="source"><a href="../../../../attachments/d71d745f-543c-4885-a4bc-3723a6421962/growth-cycle-learning.html" data-notion-file="../../../../attachments/d71d745f-543c-4885-a4bc-3723a6421962/growth-cycle-learning.html" data-notion-file-alias="growth-cycle-learning.html">growth-cycle-learning.html</a></div></figure><figure id="302e264a-0fdc-8019-9147-ff451c1194d9" dir="ltr"><div class="source"><a href="../../../../attachments/4470d8d7-760d-4f08-b0ce-339fe8f59a7f/growth-cycle-v5.html" data-notion-file="../../../../attachments/4470d8d7-760d-4f08-b0ce-339fe8f59a7f/growth-cycle-v5.html" data-notion-file-alias="growth-cycle-v5.html">growth-cycle-v5.html</a></div></figure><figure id="302e264a-0fdc-803d-90a7-db816369bbc1" dir="ltr"><div class="source"><a href="../../../../attachments/a5de184a-502d-4fe5-986b-8b60e098a6c3/mentoring-guide-v5.docx" data-notion-file="../../../../attachments/a5de184a-502d-4fe5-986b-8b60e098a6c3/mentoring-guide-v5.docx" data-notion-file-alias="mentoring-guide-v5.docx">mentoring-guide-v5.docx</a></div></figure><figure id="302e264a-0fdc-80bd-aaf7-fa3ffd027047" dir="ltr"><div class="source"><a href="../../../../attachments/0652c124-4489-4155-83f1-69f43da2820d/mentor-training-v5.docx" data-notion-file="../../../../attachments/0652c124-4489-4155-83f1-69f43da2820d/mentor-training-v5.docx" data-notion-file-alias="mentor-training-v5.docx">mentor-training-v5.docx</a></div></figure><figure id="302e264a-0fdc-80be-8669-ca4f22144357" dir="ltr"><div class="source"><a href="../../../../attachments/e7d13e5d-e997-48f3-a354-22a2ba7b15f2/mentor-training-resources2.docx" data-notion-file="../../../../attachments/e7d13e5d-e997-48f3-a354-22a2ba7b15f2/mentor-training-resources2.docx" data-notion-file-alias="mentor-training-resources2.docx">mentor-training-resources2.docx</a></div></figure><figure id="302e264a-0fdc-80c1-8a6b-d776e1422ecb" dir="ltr"><div class="source"><a href="../../../../attachments/1eb08e2a-bb94-465c-853b-a09271da965d/mentor-training-resources.html" data-notion-file="../../../../attachments/1eb08e2a-bb94-465c-853b-a09271da965d/mentor-training-resources.html" data-notion-file-alias="mentor-training-resources.html">mentor-training-resources.html</a></div></figure></div></article></body></html>

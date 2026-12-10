@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>5장. UserDefaults로 데이터 영구 저장하기</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="1c3e264a-0fdc-801a-baba-ff759914b320" class="page sans"><header><h1 class="page-title" dir="auto">5장. UserDefaults로 데이터 영구 저장하기</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><blockquote id="6e08e41a-b57f-491c-9ec0-875fa2a333a8" class="" dir="auto">목표<p id="f241fbef-6714-4a13-86d2-da761566f80b" class="" dir="auto">할 일 목록을 UserDefaults에 저장해서 앱을 껐다 켜도 유지되도록 해요.</p><p id="828de124-b346-4ac8-8ec9-f533dc2288f1" class="" dir="auto">앱 실행 시 저장된 데이터를 불러오고, 추가·삭제·수정 시마다 자동으로 저장하도록 구현해요.</p></blockquote><hr id="eb2d429a-2949-4658-9c99-8189a275e7c4" dir="auto"/><h2 id="b8dea148-66ad-44d0-8faf-fcca6a6e155e" class="" dir="auto">구현 흐름 요약</h2><ul id="0c07b9d6-2252-408d-a81b-e977c1f0a3e1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱이 시작할 때: UserDefaults에서 할 일 목록을 불러와요.</li></ul><ul id="226caae6-946c-494f-988c-6bc2732068dd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">할 일을 추가, 삭제, 수정, 체크, 즐겨찾기할 때: 배열을 저장해요.</li></ul><ul id="c0fffadc-759f-43a9-a277-dcf665c33a32" class="bulleted-list" dir="auto"><li style="list-style-type:disc">저장은 UserDefaults에 JSON 형태로 인코딩해서 넣어요.</li></ul><hr id="2b3eaafb-b8b2-48a9-9cfd-05da4e404521" dir="auto"/><h2 id="e7cb38aa-5f34-46df-a619-afaaa1d417bf" class="" dir="auto">1단계. Todo 모델에 Codable 추가</h2><p id="3c914a43-bf44-4c57-9744-b59650609205" class="" dir="auto">UserDefaults에 저장하려면 인코딩/디코딩이 가능해야 해요.</p><p id="1c233c3a-5294-4fa9-92c0-0ae2cd70462f" class="" dir="auto"><code>Codable</code>을 채택하면 JSON으로 저장할 수 있어요.</p><h3 id="9e7a00f2-2846-4e22-b107-4b12ac6c78c4" class="" dir="auto">Todo.swift</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="2610bc3f-08c1-42b9-9c46-196a8eebed1d" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import Foundation
+
+struct Todo: Codable {
+    var title: String
+    var isDone: Bool
+    var isFavorite: Bool
+}</code></pre><hr id="d6b0925a-a859-4a0f-b0dc-57fb991846e4" dir="auto"/><h2 id="6ab69410-c8db-4620-bbac-dfdfed4f7050" class="" dir="auto">2단계. UserDefaults를 활용한 저장 도우미 메서드 만들기</h2><h3 id="7c9d216b-4f5d-4fe2-84fe-d2dd0bdb4818" class="" dir="auto">ViewController.swift 내부에 아래 함수 추가</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="ccb9b509-29a4-48cb-8063-b09436a1a44d" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let todoKey = &quot;todoList&quot;
+
+func saveTodos() {
+    let encoder = JSONEncoder()
+    if let encoded = try? encoder.encode(todos) {
+        UserDefaults.standard.set(encoded, forKey: todoKey)
+    }
+}
+
+func loadTodos() {
+    let decoder = JSONDecoder()
+    if let savedData = UserDefaults.standard.data(forKey: todoKey),
+       let decoded = try? decoder.decode([Todo].self, from: savedData) {
+        todos = decoded
+    }
+}</code></pre><hr id="f58d5a57-44e3-4b1c-a636-9c5011acbeb3" dir="auto"/><h2 id="c564b515-afe4-4be7-b2e1-f26a34833bc3" class="" dir="auto">3단계. 앱 실행 시 데이터 불러오기</h2><h3 id="9b517001-fec3-4d71-8456-be58d5efb912" class="" dir="auto">viewDidLoad()에서 <code>loadTodos()</code> 호출</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="839b2ad0-d3d5-4b8d-ba75-6822241679e3" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">override func viewDidLoad() {
+    super.viewDidLoad()
+    tableView.dataSource = self
+    tableView.delegate = self
+    loadTodos()
+}</code></pre><hr id="bdbca673-ecb1-4e33-a274-095761ae8c6e" dir="auto"/><h2 id="c5f46264-bcbe-4d2b-8a18-bd115ff2851b" class="" dir="auto">4단계. 변경 시마다 자동 저장</h2><p id="b73c6c22-85e7-4e13-ad34-e67acd85fad7" class="" dir="auto">할 일을 추가, 수정, 삭제, 상태 변경할 때마다 <code>saveTodos()</code>를 호출하면 돼요.</p><h3 id="a06fc20a-0aa7-42d5-90b4-9a5d67cdc6ef" class="" dir="auto">예시 – 추가할 때</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="289aa05a-7f39-4629-bbf0-38e577dda89a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func didAddNewTodo(_ todoText: String) {
+    let newTodo = Todo(title: todoText, isDone: false, isFavorite: false)
+    todos.append(newTodo)
+    saveTodos()
+    tableView.reloadData()
+}</code></pre><h3 id="03c5ba44-b5b5-484b-a0b7-2a14ac68c1e8" class="" dir="auto">예시 – 삭제할 때</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="bbed6ce8-297d-494b-aa05-206e0bd9a696" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
+    if editingStyle == .delete {
+        todos.remove(at: indexPath.row)
+        saveTodos()
+        tableView.deleteRows(at: [indexPath], with: .automatic)
+    }
+}</code></pre><h3 id="02364201-1faa-4505-b370-e45d4af35d52" class="" dir="auto">예시 – 수정할 때</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="19db93b5-bca1-4815-a46f-7f1c560db548" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func didEditTodo(text: String, at index: Int) {
+    todos[index].title = text
+    saveTodos()
+    tableView.reloadData()
+}</code></pre><h3 id="682ce4d3-a60f-40fc-a4f3-875572b9cbde" class="" dir="auto">예시 – 완료 체크 / 즐겨찾기</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="26292af9-facf-419f-93a5-4c0fc2ddd848" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">cell.toggleDone = { [weak self] in
+    self?.todos[indexPath.row].isDone.toggle()
+    self?.saveTodos()
+    self?.animateCell(cell)
+}
+
+cell.toggleFavorite = { [weak self] in
+    self?.todos[indexPath.row].isFavorite.toggle()
+    self?.saveTodos()
+    self?.animateCell(cell)
+}</code></pre><hr id="da451c2f-1db8-4c2a-adcb-9be40d6de82a" dir="auto"/><h2 id="8f5df4cf-63d3-48a9-84f5-c4d014b62bb8" class="" dir="auto">전체 흐름 마무리</h2><ul id="3520db01-0706-4b0f-bd14-d02dc62d74cf" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>Todo</code> 구조체는 <code>Codable</code>을 채택해요.</li></ul><ul id="1d689fb2-7f96-478c-bd33-1e13ef66817b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱 실행 시 <code>loadTodos()</code>로 데이터를 불러와요.</li></ul><ul id="c17e28aa-1b03-40c5-b291-61161cb6c1d7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">할 일이 바뀌는 모든 타이밍에 <code>saveTodos()</code>를 호출해요.</li></ul><ul id="a0ca5c51-8a1a-403e-ba73-bad387601cf1" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>UserDefaults</code>는 간단하지만, 데이터가 크면 다른 저장 방식(CoreData, Realm 등)을 사용할 수도 있어요.</li></ul><p id="1c3e264a-0fdc-80db-b079-f3b80509cb48" class="" dir="auto">
+</p><details id="1c3e264a-0fdc-8056-a235-c5d678b77b93" open="" class="toggle" dir="auto"><summary>전체코드</summary><div class="indented"><h3 id="80a430c2-de70-4076-b4d1-a0730a9500b9" class="" dir="auto">Todo.swift</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="40ec4378-7fce-454b-b1cd-0da3090c8a50" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import Foundation
+
+struct Todo: Codable {
+    var title: String
+    var isDone: Bool
+    var isFavorite: Bool
+}</code></pre><h3 id="d3efa128-69f8-4e8b-b9ee-59951b2496ec" class="" dir="auto">TodoTableViewCell.swift</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="b15456c6-4c10-49dd-8511-894f5db46c52" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import UIKit
+
+class TodoTableViewCell: UITableViewCell {
+
+    @IBOutlet weak var titleLabel: UILabel!
+    @IBOutlet weak var doneButton: UIButton!
+    @IBOutlet weak var favoriteButton: UIButton!
+
+    var toggleDone: (() -&gt; Void)?
+    var toggleFavorite: (() -&gt; Void)?
+
+    @IBAction func didTapDone(_ sender: UIButton) {
+        toggleDone?()
+    }
+
+    @IBAction func didTapFavorite(_ sender: UIButton) {
+        toggleFavorite?()
+    }
+}</code></pre><h3 id="23c8a0a0-34b2-4a07-b2e6-15273e69f964" class="" dir="auto">ViewController.swift</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="b7318037-be88-4910-83a4-9cc12e638a02" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import UIKit
+
+class ViewController: UIViewController, UITableViewDataSource, UITableViewDelegate, AddTodoDelegate, EditTodoDelegate {
+
+    @IBOutlet weak var tableView: UITableView!
+
+    var todos: [Todo] = []
+
+    let todoKey = &quot;todoList&quot;
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        tableView.dataSource = self
+        tableView.delegate = self
+        loadTodos()
+    }
+
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -&gt; Int {
+        return todos.count
+    }
+
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+        let todo = todos[indexPath.row]
+        let cell = tableView.dequeueReusableCell(withIdentifier: &quot;TodoCell&quot;, for: indexPath) as! TodoTableViewCell
+        cell.titleLabel.text = todo.title
+
+        let doneImage = todo.isDone ? &quot;checkmark.circle.fill&quot; : &quot;circle&quot;
+        let favImage = todo.isFavorite ? &quot;star.fill&quot; : &quot;star&quot;
+        cell.doneButton.setImage(UIImage(systemName: doneImage), for: .normal)
+        cell.favoriteButton.setImage(UIImage(systemName: favImage), for: .normal)
+
+        cell.toggleDone = { [weak self] in
+            self?.todos[indexPath.row].isDone.toggle()
+            self?.saveTodos()
+            self?.animateCell(cell)
+        }
+
+        cell.toggleFavorite = { [weak self] in
+            self?.todos[indexPath.row].isFavorite.toggle()
+            self?.saveTodos()
+            self?.animateCell(cell)
+        }
+
+        return cell
+    }
+
+    func animateCell(_ cell: UITableViewCell) {
+        UIView.animate(withDuration: 0.2, animations: {
+            cell.contentView.alpha = 0.5
+        }) { _ in
+            UIView.animate(withDuration: 0.2) {
+                cell.contentView.alpha = 1.0
+            }
+        }
+        tableView.reloadData()
+    }
+
+    @IBAction func didTapAddTodo(_ sender: UIButton) {
+        let storyboard = UIStoryboard(name: &quot;Main&quot;, bundle: nil)
+        let addVC = storyboard.instantiateViewController(withIdentifier: &quot;AddTodoViewController&quot;) as! AddTodoViewController
+        addVC.delegate = self
+        present(addVC, animated: true, completion: nil)
+    }
+
+    func didAddNewTodo(_ todoText: String) {
+        let newTodo = Todo(title: todoText, isDone: false, isFavorite: false)
+        todos.append(newTodo)
+        saveTodos()
+        tableView.reloadData()
+    }
+
+    func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
+        if editingStyle == .delete {
+            todos.remove(at: indexPath.row)
+            saveTodos()
+            tableView.deleteRows(at: [indexPath], with: .automatic)
+        }
+    }
+
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        let storyboard = UIStoryboard(name: &quot;Main&quot;, bundle: nil)
+        let editVC = storyboard.instantiateViewController(withIdentifier: &quot;EditTodoViewController&quot;) as! EditTodoViewController
+        editVC.originalText = todos[indexPath.row].title
+        editVC.index = indexPath.row
+        editVC.delegate = self
+        present(editVC, animated: true, completion: nil)
+    }
+
+    func didEditTodo(text: String, at index: Int) {
+        todos[index].title = text
+        saveTodos()
+        tableView.reloadData()
+    }
+
+    // MARK: - UserDefaults 저장/불러오기
+
+    func saveTodos() {
+        let encoder = JSONEncoder()
+        if let encoded = try? encoder.encode(todos) {
+            UserDefaults.standard.set(encoded, forKey: todoKey)
+        }
+    }
+
+    func loadTodos() {
+        let decoder = JSONDecoder()
+        if let savedData = UserDefaults.standard.data(forKey: todoKey),
+           let decoded = try? decoder.decode([Todo].self, from: savedData) {
+            todos = decoded
+        }
+    }
+}</code></pre></div></details><hr id="572499b4-9ea2-44cb-918c-db89c6acccf5" dir="auto"/><h3 id="1c3e264a-0fdc-8086-a508-d3d33184e13a" class="" dir="auto">도움창고</h3><p id="2204c153-18d7-417d-ae91-341126cc0c05" class="" dir="auto">꼭 알아야 할 개념</p><table id="b15a1175-afef-4030-9829-8a615374567a" class="simple-table" dir="ltr"><tbody><tr id="36fdb7e0-8a4b-479f-9547-8ee8e558ebe6" dir="ltr"><td id="CG[m" class="">개념</td><td id="KGhZ" class="">설명</td></tr><tr id="48d27eb6-9ef3-484d-8570-fd0edeea8a2a" dir="ltr"><td id="CG[m" class="">UserDefaults</td><td id="KGhZ" class="">소규모 데이터를 로컬에 저장할 수 있는 간단한 저장소</td></tr><tr id="00762ffc-4ddf-4a5b-ae9b-86dfadc55825" dir="ltr"><td id="CG[m" class="">Codable</td><td id="KGhZ" class="">데이터를 JSON 등으로 인코딩/디코딩 가능하게 해주는 프로토콜</td></tr><tr id="370f5cf2-19e2-486a-99fc-6075164f6185" dir="ltr"><td id="CG[m" class="">JSONEncoder / JSONDecoder</td><td id="KGhZ" class="">구조체를 저장 가능한 형태로 바꾸는 도구</td></tr><tr id="011f7b2d-7713-478b-92b9-925f56d863a0" dir="ltr"><td id="CG[m" class="">앱 실행 시 데이터 복원</td><td id="KGhZ" class="">viewDidLoad에서 불러와야 화면에 반영됨</td></tr></tbody></table><h3 id="2239a5ec-fb7b-490a-9259-fd0e22ecfdbb" class="" dir="auto">중요 코드 키워드</h3><ul id="3e7a2a9c-9550-49e5-b2e4-d064096de34d" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>UserDefaults.standard.set(_:forKey:)</code></li></ul><ul id="cdb1d723-3bc6-4ab1-bb28-dc80afe9f73e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>UserDefaults.standard.data(forKey:)</code></li></ul><ul id="2dcac9e2-52bf-4e56-b3b4-09615050f714" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>JSONEncoder().encode(...)</code></li></ul><ul id="1cd98722-2c17-43fc-9aa4-bbd1a67a9349" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>JSONDecoder().decode(...)</code></li></ul><ul id="f936177d-2573-473a-bd26-6c34168f5a4c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>Codable</code></li></ul><ul id="499b5483-4a56-412a-a191-6f587037e56a" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>try?</code> (안전한 변환 시도)</li></ul><p id="1c3e264a-0fdc-80fb-923f-cd923f773bdf" class="" dir="auto">
+</p><h2 id="9d6d1626-ef28-40a3-ac0d-3fac0dd24bed" class="" dir="auto">다음에 이어갈 수 있는 확장 아이디어</h2><ul id="b1973227-85e6-4f5c-ba36-85378b2d6ffe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">오늘 할 일만 필터링해서 보여주는 기능</li></ul><ul id="851692b6-aa89-4f05-bcf5-8bf4ae451cec" class="bulleted-list" dir="auto"><li style="list-style-type:disc">날짜 추가, 카테고리 분류</li></ul><ul id="a0d273ff-80bd-409c-843f-e8763e0b5464" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱 아이콘 배지로 할 일 개수 표시하기</li></ul><p id="1c3e264a-0fdc-8055-9d8e-e9db05035eff" class="" dir="auto">
+</p></div></article></body></html>

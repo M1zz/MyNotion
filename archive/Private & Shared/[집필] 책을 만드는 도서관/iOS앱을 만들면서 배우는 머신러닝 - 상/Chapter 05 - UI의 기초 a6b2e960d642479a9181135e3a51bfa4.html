@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Chapter 05 - UI의 기초</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="a6b2e960-d642-479a-9181-135e3a51bfa4" class="page sans"><header><h1 class="page-title" dir="auto">Chapter 05 - UI의 기초</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><p id="8c6bc495-bb3a-4b31-91a2-c106aa85da5a" class="" dir="auto">
+</p><nav id="17ce3a5e-cbbe-4de1-96dc-13a1fa5ac6f6" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#f3221e0d-0336-452c-a15f-96266ed253bd">Section 1. SwiftUI</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#41d10a09-29e2-4490-b6e1-51a20fac3101">1. iOS UI Framework의 역사</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#2a181a80-2267-431f-82de-0f0c8b8d2197">UIKit (2007년 - 현재)</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#5f6bcfb7-68b9-4383-8df1-afb3af21d459">Interface Builder</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#d8364297-78f8-462b-bf14-22d69a4bdabb">Auto Layout (2012년)</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#f96f6080-ad2e-4fa5-8f8d-d470715b357a">Swift (2014년)</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#068a4a0b-31fc-4096-92d9-28d83a7ed0be">SwiftUI (2019년 - 현재)</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#e224f10a-1bb4-498e-b4c4-1f353cf2adf0">정리</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1a7deded-012f-4bc5-abb4-509d5fb94e5f">2. SwiftUI란?</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#dcfeafda-b0e3-4749-a852-6f80b77ce7f7">3. SwiftUI의 특징</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#992154df-976f-44a9-8f4f-244a779cce90">선언적 구문</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#6a56fc86-2437-4389-a9d4-34c6f941c532">실시간 미리보기</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#dd230e50-3073-414f-bd08-786b432af1c2">크로스 플랫폼 호환성</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#3fc14abc-cf90-46b7-8fda-9d4f4264e4f2">강력한 인터렉션 및 애니메이션</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#bc111c9c-93a3-4784-9879-104b24b689ac">데이터 주도 디자인</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#49e9953e-6c91-4cf4-b2f7-dedf57577445">접근성 및 국제화 지원</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#ff7d7621-6219-4f12-a9b2-3592f8a6b254">모듈러 및 재사용 가능한 컴포넌트</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#d52e2fa9-c755-4f0e-8d9e-f58fc542e019">Section 2. SwiftUI Basic Component</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1baf7111-0e78-47d2-9e98-25ccf7ea2d16">1. Button</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#1c10a035-a197-4c4f-8da7-551bd6c2b7d8">Button의 기본 구조</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#86cbbc51-2309-4956-9d54-3c8b6bfad9b3">Button의 기본 사용 예시</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#77eb5388-98f0-486d-be75-798e01fe4882">Button의 스타일링</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#be483b71-b70d-42ad-98c0-bcd1aded70c1">Modifier를 사용한 스타일링</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#3fd39fd3-6353-43bc-800b-066b3f3b103e">ButtonStyle 프로토콜</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#ece85c91-f709-4287-8cf1-c1f889df7ef9">Predefined Button Styles</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#cb10c7d5-6f2d-4947-a750-8e690921de85">2. 이미지</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#8b36e1d0-51e2-4aa3-8306-be12a16c8aeb">기본 사용법</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#fa1b4d7d-d9db-4190-9486-5a2618acdfc8">이미지의 리사이징과 조정</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#b95664c1-d31d-429a-b26e-9bb8ffcfe34b">이미지에 효과 적용</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#2333dccf-1226-4e24-b412-259f56fda2cf">SF symbol</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#f38b44a1-90ae-48a8-bf2b-450e21fb88f7">3. 텍스트</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#5e776087-c08d-433f-9cf1-f468f0eb48cf">기본 사용법</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#b6741402-1c02-4e5e-98e9-76271c412429">텍스트 스타일링</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#82747d16-4b32-4304-aee8-a92359e7e7a9">정렬과 줄 간격</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#ab538afc-ae5d-4877-8e27-550837b0033d">줄 수 제한</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#e9524574-eec2-48e5-a542-690db553684f">텍스트 강조</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#7fea81c9-6f20-451f-8fe2-dd45b8656ddd">텍스트 접근성</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#958ccfc2-058c-43b9-a223-0a8b81a8029a">4. View</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#1d79911c-5442-4113-b639-a9468a071c07">선언적 구문</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#637b445b-590f-4384-9d5a-97f5dddecf52">컴포저블</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#ed2da46a-5dd1-42ad-bafd-cb867ff003e9">렌더링 최적화</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#c78c874f-a2ad-4244-b9a5-4bdf23855950">View의 주요 기능</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#8c9466eb-2fbc-43cf-b129-08f83b15453b">Modifier</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#4b05daae-b167-4487-b086-471984b50d7c">State와 Binding</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#00e1a70c-e638-4453-aaf1-e9f2a9c1583c">컨테이너 View</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#211a06e3-35cd-4e7d-a0be-af1f764b2f32">Navigation과 Presentation</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#8903ce70-670f-406c-a791-fc1f8ea40a87">Animation과 Transition</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#f0759128-7d20-4172-aca3-527af37f2415">예제: 간단한 View 구현</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#3f9d1393-5b11-40f7-8a6d-dabc059537c2">ContentView 구조체</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#951d32de-1d5c-45d0-897d-e11a941c2549">@State 프로퍼티</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#57afed88-1a01-402c-9961-1624d4374907">VStack</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#db67f3ce-6833-43d7-a5cf-0c8b968de66c">Text</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#8b2fb0d4-988e-4cf9-ad36-83823d720590">Button</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#c6c5b870-02c3-4045-829e-0f8eeb9138db">Section 3. SwiftUI Layout</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1252ece6-a4b9-4818-95d0-e797c0be6adb">1. HStack, VStack, ZStack</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#85ed4848-2b57-4c33-8bfa-2d0e00915495">HStack</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#5ade0bfe-fe77-4757-95cf-33533419abe5">기본 사용법</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#8b856de5-3bed-448b-a32c-a5fcfcf79538">Alignment와 Spacing</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#2611cc5d-fb9f-4196-b5b5-e53525cd93b6">Modifiers</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#38b74c3e-e997-45f6-8752-92a41b79c834">VStack</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#df87c5b7-1211-4a54-9cc0-b68ba30a6bcd">기본 사용법</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#bb2ec17b-2ff8-4121-95a3-b6b3773b24ce">Alignment와 Spacing</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#d440d5c2-7d66-40b2-84d4-4e0d3b3470ab">Modifiers</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#074cc4f7-5477-443c-b3ce-1e9c721cd17e">ZStack</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#e9aa63a8-d801-48aa-a34b-dc431d0a14e3">기본 사용법</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#eeb63444-1b0f-41b9-b925-121b03ce530a">Alignment와 Spacing</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#694ca6d7-5a92-4ee1-a68d-e60ee0dec7c2">Modifiers</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#9545b1c6-89a6-49a6-baa3-35f43528ce76">사용 사례</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#922889f4-56ff-43cc-99f3-d36f0ecc6fca">결론</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#c94f9cc0-34eb-42ed-ab74-0628afbd34d9">공통 속성과 메서드</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#801694f8-2d20-4b8b-827c-2b3b9667321d">2. 네비게이션</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#5280aa3c-c44e-43ac-bd94-ebad751a46c2">기본 구조</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#a9c62c8d-843e-4451-8d99-bd77b5b9f1b2">NavigationLink</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#93369a6e-622f-4a3d-8c98-97874b24ee6d">기본 구조</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#fed6169d-b24f-434c-9131-1dbba032403e">상태와 바인딩을 사용한 네비게이션</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#ef76b3b5-ea76-4afc-90a8-aadce1d06c6e">네비게이션 바 커스터마이징</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#dba4826e-e1ab-489c-94f2-27d7eb820c9d">3. List</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#2da369dc-ff96-41f9-b133-e08404a68b2c">정적인 List</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#d0cd3c21-3dcd-4fbc-8b6e-f5f3a447832f">List의 구조</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#b4a25571-790e-4af8-8458-c506e846ca8c">UI의 표현</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#a2ab3465-d75c-437f-bd6a-b7aa9471eb44">스타일과 모디파이어</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#d452f028-12d1-41b6-a9de-0c901c7f64a7">정적인 List의 사용 사례</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#1d5b75ba-c259-41f2-86bd-8f3d5e9dd719">동적인 List</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#0d143797-6e08-4fc1-b789-1a5cad68109f">동적인 List의 구조</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#02fc6099-c824-41db-9ae4-2744c5ccd188">데이터와 뷰의 바인딩</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#c7b79885-f631-4ca9-9250-76df1969c924">식별 가능한 데이터</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#f6f06298-a3a7-406d-b7e5-bd60379b2916">동적인 List의 사용 사례</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#734647ed-51b4-4006-af71-b9726c7d3c49">List와 함께 사용하는 Modifier</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#29180ae9-660d-4eb2-ba17-4c70791a7b80"><code>.listStyle()</code> Modifier</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#935832f3-4d9c-4dce-b917-346330ed5070">다른 스타일 옵션</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#bb174d8f-cd04-43f7-92f9-44225a32341a">스타일 적용의 유연성</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#0d7c35cc-0fa8-4c13-aa61-d319d3e80d2e">List와 Navigation</a></div></nav><p id="e1fed53f-4ad7-4d4e-92fd-aed77ea16394" class="" dir="auto">
+</p><h1 id="f3221e0d-0336-452c-a15f-96266ed253bd" class="" dir="auto">Section 1. SwiftUI</h1><h2 id="41d10a09-29e2-4490-b6e1-51a20fac3101" class="" dir="auto">1. iOS UI Framework의 역사</h2><p id="bcc04dcd-0b7c-4425-922f-bac3d7648565" class="" dir="auto">iOS UI 프레임워크의 역사는 iPhone과 함께 시작되어 현재까지 이어져 오고 있습니다. 이 과정에서 여러 가지 중요한 변화와 발전이 있었습니다.</p><h3 id="2a181a80-2267-431f-82de-0f0c8b8d2197" class="" dir="auto">UIKit (2007년 - 현재)</h3><figure id="c56d8943-5284-4483-84fc-4b0e8c9246c1" class="image" data-notion-image="../../../attachments/084d357f-c40b-4cf0-a215-6ac032142510/Untitled.png" dir="ltr"><a href="../../../attachments/084d357f-c40b-4cf0-a215-6ac032142510/Untitled.png"><img style="width:2048px" src="../../../attachments/084d357f-c40b-4cf0-a215-6ac032142510/Untitled.png"/></a></figure><p id="ebcebcfb-c761-47ee-9bb8-f1b2e70a4236" class="" dir="auto">Apple이 처음 iPhone을 출시했을 때, UIKit이라는 프레임워크를 함께 소개했습니다. UIKit는 Objective-C 언어를 사용하여 iOS 앱의 사용자 인터페이스를 구축하는 데 사용되었습니다. 이 프레임워크는 MVC (Model-View-Controller) 디자인 패턴을 기반으로 하며, 다양한 UI 컴포넌트(버튼, 텍스트 필드, 슬라이더 등)와 뷰 컨트롤러를 제공합니다. UIKit는 명령적 프로그래밍 패러다임을 사용합니다. 즉, 개발자는 UI의 상태와 변화를 세세하게 관리해야 했습니다.</p><h3 id="5f6bcfb7-68b9-4383-8df1-afb3af21d459" class="" dir="auto">Interface Builder</h3><figure id="0cf4c834-9d4c-419f-9c05-4a4ca4e07fb4" class="image" data-notion-image="../../../attachments/ca767787-99b5-467b-9fa9-555704a9b4d2/Untitled.png" dir="ltr"><a href="../../../attachments/ca767787-99b5-467b-9fa9-555704a9b4d2/Untitled.png"><img style="width:320px" src="../../../attachments/ca767787-99b5-467b-9fa9-555704a9b4d2/Untitled.png"/></a></figure><p id="e69e8bf3-06fc-477d-8db6-58287b571056" class="" dir="auto">UIKit와 함께 사용되는 Interface Builder는 그래픽 인터페이스를 통해 UI를 구축할 수 있게 해주는 도구입니다. 개발자들은 드래그 앤 드롭 방식으로 UI 컴포넌트를 배치하고, 속성을 설정하며, 코드와 연결할 수 있습니다.</p><h3 id="d8364297-78f8-462b-bf14-22d69a4bdabb" class="" dir="auto">Auto Layout (2012년)</h3><figure id="103c7351-2175-4454-88d5-3f59a7b5875f" class="image" data-notion-image="../../../attachments/6e22eca2-4a1a-40d2-aef2-5a6addf92661/Untitled.png" dir="ltr"><a href="../../../attachments/6e22eca2-4a1a-40d2-aef2-5a6addf92661/Untitled.png"><img style="width:198px" src="../../../attachments/6e22eca2-4a1a-40d2-aef2-5a6addf92661/Untitled.png"/></a></figure><p id="772f9ec2-e26a-40b6-bae7-c101a24462c9" class="" dir="auto">2012년에 도입된 Auto Layout은 UI의 크기와 위치를 동적으로 계산하는 시스템입니다. 이는 다양한 화면 크기와 방향에 대응하는 반응형 UI를 만들기 위해 중요한 기술이었습니다. Auto Layout은 선언적인 방식으로 제약 조건을 설정하여 UI 요소 간의 관계를 정의합니다.</p><h3 id="f96f6080-ad2e-4fa5-8f8d-d470715b357a" class="" dir="auto">Swift (2014년)</h3><figure id="362c614d-5aeb-4e63-ac94-a0468a748a63" class="image" data-notion-image="../../../attachments/c54baac7-0fe0-497a-9a8c-897ca5d7e695/Untitled.png" dir="ltr"><a href="../../../attachments/c54baac7-0fe0-497a-9a8c-897ca5d7e695/Untitled.png"><img style="width:1200px" src="../../../attachments/c54baac7-0fe0-497a-9a8c-897ca5d7e695/Untitled.png"/></a></figure><p id="b965d7cb-9008-4422-9266-ac82197b1f03" class="" dir="auto">2014년에 Apple은 Swift라는 새로운 프로그래밍 언어를 소개했습니다. Swift는 Objective-C에 비해 문법이 간결하고, 더 안전하며, 빠르게 작동합니다. 개발자들은 Swift를 사용하여 UIKit 기반의 앱을 개발할 수 있게 되었습니다.</p><h3 id="068a4a0b-31fc-4096-92d9-28d83a7ed0be" class="" dir="auto">SwiftUI (2019년 - 현재)</h3><figure id="09578216-2485-429c-8aad-b15421688081" class="image" data-notion-image="../../../attachments/676cb432-a818-47c4-96ac-6a8762a63652/Untitled.png" dir="ltr"><a href="../../../attachments/676cb432-a818-47c4-96ac-6a8762a63652/Untitled.png"><img style="width:1200px" src="../../../attachments/676cb432-a818-47c4-96ac-6a8762a63652/Untitled.png"/></a></figure><p id="cd7114ca-448e-4100-845d-369d4b72676c" class="" dir="auto">2019년에 Apple은 선언적 UI 프레임워크인 SwiftUI를 발표했습니다. SwiftUI는 Swift 언어의 기능을 활용하여 더 간결하고 표현력 있는 방식으로 UI를 구축할 수 있게 해줍니다. SwiftUI는 UIKit과는 다르게 명령적이 아닌 선언적 프로그래밍 패러다임을 사용합니다. 개발자는 UI의 최종 상태를 선언하고, 데이터의 변화에 따라 UI가 자동으로 업데이트되게 합니다.</p><h3 id="e224f10a-1bb4-498e-b4c4-1f353cf2adf0" class="" dir="auto">정리</h3><p id="b9d48071-6d96-4b8a-a68b-265d47f12a59" class="" dir="auto">iOS UI 프레임워크의 역사는 UIKit의 도입에서 시작하여 SwiftUI에 이르기까지 다양한 변화와 발전을 거쳤습니다. UIKit은 iOS 앱 개발의 초석을 다졌고, 시간이 지나면서 Auto Layout, Swift, 그리고 마침내 SwiftUI와 같은 혁신적인 기술들이 도입되었습니다. 이러한 기술들은 개발자들이 보다 효율적이고 직관적인 방식으로 사용자 인터페이스를 구축할 수 있게 해주었습니다.</p><p id="920d399d-289f-4eab-80c5-e0df23c1c9a3" class="" dir="auto">
+</p><h2 id="1a7deded-012f-4bc5-abb4-509d5fb94e5f" class="" dir="auto">2. SwiftUI란?</h2><p id="cbb3109d-c353-440a-8a30-bab515515dcc" class="" dir="auto">SwiftUI는 Apple이 2019년에 도입한 현대적인 사용자 인터페이스 툴킷으로, iOS, macOS, watchOS, 및 tvOS 앱을 위한 선언적 구문을 사용하여 UI를 구축할 수 있게 해줍니다. 선언적 UI 구문은 사용자 인터페이스를 설계할 때 어떻게 보여져야 하는지를 중점적으로 다루며, UIKit과 같은 이전 프레임워크에서 사용되었던 명령적 접근 방식과는 다릅니다. 명령적 접근 방식에서는 개발자가 사용자 인터페이스의 각 단계와 상태 변화를 세밀하게 관리해야 했습니다.</p><p id="665b03b1-a89a-4282-bd24-a7cc834ed403" class="" dir="auto">
+</p><p id="8a75c894-ef8b-41f7-b01c-0a56389cc82b" class="" dir="auto">SwiftUI를 사용하면, 개발자는 앱의 사용자 인터페이스가 어떻게 보여져야 하는지를 Swift 코드로 선언하고, 데이터 변화에 따른 UI의 업데이트는 SwiftUI가 알아서 처리합니다. 이는 코드의 양을 줄이고, 코드의 가독성을 높이며, 개발 프로세스를 더욱 간결하게 만들어줍니다.</p><p id="03c4e9c4-cfc0-4a92-baab-8eed2d049888" class="" dir="auto">
+</p><p id="5e0bb241-24eb-42ca-b06a-e9d6b6ea32b7" class="" dir="auto">SwiftUI는 Swift 언어의 강력한 기능들을 활용합니다. 예를 들어, SwiftUI 뷰는 Swift의 구조체를 사용하여 정의되며, 이는 값 타입의 특성을 가지므로 뷰의 상태를 더욱 안전하게 관리할 수 있게 해줍니다. 또한, SwiftUI는 Combine 프레임워크와 긴밀하게 통합되어 있어서, 비동기 프로그래밍과 데이터 스트림을 쉽게 처리할 수 있습니다.</p><p id="5542ca6e-0c40-4042-a277-c7dc2cd7a379" class="" dir="auto">
+</p><p id="7df4c652-3ddb-4c36-b39f-79ab802ce12a" class="" dir="auto">SwiftUI는 또한 크로스 플랫폼 개발을 간편하게 만들어 줍니다. 한번의 코드 작성으로 다양한 Apple 플랫폼에서 동작하는 사용자 인터페이스를 만들 수 있습니다. 각 플랫폼에 특화된 UI 구성요소와 인터랙션을 사용할 수도 있어서, 플랫폼 간 일관성을 유지하면서도 특정 플랫폼에서의 최적화된 사용자 경험을 제공할 수 있습니다.</p><p id="714c1e2f-f6d8-4e92-9efe-ac209df4651f" class="" dir="auto">
+</p><p id="56291e39-3a53-4ab0-90e0-375788d2c23b" class="" dir="auto">SwiftUI의 도입으로 Apple 개발 생태계에서는 더욱 직관적이고 효율적인 사용자 인터페이스 개발 방식을 채택하게 되었으며, 이는 개발자들에게 현대적이고 강력한 툴을 제공하여 앱 개발 프로세스를 개선해줍니다.</p><p id="3432d642-9511-4223-8e48-c11e087a218b" class="" dir="auto">
+</p><h2 id="dcfeafda-b0e3-4749-a852-6f80b77ce7f7" class="" dir="auto">3. SwiftUI의 특징</h2><p id="5f74b131-742c-425a-a665-008952a79816" class="" dir="auto">SwiftUI는 Apple이 2019년에 도입한 현대적이고 선언적인 사용자 인터페이스 프레임워크입니다. 이는 iOS, macOS, watchOS, 및 tvOS 애플리케이션 개발을 위해 설계되었으며, Swift 프로그래밍 언어와 긴밀하게 통합되어 있습니다. SwiftUI의 주요 특징들을 자세하게 살펴보겠습니다.</p><figure id="3a99d9f6-a249-40cf-be4f-5e8a06fa2386" class="image" data-notion-image="../../../attachments/0d3c0324-b0e7-42ff-8e78-061f98d6945b/Untitled.png" dir="ltr"><a href="../../../attachments/0d3c0324-b0e7-42ff-8e78-061f98d6945b/Untitled.png"><img style="width:1024px" src="../../../attachments/0d3c0324-b0e7-42ff-8e78-061f98d6945b/Untitled.png"/></a></figure><h3 id="992154df-976f-44a9-8f4f-244a779cce90" class="" dir="auto">선언적 구문</h3><p id="58586ec1-cbe8-4260-bec5-335a0962cd05" class="" dir="auto">SwiftUI의 선언적 프로그래밍 패러다임은 애플리케이션 개발의 접근 방식을 근본적으로 변화시킵니다. 전통적인 명령적 UI 프로그래밍에서는 개발자가 UI의 각 단계와 상태 변화를 명시적으로 관리해야 했습니다. 그러나 SwiftUI의 선언적 접근 방식에서는 개발자가 UI의 최종 상태만을 설명하고, SwiftUI 시스템이 자동으로 필요한 모든 변화를 처리합니다.</p><p id="7c9b7ac5-5d66-4262-9c4a-dd635fab17ce" class="" dir="auto">이러한 방식의 주요 이점은 코드의 단순화와 가독성의 향상입니다. 개발자는 UI가 어떻게 보여야 할지, 즉 &#x27;무엇(What)&#x27;을 선언하고, &#x27;어떻게(How)&#x27; UI가 그 상태에 도달할지에 대한 복잡한 로직을 걱정할 필요가 없습니다. 예를 들어, 버튼이 눌렸을 때의 상태, 사용자 인터페이스의 레이아웃과 같은 요소들은 모두 SwiftUI가 자동으로 관리하게 됩니다.</p><p id="a9e0d245-448c-4090-8c14-1ce2c70a7d6f" class="" dir="auto">이 패러다임은 코드의 양을 현저히 줄여줍니다. 복잡한 상태 관리와 UI 업데이트 로직이 필요 없기 때문에, 개발자는 더 적은 코드로 더 많은 기능을 구현할 수 있습니다. 또한, 코드의 간결함은 가독성을 향상시켜 다른 개발자들이 코드를 이해하고 유지 관리하기 쉬워집니다.</p><p id="fad2bffe-c563-4c94-bfd5-91599f262870" class="" dir="auto">또한, 선언적 UI는 UI와 관련된 버그의 가능성을 줄여줍니다. 명령적 접근 방식에서는 UI의 상태가 여러 이벤트와 사용자 상호 작용에 따라 변할 수 있어, 예기치 못한 버그가 발생하기 쉽습니다. 그러나 SwiftUI에서는 UI의 각 요소가 어떤 상태에서 어떻게 보여야 할지 명확하게 정의되어 있으므로, 이러한 종류의 버그가 발생할 확률이 크게 줄어듭니다.</p><p id="382b2090-1b80-4690-813f-84fe41c82b37" class="" dir="auto">이처럼 SwiftUI의 선언적 구문은 애플리케이션의 UI를 구성하는 방식을 단순화하고 효율화하여, 개발자가 더 직관적이고 효과적인 방식으로 애플리케이션을 개발할 수 있도록 지원합니다. 이는 앱 개발의 생산성을 향상시키고, 최종적으로 사용자에게 제공되는 앱의 품질을 높이는 데 기여합니다.</p><h3 id="6a56fc86-2437-4389-a9d4-34c6f941c532" class="" dir="auto">실시간 미리보기</h3><p id="d8aed078-ace7-40e9-93f2-2c7298633f1d" class="" dir="auto">Xcode 내의 SwiftUI와 통합된 실시간 미리보기 기능은 앱 개발 프로세스를 혁신적으로 개선합니다. 이 기능을 통해 개발자는 코드 변경이 실시간으로 어떻게 반영되는지를 바로 볼 수 있어, UI 디자인과 개발 과정이 훨씬 빠르고 효율적으로 진행됩니다.</p><p id="65b84072-cb6d-481e-8023-eb0a6d31e23b" class="" dir="auto">전통적인 앱 개발 방식에서는 UI 변경사항을 확인하기 위해 코드를 작성한 후 컴파일하고 실행해야 했습니다. 이 과정은 시간이 많이 걸리고, 작은 변경사항을 확인하기 위해 반복적으로 실행해야 하는 번거로움이 있었습니다. 그러나 SwiftUI의 실시간 미리보기 기능은 이러한 과정을 대폭 단축시킵니다.</p><p id="db9b3f09-5b1d-4c53-b250-95acefa991e5" class="" dir="auto">개발자가 코드를 변경하면, SwiftUI의 미리보기 기능은 이를 즉시 반영하여 개발자에게 시각적 피드백을 제공합니다. 예를 들어, 버튼의 색상을 변경하거나 텍스트 레이블을 추가하는 등의 작업을 할 때, 개발자는 코드를 저장하자마자 미리보기 창에서 바로 결과를 볼 수 있습니다. 이는 UI 디자인 과정에서의 시행착오를 줄이고, 빠른 피드백 루프를 통해 개발 과정을 더욱 신속하게 진행할 수 있게 합니다.</p><p id="b7bb5af4-c5b9-4eb1-9e72-0ab6efaa5379" class="" dir="auto">또한, 이 기능은 여러 디바이스 크기와 환경에서의 미리보기를 동시에 제공하여, 다양한 화면 크기와 조건에서 앱의 UI가 어떻게 보이는지를 한눈에 파악할 수 있도록 합니다. 이는 개발자가 다양한 Apple 기기에서 일관된 사용자 경험을 제공할 수 있도록 도와줍니다.</p><p id="50e79108-a355-419b-87c1-f007243e904a" class="" dir="auto">SwiftUI의 실시간 미리보기 기능은 앱 개발의 생산성을 크게 향상시키며, 개발자가 더 빠르고 효과적으로 UI를 설계하고 테스트할 수 있도록 해줍니다. 이는 최종적으로 사용자에게 제공되는 앱의 품질을 높이는 데 중요한 역할을 하며, 현대적인 앱 개발 환경에서 개발자에게 필수적인 도구가 되었습니다.</p><h3 id="dd230e50-3073-414f-bd08-786b432af1c2" class="" dir="auto">크로스 플랫폼 호환성</h3><p id="aa8ba3a6-a6b6-47a9-8d61-4db130cb5a45" class="" dir="auto">SwiftUI의 크로스 플랫폼 호환성은 Apple 개발 생태계 내에서 혁명적인 변화를 가져왔습니다. 이 기능은 개발자가 단 한 번의 코드 작성으로 iOS, macOS, watchOS, 및 tvOS 등 Apple의 다양한 플랫폼에서 실행할 수 있는 앱을 개발할 수 있도록 지원합니다. 이는 개발자가 동일한 코드 베이스를 사용하여 여러 플랫폼에 걸쳐 앱을 개발하고 배포할 수 있게 하여, 개발 과정을 크게 간소화하고 개발 시간을 단축시킵니다.</p><p id="752b61f7-c773-4e31-bdab-076fb6cab340" class="" dir="auto">전통적으로, 각 Apple 플랫폼은 서로 다른 UI 구성 요소와 사용자 인터페이스 패러다임을 가지고 있었습니다. 예를 들어, iOS용 앱을 개발하는 데 사용된 코드는 macOS나 watchOS에서 직접 사용하기 어려웠습니다. 그러나 SwiftUI는 이러한 경계를 허물고, 한 번의 코드 작성으로 여러 플랫폼에서 동작하는 앱을 만들 수 있는 가능성을 제공합니다.</p><p id="4bda1d17-b920-4781-a5f6-a0667d1f6b46" class="" dir="auto">SwiftUI의 크로스 플랫폼 호환성의 중요한 이점 중 하나는 코드 재사용성의 증가입니다. 개발자는 공통 로직과 UI 구성 요소를 여러 플랫폼에 걸쳐 재사용할 수 있어, 코드의 중복 작성을 줄이고, 전체적인 프로젝트의 유지 관리가 더 용이해집니다. 예를 들어, 버튼, 리스트, 탭 뷰 등의 UI 구성 요소나 네트워킹, 데이터 처리 같은 비즈니스 로직은 플랫폼 간에 공유될 수 있습니다.</p><p id="1cf2c23b-c52c-4bd1-ad53-ecdb3a639c30" class="" dir="auto">또한, SwiftUI는 각 플랫폼의 고유한 기능과 사용자 경험을 존중하면서 통합 개발을 지원합니다. 즉, 플랫폼별 특화된 UI 요소와 기능을 추가하거나 수정하여, 각각의 플랫폼에 최적화된 사용자 경험을 제공할 수 있습니다.</p><p id="c29f2d08-3b14-490f-be29-5dfee5c502a5" class="" dir="auto">이러한 크로스 플랫폼 호환성은 개발자가 보다 적은 자원과 시간으로 다양한 플랫폼에 앱을 배포할 수 있도록 해줍니다. 이는 특히 작은 팀이나 단일 개발자에게 중요한 이점을 제공하며, Apple 생태계 전반에 걸쳐 더 많은 혁신적인 앱이 출시될 수 있는 기회를 마련합니다. 따라서, SwiftUI의 크로스 플랫폼 호환성은 Apple 플랫폼에서의 앱 개발을 보다 효율적이고 유연하게 만드는 핵심 요소로 자리 잡고 있습니다.</p><h3 id="3fc14abc-cf90-46b7-8fda-9d4f4264e4f2" class="" dir="auto">강력한 인터렉션 및 애니메이션</h3><figure id="bb9c4ffd-95f7-4701-9983-dd623e2a73e6" class="image" data-notion-image="../../../attachments/b347af40-6253-4c19-a760-408e0eba1e34/Untitled.png" dir="ltr"><a href="../../../attachments/b347af40-6253-4c19-a760-408e0eba1e34/Untitled.png"><img style="width:1024px" src="../../../attachments/b347af40-6253-4c19-a760-408e0eba1e34/Untitled.png"/></a></figure><p id="fbe10ece-13b6-4cbb-8a91-cb9ffdc4da86" class="" dir="auto">SwiftUI의 설계는 사용자 인터렉션과 애니메이션을 구현하는 과정을 현저히 단순화하고 직관적으로 만들었습니다. 이는 선언적 구문을 사용하여 복잡한 사용자 인터페이스 인터렉션과 부드러운 애니메이션을 쉽게 추가하고 관리할 수 있게 해줍니다, 이를 통해 개발자들은 앱을 더욱 동적이고 반응적으로 만들어 사용자 경험을 크게 향상시킬 수 있습니다.</p><p id="e2ddaa97-7267-4859-bd4a-1719faf50611" class="" dir="auto">SwiftUI에서 사용자 인터렉션을 구현하는 것은 매우 간단합니다. 예를 들어, 버튼 클릭, 스와이프 제스처, 드래그 앤 드롭과 같은 인터렉션은 몇 줄의 코드로 쉽게 추가할 수 있습니다. 개발자는 특정 UI 요소에 제스처 인식기를 추가하고, 이벤트가 발생했을 때 실행될 작업을 선언합니다. 이러한 접근 방식은 코드의 양을 줄이고, 인터렉션 로직을 UI 코드와 밀접하게 연결하여 개발 과정을 간소화합니다.</p><p id="283800b0-a34d-4bda-baa1-8505220f6ed0" class="" dir="auto">SwiftUI에서 애니메이션을 추가하는 것도 마찬가지로 간단합니다. 상태 변화에 애니메이션 효과를 적용할 수 있으며, SwiftUI는 자동으로 상태 변화를 부드러운 애니메이션으로 변환합니다. 예를 들어, 버튼을 눌렀을 때 크기가 변경되거나 색상이 변하는 효과를 적용하기 위해 필요한 코드는 몇 줄에 불과합니다. SwiftUI의 애니메이션 시스템은 사용자 정의 애니메이션을 포함하여 다양한 애니메이션 효과를 제공합니다, 이를 통해 개발자는 앱에 독특하고 매력적인 시각적 효과를 추가할 수 있습니다.</p><p id="e9a7ceb7-183e-41f1-866d-895d85c35192" class="" dir="auto">결론적으로, SwiftUI는 사용자 인터렉션과 애니메이션을 쉽게 구현할 수 있게 해주는 강력한 도구입니다. 이는 앱 개발자가 더욱 풍부하고 다이내믹한 사용자 경험을 제공할 수 있도록 하며, 앱의 전반적인 매력과 사용자 만족도를 높이는 데 크게 기여합니다. SwiftUI의 이러한 기능은 현대적인 앱 개발에서 중요한 역할을 하며, 최종 사용자에게 긍정적인 반응을 이끌어내는 데 중요한 요소가 됩니다.</p><h3 id="bc111c9c-93a3-4784-9879-104b24b689ac" class="" dir="auto">데이터 주도 디자인</h3><p id="c6c04564-1d06-42fb-942f-68d4e7e75b18" class="" dir="auto">SwiftUI에서의 데이터 주도 디자인은 앱 개발을 더욱 간결하고 효율적으로 만드는 핵심 기능 중 하나입니다. 이 프레임워크는 데이터 변화에 자동으로 반응하는 데이터 바인딩 기능을 제공하여, 사용자 인터페이스(UI)가 항상 최신 상태를 반영하도록 합니다. 이러한 접근 방식은 앱의 UI와 데이터 사이의 동기화를 용이하게 하며, 복잡한 상태 관리 로직이 필요 없게 만들어 개발 과정을 간소화합니다.</p><p id="33a03eed-36a3-4280-bb4a-0113de6af3c0" class="" dir="auto">SwiftUI의 데이터 바인딩은 주로 &#x27;@State&#x27;, &#x27;@Binding&#x27;, &#x27;@ObservedObject&#x27; 등의 프로퍼티 래퍼를 통해 이루어집니다. 이러한 래퍼들은 UI의 특정 부분이 데이터의 특정 조각에 바인딩되어 있음을 나타냅니다. 예를 들어, &#x27;@State&#x27; 프로퍼티는 UI 내의 변경 가능한 상태를 관리하는 데 사용되며, 이 상태가 변경될 때마다 UI가 자동으로 업데이트됩니다.</p><p id="95a5b168-9c71-493f-8738-b06802d984d9" class="" dir="auto">&#x27;@Binding&#x27; 프로퍼티는 부모 뷰로부터 전달받은 데이터를 자식 뷰가 참조할 수 있게 해주며, &#x27;@ObservedObject&#x27;는 외부 모델 객체의 변화를 감지하여 UI를 업데이트합니다. 이러한 시스템을 통해, 데이터와 UI 사이의 일관성이 유지되며, 개발자는 UI를 수동으로 업데이트할 필요가 없습니다.</p><p id="99c29e1b-4beb-4e7b-b4ae-7392d4d15ad2" class="" dir="auto">이 접근 방식은 특히 사용자 입력, 네트워크 응답, 내부 상태 변화 등으로 인해 데이터가 지속적으로 변화하는 앱에 있어 매우 유용합니다. SwiftUI의 데이터 주도 디자인을 활용하면, 데이터의 최신 상태를 UI에 빠르고 정확하게 반영할 수 있으며, 이로 인해 사용자 경험이 크게 향상됩니다.</p><p id="a4438225-3799-4afc-9c7e-9a2a622ac40e" class="" dir="auto">결론적으로, SwiftUI에서의 데이터 주도 디자인은 데이터 변화에 민감하게 반응하는 동적인 UI를 쉽게 구현할 수 있게 해줍니다. 이는 앱의 반응성과 사용자 경험을 개선하며, 복잡한 상태 관리 로직의 필요성을 줄여 개발자의 작업 부담을 경감시킵니다. 이러한 점들은 SwiftUI를 현대적인 앱 개발에 있어 매력적인 선택으로 만들며, 효율적이고 반응성 높은 앱 개발을 가능하게 합니다.</p><h3 id="49e9953e-6c91-4cf4-b2f7-dedf57577445" class="" dir="auto">접근성 및 국제화 지원</h3><p id="d2edb34d-74c1-4abd-b6c7-27fe1e8be299" class="" dir="auto">SwiftUI의 접근성 및 국제화 기능은 앱 개발에 있어서 매우 중요한 차원을 추가합니다. 이 프레임워크는 개발의 초기 단계부터 접근성과 국제화를 고려하여 설계되었고, 이는 개발자가 다양한 언어 및 지역 설정에 맞춰 사용할 수 있는, 모든 사용자에게 친숙한 앱을 제작할 수 있게 해줍니다.</p><p id="a053f488-398c-4c1f-8db1-c7d256974cad" class="" dir="auto">SwiftUI는 시각, 청각, 운동적 제약을 가진 사용자들도 앱을 쉽게 사용할 수 있도록 다양한 접근성 기능을 제공합니다. 예를 들어, 스크린 리더인 VoiceOver에 최적화된 UI 요소를 통해 시각 장애가 있는 사용자들도 앱의 콘텐츠를 음성으로 들을 수 있습니다. 또한, 사용자가 자신의 필요에 맞게 앱을 사용할 수 있도록, 크게 조절 가능한 텍스트 크기, 높은 대비 모드, 개선된 터치 지원 등을 지원합니다. 이러한 기능들은 사용자가 개인의 필요와 선호에 맞게 앱을 조정할 수 있게 해주며, 더욱 포괄적인 사용자 경험을 제공합니다.</p><p id="92ed5d47-2945-4219-8cca-de8ad0cec683" class="" dir="auto">SwiftUI의 국제화 지원은 개발자가 다양한 언어 및 지역 설정에 맞춰 앱을 쉽게 적용할 수 있게 해줍니다. 이는 앱이 전 세계의 다양한 사용자들에게 도달하고, 각각의 지역적 및 문화적 차이를 고려한 맞춤형 경험을 제공할 수 있게 해줍니다. SwiftUI를 사용하면 텍스트, 날짜, 숫자 형식 등을 다양한 언어와 지역 설정에 맞게 자동으로 조정할 수 있으며, 다양한 문자 쓰기 시스템과 오른쪽에서 왼쪽으로 읽는 언어를 포함하여 광범위한 언어 지원을 제공합니다.</p><p id="b413dc88-610c-42e6-80c7-630fa5358ffc" class="" dir="auto">SwiftUI의 이러한 접근성 및 국제화 지원은 앱 개발자가 더 넓은 사용자 기반에 도달하고, 모든 사용자에게 만족스러운 경험을 제공하는 데 중요한 역할을 합니다. 이는 앱의 사용성과 접근성을 높이고, 다양성과 포용성을 강조하는 현대 앱 개발에서의 핵심 요구 사항을 충족시킵니다. 따라서, SwiftUI의 접근성 및 국제화 기능은 앱이 더 많은 사용자에게 도달하고, 더 포괄적이고 만족스러운 사용자 경험을 제공하는 데 결정적인 요소가 됩니다.</p><h3 id="ff7d7621-6219-4f12-a9b2-3592f8a6b254" class="" dir="auto">모듈러 및 재사용 가능한 컴포넌트</h3><p id="655936f3-a68d-42a1-ab85-e13a250dd5e3" class="" dir="auto">SwiftUI의 모듈러 및 재사용 가능한 컴포넌트 시스템은 앱 개발의 효율성과 유지보수 용이성을 크게 향상시킵니다. 이 프레임워크는 개발자가 뷰를 작은, 독립적인 컴포넌트로 구성할 수 있도록 설계되었으며, 이러한 접근 방식은 코드의 재사용성을 증가시키고 프로젝트의 복잡성을 줄여줍니다.</p><p id="b16f1bdc-b166-4d65-9c9d-bb03ddaf94dd" class="" dir="auto">SwiftUI에서 각 뷰 컴포넌트는 자체적인 기능과 레이아웃을 가지며, 이들 컴포넌트를 조합하여 복잡한 사용자 인터페이스를 구성할 수 있습니다. 예를 들어, 버튼, 텍스트 레이블, 이미지 뷰 등은 모두 독립적인 컴포넌트로 사용될 수 있으며, 이들을 조합하여 하나의 복잡한 뷰를 만들 수 있습니다. 이렇게 모듈화된 접근 방식은 개발 과정에서의 유연성을 제공하며, 코드의 재사용을 촉진합니다.</p><p id="d9920c2f-9fd8-4927-8777-696cba370988" class="" dir="auto">또한, SwiftUI의 컴포넌트는 재사용이 용이하도록 설계되었습니다. 개발자는 일반적으로 사용되는 UI 요소를 커스텀 컴포넌트로 만들어 여러 화면이나 앱에 걸쳐 재사용할 수 있습니다. 이는 코드의 중복을 줄이고, 앱 전체의 일관성을 유지하는 데 도움이 됩니다.</p><p id="ebca6ce1-e747-4264-bacd-e5e376ec6d1d" class="" dir="auto">모듈러 컴포넌트 시스템은 또한 유지보수를 용이하게 만듭니다. 개별 컴포넌트를 수정하거나 업데이트할 때, 변경사항이 해당 컴포넌트에만 국한되어 프로젝트의 다른 부분에 미치는 영향을 최소화할 수 있습니다. 이는 특히 크고 복잡한 프로젝트에서 유지보수 작업을 간소화하고, 오류 발생 가능성을 줄이는 데 중요합니다.</p><p id="13e504a6-38c5-4cb6-9d45-42cbd840a687" class="" dir="auto">결론적으로, SwiftUI의 모듈러 및 재사용 가능한 컴포넌트 시스템은 앱 개발을 더욱 효율적이고 유지보수가 쉬운 과정으로 만듭니다. 이러한 시스템은 개발자가 더 빠르고 효과적으로 앱을 구축하고, 장기적으로 앱을 쉽게 관리할 수 있게 해주는 핵심적인 요소입니다.</p><p id="925952d0-8b63-4583-9d30-1d5e63728c5f" class="" dir="auto">
+</p><p id="e22b433e-baff-4819-a48c-e9d2f0371b0f" class="" dir="auto">SwiftUI는 현대적이고 효율적인 사용자 인터페이스 개발을 위한 강력한 도구입니다. 선언적 구문, 실시간 미리보기, 크로스 플랫폼 호환성, 강력한 인터렉션 및 애니메이션 지원, 데이터 주도 디자인, 접근성 및 국제화 지원, 그리고 모듈러 및 재사용 가능한 컴포넌트와 같은 특징들은 개발자가 더 빠르고 쉽게 고품질의 애플리케이션을 개발할 수 있게 해줍니다.</p><h1 id="d52e2fa9-c755-4f0e-8d9e-f58fc542e019" class="" dir="auto">Section 2. SwiftUI Basic Component</h1><h2 id="1baf7111-0e78-47d2-9e98-25ccf7ea2d16" class="" dir="auto">1. Button</h2><figure id="401f98ba-48cc-4abc-b5bf-00828ff30386" class="image" data-notion-image="../../../attachments/bd11fb4d-6d58-48f5-9bd9-da9eaa921b59/Untitled.png" dir="ltr"><a href="../../../attachments/bd11fb4d-6d58-48f5-9bd9-da9eaa921b59/Untitled.png"><img style="width:672px" src="../../../attachments/bd11fb4d-6d58-48f5-9bd9-da9eaa921b59/Untitled.png"/></a></figure><p id="6075f676-31bb-4752-b898-ea1a15021bde" class="" dir="auto">SwiftUI는 Apple의 최신 UI 프레임워크로, 선언적 구문을 사용하여 iOS, macOS, watchOS, 및 tvOS 앱의 사용자 인터페이스를 구축할 수 있습니다. SwiftUI에서 <code>Button</code>은 사용자가 상호작용할 수 있는 탭 가능한 컨트롤 요소입니다.</p><h3 id="1c10a035-a197-4c4f-8da7-551bd6c2b7d8" class="" dir="auto">Button의 기본 구조</h3><p id="1011b39a-6af6-4710-80c8-9762e182b63a" class="" dir="auto">SwiftUI의 <code>Button</code>은 사용자 인터페이스의 중요한 요소로, 사용자의 상호작용에 반응하여 특정 작업을 수행하도록 설계되었습니다. <code>Button</code>은 주로 두 가지 주요 구성요소, 즉 <code>Label</code>과 <code>Action</code>으로 구성됩니다.</p><p id="d4365828-9d69-4a96-b153-e31c58285ee5" class="" dir="auto"><code>Label</code>은 <code>Button</code>이 화면에 표시되는 방식을 정의합니다. 이는 사용자에게 버튼의 목적을 알리고, 어떤 상호작용이 가능한지를 나타냅니다. <code>Label</code>은 다양한 형태를 취할 수 있으며, 간단한 텍스트 문자열에서부터 이미지, 또는 더 복잡한 사용자 정의 뷰에 이르기까지 다양합니다. 예를 들어, 텍스트 레이블은 버튼의 기능을 설명하는 짧은 메시지를 제공할 수 있고, 이미지 레이블은 아이콘을 통해 시각적으로 버튼의 목적을 나타낼 수 있습니다.</p><p id="6e75e47e-0a18-4ab6-85d8-ef4e88e96daf" class="" dir="auto"><code>Action</code>은 버튼이 탭되었을 때 실행되는 코드 블록입니다. 이 클로저 내에서 개발자는 버튼이 눌렸을 때 앱이 수행해야 할 작업을 정의합니다. 이 작업은 데이터의 업데이트, 뷰의 전환, 알림의 표시, 네트워크 요청 등 다양한 작업을 포함할 수 있습니다. <code>Action</code>을 통해 <code>Button</code>은 사용자와의 상호작용을 앱의 다른 부분과 연결할 수 있는 강력한 도구가 됩니다.</p><p id="9c0d67a9-91cd-4738-9141-6f22a945ac70" class="" dir="auto">이러한 두 구성요소의 조합을 통해 <code>Button</code>은 SwiftUI 앱에서 사용자의 행동에 반응하고, 효과적인 사용자 경험을 제공하는 핵심 역할을 수행합니다. 개발자는 <code>Button</code>의 <code>Label</code>을 통해 사용자에게 명확한 시각적 피드백을 제공하고, <code>Action</code>을 통해 사용자의 탭에 의미있는 반응을 할 수 있게 됩니다.</p><h3 id="86cbbc51-2309-4956-9d54-3c8b6bfad9b3" class="" dir="auto">Button의 기본 사용 예시</h3><figure id="47d6bccc-b354-462d-9a2a-b3f94c848a8d" class="image" data-notion-image="../../../attachments/a1407ad6-7546-4379-8c3a-0d8033212d50/Screenshot_2023-11-19_at_11%2038%2000_PM.png" dir="ltr"><a href="../../../attachments/a1407ad6-7546-4379-8c3a-0d8033212d50/Screenshot_2023-11-19_at_11%2038%2000_PM.png"><img style="width:1478px" src="../../../attachments/a1407ad6-7546-4379-8c3a-0d8033212d50/Screenshot_2023-11-19_at_11%2038%2000_PM.png"/></a></figure><p id="4353761b-f728-4529-b1a6-fac8d1ae9f19" class="" dir="auto">
+</p><p id="5f5db518-032a-4923-918b-8f263a164425" class="" dir="auto">위의 코드에서는 <code>Button</code>이 &quot;Tap me!&quot;라는 텍스트 레이블을 가지고 있고, 탭되었을 때 콘솔에 메시지를 출력하는 간단한 액션을 수행합니다.</p><h3 id="77eb5388-98f0-486d-be75-798e01fe4882" class="" dir="auto">Button의 스타일링</h3><p id="294bb362-96f7-4066-a221-b3a9b9aba0a2" class="" dir="auto">SwiftUI의 <code>Button</code>은 매우 유연하며, 다양한 스타일로 쉽게 커스터마이징할 수 있습니다. <code>Button</code>의 스타일링을 변경하는 방법에는 여러 가지가 있습니다:</p><h3 id="be483b71-b70d-42ad-98c0-bcd1aded70c1" class="" dir="auto">Modifier를 사용한 스타일링</h3><p id="6ec121c6-d3b8-4e53-a820-3c16607fdfc5" class="" dir="auto"><code>Button</code>에 직접 다양한 modifier를 적용하여 스타일을 변경할 수 있습니다. 예를 들어, <code>font()</code>, <code>foregroundColor()</code>, <code>background()</code>, <code>padding()</code>, <code>border()</code> 등의 modifier를 사용할 수 있습니다.</p><figure id="3f05736d-d13a-49c1-a31d-9744ed314fcf" class="image" data-notion-image="../../../attachments/a8abcf3b-1e7a-4063-8fb8-722cdf5759f4/Screenshot_2023-11-19_at_11%2038%2048_PM.png" dir="ltr"><a href="../../../attachments/a8abcf3b-1e7a-4063-8fb8-722cdf5759f4/Screenshot_2023-11-19_at_11%2038%2048_PM.png"><img style="width:1374px" src="../../../attachments/a8abcf3b-1e7a-4063-8fb8-722cdf5759f4/Screenshot_2023-11-19_at_11%2038%2048_PM.png"/></a></figure><p id="b0295c2d-97e4-405d-865a-1c1f22349519" class="" dir="auto">위 코드는 텍스트를 큰 글씨로 표시하고, 텍스트의 색은 흰색, 배경은 파란색으로 설정하며, 패딩을 추가하고 모서리를 둥글게 처리한 버튼을 만듭니다.</p><h3 id="3fd39fd3-6353-43bc-800b-066b3f3b103e" class="" dir="auto">ButtonStyle 프로토콜</h3><p id="a2519ec1-4493-407c-a3ed-4bdd10b8242c" class="" dir="auto"><code>ButtonStyle</code> 프로토콜을 채택하는 커스텀 스타일을 만들어 <code>Button</code>에 적용할 수도 있습니다. <code>makeBody(configuration:)</code> 메서드를 구현하여 버튼의 스타일을 정의합니다.</p><figure id="1e81028c-56c9-49de-a59c-f6e32af2584a" class="image" data-notion-image="../../../attachments/1157b241-7101-4200-9849-0336725dccb2/Screenshot_2023-11-19_at_11%2039%2019_PM.png" dir="ltr"><a href="../../../attachments/1157b241-7101-4200-9849-0336725dccb2/Screenshot_2023-11-19_at_11%2039%2019_PM.png"><img style="width:1796px" src="../../../attachments/1157b241-7101-4200-9849-0336725dccb2/Screenshot_2023-11-19_at_11%2039%2019_PM.png"/></a></figure><p id="c43b6f98-2cc1-432a-a778-02585bd7f985" class="" dir="auto">
+</p><p id="ff823f32-bd73-4893-9651-144cdcb7293a" class="" dir="auto">위 코드는 버튼이 눌려 있지 않을 때는 초록색 배경을, 눌려 있을 때는 빨간색 배경을 가지는 커스텀 버튼 스타일을 정의합니다.</p><h3 id="ece85c91-f709-4287-8cf1-c1f889df7ef9" class="" dir="auto">Predefined Button Styles</h3><p id="c61fe2b2-9a41-4fad-9a7c-b2af351b1d58" class="" dir="auto">SwiftUI는 미리 정의된 몇 가지 버튼 스타일을 제공합니다. 예를 들어, <code>DefaultButtonStyle</code>, <code>PlainButtonStyle</code>, <code>LinkButtonStyle</code>, <code>BorderedButtonStyle</code> 등이 있습니다. 이러한 스타일들을 <code>buttonStyle()</code> modifier를 사용하여 적용할 수 있습니다.</p><figure id="5b6b4007-8eda-4cef-b5f4-3f7cde03de4f" class="image" data-notion-image="../../../attachments/29eae597-d213-4b0b-b49d-de84ab333958/Screenshot_2023-11-19_at_11%2039%2048_PM.png" dir="ltr"><a href="../../../attachments/29eae597-d213-4b0b-b49d-de84ab333958/Screenshot_2023-11-19_at_11%2039%2048_PM.png"><img style="width:1380px" src="../../../attachments/29eae597-d213-4b0b-b49d-de84ab333958/Screenshot_2023-11-19_at_11%2039%2048_PM.png"/></a></figure><p id="aea8e89b-c9f6-46af-b653-4ff0088a8c1f" class="" dir="auto">위 코드는 기본 버튼 스타일을 적용한 버튼을 만듭니다.</p><p id="acdb9f9d-5a34-486c-b5c0-d14ba23efe84" class="" dir="auto">결론적으로, SwiftUI의 <code>Button</code>은 매우 유연하며, 다양한 방법으로 스타일을 적용할 수 있어, 앱의 디자인에 맞게 쉽게 커스터마이징할 수 있습니다.</p><p id="8c540377-4ff4-4162-9173-924df0ba0bc0" class="" dir="auto">
+</p><h2 id="cb10c7d5-6f2d-4947-a750-8e690921de85" class="" dir="auto">2. 이미지</h2><p id="f9bf4278-fb2d-4209-844b-d4a816d59e56" class="" dir="auto">SwiftUI에서 <code>Image</code> 뷰는 이미지를 표시하는 데 사용됩니다. 이는 앱의 에셋 카탈로그에 있는 이미지, 프로젝트의 파일 시스템에 있는 이미지, 혹은 원격 URL에서 로드된 이미지 등 다양한 소스에서 이미지를 표시할 수 있습니다.</p><h3 id="8b36e1d0-51e2-4aa3-8306-be12a16c8aeb" class="" dir="auto">기본 사용법</h3><p id="8b614066-a38e-4542-9f13-e0a5ba3332d8" class="" dir="auto">가장 기본적인 형태로, <code>Image</code> 초기화자에 이미지 이름을 전달하여 이미지를 생성할 수 있습니다. 이미지 이름은 앱의 Asset에 정의된 것 이어야 합니다.</p><figure id="5be45b76-3c06-473f-9bd3-67d229005d1e" class="image" data-notion-image="../../../attachments/b2bc983a-ea26-4e44-af64-a7a42a08884a/Screenshot_2023-11-19_at_11%2040%2020_PM.png" dir="ltr"><a href="../../../attachments/b2bc983a-ea26-4e44-af64-a7a42a08884a/Screenshot_2023-11-19_at_11%2040%2020_PM.png"><img style="width:1404px" src="../../../attachments/b2bc983a-ea26-4e44-af64-a7a42a08884a/Screenshot_2023-11-19_at_11%2040%2020_PM.png"/></a></figure><h3 id="fa1b4d7d-d9db-4190-9486-5a2618acdfc8" class="" dir="auto">이미지의 리사이징과 조정</h3><figure id="3551a8b7-4c0a-4fc7-812f-5f213a838bcd" class="image" data-notion-image="../../../attachments/58787e27-0472-4e76-8fd5-eb9406c8d584/Screenshot_2023-11-19_at_11%2040%2049_PM.png" dir="ltr"><a href="../../../attachments/58787e27-0472-4e76-8fd5-eb9406c8d584/Screenshot_2023-11-19_at_11%2040%2049_PM.png"><img style="width:1484px" src="../../../attachments/58787e27-0472-4e76-8fd5-eb9406c8d584/Screenshot_2023-11-19_at_11%2040%2049_PM.png"/></a></figure><p id="9d8d0799-56df-4c4e-a73a-231797c3b085" class="" dir="auto">
+</p><p id="505361de-7b68-4012-9593-e947818eba57" class="" dir="auto"><code>Image</code> 뷰를 사용할 때, 이미지의 크기와 모양을 조정하기 위해 다양한 modifier를 사용할 수 있습니다.</p><p id="a40cc94b-dfd7-4902-8600-cadb41a89657" class="" dir="auto"><code>resizable()</code> modifier는 이미지가 뷰의 경계 내에서 크기를 조정할 수 있도록 합니다. 이 modifier를 적용하지 않으면, 이미지는 원래의 픽셀 크기를 유지하게 되며, 이는 뷰의 크기와 맞지 않을 수 있습니다. <code>resizable()</code>을 적용하면, 이미지는 부모 뷰의 크기에 맞게 자동으로 크기가 조정됩니다.</p><p id="276191e9-6431-414c-b25e-734d4c25c4a7" class="" dir="auto"><code>scaledToFit()</code>와 <code>scaledToFill()</code> modifier는 이미지의 콘텐츠 모드를 조정합니다. <code>scaledToFit()</code>는 이미지의 비율을 유지하면서 가능한 가장 큰 크기로 이미지를 확대/축소하여 전체 내용이 뷰에 보이도록 합니다. 반면, <code>scaledToFill()</code>는 또한 이미지의 비율을 유지하지만, 뷰를 완전히 채울 때까지 이미지를 확대/축소합니다. 이 경우 일부 이미지 내용이 뷰 경계를 벗어날 수 있습니다.</p><p id="6b676c29-1346-4363-83aa-6387451c720d" class="" dir="auto"><code>frame(width:height:)</code> modifier를 사용하여 이미지의 프레임 크기를 직접 지정할 수 있습니다. 이 때, 너비와 높이를 특정 값으로 설정하면, 이미지는 해당 크기로 표시됩니다.</p><p id="1ef6c7de-4ab8-4770-bf09-aeca1810b1f2" class="" dir="auto"><code>aspectRatio(_:contentMode:)</code> modifier는 이미지의 종횡비를 설정하는데 사용됩니다. 종횡비는 너비와 높이의 비율을 의미하며, 이를 통해 이미지가 어떻게 리사이징되어야 할지를 결정할 수 있습니다. <code>contentMode</code> 파라미터를 통해 <code>.fit</code> 또는 <code>.fill</code>을 설정하여 <code>scaledToFit()</code>와 <code>scaledToFill()</code>과 유사한 동작을 할 수 있습니다.</p><p id="b14d1888-3477-40a0-8e57-9f956a5ea381" class="" dir="auto">이러한 modifier들을 적절히 조합하면, 다양한 크기와 모양의 뷰에서 이미지를 원하는 대로 표시하고 조정할 수 있습니다.</p><h3 id="b95664c1-d31d-429a-b26e-9bb8ffcfe34b" class="" dir="auto">이미지에 효과 적용</h3><p id="6dc3a678-2030-4e86-b6a6-96782157d714" class="" dir="auto"><code>Image</code> 뷰에는 다양한 효과를 적용하여 더 매력적이고 독특한 UI를 만들 수 있습니다.</p><p id="23ab0ec8-b3fe-4b7b-9bcd-4fd7f3529a54" class="" dir="auto"><code>clipShape()</code> modifier는 이미지의 모양을 다양한 형태로 잘라내는 데 사용됩니다. 예를 들어, <code>Circle()</code>을 인자로 넘겨주면 이미지가 원형으로 잘려나오게 됩니다. 이는 프로필 사진을 동그랗게 표시하고 싶을 때 유용하게 사용할 수 있습니다.</p><figure id="8e9d7fea-319d-4b08-8229-adbfcafc61a8" class="image" data-notion-image="../../../attachments/163bef1a-a592-43c9-82b9-821aa8ed595d/Screenshot_2023-11-19_at_11%2041%2018_PM.png" dir="ltr"><a href="../../../attachments/163bef1a-a592-43c9-82b9-821aa8ed595d/Screenshot_2023-11-19_at_11%2041%2018_PM.png"><img style="width:1412px" src="../../../attachments/163bef1a-a592-43c9-82b9-821aa8ed595d/Screenshot_2023-11-19_at_11%2041%2018_PM.png"/></a></figure><p id="b0f8c474-09b1-4b7b-81fb-09199e5938ac" class="" dir="auto"><code>overlay()</code> modifier는 이미지 위에 다른 뷰를 겹쳐서 표시할 수 있게 해줍니다. 이를 통해 이미지 위에 텍스트를 추가하거나, 다른 이미지를 겹쳐서 복잡한 UI를 구성할 수 있습니다. 겹쳐진 뷰는 기본적으로 이미지와 같은 크기를 가지며, 위치를 조정하려면 추가적인 modifier를 사용할 수 있습니다.</p><figure id="8c16f06b-d308-4ab9-8a64-aa1a0400c908" class="image" data-notion-image="../../../attachments/afd028e0-4577-44a1-ab7d-4e19d0772348/Screenshot_2023-11-19_at_11%2041%2043_PM.png" dir="ltr"><a href="../../../attachments/afd028e0-4577-44a1-ab7d-4e19d0772348/Screenshot_2023-11-19_at_11%2041%2043_PM.png"><img style="width:1444px" src="../../../attachments/afd028e0-4577-44a1-ab7d-4e19d0772348/Screenshot_2023-11-19_at_11%2041%2043_PM.png"/></a></figure><p id="38aa87ac-a36f-4c59-954e-b3fa60dfc48c" class="" dir="auto"><code>shadow()</code> modifier는 이미지에 그림자 효과를 추가합니다. 이를 통해 이미지가 화면에서 더 돋보이게 만들 수 있으며, 깊이감을 부여할 수 있습니다. <code>shadow()</code> modifier는 그림자의 색상, 반경, x 및 y 오프셋을 설정할 수 있는 파라미터를 가지고 있습니다.</p><figure id="9c3af120-0266-46f7-a8d6-01b079764c4d" class="image" data-notion-image="../../../attachments/ef944ef2-1b54-4ad4-b0d4-5d6ebfeb363e/Screenshot_2023-11-19_at_11%2042%2003_PM.png" dir="ltr"><a href="../../../attachments/ef944ef2-1b54-4ad4-b0d4-5d6ebfeb363e/Screenshot_2023-11-19_at_11%2042%2003_PM.png"><img style="width:1580px" src="../../../attachments/ef944ef2-1b54-4ad4-b0d4-5d6ebfeb363e/Screenshot_2023-11-19_at_11%2042%2003_PM.png"/></a></figure><p id="e9388b9a-024c-4d5a-9cc5-c8a5734d6d3e" class="" dir="auto">이러한 효과들을 조합하면, 이미지를 더 독특하고 매력적으로 만들어 사용자의 관심을 끌 수 있습니다. 또한, 이미지를 다른 UI 요소와 잘 통합하여 전체적인 디자인을 개선할 수 있습니다.</p><figure id="1b3e6c03-1b82-4c04-8ab1-2c8a3a60eeaf" class="image" data-notion-image="../../../attachments/2e520a52-1992-4f17-9e89-636fd8314557/Screenshot_2023-11-19_at_11%2042%2025_PM.png" dir="ltr"><a href="../../../attachments/2e520a52-1992-4f17-9e89-636fd8314557/Screenshot_2023-11-19_at_11%2042%2025_PM.png"><img style="width:1556px" src="../../../attachments/2e520a52-1992-4f17-9e89-636fd8314557/Screenshot_2023-11-19_at_11%2042%2025_PM.png"/></a></figure><p id="5b6ba6e8-ff96-4c6c-b4fd-97632036d1b0" class="" dir="auto">
+</p><h3 id="2333dccf-1226-4e24-b412-259f56fda2cf" class="" dir="auto">SF symbol</h3><figure id="3d8606f5-671d-4554-913d-d97e9ed86e7c" class="image" data-notion-image="../../../attachments/c8776d71-04da-49cc-9af7-9f3a22dd63a0/Untitled.png" dir="ltr"><a href="../../../attachments/c8776d71-04da-49cc-9af7-9f3a22dd63a0/Untitled.png"><img style="width:1920px" src="../../../attachments/c8776d71-04da-49cc-9af7-9f3a22dd63a0/Untitled.png"/></a></figure><p id="c84d6e0a-4a23-4ff0-87e5-6596c4c871f9" class="" dir="auto">SF Symbols는 Apple이 제공하는 시스템 이미지 라이브러리로, iOS 13 이상에서 사용할 수 있습니다. 이 라이브러리에는 다양한 카테고리와 상황에 맞게 설계된 수천 개의 고품질의 벡터 기반 이미지들이 포함되어 있습니다. 개발자들은 이러한 이미지들을 사용하여 앱의 UI를 더욱 풍부하고 일관된 방식으로 디자인할 수 있습니다.</p><p id="53d2a271-abe9-4a70-8b6a-74c0f6af2bec" class="" dir="auto">SF Symbols를 사용하는 방법은 간단합니다. <code>Image</code> 뷰의 <code>systemName:</code> 초기화자를 사용하여 원하는 심볼의 이름을 지정해주면 됩니다. 예를 들어, 별 모양의 이미지를 표시하려면 &quot;star.fill&quot;이라는 이름을 사용합니다.</p><figure id="7cc9f043-057e-4da9-81d2-1fc25a2c4f28" class="image" data-notion-image="../../../attachments/e8c6358e-70cb-4713-80ee-6fcbbcffce61/Screenshot_2023-11-19_at_11%2042%2055_PM.png" dir="ltr"><a href="../../../attachments/e8c6358e-70cb-4713-80ee-6fcbbcffce61/Screenshot_2023-11-19_at_11%2042%2055_PM.png"><img style="width:1376px" src="../../../attachments/e8c6358e-70cb-4713-80ee-6fcbbcffce61/Screenshot_2023-11-19_at_11%2042%2055_PM.png"/></a></figure><p id="652b4019-d218-4c5a-a454-5b3af285509e" class="" dir="auto">위의 코드에서는 &quot;star.fill&quot;이라는 SF Symbol을 사용하여 별 모양의 이미지를 생성하고 있습니다. <code>.font(.largeTitle)</code> modifier를 사용하여 이미지의 크기를 조정하고, <code>.foregroundColor(.yellow)</code> modifier를 사용하여 이미지의 색상을 노란색으로 설정하고 있습니다. SF Symbols는 글꼴과 같이 크기와 색상을 쉽게 조정할 수 있으며, 텍스트와 함께 사용할 때 일관된 비주얼 디자인을 유지할 수 있습니다.</p><p id="f51676e9-8f4d-49a1-86ac-1f5781de92e9" class="" dir="auto">SF Symbols는 다양한 가중치와 크기로 제공되며, 모든 디바이스 타입과 화면 크기에 맞게 최적화되어 있습니다. 또한, VoiceOver와 같은 접근성 기능을 완벽하게 지원하여, 시각 장애가 있는 사용자도 앱을 쉽게 사용할 수 있습니다.</p><p id="84fa64f6-bd88-4129-983d-245dc7eea777" class="" dir="auto">결론적으로, SF Symbols는 iOS 개발자에게 강력하고 유연한 이미지 리소스를 제공합니다. 이를 통해 개발자는 앱의 UI를 더욱 빠르고 쉽게 디자인할 수 있으며, 사용자에게 일관된 경험을 제공할 수 있습니다.</p><p id="18761fe0-dea8-4740-929c-5888690b0c08" class="" dir="auto">지금은 각 iOS버젼마다 새로운 SF Symbol을 제공하고 있으니, 시간을 들여 한 번씩 확인하면 도움이 됩니다.</p><p id="839baca7-6ca7-4a8a-bd1b-2a5e6435d9e4" class="" dir="auto">
+</p><h2 id="f38b44a1-90ae-48a8-bf2b-450e21fb88f7" class="" dir="auto">3. 텍스트</h2><p id="e793597b-7c3b-4836-a2d1-363660d4ff57" class="" dir="auto">SwiftUI의 <code>Text</code> 뷰는 사용자 인터페이스에서 텍스트 콘텐츠를 표시하기 위한 기본적인 컴포넌트입니다. 이는 다양한 스타일링과 레이아웃 옵션을 제공하여 텍스트를 원하는 대로 표시할 수 있게 해줍니다.</p><h3 id="5e776087-c08d-433f-9cf1-f468f0eb48cf" class="" dir="auto">기본 사용법</h3><p id="4264d556-3235-4e94-8222-98f53e4fa7e2" class="" dir="auto"><code>Text</code> 뷰를 사용하기 위해서는 단순히 <code>Text</code> 구조체를 생성하고, 표시하고자 하는 문자열을 인자로 전달합니다.</p><figure id="8c50a369-64ff-4aff-bf02-4fb1b54412ee" class="image" data-notion-image="../../../attachments/9aa6a287-214c-4fe6-8fd6-283d5d7ef414/Screenshot_2023-11-19_at_11%2043%2023_PM.png" dir="ltr"><a href="../../../attachments/9aa6a287-214c-4fe6-8fd6-283d5d7ef414/Screenshot_2023-11-19_at_11%2043%2023_PM.png"><img style="width:1296px" src="../../../attachments/9aa6a287-214c-4fe6-8fd6-283d5d7ef414/Screenshot_2023-11-19_at_11%2043%2023_PM.png"/></a></figure><p id="ed6feae8-2436-46f3-b7f1-256c0c0a89ec" class="" dir="auto">
+</p><h3 id="b6741402-1c02-4e5e-98e9-76271c412429" class="" dir="auto">텍스트 스타일링</h3><p id="fba305e0-588d-4202-b46d-98618b89229c" class="" dir="auto"><code>Text</code> 뷰의 스타일링은 SwiftUI에서 제공하는 다양한 modifier를 통해 구현할 수 있습니다. 이러한 modifier를 사용함으로써 개발자는 텍스트의 모양과 느낌을 자유롭게 조절할 수 있습니다. 아래에서 <code>Text</code> 뷰의 스타일링에 대해 좀 더 자세히 살펴보겠습니다.</p><p id="7f08539c-238a-4e86-9b0e-42a8d91839f6" class="" dir="auto"><strong>글꼴 설정 (</strong><code><strong>font(_:)</strong></code><strong>)</strong><br/><code>font(_:)</code> modifier를 사용하면 <code>Text</code> 뷰에 적용할 글꼴을 설정할 수 있습니다. 이는 시스템에서 제공하는 기본 글꼴 또는 커스텀 글꼴을 사용할 수 있습니다.</p><figure id="78aa0a52-3a74-4258-89ce-0a13e40c829f" class="image" data-notion-image="../../../attachments/058c58e2-dd3f-4b77-afb9-0d5d654c5e4b/Screenshot_2023-11-19_at_11%2043%2053_PM.png" dir="ltr"><a href="../../../attachments/058c58e2-dd3f-4b77-afb9-0d5d654c5e4b/Screenshot_2023-11-19_at_11%2043%2053_PM.png"><img style="width:1636px" src="../../../attachments/058c58e2-dd3f-4b77-afb9-0d5d654c5e4b/Screenshot_2023-11-19_at_11%2043%2053_PM.png"/></a></figure><p id="7d527b2b-a573-4dd5-ad9c-9203811b6f03" class="" dir="auto"><strong>텍스트 색상 설정 (</strong><code><strong>foregroundColor(_:)</strong></code><strong>)</strong><br/><code>foregroundColor(_:)</code> modifier를 사용하여 텍스트의 색상을 설정할 수 있습니다. 색상은 <code>Color</code> 구조체를 사용하여 지정합니다.</p><figure id="accc9668-28b8-4afa-9131-2aca19c4babe" class="image" data-notion-image="../../../attachments/ea5fcc98-d435-49cf-942e-94d378cfdae2/Screenshot_2023-11-19_at_11%2044%2014_PM.png" dir="ltr"><a href="../../../attachments/ea5fcc98-d435-49cf-942e-94d378cfdae2/Screenshot_2023-11-19_at_11%2044%2014_PM.png"><img style="width:1606px" src="../../../attachments/ea5fcc98-d435-49cf-942e-94d378cfdae2/Screenshot_2023-11-19_at_11%2044%2014_PM.png"/></a></figure><p id="2e763aee-cd16-4625-a07e-452b684e7978" class="" dir="auto"><strong>굵은 글씨 (</strong><code><strong>bold()</strong></code><strong>)</strong>:<br/><code>bold()</code> modifier를 사용하면 텍스트를 굵게 만들 수 있습니다. 이는 텍스트의 중요한 부분을 강조하는 데 유용합니다.</p><figure id="5bb49523-13da-47c9-a2f6-5e4e1baca969" class="image" data-notion-image="../../../attachments/78ee66c4-3a34-41f4-b793-c57cf8bf6acb/Screenshot_2023-11-19_at_11%2044%2043_PM.png" dir="ltr"><a href="../../../attachments/78ee66c4-3a34-41f4-b793-c57cf8bf6acb/Screenshot_2023-11-19_at_11%2044%2043_PM.png"><img style="width:1480px" src="../../../attachments/78ee66c4-3a34-41f4-b793-c57cf8bf6acb/Screenshot_2023-11-19_at_11%2044%2043_PM.png"/></a></figure><p id="9a9d98c1-271f-4212-8ed6-1e7669e38002" class="" dir="auto"><strong>기울임꼴 (</strong><code><strong>italic()</strong></code><strong>)</strong>:<br/><code>italic()</code> modifier를 사용하여 텍스트를 기울일 수 있습니다. 이는 보통 텍스트의 스타일을 강조하기 위해 사용됩니다.</p><figure id="4547b138-8388-46a6-87bf-a421e4f9f8b0" class="image" data-notion-image="../../../attachments/0f8a5f54-e6de-43a5-986f-7f0751905ed9/Screenshot_2023-11-19_at_11%2045%2000_PM.png" dir="ltr"><a href="../../../attachments/0f8a5f54-e6de-43a5-986f-7f0751905ed9/Screenshot_2023-11-19_at_11%2045%2000_PM.png"><img style="width:1492px" src="../../../attachments/0f8a5f54-e6de-43a5-986f-7f0751905ed9/Screenshot_2023-11-19_at_11%2045%2000_PM.png"/></a></figure><p id="84293a37-0c38-4e43-8779-df4aac6164ba" class="" dir="auto"><strong>밑줄 및 취소선 (</strong><code><strong>underline(_:_:)</strong></code><strong>, </strong><code><strong>strikethrough(_:_:)</strong></code><strong>)</strong>:<br/><code>underline(_:_:)</code> 및 <code>strikethrough(_:_:)</code> modifier를 사용하여 텍스트에 밑줄이나 취소선을 추가할 수 있습니다.</p><figure id="bb15dd9c-30fb-490e-8afe-4b3babe7c5e1" class="image" data-notion-image="../../../attachments/bf3baa73-f002-4eac-8f0f-9d61fa91a56c/Screenshot_2023-11-19_at_11%2045%2021_PM.png" dir="ltr"><a href="../../../attachments/bf3baa73-f002-4eac-8f0f-9d61fa91a56c/Screenshot_2023-11-19_at_11%2045%2021_PM.png"><img style="width:1438px" src="../../../attachments/bf3baa73-f002-4eac-8f0f-9d61fa91a56c/Screenshot_2023-11-19_at_11%2045%2021_PM.png"/></a></figure><p id="f3cfb38e-4e7c-4eed-9830-bcba39dda5f3" class="" dir="auto">
+</p><p id="469e3c4e-efe3-4418-aff7-8289d332fa6c" class="" dir="auto"><strong>커스텀 글꼴 및 스타일 적용</strong>:<br/><code>Font.custom(_:_:)</code>을 사용하여 커스텀 글꼴을 적용하거나, <code>fontWeight(_:)</code>으로 글꼴의 굵기를 조절할 수도 있습니다.</p><p id="cf282331-415e-441c-9bb6-673b49cd4044" class="" dir="auto">이러한 modifier를 조합함으로써, 개발자는 <code>Text</code> 뷰를 사용자의 요구에 맞게 완벽하게 맞춤 설정할 수 있습니다.</p><figure id="8f27e600-9eed-46d2-8650-e121420bab97" class="image" data-notion-image="../../../attachments/a51a7397-a4e2-4f99-a138-d1ccaafcc233/Screenshot_2023-11-19_at_11%2045%2041_PM.png" dir="ltr"><a href="../../../attachments/a51a7397-a4e2-4f99-a138-d1ccaafcc233/Screenshot_2023-11-19_at_11%2045%2041_PM.png"><img style="width:1478px" src="../../../attachments/a51a7397-a4e2-4f99-a138-d1ccaafcc233/Screenshot_2023-11-19_at_11%2045%2041_PM.png"/></a></figure><p id="4ee10ad3-9b93-4401-89ee-8b5ff5a7319d" class="" dir="auto">
+</p><p id="0e0fd7fe-24bb-4144-9bd8-23e0db3be220" class="" dir="auto">
+</p><h3 id="82747d16-4b32-4304-aee8-a92359e7e7a9" class="" dir="auto">정렬과 줄 간격</h3><p id="ea3f4bd0-18c3-49b4-bbe8-fe8cf3f091a1" class="" dir="auto"><code>Text</code> 뷰를 사용하면 텍스트의 정렬과 줄 간격을 세밀하게 조절할 수 있어 사용자 인터페이스에서 텍스트의 가독성과 외관을 향상시킬 수 있습니다. 다음은 <code>Text</code> 뷰에서 텍스트의 정렬과 줄 간격을 조절하는 방법에 대한 자세한 설명입니다.</p><p id="7a79a02b-6d4d-4515-8bd8-6d8b6ca9e1bb" class="" dir="auto"><strong>텍스트 정렬 (</strong><code><strong>multilineTextAlignment(_:)</strong></code><strong>)</strong><br/><code>multilineTextAlignment(_:)</code> modifier를 사용하여 텍스트의 수평 정렬을 설정할 수 있습니다. 이 modifier는 <code>.leading</code>, <code>.center</code>, 또는 <code>.trailing</code> 값을 가질 수 있으며, 각각 텍스트를 왼쪽, 가운데, 오른쪽으로 정렬합니다.</p><p id="59f8104e-3736-4e83-b0c7-7ceae81c82bd" class="" dir="auto">예를 들어, <code>.center</code> 값을 사용하면 텍스트가 중앙에 정렬됩니다.</p><figure id="61177cb7-c2fc-4b96-80b4-d800032c2fc3" class="image" data-notion-image="../../../attachments/460edca1-5ab9-4e4d-b64e-8233fee99150/Screenshot_2023-11-19_at_11%2046%2002_PM.png" dir="ltr"><a href="../../../attachments/460edca1-5ab9-4e4d-b64e-8233fee99150/Screenshot_2023-11-19_at_11%2046%2002_PM.png"><img style="width:1380px" src="../../../attachments/460edca1-5ab9-4e4d-b64e-8233fee99150/Screenshot_2023-11-19_at_11%2046%2002_PM.png"/></a></figure><p id="0a1b1708-0a72-44e5-82de-6c704d220be7" class="" dir="auto"><strong>줄 간격 (</strong><code><strong>lineSpacing(_:)</strong></code><strong>)</strong><br/><code>lineSpacing(_:)</code> modifier를 사용하여 텍스트의 줄 간격을 조절할 수 있습니다. 이 modifier에는 줄 간격을 픽셀 단위로 설정하는 CGFloat 값이 전달됩니다. 줄 간격을 늘리면 텍스트가 더 퍼져 보이고, 감소시키면 텍스트가 더 가깝게 보입니다.</p><p id="6c2e3be9-7b51-4e32-8ed8-a85c3e0ce6d2" class="" dir="auto">예를 들어, 줄 간격을 10 픽셀로 설정하려면 다음과 같이 작성합니다.</p><figure id="77cac1f8-f80d-4c68-b9ef-d1b4338c7643" class="image" data-notion-image="../../../attachments/4e64bd49-97b9-4982-9256-229720d93125/Screenshot_2023-11-19_at_11%2046%2022_PM.png" dir="ltr"><a href="../../../attachments/4e64bd49-97b9-4982-9256-229720d93125/Screenshot_2023-11-19_at_11%2046%2022_PM.png"><img style="width:1328px" src="../../../attachments/4e64bd49-97b9-4982-9256-229720d93125/Screenshot_2023-11-19_at_11%2046%2022_PM.png"/></a></figure><p id="e95d5fe3-eb40-4aee-a0f0-2b821a13a765" class="" dir="auto">이러한 modifier들을 사용하면 <code>Text</code> 뷰 내에서 텍스트의 위치와 간격을 조절하여 원하는 디자인과 레이아웃을 구현할 수 있습니다. 특히, 여러 줄의 텍스트를 다룰 때 이러한 설정들은 텍스트의 가독성을 크게 향상시켜 사용자 경험을 개선하는 데 도움을 줍니다.</p><p id="d2ade0fe-3e29-4abd-93df-2632cf52170b" class="" dir="auto">
+</p><h3 id="ab538afc-ae5d-4877-8e27-550837b0033d" class="" dir="auto">줄 수 제한</h3><p id="3a181d80-220e-4f66-a914-32f6f5f18a82" class="" dir="auto"><code>Text</code> 뷰에서 표시되는 텍스트의 길이가 길어질 때, 우리는 종종 화면에 표시되는 텍스트의 양을 제어해야 할 필요가 있습니다. SwiftUI에서는 <code>lineLimit(_:)</code> modifier를 사용하여 텍스트 뷰에서 표시할 수 있는 최대 줄 수를 지정할 수 있습니다. 이 modifier는 텍스트의 표시 영역을 제한하여, 주어진 화면 공간 내에서 텍스트를 적절하게 관리할 수 있도록 도와줍니다.</p><p id="84f7b016-9856-4070-a671-c4b42aaee7ae" class="" dir="auto">예를 들어, 긴 문자열이 포함된 <code>Text</code> 뷰가 있을 때, 이 문자열을 화면에 완전히 표시하려면 많은 공간이 필요할 수 있습니다. 하지만 <code>lineLimit(_:)</code> modifier를 사용하면 텍스트 뷰가 표시할 수 있는 줄 수를 제한하여, 텍스트가 차지하는 공간을 줄일 수 있습니다.</p><figure id="0c439c6a-7d40-4dbd-81a6-42c093b3c7c1" class="image" data-notion-image="../../../attachments/b15e3fe9-ec98-45a3-90a3-4a538cd53a23/Screenshot_2023-11-19_at_11%2046%2045_PM.png" dir="ltr"><a href="../../../attachments/b15e3fe9-ec98-45a3-90a3-4a538cd53a23/Screenshot_2023-11-19_at_11%2046%2045_PM.png"><img style="width:1770px" src="../../../attachments/b15e3fe9-ec98-45a3-90a3-4a538cd53a23/Screenshot_2023-11-19_at_11%2046%2045_PM.png"/></a></figure><p id="d71a9fb3-3f9b-4dc7-a0b6-d86999ad8ee2" class="" dir="auto">위의 코드에서는 <code>lineLimit(_:)</code> modifier가 사용되어 텍스트 뷰가 최대 3줄까지만 텍스트를 표시하도록 설정되었습니다. 이로 인해 긴 텍스트 문자열이 3줄을 넘어가면, 나머지 텍스트는 표시되지 않고 생략됩니다.</p><p id="9b1ef8c9-c35a-4f43-a785-a9ac1a4b0b9e" class="" dir="auto"><code>lineLimit(_:)</code> modifier를 사용하면 사용자 인터페이스의 다양한 요구 사항에 맞춰 텍스트 콘텐츠를 더욱 유연하게 관리할 수 있으며, 텍스트가 사용자 인터페이스의 다른 요소와 충돌하지 않도록 보장하는데 도움이 됩니다.</p><p id="92f42fde-74a7-44b3-b79a-8137e86e259d" class="" dir="auto">
+</p><h3 id="e9524574-eec2-48e5-a542-690db553684f" class="" dir="auto">텍스트 강조</h3><p id="757ba7b9-90c1-4e1e-8040-f9c38e486f74" class="" dir="auto">SwiftUI에서는 <code>Text</code> 뷰를 사용하여 사용자 인터페이스에 텍스트를 표시할 수 있습니다. 때로는 특정 텍스트 부분에 대해 다른 스타일을 적용하여 강조하고 싶을 수 있는데, 이를 위해 <code>+</code> 연산자를 사용하여 여러 <code>Text</code> 뷰를 결합할 수 있습니다.</p><p id="74b21766-66be-4ac6-8704-ed2715407223" class="" dir="auto">위의 예제에서는 세 개의 <code>Text</code> 뷰를 결합하여 하나의 텍스트 블록을 생성하고 있습니다. 첫 번째와 세 번째 <code>Text</code> 뷰는 일반 텍스트를 나타내고, 두 번째 <code>Text</code> 뷰는 <code>.bold()</code> modifier를 사용하여 굵은 글씨로 표시됩니다.</p><figure id="e450e268-f5dd-4721-9b58-f7a90ac79b42" class="image" data-notion-image="../../../attachments/a17c9f31-5494-44fe-9e2b-665bc5fd67c9/Screenshot_2023-11-19_at_11%2047%2014_PM.png" dir="ltr"><a href="../../../attachments/a17c9f31-5494-44fe-9e2b-665bc5fd67c9/Screenshot_2023-11-19_at_11%2047%2014_PM.png"><img style="width:1790px" src="../../../attachments/a17c9f31-5494-44fe-9e2b-665bc5fd67c9/Screenshot_2023-11-19_at_11%2047%2014_PM.png"/></a></figure><p id="e5421b42-0441-4ff6-8fbd-81b079a50c6b" class="" dir="auto">
+</p><p id="1cdea062-0122-42a5-ba71-283c94463ec3" class="" dir="auto">이 코드의 결과는 &quot;Regular text Bold text Regular text&quot;라는 문자열이 표시되며, &quot;Bold text&quot; 부분만 굵은 글씨로 표시됩니다.</p><p id="54ed7b6f-0e34-4308-9b12-3d8969983577" class="" dir="auto">이 방법을 사용하면 텍스트 내의 개별 부분에 다양한 스타일을 적용할 수 있어, 사용자의 주목을 끌거나 중요한 정보를 강조하는 등의 효과를 낼 수 있습니다.</p><p id="5979aac8-fc5f-42c8-9622-ddac7b2639e8" class="" dir="auto">또한, 이 방법은 단순히 굵은 글씨뿐만 아니라 다양한 텍스트 스타일링 옵션을 적용하는 데 사용할 수 있습니다. 예를 들어, 색상, 글꼴, 밑줄, 취소선 등 다양한 스타일을 적용하여 텍스트의 외관을 사용자 정의할 수 있습니다.</p><p id="009759b7-21cf-4911-b986-89b4380a6ed4" class="" dir="auto">결론적으로, SwiftUI에서는 <code>+</code> 연산자를 사용하여 여러 <code>Text</code> 뷰를 결합함으로써 텍스트 내에서 세밀한 스타일 조정과 강조 표현을 할 수 있습니다. 이를 통해 사용자 인터페이스의 텍스트 콘텐츠를 보다 돋보이게 만들고, 사용자의 주의를 효과적으로 끌 수 있습니다.</p><p id="8e31d969-d124-44ec-b86c-5ef06e509e23" class="" dir="auto">
+</p><h3 id="7fea81c9-6f20-451f-8fe2-dd45b8656ddd" class="" dir="auto">텍스트 접근성</h3><p id="511d5838-c266-4634-8286-ffa52ae0f0c5" class="" dir="auto">SwiftUI의 <code>Text</code> 뷰는 접근성을 중시하는 앱 개발에 있어 중요한 역할을 합니다. 특히, 시각 장애가 있는 사용자들이 스크린 리더를 사용할 때 <code>Text</code> 뷰의 콘텐츠는 자동으로 읽혀지게 됩니다.</p><figure id="36cca8b7-4769-4be2-8dca-8c73d0a72cdb" class="image" data-notion-image="../../../attachments/270c19da-db11-40b3-af30-756117e19c63/Screenshot_2023-11-19_at_11%2047%2055_PM.png" dir="ltr"><a href="../../../attachments/270c19da-db11-40b3-af30-756117e19c63/Screenshot_2023-11-19_at_11%2047%2055_PM.png"><img style="width:1768px" src="../../../attachments/270c19da-db11-40b3-af30-756117e19c63/Screenshot_2023-11-19_at_11%2047%2055_PM.png"/></a></figure><p id="2bf6c299-e95b-412f-a9e5-1fbde6e158ed" class="" dir="auto">
+</p><p id="510ad1dc-c2be-4505-9aaf-28648a909bcd" class="" dir="auto">위의 예제에서 <code>Text</code> 뷰는 단순한 문자열 &quot;Welcome to SwiftUI. This text is accessible.&quot;을 표시합니다. 스크린 리더를 사용하는 사용자가 이 텍스트 뷰에 도달하면, 스크린 리더는 자동으로 이 문자열을 읽어 사용자에게 정보를 전달합니다.</p><p id="3d61739f-5422-4c96-9de0-5c73404a8bba" class="" dir="auto">또한, SwiftUI에서는 <code>accessibilityLabel(_:)</code>, <code>accessibilityHint(_:)</code>, <code>accessibilityValue(_:)</code> 와 같은 접근성 관련 modifier를 사용하여 스크린 리더를 통해 전달되는 정보를 더욱 세밀하게 조정할 수 있습니다.</p><figure id="15578b02-64c9-49a4-ae96-dd9e7b840f0a" class="image" data-notion-image="../../../attachments/8eebcc91-4352-41d0-807f-0aababc3ec9d/Screenshot_2023-11-19_at_11%2048%2018_PM.png" dir="ltr"><a href="../../../attachments/8eebcc91-4352-41d0-807f-0aababc3ec9d/Screenshot_2023-11-19_at_11%2048%2018_PM.png"><img style="width:1790px" src="../../../attachments/8eebcc91-4352-41d0-807f-0aababc3ec9d/Screenshot_2023-11-19_at_11%2048%2018_PM.png"/></a></figure><p id="b0519e5f-49db-43df-93e9-41b77e169bd6" class="" dir="auto">위의 예제에서는 텍스트 &quot;Profile Picture&quot;에 추가적으로 접근성 라벨과 힌트를 제공합니다. 이 경우 스크린 리더는 &quot;User Profile Picture, Double tap to view the profile picture in full screen&quot;라고 사용자에게 안내합니다. 이렇게 함으로써 시각 장애가 있는 사용자도 앱의 콘텐츠를 더욱 잘 이해하고, 원활하게 사용할 수 있습니다.</p><p id="6f5eab50-b2b9-4b5a-a170-16331b3a754d" class="" dir="auto">결론적으로, SwiftUI의 <code>Text</code> 뷰는 기본적으로 접근성을 지원하며, 추가적인 modifier를 사용하여 접근성 정보를 커스터마이즈할 수 있습니다. 이를 통해 개발자는 시각 장애가 있는 사용자를 포함한 모든 사용자가 앱의 콘텐츠를 효과적으로 이용할 수 있도록 도울 수 있습니다.</p><p id="32ff1391-0eb2-4d6e-a48f-f9529c6898ae" class="" dir="auto">SwiftUI의 <code>Text</code> 뷰는 사용자 인터페이스에서 텍스트를 표시하고 다양한 방법으로 스타일을 적용할 수 있는 강력한 도구입니다. 이를 통해 개발자는 사용자에게 매력적이고 읽기 쉬운 텍스트 콘텐츠를 제공할 수 있으며, 텍스트의 레이아웃과 스타일을 쉽게 조절할 수 있습니다.</p><h2 id="958ccfc2-058c-43b9-a223-0a8b81a8029a" class="" dir="auto">4. View</h2><p id="cf36fffa-0b81-4362-a44b-07972325e905" class="" dir="auto">SwiftUI의 <code>View</code> 프로토콜은 사용자 인터페이스의 한 부분을 나타내는 데 사용되는 핵심 구성 요소입니다. SwiftUI에서 모든 UI 요소는 <code>View</code> 프로토콜을 준수하는 타입입니다. 예를 들어, 텍스트, 이미지, 버튼 등이 모두 <code>View</code>의 구현입니다.</p><p id="836078d7-292f-4a3f-ace5-852c508bcb85" class="" dir="auto">SwiftUI의 <code>View</code> 프로토콜은 UI의 구성 요소를 선언적으로 표현하기 위한 중심적인 역할을 합니다. 이를 통해 개발자는 사용자 인터페이스의 구조와 동작을 명확하고 간결하게 정의할 수 있습니다.</p><h3 id="1d79911c-5442-4113-b639-a9468a071c07" class="" dir="auto">선언적 구문</h3><p id="601cc271-e0e0-4c86-aa4c-27b3f9c409c6" class="" dir="auto">SwiftUI에서 <code>View</code>를 사용할 때 선언적 구문을 사용하게 됩니다. 이는 UI의 최종 상태를 명시하고, 이에 따라 시스템이 UI를 렌더링하도록 하는 방식입니다. 즉, UI의 모양과 동작을 절차적이 아닌 선언적으로 표현하게 됩니다. 이 접근 방식은 코드의 가독성을 향상시키고, UI와 데이터 상태 사이의 연결을 강화합니다.</p><h3 id="637b445b-590f-4384-9d5a-97f5dddecf52" class="" dir="auto">컴포저블</h3><p id="4206f95f-93cb-4dc7-a5cd-b478c4c89a01" class="" dir="auto"><code>View</code>는 컴포저블한 특성을 가지고 있어, 작은 단위의 <code>View</code>를 조합하여 복잡한 UI를 구성할 수 있습니다. 이는 코드의 재사용성을 높이고, UI의 각 부분을 독립적으로 관리할 수 있게 해줍니다. 예를 들어, 버튼, 텍스트, 이미지 등의 간단한 <code>View</code>를 조합하여 복잡한 리스트나 폼을 구성할 수 있습니다.</p><h3 id="ed2da46a-5dd1-42ad-bafd-cb867ff003e9" class="" dir="auto">렌더링 최적화</h3><p id="155ba3cc-b5cd-4677-92d7-9dae74985e7b" class="" dir="auto">SwiftUI는 자체적으로 렌더링 최적화를 수행합니다. <code>View</code>의 상태가 변하면, 변경된 부분만을 업데이트하며 나머지 부분은 그대로 유지합니다. 이는 성능을 향상시키고, 불필요한 렌더링 작업을 줄여줍니다. 특히 대규모 UI를 구축할 때 이러한 최적화가 중요하게 작용합니다.</p><p id="d3f0d042-8df7-4ca9-a6bd-55e7ae45e14b" class="" dir="auto">결론적으로, <code>View</code>의 선언적 구문, 컴포저블한 특성, 렌더링 최적화는 SwiftUI를 통한 UI 개발을 보다 효율적이고 편리하게 만들어줍니다. 개발자는 이러한 개념을 활용하여 강력하고 유연한 사용자 인터페이스를 쉽게 구축할 수 있습니다.</p><h3 id="c78c874f-a2ad-4244-b9a5-4bdf23855950" class="" dir="auto">View의 주요 기능</h3><p id="ddfabacf-034c-4012-93d9-57feb81e337f" class="" dir="auto">SwiftUI의 <code>View</code>는 사용자 인터페이스를 구축하는 데 있어 다양한 주요 기능을 제공합니다. 이러한 기능들은 개발자가 보다 효율적이고 강력한 UI를 만들 수 있게 도와줍니다.</p><h3 id="8c9466eb-2fbc-43cf-b129-08f83b15453b" class="" dir="auto">Modifier</h3><p id="762a4689-6ed4-4147-8df2-44a8bc83c101" class="" dir="auto"><code>View</code>는 다양한 modifier를 통해 스타일을 적용하고, 레이아웃을 조정하며, 상호 작용을 처리할 수 있습니다. Modifier는 메서드 체인 형태로 적용되며, 적용된 순서에 따라 최종 결과에 영향을 미칩니다. 예를 들어, <code>.padding().background(Color.red)</code>와 <code>.background(Color.red).padding()</code>은 서로 다른 결과를 생성합니다. 첫 번째 예제에서는 패딩을 적용한 후 배경색을 적용하지만, 두 번째 예제에서는 배경색을 적용한 후 패딩을 적용합니다.</p><h3 id="4b05daae-b167-4487-b086-471984b50d7c" class="" dir="auto">State와 Binding</h3><p id="c8aede15-ad47-4402-bcdc-0743842578a5" class="" dir="auto">SwiftUI는 상태 기반 UI를 지원하며, <code>@State</code>와 <code>@Binding</code> 같은 프로퍼티 래퍼를 사용하여 <code>View</code>의 상태를 관리합니다. <code>@State</code> 프로퍼티는 <code>View</code> 내부의 상태를 관리하며, 상태가 변경되면 해당 <code>View</code>는 자동으로 업데이트됩니다. <code>@Binding</code> 프로퍼티는 부모 <code>View</code>의 <code>@State</code> 프로퍼티와 연결되어, 상태 변화를 부모와 자식 <code>View</code> 간에 공유할 수 있게 해줍니다.</p><h3 id="00e1a70c-e638-4453-aaf1-e9f2a9c1583c" class="" dir="auto">컨테이너 View</h3><p id="8da7be07-5423-4686-b0b4-0cd604a5b097" class="" dir="auto"><code>View</code>를 조합하여 레이아웃을 구성하기 위한 컨테이너 <code>View</code>도 제공됩니다. <code>VStack</code>, <code>HStack</code>, <code>ZStack</code>은 각각 수직, 수평, 깊이 방향으로 <code>View</code>를 배치합니다. <code>List</code>, <code>ScrollView</code>와 같은 컨테이너를 사용하여 스크롤 가능한 리스트와 콘텐츠를 만들 수 있습니다.</p><h3 id="211a06e3-35cd-4e7d-a0be-af1f764b2f32" class="" dir="auto">Navigation과 Presentation</h3><p id="eb3d6e8f-a2ad-44a3-9d1f-c458d3d97604" class="" dir="auto"><code>NavigationView</code>와 <code>TabView</code>를 사용하여 네비게이션과 탭 기반 인터페이스를 구현할 수 있으며, <code>.sheet</code>, <code>.fullScreenCover</code>와 같은 modifier를 사용하여 모달 프레젠테이션을 처리할 수 있습니다.</p><h3 id="8903ce70-670f-406c-a791-fc1f8ea40a87" class="" dir="auto">Animation과 Transition</h3><p id="16137f0d-0446-4cbb-b81a-35efeafb9781" class="" dir="auto">SwiftUI는 선언적인 방식으로 애니메이션과 전환을 적용할 수 있는 기능을 제공합니다. <code>withAnimation</code> 함수를 사용하여 애니메이션을 적용하고, <code>transition</code> modifier를 통해 <code>View</code>의 추가 및 제거에 대한 전환 효과를 적용할 수 있습니다.</p><p id="d45e6f03-10bf-4134-bd7f-d29991389019" class="" dir="auto">이러한 기능들을 통해 SwiftUI의 <code>View</code>는 유연하고, 확장 가능하며, 다양한 상황에서 사용자 인터페이스를 효과적으로 구현할 수 있는 도구를 제공합니다.</p><p id="751fa44e-4749-4a15-91f3-a35c87544709" class="" dir="auto">
+</p><h3 id="f0759128-7d20-4172-aca3-527af37f2415" class="" dir="auto">예제: 간단한 View 구현</h3><p id="4b95e65b-d89d-4411-89d8-7f8eff6616d9" class="" dir="auto">
+</p><figure id="4375aa0b-d3f6-4f1c-8bd2-31e3343ac225" class="image" data-notion-image="../../../attachments/d1b57bbe-d909-4804-872b-edd882874041/Screenshot_2023-11-20_at_12%2012%2028_AM.png" dir="ltr"><a href="../../../attachments/d1b57bbe-d909-4804-872b-edd882874041/Screenshot_2023-11-20_at_12%2012%2028_AM.png"><img style="width:1916px" src="../../../attachments/d1b57bbe-d909-4804-872b-edd882874041/Screenshot_2023-11-20_at_12%2012%2028_AM.png"/></a></figure><p id="0070297c-5d93-4903-a657-7abe82617ef2" class="" dir="auto">위의 SwiftUI 예제에서 <code>ContentView</code>라는 사용자 정의 <code>View</code>를 만들어 보여주고 있습니다. 이 <code>View</code>는 내부에 <code>VStack</code>, <code>Text</code>, 그리고 <code>Button</code>을 사용하여 간단한 UI를 구성하고 있습니다. 각 구성 요소와 코드의 역할을 자세히 살펴보겠습니다.</p><h3 id="3f9d1393-5b11-40f7-8a6d-dabc059537c2" class="" dir="auto">ContentView 구조체</h3><p id="dee3a856-d59e-4d5c-a924-a5d0869c3953" class="" dir="auto"><code>ContentView</code>는 <code>View</code> 프로토콜을 채택한 구조체입니다. <code>View</code> 프로토콜을 채택하면 <code>body</code>라는 연산 프로퍼티를 구현해야 하는데, 이는 해당 <code>View</code>의 컨텐츠와 레이아웃을 정의합니다.</p><h3 id="951d32de-1d5c-45d0-897d-e11a941c2549" class="" dir="auto">@State 프로퍼티</h3><p id="adf520b0-c491-4f27-878b-6b7e8a1f4d4d" class="" dir="auto"><code>@State private var isButtonPressed = false</code> 코드는 <code>isButtonPressed</code>라는 상태 변수를 정의하고 있습니다. 이 변수는 버튼이 눌렸는지의 여부를 나타내며, <code>@State</code> 프로퍼티 래퍼를 사용하여 상태 관리를 SwiftUI에 위임합니다. 이렇게 함으로써 <code>isButtonPressed</code> 값이 변경될 때마다 SwiftUI가 자동으로 <code>View</code>를 업데이트합니다.</p><h3 id="57afed88-1a01-402c-9961-1624d4374907" class="" dir="auto">VStack</h3><p id="97e63a3d-bbcb-4188-a453-cb1a439b9cb4" class="" dir="auto"><code>VStack</code>은 수직 스택 뷰로서, 내부에 있는 <code>Text</code>와 <code>Button</code>을 수직 방향으로 정렬합니다. <code>.padding()</code> modifier를 사용하여 <code>VStack</code>의 내용과 주변의 간격을 추가합니다.</p><h3 id="db67f3ce-6833-43d7-a5cf-0c8b968de66c" class="" dir="auto">Text</h3><p id="17dcc77d-bf29-4bfa-91ac-9217b4ed837c" class="" dir="auto"><code>Text(&quot;Hello, SwiftUI!&quot;)</code>는 사용자에게 &quot;Hello, SwiftUI!&quot;라는 문자열을 보여주는 텍스트 뷰입니다. <code>.font(.largeTitle)</code>와 <code>.padding()</code> modifier를 사용하여 글꼴 크기를 크게 설정하고 패딩을 추가합니다.</p><h3 id="8b2fb0d4-988e-4cf9-ad36-83823d720590" class="" dir="auto">Button</h3><p id="7921aef2-e9f9-4a89-a7da-115fcbad7de8" class="" dir="auto"><code>Button</code>은 사용자가 누를 수 있는 버튼 뷰입니다. 버튼의 동작은 <code>action</code> 클로저 내에 정의되어 있으며, 이 예제에서는 <code>isButtonPressed</code> 상태를 토글합니다. <code>withAnimation</code> 함수를 사용하여 이 상태 변화에 애니메이션 효과를 적용합니다. 버튼의 레이블은 <code>Text(&quot;Press Me&quot;)</code>이며, 이 역시 여러 modifier를 사용하여 스타일을 적용합니다. <code>isButtonPressed</code> 상태에 따라 배경색이 변경되도록 구현되어 있습니다.</p><p id="3b67212a-9923-42e4-a397-72e0a602321a" class="" dir="auto">
+</p><p id="e9a18a20-2655-468c-bc3f-0dc8cad855bd" class="" dir="auto">이 예제에서는 SwiftUI의 기본 구성 요소와 상태 관리, 애니메이션을 사용하여 간단한 UI를 구현했습니다. 사용자가 버튼을 누를 때마다 상태가 변경되고, 이에 따라 UI가 자동으로 업데이트되어 배경색이 애니메이션과 함께 토글되는 동작을 확인할 수 있습니다. 이는 SwiftUI의 선언적이고 반응적인 특성을 잘 보여주는 예제입니다.</p><p id="d60bdbe8-2b29-4640-8d1c-2430c160a848" class="" dir="auto">
+</p><p id="abb6ad14-59d8-4ef0-9b27-7f460e7f0901" class="" dir="auto">
+</p><h1 id="c6c5b870-02c3-4045-829e-0f8eeb9138db" class="" dir="auto">Section 3. SwiftUI Layout</h1><h2 id="1252ece6-a4b9-4818-95d0-e797c0be6adb" class="" dir="auto">1. HStack, VStack, ZStack</h2><p id="dc2b46b7-1766-4cf6-aaad-ef59b6d40a4b" class="" dir="auto"><code>HStack</code>, <code>VStack</code>, 그리고 <code>ZStack</code>은 SwiftUI에서 제공하는 컨테이너 뷰로서, 다른 뷰들을 그룹화하고 배치하는 역할을 합니다. 이들 각각은 뷰들을 수평, 수직, 그리고 깊이 방향으로 정렬하는 특성을 가지고 있습니다.</p><h3 id="85ed4848-2b57-4c33-8bfa-2d0e00915495" class="" dir="auto">HStack</h3><p id="04c910d1-67ad-4610-908a-8c4daa25a7aa" class="" dir="auto"><code>HStack</code>은 SwiftUI에서 제공하는 수평 스택 뷰로, 여러 개의 자식 뷰들을 수평 방향으로 나열하여 정렬하는 역할을 합니다. 이를 통해 개발자는 쉽게 가로 방향으로 뷰들을 배치할 수 있습니다.</p><h3 id="5ade0bfe-fe77-4757-95cf-33533419abe5" class="" dir="auto">기본 사용법</h3><p id="8e68f8f6-9115-4fef-b0fa-00726fecd3e6" class="" dir="auto"><code>HStack</code>의 기본 사용법은 클로저 안에서 자식 뷰들을 나열하는 것입니다. 예를 들어, 세 개의 텍스트 뷰를 수평 방향으로 나열하려면 다음과 같이 작성할 수 있습니다.</p><figure id="653e1884-b2e7-4f75-91e9-193936627032" class="image" data-notion-image="../../../attachments/44ef7a84-78fc-4671-b473-f0de0927f006/Screenshot_2023-11-19_at_11%2049%2053_PM.png" dir="ltr"><a href="../../../attachments/44ef7a84-78fc-4671-b473-f0de0927f006/Screenshot_2023-11-19_at_11%2049%2053_PM.png"><img style="width:1412px" src="../../../attachments/44ef7a84-78fc-4671-b473-f0de0927f006/Screenshot_2023-11-19_at_11%2049%2053_PM.png"/></a></figure><p id="1e96fce9-4722-4c65-a4ff-175e69295817" class="" dir="auto">
+</p><p id="423a36d2-98d1-4da8-bf39-c66fe8c25a57" class="" dir="auto">위 코드에서 <code>HStack</code>은 세 개의 <code>Text</code> 뷰를 포함하고 있으며, 이들은 화면에 수평으로 나란히 배치됩니다.</p><h3 id="8b856de5-3bed-448b-a32c-a5fcfcf79538" class="" dir="auto">Alignment와 Spacing</h3><p id="b5ed0b46-99e7-4526-a4e9-a5de7d8ee88d" class="" dir="auto"><code>HStack</code>은 <code>alignment</code>와 <code>spacing</code> 두 가지 주요 파라미터를 제공합니다.</p><ul id="6d4de47c-cfd0-4e0c-a1a3-fef62f34af68" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>alignment</code>: 자식 뷰들을 수직 방향으로 어떻게 정렬할지 결정합니다. 예를 들어, <code>.top</code>, <code>.center</code>, <code>.bottom</code> 등을 사용할 수 있습니다.</li></ul><ul id="615239c7-c173-4133-832d-b40e91d93128" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>spacing</code>: 자식 뷰들 사이의 간격을 결정합니다. 이는 <code>CGFloat</code> 타입의 값을 받으며, 모든 자식 뷰들 사이에 동일한 간격을 적용합니다.</li></ul><p id="6d2071a4-cf70-4d37-bcb2-a4039aedcd9d" class="" dir="auto">예를 들어, 다음과 같이 사용할 수 있습니다.</p><figure id="69748d7f-dbd8-400e-be58-5d1d4a2c2078" class="image" data-notion-image="../../../attachments/ac99c6cc-f768-40dd-adaf-d0fe3caa7c44/Screenshot_2023-11-19_at_11%2050%2016_PM.png" dir="ltr"><a href="../../../attachments/ac99c6cc-f768-40dd-adaf-d0fe3caa7c44/Screenshot_2023-11-19_at_11%2050%2016_PM.png"><img style="width:1546px" src="../../../attachments/ac99c6cc-f768-40dd-adaf-d0fe3caa7c44/Screenshot_2023-11-19_at_11%2050%2016_PM.png"/></a></figure><p id="0bb721ae-20a1-4edd-b351-0803957f08be" class="" dir="auto">위 코드에서 <code>HStack</code>은 세 개의 텍스트 뷰를 포함하고 있으며, 자식 뷰들은 위쪽으로 정렬되고, 뷰 사이의 간격은 20 포인트로 설정됩니다. <code>Center</code> 텍스트의 높이가 다르기 때문에 <code>alignment: .top</code>의 효과를 볼 수 있습니다.</p><h3 id="2611cc5d-fb9f-4196-b5b5-e53525cd93b6" class="" dir="auto">Modifiers</h3><p id="62c50fd1-85fc-4174-a355-bf0d027731b8" class="" dir="auto"><code>HStack</code>은 다양한 modifier를 사용하여 스타일 및 레이아웃을 적용할 수 있습니다. 예를 들어, 패딩, 배경색, 테두리 등을 설정할 수 있습니다.</p><figure id="1a631762-1b46-4176-b502-52a770b76d37" class="image" data-notion-image="../../../attachments/d35545bd-d5c3-4501-99d8-7fa3a6320571/Screenshot_2023-11-19_at_11%2050%2044_PM.png" dir="ltr"><a href="../../../attachments/d35545bd-d5c3-4501-99d8-7fa3a6320571/Screenshot_2023-11-19_at_11%2050%2044_PM.png"><img style="width:1592px" src="../../../attachments/d35545bd-d5c3-4501-99d8-7fa3a6320571/Screenshot_2023-11-19_at_11%2050%2044_PM.png"/></a></figure><p id="de70d6b2-b598-40f4-8cbe-630ef8abee34" class="" dir="auto">위 코드에서 <code>HStack</code>은 패딩, 회색 배경색, 그리고 모서리가 둥근 테두리를 가지게 됩니다.</p><p id="45aa42ea-6e77-4e71-a51d-0d23ed9280db" class="" dir="auto"><code>HStack</code>은 SwiftUI에서 뷰들을 수평 방향으로 정렬하고 배치하는데 사용되는 매우 유용한 컨테이너 뷰입니다. <code>alignment</code>, <code>spacing</code> 파라미터와 다양한 modifier를 사용하여 레이아웃과 스타일을 쉽게 조정할 수 있으며, 이를 통해 복잡한 UI를 간결하고 효율적으로 구성할 수 있습니다.</p><p id="46f5017f-00a9-48e9-95dd-50cb5bb41fbb" class="" dir="auto">
+</p><h3 id="38b74c3e-e997-45f6-8752-92a41b79c834" class="" dir="auto">VStack</h3><p id="08b21319-295b-42d7-b74a-938c81bd0edb" class="" dir="auto"><code>VStack</code>은 SwiftUI에서 제공하는 수직 스택 뷰로, 여러 개의 자식 뷰들을 수직 방향으로 나열하여 정렬하는 역할을 합니다. 이를 통해 개발자는 쉽게 세로 방향으로 뷰들을 배치할 수 있습니다.</p><h3 id="df87c5b7-1211-4a54-9cc0-b68ba30a6bcd" class="" dir="auto">기본 사용법</h3><p id="47f2526e-9ede-4035-b953-18db476354f3" class="" dir="auto"><code>VStack</code>의 기본 사용법은 클로저 안에서 자식 뷰들을 나열하는 것입니다. 예를 들어, 세 개의 텍스트 뷰를 수직 방향으로 나열하려면 다음과 같이 작성할 수 있습니다.</p><figure id="4b75041f-f33f-40dd-8bcf-a4553528be69" class="image" data-notion-image="../../../attachments/d83f7b75-4837-41c8-a437-455bc0728390/Screenshot_2023-11-19_at_11%2051%2009_PM.png" dir="ltr"><a href="../../../attachments/d83f7b75-4837-41c8-a437-455bc0728390/Screenshot_2023-11-19_at_11%2051%2009_PM.png"><img style="width:1252px" src="../../../attachments/d83f7b75-4837-41c8-a437-455bc0728390/Screenshot_2023-11-19_at_11%2051%2009_PM.png"/></a></figure><p id="70139012-3388-4d8c-947e-dbf677c93dce" class="" dir="auto">위 코드에서 <code>VStack</code>은 세 개의 <code>Text</code> 뷰를 포함하고 있으며, 이들은 화면에 수직으로 나란히 배치됩니다.</p><h3 id="bb2ec17b-2ff8-4121-95a3-b6b3773b24ce" class="" dir="auto">Alignment와 Spacing</h3><p id="086f9bd1-fcaf-4625-8a77-deba70fe785a" class="" dir="auto"><code>VStack</code> 역시 <code>alignment</code>와 <code>spacing</code> 두 가지 주요 파라미터를 제공합니다.</p><ul id="e113d638-06bb-423e-a54c-c8d7a5f50053" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>alignment</code>: 자식 뷰들을 수평 방향으로 어떻게 정렬할지 결정합니다. 예를 들어, <code>.leading</code>, <code>.center</code>, <code>.trailing</code> 등을 사용할 수 있습니다.</li></ul><ul id="b8453e71-fb3b-4cee-8f03-9b2a382290dd" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>spacing</code>: 자식 뷰들 사이의 간격을 결정합니다. 이는 <code>CGFloat</code> 타입의 값을 받으며, 모든 자식 뷰들 사이에 동일한 간격을 적용합니다.</li></ul><p id="ebd5f446-cd8b-41f3-ac92-a027f47aa044" class="" dir="auto">예를 들어, 다음과 같이 사용할 수 있습니다.</p><figure id="0a07477d-7db5-4f8b-9278-f07cc67bbb27" class="image" data-notion-image="../../../attachments/e7f37e4d-3d74-4af9-89c9-0497405dcf1c/Screenshot_2023-11-19_at_11%2051%2035_PM.png" dir="ltr"><a href="../../../attachments/e7f37e4d-3d74-4af9-89c9-0497405dcf1c/Screenshot_2023-11-19_at_11%2051%2035_PM.png"><img style="width:1568px" src="../../../attachments/e7f37e4d-3d74-4af9-89c9-0497405dcf1c/Screenshot_2023-11-19_at_11%2051%2035_PM.png"/></a></figure><p id="79c49c9e-c0c8-4591-b045-89ccfb157af1" class="" dir="auto">위 코드에서 <code>VStack</code>은 세 개의 텍스트 뷰를 포함하고 있으며, 자식 뷰들은 왼쪽으로 정렬되고, 뷰 사이의 간격은 10 포인트로 설정됩니다. <code>Middle</code> 텍스트의 너비가 다르기 때문에 <code>alignment: .leading</code>의 효과를 볼 수 있습니다.</p><h3 id="d440d5c2-7d66-40b2-84d4-4e0d3b3470ab" class="" dir="auto">Modifiers</h3><p id="2a499454-eecb-4e68-8b85-6a5c4f22f756" class="" dir="auto"><code>VStack</code>도 다양한 modifier를 사용하여 스타일 및 레이아웃을 적용할 수 있습니다. 예를 들어, 패딩, 배경색, 테두리 등을 설정할 수 있습니다.</p><figure id="01411a1b-1f70-4b45-8cab-2593d11f9f51" class="image" data-notion-image="../../../attachments/12c773a5-f226-46d3-ac74-d00721b435f2/Screenshot_2023-11-19_at_11%2051%2058_PM.png" dir="ltr"><a href="../../../attachments/12c773a5-f226-46d3-ac74-d00721b435f2/Screenshot_2023-11-19_at_11%2051%2058_PM.png"><img style="width:1560px" src="../../../attachments/12c773a5-f226-46d3-ac74-d00721b435f2/Screenshot_2023-11-19_at_11%2051%2058_PM.png"/></a></figure><p id="a0417a11-7791-4053-aa33-1b40f421ff99" class="" dir="auto">위 코드에서 <code>VStack</code>은 패딩, 회색 배경색, 그리고 모서리가 둥근 테두리를 가지게 됩니다.</p><p id="ab9528a4-3f67-49b5-ad0e-fb7a2d34861e" class="" dir="auto"><code>VStack</code>은 SwiftUI에서 뷰들을 수직 방향으로 정렬하고 배치하는데 사용되는 매우 유용한 컨테이너 뷰입니다. <code>alignment</code>, <code>spacing</code> 파라미터와 다양한 modifier를 사용하여 레이아웃과 스타일을 쉽게 조정할 수 있으며, 이를 통해 복잡한 UI를 간결하고 효율적으로 구성할 수 있습니다.</p><h3 id="074cc4f7-5477-443c-b3ce-1e9c721cd17e" class="" dir="auto">ZStack</h3><p id="d1b25d27-219d-4729-a60d-8450a0da63de" class="" dir="auto"><code>ZStack</code>은 SwiftUI에서 제공하는 뷰 컨테이너로, 자식 뷰들을 Z축(깊이) 방향으로 쌓아서 표시합니다. 이를 통해 뷰들을 서로 겹쳐서 배치할 수 있으며, 주로 배경에 다른 요소를 겹쳐서 표시할 때 사용됩니다.</p><h3 id="e9aa63a8-d801-48aa-a34b-dc431d0a14e3" class="" dir="auto">기본 사용법</h3><p id="4fdd1524-ad57-4905-b209-44d58d53b9af" class="" dir="auto"><code>ZStack</code>을 사용하려면 클로저 안에 자식 뷰들을 나열합니다. 가장 먼저 선언된 뷰가 가장 아래에 위치하고, 그 다음 뷰들이 위로 쌓입니다.</p><figure id="afdc12e7-de08-473c-a575-b1239de0b16b" class="image" data-notion-image="../../../attachments/67418123-5c9f-4652-8be1-82d9316726c8/Screenshot_2023-11-19_at_11%2052%2030_PM.png" dir="ltr"><a href="../../../attachments/67418123-5c9f-4652-8be1-82d9316726c8/Screenshot_2023-11-19_at_11%2052%2030_PM.png"><img style="width:1440px" src="../../../attachments/67418123-5c9f-4652-8be1-82d9316726c8/Screenshot_2023-11-19_at_11%2052%2030_PM.png"/></a></figure><p id="f718f587-27ac-42ab-a46e-bc09af38d8a2" class="" dir="auto">위 코드에서 &quot;Background&quot; 텍스트는 회색 큰 글씨로 표시되며, 그 위에 &quot;Foreground&quot; 텍스트가 흰색 글씨로 표시됩니다.</p><h3 id="eeb63444-1b0f-41b9-b925-121b03ce530a" class="" dir="auto">Alignment와 Spacing</h3><p id="526631a9-852b-4c72-a943-b34f3fd68697" class="" dir="auto"><code>ZStack</code>에서는 <code>alignment</code> 파라미터를 사용해 자식 뷰들을 어떻게 정렬할지 결정할 수 있습니다. <code>alignment</code>의 기본값은 <code>.center</code>이며, 뷰들은 중앙에 정렬됩니다. 다른 정렬 옵션으로는 <code>.top</code>, <code>.bottom</code>, <code>.leading</code>, <code>.trailing</code> 등이 있습니다.</p><figure id="3690ccda-7457-4257-8eb3-3e49f60521e1" class="image" data-notion-image="../../../attachments/7f1666cb-779d-420b-8265-359725a5c3a4/Screenshot_2023-11-19_at_11%2053%2000_PM.png" dir="ltr"><a href="../../../attachments/7f1666cb-779d-420b-8265-359725a5c3a4/Screenshot_2023-11-19_at_11%2053%2000_PM.png"><img style="width:1498px" src="../../../attachments/7f1666cb-779d-420b-8265-359725a5c3a4/Screenshot_2023-11-19_at_11%2053%2000_PM.png"/></a></figure><p id="7bbcd097-3ec2-412c-ae9c-6b86ce2ef528" class="" dir="auto">위 코드에서는 뷰들이 화면의 상단 왼쪽 모서리에 정렬되어 표시됩니다.</p><h3 id="694ca6d7-5a92-4ee1-a68d-e60ee0dec7c2" class="" dir="auto">Modifiers</h3><p id="607bb3a3-0033-4922-8340-e09270998740" class="" dir="auto"><code>ZStack</code>에도 다양한 modifier를 적용할 수 있습니다. 예를 들어, 배경색, 테두리, 그림자 등을 추가할 수 있습니다.</p><figure id="17e3b15a-d202-420a-9b1c-8e0146e73f00" class="image" data-notion-image="../../../attachments/15cfb56c-eb5f-48ee-bf9a-1062ad658b1a/Screenshot_2023-11-19_at_11%2053%2021_PM.png" dir="ltr"><a href="../../../attachments/15cfb56c-eb5f-48ee-bf9a-1062ad658b1a/Screenshot_2023-11-19_at_11%2053%2021_PM.png"><img style="width:1590px" src="../../../attachments/15cfb56c-eb5f-48ee-bf9a-1062ad658b1a/Screenshot_2023-11-19_at_11%2053%2021_PM.png"/></a></figure><p id="4ad4d08b-3107-4e5d-9bf9-df8543fd8907" class="" dir="auto">위 코드에서 <code>ZStack</code>은 파란색 배경, 둥근 모서리, 그리고 그림자 효과를 가지게 됩니다.</p><h3 id="9545b1c6-89a6-49a6-baa3-35f43528ce76" class="" dir="auto">사용 사례</h3><p id="fa3af1dc-374e-4d56-8860-32d27839a57f" class="" dir="auto"><code>ZStack</code>은 다양한 UI 요소를 겹쳐서 표시할 때 유용합니다. 예를 들어, 이미지 위에 텍스트를 표시하거나, 버튼의 배경에 그라데이션을 적용하는 등의 상황에서 <code>ZStack</code>을 사용할 수 있습니다.</p><h3 id="922889f4-56ff-43cc-99f3-d36f0ecc6fca" class="" dir="auto">결론</h3><p id="1d6a82ed-c68f-447f-9ddc-ca813f3ad15e" class="" dir="auto"><code>ZStack</code>은 SwiftUI에서 뷰들을 Z축 방향으로 쌓아서 표시할 수 있게 해주는 컨테이너 뷰입니다. 이를 통해 복잡한 겹침 효과를 쉽게 구현할 수 있으며, <code>alignment</code>와 다양한 modifier를 사용하여 뷰들의 배치와 스타일을 조정할 수 있습니다.</p><p id="fdb280f2-80c3-4aec-90d3-b14e6ee00541" class="" dir="auto">
+</p><h3 id="c94f9cc0-34eb-42ed-ab74-0628afbd34d9" class="" dir="auto">공통 속성과 메서드</h3><p id="cd926f84-516b-4148-800f-687c066f36bd" class="" dir="auto">이 세 가지 스택 뷰들은 공통적으로 <code>alignment</code>와 <code>spacing</code> 파라미터를 가질 수 있습니다. <code>alignment</code> 파라미터를 사용하여 내부 뷰들의 정렬 방식을 설정하고, <code>spacing</code> 파라미터를 사용하여 뷰 사이의 간격을 조정할 수 있습니다. 또한, 스택 뷰들은 다양한 modifier를 사용하여 스타일을 적용하고 레이아웃을 조정할 수 있습니다.</p><p id="7a358074-52ab-481f-9272-7340007825cd" class="" dir="auto"><code>HStack</code>, <code>VStack</code>, 그리고 <code>ZStack</code>은 SwiftUI에서 뷰들을 그룹화하고 배치하는데 사용되는 핵심 컨테이너 뷰입니다. 각각은 수평, 수직, 그리고 깊이 방향으로 뷰들을 정렬하는 역할을 하며, 다양한 파라미터와 modifier를 사용하여 레이아웃과 스타일을 쉽게 조정할 수 있습니다.</p><p id="de0a8e67-7c38-4719-8eb4-4a6d5ca62ddb" class="" dir="auto">
+</p><h2 id="801694f8-2d20-4b8b-827c-2b3b9667321d" class="" dir="auto">2. 네비게이션</h2><p id="40bf550d-4710-40eb-a17f-becf0161c364" class="" dir="auto"><code>NavigationView</code>는 SwiftUI에서 네비게이션 인터페이스를 구현하기 위해 사용하는 컨테이너 뷰입니다. 이를 사용하면 계층적인 뷰 구조를 생성하고, 사용자가 앞으로 또는 뒤로 이동할 수 있는 네비게이션 바를 제공할 수 있습니다.</p><h3 id="5280aa3c-c44e-43ac-bd94-ebad751a46c2" class="" dir="auto">기본 구조</h3><p id="27b58d42-67ec-4a28-bf2a-b5650f004950" class="" dir="auto"><code>NavigationStack</code> 안에는 하나 이상의 뷰를 포함할 수 있습니다. 주로 <code>List</code>, <code>Form</code>, <code>VStack</code> 등과 같은 컨테이너 뷰를 사용하여 내부 뷰들을 조직합니다.</p><figure id="c51a8712-d01d-4438-a21f-49cc4d321d95" class="image" data-notion-image="../../../attachments/eefa24bd-c1e6-48be-8555-10911570db01/Screenshot_2023-11-19_at_11%2053%2041_PM.png" dir="ltr"><a href="../../../attachments/eefa24bd-c1e6-48be-8555-10911570db01/Screenshot_2023-11-19_at_11%2053%2041_PM.png"><img style="width:1526px" src="../../../attachments/eefa24bd-c1e6-48be-8555-10911570db01/Screenshot_2023-11-19_at_11%2053%2041_PM.png"/></a></figure><p id="12a1fbbe-cafb-4533-942b-e704e765b164" class="" dir="auto">위의 예에서 <code>NavigationStack</code>는 <code>List</code>를 포함하고 있으며, <code>List</code> 안에는 <code>NavigationLink</code>를 사용하여 다른 뷰로 이동할 수 있는 항목이 포함되어 있습니다. <code>navigationTitle</code> modifier를 사용하여 네비게이션 바의 제목을 설정할 수 있습니다.</p><h3 id="a9c62c8d-843e-4451-8d99-bd77b5b9f1b2" class="" dir="auto">NavigationLink</h3><p id="032dbf2f-ed21-409d-a2d3-bacaa64cc5b6" class="" dir="auto"><code>NavigationLink</code>는 SwiftUI에서 네비게이션 인터페이스의 핵심 구성 요소 중 하나입니다. 이를 통해 사용자가 현재 뷰에서 다른 뷰로 이동할 수 있는 인터랙티브한 요소를 생성할 수 있습니다. <code>NavigationLink</code>는 주로 <code>NavigationView</code> 내부에서 사용되며, 사용자가 특정 항목을 선택할 때 세부 정보 화면으로 이동하는데 사용됩니다.</p><h3 id="93369a6e-622f-4a3d-8c98-97874b24ee6d" class="" dir="auto">기본 구조</h3><p id="2415a43d-283b-4491-a52d-bac1d2661c25" class="" dir="auto"><code>NavigationLink</code>는 SwiftUI에서 사용자의 상호작용에 반응하여 다른 화면으로 이동할 수 있도록 도와주는 구성요소입니다. 이는 주로 리스트나 버튼 내부에서 사용되어 사용자가 특정 항목을 선택했을 때 상세 화면으로 이동하는 등의 네비게이션 기능을 구현할 때 활용됩니다.</p><p id="db29fe6e-399b-4173-8fd4-20bedb1700df" class="" dir="auto"><code>NavigationLink</code>의 기본 구조는 다음과 같이 두 가지 주요 파라미터를 포함하고 있습니다:</p><ol type="1" id="6d8d7450-9326-4110-9e57-5edce419e051" class="numbered-list" start="1" dir="auto"><li><strong>Destination (목적지)</strong>:<ul id="67d97761-2a57-4f7e-8c87-556386b44877" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>destination</code> 파라미터는 사용자가 <code>NavigationLink</code>를 통해 네비게이션할 때 보여줄 화면을 정의합니다.</li></ul><ul id="769c03f0-f7e3-4da0-8788-cdeded74bf84" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여기에는 표시할 뷰의 인스턴스를 전달해야 하며, 이 인스턴스는 사용자가 <code>NavigationLink</code>를 탭했을 때 활성화되어 화면에 표시됩니다.</li></ul><ul id="ae12ce13-9b4b-48f9-8f57-407d38b81d11" class="bulleted-list" dir="auto"><li style="list-style-type:disc">예를 들어, 목록에서 특정 항목을 탭했을 때 상세 정보를 보여주는 뷰로 이동하려면, <code>destination</code>에 해당 상세 정보 뷰를 지정해야 합니다.</li></ul></li></ol><ol type="1" id="f95a6182-4de3-450e-b10e-6510906fd6ce" class="numbered-list" start="2" dir="auto"><li><strong>Label (레이블)</strong>:<ul id="ab581e24-254f-4675-820f-c290f9f0b44e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>label</code> 파라미터는 <code>NavigationLink</code> 자체의 컨텐츠, 즉 사용자에게 보여지는 부분을 정의하는 클로저입니다.</li></ul><ul id="918fb243-19b7-4239-a990-3db30860574d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 클로저 내에서 사용자에게 표시할 텍스트, 이미지 또는 다른 SwiftUI 뷰를 구성할 수 있습니다.</li></ul><ul id="eae252c4-f3d0-425f-ab44-eb9e80afc74b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>label</code>은 사용자에게 어떻게 보여질지, 그리고 사용자가 이를 탭했을 때 어떤 행동을 취할지를 결정하는 시각적 요소의 역할을 합니다.</li></ul></li></ol><p id="e7539a11-f405-4790-aa89-b912714765d9" class="" dir="auto"><code>NavigationLink</code>를 사용할 때는 이 두 가지 파라미터를 적절히 설정하여 원하는 네비게이션 동작과 UI 표현을 구현할 수 있습니다.</p><p id="98e74924-a576-4139-91de-1e35ba46d305" class="" dir="auto">예제 코드는 다음과 같습니다:</p><figure id="2505b68b-b4ae-4cef-bd61-ca6fcbcab895" class="image" data-notion-image="../../../attachments/8534c4b9-90a9-4188-bfb9-52d21299970f/Screenshot_2023-11-19_at_11%2054%2007_PM.png" dir="ltr"><a href="../../../attachments/8534c4b9-90a9-4188-bfb9-52d21299970f/Screenshot_2023-11-19_at_11%2054%2007_PM.png"><img style="width:1466px" src="../../../attachments/8534c4b9-90a9-4188-bfb9-52d21299970f/Screenshot_2023-11-19_at_11%2054%2007_PM.png"/></a></figure><p id="9c35cd5d-c87a-418b-abc6-9700e8d9f0fd" class="" dir="auto">이 코드는 &quot;Navigate to Detail View&quot;라는 텍스트를 포함하는 <code>NavigationLink</code>를 생성합니다. 사용자가 이 링크를 탭하면 &quot;Detail View&quot;라는 텍스트가 포함된 새로운 뷰로 이동합니다.</p><h3 id="fed6169d-b24f-434c-9131-1dbba032403e" class="" dir="auto">상태와 바인딩을 사용한 네비게이션</h3><p id="63a02dd1-e679-4b5c-b0ba-131c22f0cf85" class="" dir="auto"><code>NavigationLink</code>는 또한 상태 변수나 바인딩을 사용하여 프로그래매틱하게 네비게이션을 트리거할 수 있습니다. 예를 들어, 버튼을 탭하여 네비게이션을 시작하고자 할 때 이 방법을 사용할 수 있습니다.</p><figure id="317de2f2-7bb9-4495-bd7a-e4187302cdeb" class="image" data-notion-image="../../../attachments/880a09bf-8704-40fa-aca6-86f4982421ea/Screenshot_2023-11-19_at_11%2054%2040_PM.png" dir="ltr"><a href="../../../attachments/880a09bf-8704-40fa-aca6-86f4982421ea/Screenshot_2023-11-19_at_11%2054%2040_PM.png"><img style="width:1994px" src="../../../attachments/880a09bf-8704-40fa-aca6-86f4982421ea/Screenshot_2023-11-19_at_11%2054%2040_PM.png"/></a></figure><p id="d9e0f0b9-aad1-4943-a535-ce545587d896" class="" dir="auto">위의 코드에서 <code>NavigationLink</code>는 <code>isActive</code> 파라미터를 사용하여 상태 변수와 바인딩됩니다. <code>Button</code>을 탭하면 <code>isDetailViewPresented</code> 상태 변수가 <code>true</code>로 설정되고, 이는 네비게이션 링크를 활성화시켜 사용자를 &quot;Detail View&quot;로 이동시킵니다.</p><p id="68a116df-a979-4d86-8e71-c3184f0faea0" class="" dir="auto"><code>NavigationLink</code>는 SwiftUI에서 다른 뷰로의 네비게이션을 구현할 때 사용되며, 사용자에게 탐색 가능한 인터페이스를 제공합니다. <code>destination</code>과 <code>label</code>을 사용하여 이동할 뷰와 레이블을 정의하고, 필요한 경우 상태 변수나 바인딩을 사용하여 프로그래매틱하게 네비게이션을 트리거할 수 있습니다.</p><p id="c01a254d-a456-4854-a5db-70125884ebda" class="" dir="auto">
+</p><p id="0e383859-8976-471f-8ec2-b3689cea8463" class="" dir="auto">
+</p><h3 id="ef76b3b5-ea76-4afc-90a8-aadce1d06c6e" class="" dir="auto">네비게이션 바 커스터마이징</h3><p id="2f30d233-d431-4ba7-8f40-b6b046a19e7b" class="" dir="auto"><code>NavigationStack</code>은 네비게이션 기능을 제공하는 SwiftUI의 컨테이너 뷰입니다. 이 내부에서 <code>NavigationLink</code>를 사용하여 다른 뷰로의 이동을 구현할 수 있으며, 네비게이션 바를 통해 현재 뷰의 타이틀을 표시하거나 추가적인 버튼을 배치할 수 있습니다.</p><p id="ec4b7f72-b1b8-4d16-8270-312e5a62655e" class="" dir="auto">네비게이션 바를 커스터마이즈하기 위해 여러가지 modifier를 사용할 수 있는데, 그 중 <code>navigationBarItems</code>는 네비게이션 바에 버튼을 추가할 때 사용합니다. 코드 예시에서 보여지는 것처럼, 이 modifier는 <code>leading</code>과 <code>trailing</code> 두 개의 파라미터를 받아 각각 네비게이션 바의 왼쪽과 오른쪽에 버튼을 배치할 수 있습니다.</p><ul id="e41fb71b-66bb-415f-bfb3-b6a694af1e81" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>leading</code>: 네비게이션 바의 왼쪽에 배치할 뷰를 정의합니다. 주로 뒤로 가기 버튼이나 추가적인 메뉴를 제공하는 버튼 등이 위치합니다.</li></ul><ul id="7c7a9d71-fe56-4d8e-bfbc-2cb1c8fdcff7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>trailing</code>: 네비게이션 바의 오른쪽에 배치할 뷰를 정의합니다. 주로 편집, 공유, 검색과 같은 액션을 수행하는 버튼이 위치합니다.</li></ul><p id="eca2b027-8c49-4ff5-83a4-ae51f87a85c0" class="" dir="auto">이러한 방식으로 사용자에게 보다 명확한 인터페이스와 편리한 네비게이션을 제공할 수 있습니다.</p><p id="574abd9b-c84f-48ba-b83e-20f4b0b3beb8" class="" dir="auto">또한, <code>navigationTitle</code> modifier를 사용하면 현재 뷰의 제목을 네비게이션 바에 표시할 수 있습니다. 이 제목은 사용자가 어떤 화면을 보고 있는지 쉽게 이해할 수 있도록 도와줍니다.</p><p id="24489478-cada-49db-a62e-7a8c90a3a120" class="" dir="auto">위 코드 예시에서는 &quot;Main&quot;이라는 제목과 왼쪽에 &quot;Left&quot;, 오른쪽에 &quot;Right&quot; 버튼이 각각 배치된 네비게이션 바를 생성하고 있습니다.</p><figure id="f6ff7247-c18e-4d53-8a33-dcf40913f151" class="image" data-notion-image="../../../attachments/dea2c13b-0056-4201-8e5f-e00c7d93b740/Screenshot_2023-11-19_at_11%2055%2004_PM.png" dir="ltr"><a href="../../../attachments/dea2c13b-0056-4201-8e5f-e00c7d93b740/Screenshot_2023-11-19_at_11%2055%2004_PM.png"><img style="width:1532px" src="../../../attachments/dea2c13b-0056-4201-8e5f-e00c7d93b740/Screenshot_2023-11-19_at_11%2055%2004_PM.png"/></a></figure><p id="143e99ee-21ef-4ac0-ace9-353fb56f12ce" class="" dir="auto"><code>navigationBarItems</code> modifier를 사용하여 네비게이션 바의 왼쪽(<code>leading</code>)과 오른쪽(<code>trailing</code>)에 버튼을 추가할 수 있습니다.</p><h2 id="dba4826e-e1ab-489c-94f2-27d7eb820c9d" class="" dir="auto">3. List</h2><p id="06ba9656-2467-4851-abd2-eed0bdfe9a85" class="" dir="auto"><code>List</code>는 SwiftUI에서 제공하는 뷰 중 하나로, 데이터 컬렉션을 사용하여 순차적인 목록 형태로 뷰를 표시하는데 사용됩니다. <code>List</code>는 유연하게 사용할 수 있으며, 정적인 콘텐츠를 표시하는 용도로도 사용될 수 있고, 동적인 데이터와 바인딩되어 사용될 수도 있습니다.</p><h3 id="2da369dc-ff96-41f9-b133-e08404a68b2c" class="" dir="auto">정적인 List</h3><p id="876bc27d-247a-4a5d-9e87-7355e3055443" class="" dir="auto">정적인 <code>List</code>는 SwiftUI에서 고정된 콘텐츠를 목록 형태로 표시하고자 할 때 사용됩니다. 위의 예제에서 볼 수 있듯이, <code>List</code> 내부에 직접 <code>Text</code> 뷰를 배치하여 각 항목을 정의하고 있습니다.</p><figure id="75d6bd6c-da0a-4918-9e4f-fe96e33d0301" class="image" data-notion-image="../../../attachments/329c7f24-8cda-46fc-b935-04bc64a8c890/Screenshot_2023-11-19_at_11%2055%2033_PM.png" dir="ltr"><a href="../../../attachments/329c7f24-8cda-46fc-b935-04bc64a8c890/Screenshot_2023-11-19_at_11%2055%2033_PM.png"><img style="width:1326px" src="../../../attachments/329c7f24-8cda-46fc-b935-04bc64a8c890/Screenshot_2023-11-19_at_11%2055%2033_PM.png"/></a></figure><p id="7b52febc-4d18-4bf7-8832-128953e9cdc2" class="" dir="auto">이 코드는 세 개의 텍스트 항목을 포함하는 목록을 생성합니다.</p><h3 id="d0cd3c21-3dcd-4fbc-8b6e-f5f3a447832f" class="" dir="auto">List의 구조</h3><p id="7e6e8d01-6d88-40a4-9a1e-489084190dab" class="" dir="auto"><code>List</code>는 자신의 바디 안에 여러 개의 자식 뷰를 포함할 수 있습니다. 위의 예시에서는 세 개의 <code>Text</code> 뷰가 <code>List</code>의 자식으로 포함되어 있습니다. SwiftUI는 이러한 자식 뷰들을 순차적으로 배열하여 목록의 각 항목으로 표시합니다.</p><h3 id="b4a25571-790e-4af8-8458-c506e846ca8c" class="" dir="auto">UI의 표현</h3><p id="84df4361-ac8a-41c1-a913-304a05a1f9dd" class="" dir="auto"><code>List</code>가 렌더링될 때, 각 자식 뷰는 별도의 행으로 표시됩니다. 위 예제의 경우, &quot;Item 1&quot;, &quot;Item 2&quot;, &quot;Item 3&quot;이라는 텍스트를 포함하는 세 개의 행이 생성됩니다. <code>List</code>는 기본적으로 iOS의 <code>UITableView</code>와 유사한 스타일과 동작을 가지며, 각 행은 사용자가 탭할 수 있고, 선택 상태를 가질 수 있습니다.</p><h3 id="a2ab3465-d75c-437f-bd6a-b7aa9471eb44" class="" dir="auto">스타일과 모디파이어</h3><p id="79906980-e1ea-4027-8a91-1138a9adbbef" class="" dir="auto"><code>List</code>에는 다양한 SwiftUI 모디파이어를 적용할 수 있습니다. 예를 들어, <code>List</code>의 스타일을 변경하고 싶다면 <code>.listStyle()</code> 모디파이어를 사용할 수 있습니다. 또한, <code>List</code>의 각 행에 대한 디자인을 커스터마이징하기 위해 다양한 뷰 모디파이어를 적용할 수 있습니다.</p><h3 id="d452f028-12d1-41b6-a9de-0c901c7f64a7" class="" dir="auto">정적인 List의 사용 사례</h3><p id="ae36b886-9e44-4c3f-a989-b2dae0cd0ad4" class="" dir="auto">정적인 <code>List</code>는 설정 화면, 정보 표시 화면 등 고정된 항목들을 표시해야 할 때 유용합니다. 사용자에게 여러 옵션 중 하나를 선택하게 하거나, 정보를 카테고리별로 정리하여 표시할 때 사용할 수 있습니다.</p><p id="70f587e4-9cd1-4681-83fb-e8975543c673" class="" dir="auto">정리하면, 정적인 <code>List</code>는 고정된 콘텐츠를 목록 형태로 표시하는데 사용되며, 각 항목은 SwiftUI 뷰로 직접 정의됩니다. 이를 통해 사용자에게 깔끔하고 정렬된 인터페이스를 제공할 수 있습니다.</p><h3 id="1d5b75ba-c259-41f2-86bd-8f3d5e9dd719" class="" dir="auto">동적인 List</h3><p id="58ea5153-7d22-42d3-8333-cf073fd3fb4e" class="" dir="auto"><code>List</code>를 사용하여 동적인 데이터를 기반으로 목록을 생성할 수도 있습니다. 예를 들어, 배열의 각 항목에 대한 뷰를 생성할 수 있습니다.</p><figure id="34e36c7e-936f-4e03-916c-007157102778" class="image" data-notion-image="../../../attachments/31944ae9-5bd6-4e54-8267-37f5f24e5bc6/Screenshot_2023-11-19_at_11%2056%2010_PM.png" dir="ltr"><a href="../../../attachments/31944ae9-5bd6-4e54-8267-37f5f24e5bc6/Screenshot_2023-11-19_at_11%2056%2010_PM.png"><img style="width:1490px" src="../../../attachments/31944ae9-5bd6-4e54-8267-37f5f24e5bc6/Screenshot_2023-11-19_at_11%2056%2010_PM.png"/></a></figure><p id="3b1a3001-2374-4dc1-b238-41445602b6e3" class="" dir="auto">이 코드는 문자열 배열의 각 항목에 대한 텍스트 뷰를 포함하는 목록을 생성합니다. <code>id</code> 파라미터는 각 항목을 유일하게 식별하는데 사용되며, 여기서는 각 문자열의 자체 값을 사용하고 있습니다.</p><h3 id="0d143797-6e08-4fc1-b789-1a5cad68109f" class="" dir="auto">동적인 List의 구조</h3><p id="b4eb077d-0d1e-4e9f-a70a-796337ea845b" class="" dir="auto">위의 예제에서 보여진 것처럼, 동적인 <code>List</code>는 세 가지 주요 부분으로 구성됩니다.</p><ol type="1" id="1c723fd9-1c8e-44b3-96f1-80362aa17afb" class="numbered-list" start="1" dir="auto"><li><strong>데이터 컬렉션</strong>: <code>List</code>가 표시할 데이터의 배열 또는 컬렉션입니다. 이 예제에서는 <code>items</code>라는 문자열 배열을 사용하고 있습니다.</li></ol><ol type="1" id="bb6b3604-cd05-4cc3-8001-697b42a57423" class="numbered-list" start="2" dir="auto"><li><strong>식별자</strong>: <code>id</code> 파라미터를 통해 각 데이터 항목을 유일하게 식별할 수 있는 값을 제공합니다. 이 예제에서는 각 문자열의 자체 값을 사용하여 식별합니다(<code>\\\\.self</code>).</li></ol><ol type="1" id="00883a02-7078-47cf-a58d-81d980e6cde7" class="numbered-list" start="3" dir="auto"><li><strong>클로저</strong>: 각 데이터 항목을 받아서 그에 상응하는 뷰를 생성하는 클로저입니다. 이 예제에서는 각 문자열 항목을 받아 <code>Text</code> 뷰를 생성합니다.</li></ol><h3 id="02fc6099-c824-41db-9ae4-2744c5ccd188" class="" dir="auto">데이터와 뷰의 바인딩</h3><p id="c096a6fc-0ebe-40e9-8c4a-f0c003b246f7" class="" dir="auto">동적인 <code>List</code>에서는 제공된 데이터 컬렉션의 각 항목이 클로저를 통해 하나의 뷰로 변환됩니다. 이 과정에서 데이터와 뷰가 바인딩되어, 데이터의 변경이 뷰에 자동으로 반영됩니다. 이는 SwiftUI의 선언적 UI 패러다임을 따르며, 데이터의 상태에 따라 UI를 자동으로 업데이트합니다.</p><h3 id="c7b79885-f631-4ca9-9250-76df1969c924" class="" dir="auto">식별 가능한 데이터</h3><p id="bdc3f012-5bbd-4dd6-910e-f2d9f37647ff" class="" dir="auto">동적인 <code>List</code>를 사용할 때, 각 데이터 항목은 유일하게 식별 가능해야 합니다. 이는 <code>List</code>가 데이터의 변경사항을 올바르게 추적하고, UI를 효율적으로 업데이트하기 위해 필요합니다. <code>id</code> 파라미터를 통해 각 데이터 항목의 유일한 식별자를 지정하거나, 데이터 타입이 <code>Identifiable</code> 프로토콜을 준수하도록 할 수 있습니다.</p><h3 id="f6f06298-a3a7-406d-b7e5-bd60379b2916" class="" dir="auto">동적인 List의 사용 사례</h3><p id="b18ef0c5-8ed7-411d-8304-20577b184d2b" class="" dir="auto">동적인 <code>List</code>는 주로 사용자의 인터렉션에 따라 변화할 수 있는 데이터를 표시할 때 사용됩니다. 예를 들어, 메시지 앱에서의 채팅 목록, 이메일 앱에서의 이메일 목록, 설정 앱에서의 옵션 목록 등이 있습니다. 사용자가 데이터를 추가, 삭제, 수정할 때 <code>List</code>는 자동으로 업데이트되어 최신 상태를 반영합니다.</p><p id="4deb6585-3114-4255-899a-da27e8702115" class="" dir="auto">요약하자면, 동적인 <code>List</code>는 변화하는 데이터 컬렉션을 기반으로 목록을 생성하고 관리하는 데 사용되며, 각 데이터 항목은 유일하게 식별 가능해야 합니다. 이를 통해 개발자는 데이터의 상태에 따라 동적으로 변화하는 목록을 쉽게 구현할 수 있습니다.</p><h3 id="734647ed-51b4-4006-af71-b9726c7d3c49" class="" dir="auto">List와 함께 사용하는 Modifier</h3><p id="973cb25d-f79d-4be2-93cf-fed2376e97b6" class="" dir="auto">SwiftUI에서 <code>List</code> 뷰는 다양한 modifier를 사용하여 커스터마이즈할 수 있습니다. <code>.listStyle()</code> modifier는 그 중 하나로, 목록의 전체적인 스타일을 변경하는 데 사용됩니다.</p><figure id="17d84d53-b001-47af-9a4f-fb8a5f1f0257" class="image" data-notion-image="../../../attachments/4cd35aa7-ecea-403a-b9be-797b8832276a/Screenshot_2023-11-19_at_11%2056%2039_PM.png" dir="ltr"><a href="../../../attachments/4cd35aa7-ecea-403a-b9be-797b8832276a/Screenshot_2023-11-19_at_11%2056%2039_PM.png"><img style="width:1510px" src="../../../attachments/4cd35aa7-ecea-403a-b9be-797b8832276a/Screenshot_2023-11-19_at_11%2056%2039_PM.png"/></a></figure><p id="cf0f2b75-fe47-4fba-ba7f-04ec9f80dd47" class="" dir="auto">이 코드는 그룹화된 스타일의 목록을 생성합니다.</p><h3 id="29180ae9-660d-4eb2-ba17-4c70791a7b80" class="" dir="auto"><code>.listStyle()</code> Modifier</h3><p id="bc6cc592-4911-4466-afd5-a2b3737c676d" class="" dir="auto"><code>.listStyle()</code> modifier는 <code>List</code>의 스타일을 정의하는데 사용됩니다. SwiftUI는 여러 가지 내장된 리스트 스타일을 제공하며, 개발자는 이를 사용하여 목록의 모양과 느낌을 쉽게 변경할 수 있습니다.</p><p id="6accd7e0-e6f8-4bd3-9bd2-8693a72c1b6c" class="" dir="auto">예제 코드에서는 <code>GroupedListStyle()</code>을 사용하여 목록의 스타일을 그룹화된 스타일로 설정하고 있습니다. 이 스타일은 섹션 헤더와 푸터를 사용하여 목록의 항목들을 그룹화할 수 있게 해주며, iOS에서는 각 섹션의 배경이 둥글게 처리되어 시각적으로 구분됩니다.</p><h3 id="935832f3-4d9c-4dce-b917-346330ed5070" class="" dir="auto">다른 스타일 옵션</h3><p id="12152db3-5b11-4001-bf52-61f7245f9429" class="" dir="auto">SwiftUI에서는 다양한 내장 리스트 스타일을 제공합니다. 예를 들어:</p><ul id="66e83a8f-f1b4-4e01-bb6e-a058b741cff1" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>PlainListStyle()</code>: 기본 스타일의 목록을 생성합니다.</li></ul><ul id="d6084350-6895-40cf-a5f5-d684feb10bbb" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>GroupedListStyle()</code>: 섹션으로 그룹화된 목록을 생성합니다.</li></ul><ul id="df92e2d0-765b-4786-8146-9747fefb0a39" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>InsetGroupedListStyle()</code>: 그룹화된 목록을 생성하지만, 좀 더 인셋(내부 여백)이 적용된 스타일입니다.</li></ul><ul id="4a259b1e-f673-48ec-a8da-0ca988558218" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>InsetListStyle()</code>: 인셋이 적용된 스타일의 목록을 생성합니다.</li></ul><h3 id="bb174d8f-cd04-43f7-92f9-44225a32341a" class="" dir="auto">스타일 적용의 유연성</h3><p id="ae03e3d5-ab9d-45bb-bf73-be7f9706926e" class="" dir="auto"><code>.listStyle()</code> modifier는 <code>List</code> 뷰에 직접 적용될 수 있으며, 이로 인해 전체 목록에 스타일이 적용됩니다. 또한, 개별 섹션 또는 항목에 대해 다른 스타일을 적용하는 등, 상황에 따라 유연하게 스타일을 적용할 수 있습니다.</p><p id="a026b2f1-e7ef-4dea-a664-41528fe6609f" class="" dir="auto"><code>.listStyle()</code> modifier를 사용하여 SwiftUI의 <code>List</code> 뷰의 스타일을 쉽게 변경할 수 있습니다. 다양한 내장 스타일을 활용하여 앱의 디자인 요구사항에 맞게 목록의 모양과 느낌을 조정할 수 있습니다. 이를 통해 사용자에게 더 풍부하고 맞춤화된 경험을 제공할 수 있습니다.</p><p id="34c9b6f5-0746-40d7-8737-5792d040db0a" class="" dir="auto">
+</p><h3 id="0d7c35cc-0fa8-4c13-aa61-d319d3e80d2e" class="" dir="auto">List와 Navigation</h3><p id="093d1d72-185f-47f8-be63-2a1276450f46" class="" dir="auto"><code>List</code>는 <code>NavigationStack</code>과 결합하여 네비게이션 인터페이스를 구현하는데 자주 사용됩니다. <code>NavigationLink</code>와 함께 사용하여 목록의 각 항목을 탭했을 때 다른 뷰로 이동할 수 있습니다.</p><figure id="9da992b9-1f0b-4276-a761-06759b960faa" class="image" data-notion-image="../../../attachments/ba6e9ff0-4530-4a64-be97-d74a8f0a7cff/Screenshot_2023-11-19_at_11%2057%2008_PM.png" dir="ltr"><a href="../../../attachments/ba6e9ff0-4530-4a64-be97-d74a8f0a7cff/Screenshot_2023-11-19_at_11%2057%2008_PM.png"><img style="width:1534px" src="../../../attachments/ba6e9ff0-4530-4a64-be97-d74a8f0a7cff/Screenshot_2023-11-19_at_11%2057%2008_PM.png"/></a></figure><p id="2969edfe-b20b-47bb-89ad-6cfe4311f4e1" class="" dir="auto">이 코드는 네비게이션 인터페이스 내에 목록을 표시하고, 각 항목을 탭하면 해당 항목의 내용을 표시하는 새로운 뷰로 이동합니다.</p><p id="e4c01975-9b39-4255-aa36-c5e48dc3e8e4" class="" dir="auto"><code>List</code>는 SwiftUI에서 중요한 역할을 하는 뷰 중 하나로, 간편하게 데이터를 목록 형태로 표시하고 관리할 수 있도록 해줍니다.</p><p id="08d798c2-92c0-4ed3-a3de-b5d6ffcd1c2f" class="" dir="auto">
+</p><p id="170c1d92-a5cb-49a7-8fbe-0b9fe11a5cc3" class="" dir="auto">
+</p><p id="4cf852ae-0e3c-42dd-9efb-6a9d55a81b87" class="" dir="auto">
+</p><p id="78c665be-9130-4951-9a01-59dbc3df7d96" class="" dir="auto">
+</p></div></article></body></html>

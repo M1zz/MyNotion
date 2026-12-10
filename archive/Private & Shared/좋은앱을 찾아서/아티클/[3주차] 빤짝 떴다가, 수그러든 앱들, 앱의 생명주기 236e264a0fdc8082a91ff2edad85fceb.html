@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>[3주차] 빤짝 떴다가, 수그러든 앱들, 앱의 생명주기</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="236e264a-0fdc-8082-a91f-f2edad85fceb" class="page sans"><header><h1 class="page-title" dir="auto">[3주차] 빤짝 떴다가, 수그러든 앱들, 앱의 생명주기</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="status-value select-value-color-blue"><div class="status-dot status-dot-color-blue"></div>In progress</span></td></tr><tr class="property-row property-row-person"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/friends_gray.svg" style="width:14px;height:14px;display:block"/></span>Assign</th><td><span class="user"><img src="../../../attachments/9e015bf3-d073-46c8-a01f-466539eec67d/Won_v1.png" class="icon user-icon"/>Woowon Kang</span></td></tr></tbody></table></header><div class="page-body"><h2 id="236e264a-0fdc-80b3-be76-c157332f67d0" class="" dir="auto">빤짝 떴다가, 수그러든 앱들, 앱의 생명주기</h2><p id="236e264a-0fdc-807e-980a-ebb3bf96dc04" class="" dir="auto">1주차에도 적었듯,</p><p id="236e264a-0fdc-80ba-a4ae-dcf0f96e13fa" class="" dir="auto">프로젝트를 하며 만든 앱들이</p><p id="236e264a-0fdc-806b-a0f7-dca947c9b3bc" class="" dir="auto">&quot;왜 내 폰에는 깔려있지 않을까&quot;라는 생각에서 시작해, </p><p id="236e264a-0fdc-80f1-abca-fa54a701512f" class="" dir="auto">이번에는 내가 깔았다가 삭제했던 앱들, 사람들 사이에서 떴다가 사라졌던 앱들에 대해 적어보겠습니다.</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="236e264a-0fdc-807c-bfe6-ebcc70fef895" dir="ltr"><div style="width:100%"><p id="236e264a-0fdc-8083-bc0e-f71a2ed6ab51" class="" dir="auto"><em>예시로 든 앱은 전형적인 저의 경험에 기반한 글이며, 현재까지도 잘 사용하시고 계신 분들도 계십니다.</em></p></div></aside><p id="236e264a-0fdc-8020-95b1-fc744512fff8" class="" dir="auto">
+</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="236e264a-0fdc-8091-a521-e2b328b07ad0" dir="ltr"><div style="width:100%"><p id="236e264a-0fdc-802e-8fec-caa8c8e2d3f1" class="" dir="auto"><strong>간단 목차</strong></p><ul id="236e264a-0fdc-8068-98d5-cd38c33f5682" class="bulleted-list" dir="auto"><li style="list-style-type:disc">클럽하우스</li></ul><ul id="236e264a-0fdc-808e-af50-f75424b718ee" class="bulleted-list" dir="auto"><li style="list-style-type:disc">본디</li></ul><ul id="236e264a-0fdc-804f-b75c-d51835148e58" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱의 생명주기</li></ul><ul id="236e264a-0fdc-800c-bf5f-ef0ffb35b851" class="bulleted-list" dir="auto"><li style="list-style-type:disc">마무리</li></ul></div></aside><p id="236e264a-0fdc-8092-92eb-d2de138e3658" class="" dir="auto">
+</p><h3 id="236e264a-0fdc-80f0-8fea-d6faa4082748" class="" dir="auto">클럽하우스: 코로나 시대의 음성 SNS 열풍</h3><figure id="236e264a-0fdc-80d7-a9f8-ed4b28c17e20" class="image" data-notion-image="../../../attachments/9feeff47-eaac-4408-9be6-0c29e2203684/image.png" dir="ltr"><a href="../../../attachments/9feeff47-eaac-4408-9be6-0c29e2203684/image.png"><img style="width:336px" src="../../../attachments/9feeff47-eaac-4408-9be6-0c29e2203684/image.png"/></a></figure><figure id="236e264a-0fdc-80ca-b46d-f1def76816fd" dir="ltr"><a href="https://www.clubhouse.com/" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">Clubhouse</div><div class="bookmark-description">Huuuge group voice notes with all of your friends</div></div><div class="bookmark-href"><img src="https://static-assets.clubhouseapi.com/static/apple-touch-icon.880349ac9574.png" class="icon bookmark-icon"/>https://www.clubhouse.com/</div></div><img src="https://static-assets.clubhouseapi.com/static/img/full_tn_new.bb150f3218ef.png" class="bookmark-image"/></a></figure><p id="236e264a-0fdc-8009-a51b-d2ae75cc6a82" class="" dir="auto">
+</p><p id="236e264a-0fdc-8014-a33b-d650c845d69c" class="" dir="auto">2020년 코로나가 발생하고</p><p id="236e264a-0fdc-8066-ac66-fd56710d2b2f" class="" dir="auto">다들 격리니 재택이니 집에서 보내는 시간이 갑자기 많아졌을 때, 클럽하우스라는 앱이 갑자기 제 주변사람들의 인스타에서 공유되기 시작했습니다.</p><p id="236e264a-0fdc-806c-9c95-e140d8f363a8" class="" dir="auto">저도 어느샌가 초대해달라고 해서 초대받고, 다른 사람들도 초대하고 그러고 있었습니다.</p><p id="236e264a-0fdc-809f-a55a-ffb7c42b4f7a" class="" dir="auto">
+</p><p id="236e264a-0fdc-8092-94bd-cb0b8702ebfb" class="" dir="auto">당시 주식시장 또한 시기상으로 핫했기 때문에, 저는 종종 주식 관련 이야기를 하는 대화방에서 주로 듣곤 했습니다. </p><p id="236e264a-0fdc-8096-9ec1-d3016d926275" class="" dir="auto">다들 어디를 못 나가고 오프라인 상에서 커뮤니케이션을 못하니, </p><p id="236e264a-0fdc-80d8-8d2d-c80208778890" class="" dir="auto">이런 니즈에 맞게 사람들이 몰렸던 것 같습니다.</p><p id="236e264a-0fdc-80df-bed6-f4c6a8e13f91" class="" dir="auto">또한 저는 당시 학교를 다니고 성장에 대한 막연한 갈망이 있었기에, </p><p id="236e264a-0fdc-80e5-9c86-d2ed502b8871" class="" dir="auto">창업자분들과 개발자분들이 이야기하는 방도 들어가보곤 했습니다.</p><p id="236e264a-0fdc-80ab-a5b8-c80a40f65545" class="" dir="auto">
+</p><p id="236e264a-0fdc-80b7-8d1b-eb06a4657bd1" class="" dir="auto"><strong>초창기 열풍의 핵심 요소들:</strong></p><ul id="236e264a-0fdc-80fc-a197-e03210d185a8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">&quot;일론 머스크가 이 방에 들어왔대!&quot;, <br/>&quot;누구누구(연예인, 셀럽)가 지금 이야기 중이야&quot;하는 소식을 접하고 생기는 순수한 호기심</li></ul><ul id="236e264a-0fdc-8073-b1fa-c340f00c4625" class="bulleted-list" dir="auto"><li style="list-style-type:disc">iOS에서만 가능했던 앱이라는 희소성</li></ul><ul id="236e264a-0fdc-80ff-baaa-c282eb857de6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">초대를 받아야만 가입할 수 있다는 점</li></ul><ul id="236e264a-0fdc-80d6-a49b-f628dda8480e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사람들의 궁금함과 호기심에 대한 원초적 본능 자극</li></ul><p id="236e264a-0fdc-8029-8d43-c2d53f1717c2" class="" dir="auto">심지어 계정을 중고거래 사이트에서 파는 상황도 있었다고 합니다.</p><p id="236e264a-0fdc-8069-a6d4-f170263adc0b" class="" dir="auto">
+</p><p id="236e264a-0fdc-80a3-be85-c912a31457ee" class="" dir="auto">하지만 21년도를 지나며 클럽하우스 열풍이 지나가고, 기존 빅테크들이 유사한 기능을 출시했습니다:</p><ul id="236e264a-0fdc-8068-96cd-c91a9c08da55" class="bulleted-list" dir="auto"><li style="list-style-type:disc">페이스북: 라이브 오디오 룸 기능</li></ul><ul id="236e264a-0fdc-8060-83ad-f0641193da15" class="bulleted-list" dir="auto"><li style="list-style-type:disc">트위터(현 X): 스페이스</li></ul><ul id="236e264a-0fdc-8052-8660-df7c6213ddcf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">카카오: 음 서비스 (서비스 종료)</li></ul><p id="236e264a-0fdc-8049-bd9b-c68053220b02" class="" dir="auto">
+</p><p id="236e264a-0fdc-803b-ae95-d4cd5b23071f" class="" dir="auto">사실 기능 자체로만 본다면 디스코드 채널의 음성방과 전혀 차이가 없었는데, </p><p id="236e264a-0fdc-808b-ab68-c2bd8908f694" class="" dir="auto">마케팅적 요소와 심리적 요인이 반영되어 한때 확 떴던 것 같습니다. </p><p id="236e264a-0fdc-809e-8701-e753494e85ef" class="" dir="auto">마치 코로나 시기에 메타버스가 갑자기 떴듯이 말입니다.</p><p id="236e264a-0fdc-8027-8ba6-d34359f5a062" class="" dir="auto">
+</p><p id="236e264a-0fdc-803c-bd30-e837bc4ebbae" class="" dir="auto">점차 코로나도 풀리고, </p><p id="236e264a-0fdc-80a6-ac8a-fbe7375aed39" class="" dir="auto">초대방식이 너무 폐쇄적이었으며, </p><p id="236e264a-0fdc-80d1-b0d5-c65512f106d4" class="" dir="auto">소통에 있어서도 다양한 참여를 유도하기보다는 </p><p id="236e264a-0fdc-80e6-a887-ddb4a56425a0" class="" dir="auto">결국 일방적인 소통 형태(누구는 말하고 누구는 듣고만 있는)로 가면서 점차 사용자들이 줄어들었습니다.</p><p id="236e264a-0fdc-80b1-9297-ff72b0c8e1fb" class="" dir="auto">기존 앱들도 비슷한 서비스, 기능을 출시하며 더 다양한 플랫폼에서 할 수 도 있게 되었기도 하고요.</p><p id="236e264a-0fdc-80dd-8db1-e13d46debe6c" class="" dir="auto">
+</p><p id="236e264a-0fdc-80e6-9d0a-d143940364c9" class="" dir="auto">
+</p><p id="236e264a-0fdc-806b-89e9-fa6468ad661c" class="" dir="auto">
+</p><h3 id="236e264a-0fdc-80dc-b9d6-e3cd10e308a8" class="" dir="auto">본디: 메타버스 SNS ?</h3><figure id="236e264a-0fdc-80d9-895d-f6ff4511d618" class="image" data-notion-image="../../../attachments/a7991ebe-4593-467e-b501-bd6974e4ac42/image.png" dir="ltr"><a href="../../../attachments/a7991ebe-4593-467e-b501-bd6974e4ac42/image.png"><img style="width:288px" src="../../../attachments/a7991ebe-4593-467e-b501-bd6974e4ac42/image.png"/></a></figure><p id="236e264a-0fdc-8002-a710-c45c42c0f256" class="" dir="auto">
+</p><figure id="236e264a-0fdc-8090-9469-d36a3817df7a" class="image" data-notion-image="../../../attachments/6d6256c9-0512-4fdb-9f83-7e4e510f58fb/Group_328.png" dir="ltr"><a href="../../../attachments/6d6256c9-0512-4fdb-9f83-7e4e510f58fb/Group_328.png"><img style="width:3685px" src="../../../attachments/6d6256c9-0512-4fdb-9f83-7e4e510f58fb/Group_328.png"/></a></figure><p id="236e264a-0fdc-80b3-a603-e61e60394fd8" class="" dir="auto">
+</p><p id="236e264a-0fdc-8014-875b-e4d46cdc2436" class="" dir="auto">가상현실과 메타버스 키워드가 한창 뜰 때 나온 메타버스 SNS, 미니홈피 컨셉의 앱이었습니다.</p><p id="236e264a-0fdc-8073-b86e-c8e33fa6a318" class="" dir="auto">2022년도 말 2023년 초 정도의 시기</p><p id="236e264a-0fdc-80c3-ad25-d1570963f881" class="" dir="auto">
+</p><p id="236e264a-0fdc-807e-9537-ea942ef9acea" class="" dir="auto"><strong>초기 문제점들:</strong></p><ul id="236e264a-0fdc-8079-a744-f37c04ad03e3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">중국에 데이터가 넘어간다는 루머로 인한 개인정보 과잉 수집 논란</li></ul><ul id="236e264a-0fdc-8086-b5a1-f0cf2fb6166e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">많은 사용자들의 이탈과 지속적인 관심 부족</li></ul><ul id="236e264a-0fdc-80c0-8061-d5e43078d8ed" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다른 SNS(인스타, 트위터 등)에 공유하는 아이러니한 상황</li></ul><p id="236e264a-0fdc-80e6-93ef-c65a0db169a6" class="" dir="auto">
+</p><p id="236e264a-0fdc-8007-99cb-edb24e47ef4c" class="" dir="auto">저도 인스타에서 우연히 보고 새로운 SNS라는 흥미에 깔아보고 조금 사용하다가, </p><p id="236e264a-0fdc-8040-bcf6-e2cfd6246c06" class="" dir="auto">사람들의 유입도 적고 3D 공간 꾸미기 왜 하는거지, 그거 빼면 다른 SNS랑 기능적 차이는? </p><p id="236e264a-0fdc-8043-b415-e6b3cbc750d6" class="" dir="auto">더군다나 릴스 같은 것도 없고 무의식적 도파민 흡수도 할 수 없다니</p><p id="236e264a-0fdc-807e-bd20-fb229b5fe255" class="" dir="auto">내 주변사람들도 이미 적고, </p><p id="236e264a-0fdc-80b2-b5cd-d39c43a3516f" class="" dir="auto">특정 사용자층에만 어필하는 것 같아서 결국 삭제하데 되었습니다.</p><p id="236e264a-0fdc-8082-81c8-ee066eb28f3b" class="" dir="auto">
+</p><p id="236e264a-0fdc-800c-b9ed-dc9876720202" class="" dir="auto">
+</p><hr id="236e264a-0fdc-80d7-ad44-f145fcea9a95" dir="auto"/><p id="236e264a-0fdc-8013-8214-e941d12d9704" class="" dir="auto">
+</p><h2 id="236e264a-0fdc-801b-b53c-f4039c1b447b" class="" dir="auto">앱의 생명주기? - 특정 시기 vs 반짝 열풍</h2><p id="236e264a-0fdc-80aa-be40-ecc6457d52f1" class="" dir="auto">이런 앱들을 보다 보니, 앱의 생명주기에 대해 생각하게 됩니다.</p><p id="236e264a-0fdc-80a3-8cbb-f95bdef87343" class="" dir="auto">그럼 삭제 되면 다 필요없는 앱이었느냐? 그건 아닙니다.</p><h3 id="236e264a-0fdc-806e-8f15-f9776ddba204" class="" dir="auto">특정 시기에 필요한 앱들</h3><table id="236e264a-0fdc-809d-a055-f2e3409ef577" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="236e264a-0fdc-80f3-aba9-c95b0768b8ca" dir="ltr"><th id="e^HS" class="simple-table-header-color simple-table-header">앱 유형</th><th id="~GcW" class="simple-table-header-color simple-table-header">사용기간</th><th id="RjOF" class="simple-table-header-color simple-table-header">지속 가능성</th><th id="?L~S" class="simple-table-header-color simple-table-header">특징</th></tr></thead><tbody><tr id="236e264a-0fdc-80be-b299-da372c07f0a9" dir="ltr"><td id="e^HS" class="">영유아들을 위한 앱</td><td id="~GcW" class="">2~3년?</td><td id="RjOF" class="">높음</td><td id="?L~S" class="">새로운 아기들이 계속 태어난다.</td></tr><tr id="236e264a-0fdc-80b0-80b6-cff97612de58" dir="ltr"><td id="e^HS" class="">에브리타임</td><td id="~GcW" class="">4년~</td><td id="RjOF" class="">높음</td><td id="?L~S" class="">매년 신입생이 유입된다</td></tr></tbody></table><p id="236e264a-0fdc-8067-a67c-c8b9ca727577" class="" dir="auto">이 앱들은 어느 시점이 되면 삭제하지만, 해당 시기엔 꼭 필요한 앱들 중 하나죠.</p><p id="236e264a-0fdc-80fa-af93-ef7cfc914d18" class="" dir="auto">그리고<strong> 신규 유입</strong>이 계속 된다는 점도 있습니다.</p><p id="236e264a-0fdc-80f3-8c37-dba70491de6b" class="" dir="auto">
+</p><h3 id="236e264a-0fdc-80e8-b24b-d6991b65f60f" class="" dir="auto">반짝 열풍 앱</h3><table id="236e264a-0fdc-802f-96e7-ca1a65934332" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="236e264a-0fdc-8009-b8d9-efb0f6d1bf40" dir="ltr"><th id="e^HS" class="simple-table-header-color simple-table-header">앱</th><th id="~GcW" class="simple-table-header-color simple-table-header">열풍 시기</th><th id="RjOF" class="simple-table-header-color simple-table-header">쇠퇴 원인</th></tr></thead><tbody><tr id="236e264a-0fdc-80dc-8420-cbe02452d2c9" dir="ltr"><td id="e^HS" class="">클럽하우스</td><td id="~GcW" class="">2020~2021 코로나</td><td id="RjOF" class="">폐쇄성, 일방적 소통</td></tr><tr id="236e264a-0fdc-8052-b52e-ed884a31ecdb" dir="ltr"><td id="e^HS" class="">본디</td><td id="~GcW" class="">2022~2023</td><td id="RjOF" class="">개인정보, 낮은 접근성</td></tr></tbody></table><ul id="236e264a-0fdc-80b3-b93d-d2d380e7e1d9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">+ 지속적 유입 명분이 적다.</li></ul><p id="236e264a-0fdc-8025-a7c9-fe678bb0a394" class="" dir="auto">이런 앱들의 공통점은 <strong>시대적 배경과 특정 트렌드에 의존</strong>하지만, <strong>지속적인 유입 동력이 부족</strong>하다는 것입니다.</p><p id="236e264a-0fdc-8007-a1a1-d99631a8a941" class="" dir="auto">
+</p><h2 id="236e264a-0fdc-80ac-9d25-ede298b5998b" class="" dir="auto">모바일 생태계에서의 앱의 본질..?</h2><p id="236e264a-0fdc-80c7-bca7-e1ef89b44ca4" class="" dir="auto">이런 앱들을 보며 문득 드는 생각은, </p><p id="236e264a-0fdc-8095-b80e-e8d46ebdb435" class="" dir="auto"><strong>모바일 생태계에서는 곧 플랫폼이 곧 핵심인 산업</strong>이었던 것 아닌가 하는 것입니다.</p><p id="236e264a-0fdc-8064-b206-e098326de215" class="" dir="auto">
+</p><h3 id="236e264a-0fdc-805c-9d11-ddeeb97c0c43" class="" dir="auto">모바일 네이티브 vs 기존 산업 융합</h3><p id="236e264a-0fdc-8032-b9d1-f6dba3ade5ea" class="" dir="auto">모바일 앱을 크게 두 가지로 나눠볼 수 있습니다</p><p id="236e264a-0fdc-8057-9e6d-cd7cca46c8a9" class="" dir="auto"><strong>1. 기존 산업과 융합된 앱들</strong></p><ul id="236e264a-0fdc-8076-840d-d2db5e337ebf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">뱅킹 앱 (카카오뱅크, 토스)</li></ul><ul id="236e264a-0fdc-8017-9744-feedcc899ccb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">음악 앱 (멜론, 스포티파이, 애플뮤직)</li></ul><ul id="236e264a-0fdc-80d3-8b3d-e5c169d69284" class="bulleted-list" dir="auto"><li style="list-style-type:disc">쇼핑 앱 (쿠팡, 아마존)</li></ul><ul id="236e264a-0fdc-80e8-8d6e-c0cbe6341b30" class="bulleted-list" dir="auto"><li style="list-style-type:disc">교통 앱 (카카오택시, 우버)</li></ul><ul id="236e264a-0fdc-807f-8808-cbab1fbb375b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">영상 콘텐츠 앱(넷플릭스, 티빙, 디즈니+)</li></ul><p id="236e264a-0fdc-80d6-bf5c-dfa04803e84e" class="" dir="auto">이런 앱들은 기존에 존재하던 서비스를 모바일로 옮겨온 것입니다. </p><p id="236e264a-0fdc-803a-b257-d589f4930154" class="" dir="auto">은행업, 음악업, 유통업, 교통업이라는 탄탄한 기반 산업이 있고, </p><p id="236e264a-0fdc-80b4-8dfc-d6f23a6bb15f" class="" dir="auto">모바일은 그것을 더 편리하게 접근할 수 있게 해주는 <strong>채널의 역할</strong>을 합니다.</p><p id="236e264a-0fdc-8036-94fc-c727655c40a0" class="" dir="auto">
+</p><p id="236e264a-0fdc-801f-9ee5-ef80cbe87d41" class="" dir="auto"><strong>2. 순수 모바일 네이티브 플랫폼</strong></p><ul id="236e264a-0fdc-8015-afe4-d98f0a8db370" class="bulleted-list" dir="auto"><li style="list-style-type:disc">인스타그램, 유튜브, 페이스북, 틱톡 등</li></ul><p id="236e264a-0fdc-8044-868f-efab80cad24a" class="" dir="auto">이런 앱들은 모바일이라는 환경에서 새롭게 탄생한 서비스입니다. </p><p id="236e264a-0fdc-802b-a68b-d5f2e9d947f1" class="" dir="auto">기존에 없던 새로운 형태의 소통과 경험을 제공하죠.</p><p id="236e264a-0fdc-80d3-ad65-fdec64fd9bb5" class="" dir="auto">
+</p><h3 id="236e264a-0fdc-80e5-a026-c1408ac11cfd" class="" dir="auto">플랫폼의 역설: 유튜브, 페이스북</h3><p id="236e264a-0fdc-8091-88b8-fda460255fa5" class="" dir="auto">흥미롭게도 현재 모바일에서 가장 강력한 플랫폼 중 하나인 <strong>유튜브, 페이스북은 PC 환경에서 태어났습니다</strong>.</p><p id="236e264a-0fdc-80e4-b690-ffe3ae7f25da" class="" dir="auto">하지만 모바일로의 전환으로 오히려 모바일에서 더 강력해졌죠.</p><p id="236e264a-0fdc-80a7-b268-e61a7bc5902b" class="" dir="auto">이는 다음을 시사합니다</p><ul id="236e264a-0fdc-80cf-b79d-e627255972b9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">플랫폼의 핵심은 기술이 아니라 <strong>사용자 간의 연결</strong></li></ul><ul id="236e264a-0fdc-80ed-ab7f-dfb396b576ad" class="bulleted-list" dir="auto"><li style="list-style-type:disc">좋은 플랫폼은 환경이 바뀌어도 <strong>본질적 가치를 유지</strong>할 수 있음</li></ul><ul id="236e264a-0fdc-8042-b916-fe83ff99d7d8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">모바일 &#x27;네이티브&#x27;가 중요한 것이 아니라 <strong>모바일 경험에 최적화</strong>되는 것이 중요</li></ul><p id="236e264a-0fdc-803b-852e-d6b2ef615fd7" class="" dir="auto">
+</p><h2 id="236e264a-0fdc-80f9-8515-f362fa114cd3" class="" dir="auto">마무리… 플랫폼으로 보는 모바일 시대 생존법칙</h2><p id="236e264a-0fdc-802e-8dc1-d1e4752cd8e3" class="" dir="auto">빤짝 떴다가 사라진 앱들을 통해 깨달은 것은, <strong>모바일에서는 플랫폼이 되느냐 마느냐가 생존의 핵심</strong>이라는 것입니다.</p><p id="236e264a-0fdc-80f2-bfaf-cb179d4dd246" class="" dir="auto"><strong>플랫폼이 되기 위한 조건들</strong></p><ol type="1" id="236e264a-0fdc-8061-bbdf-d055e5fc13b8" class="numbered-list" start="1" dir="auto"><li><strong>네트워크 효과 창출</strong>: 사용자가 많을수록 더 가치있는 서비스</li></ol><ol type="1" id="236e264a-0fdc-8082-bd34-cb614e099916" class="numbered-list" start="2" dir="auto"><li><strong>스위칭 비용 증가</strong>: 다른 서비스로 옮기기 어렵게 만드는 요소들</li></ol><ol type="1" id="236e264a-0fdc-80dc-b7a4-e91ee7a6c187" class="numbered-list" start="3" dir="auto"><li><strong>지속적인 참여 유도</strong>: 단순 소비가 아닌 생산과 상호작용</li></ol><ol type="1" id="236e264a-0fdc-8013-b6db-d6d2d30af862" class="numbered-list" start="4" dir="auto"><li><strong>확장 가능한 생태계</strong>: 다양한 기능과 서비스를 통합할 수 있는 구조</li></ol><p id="236e264a-0fdc-80e6-abf2-f22df73c7e6d" class="" dir="auto"><strong>기존 산업 융합 앱의 경우:</strong></p><ul id="236e264a-0fdc-8022-8d7f-e5ddab7a5d19" class="bulleted-list" dir="auto"><li style="list-style-type:disc">모바일은 채널일 뿐, 핵심은 기존 산업의 본질적 가치</li></ul><ul id="236e264a-0fdc-80ce-98fb-d3f6ad5ac099" class="bulleted-list" dir="auto"><li style="list-style-type:disc">편의성과 접근성을 극대화하는 것이 관건</li></ul><p id="236e264a-0fdc-80b8-894e-dc3bcd15af6c" class="" dir="auto"><strong>순수 모바일 플랫폼의 경우:</strong></p><ul id="236e264a-0fdc-80ba-a92a-f1bb844e0f70" class="bulleted-list" dir="auto"><li style="list-style-type:disc">새로운 형태의 가치 창출이 필요</li></ul><ul id="236e264a-0fdc-8041-9a0a-ee9c724518f4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">기존 플랫폼과의 차별점을 명확히 해야 함</li></ul><ul id="236e264a-0fdc-80ad-8f80-f59e3c0a94fd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">빠른 임계점 돌파(사용자수) 또한 중요해 보임</li></ul><p id="236e264a-0fdc-808c-90b5-d657187ec93f" class="" dir="auto">
+</p><p id="236e264a-0fdc-8073-8c9e-c7401edc63b9" class="" dir="auto">글을 적다보니..</p><p id="236e264a-0fdc-802b-8599-c90628a5c240" class="" dir="auto">결국 우리가 만드는 앱도, 단순히 좋은 기능을 가진 앱이 아니라 </p><p id="236e264a-0fdc-8072-ab5f-e64f85cdb8c8" class="" dir="auto"><strong>사용자들이 떠날 수 없는 생태계</strong>를 만들 수 있으려면? 의 관점도 생각해보게 됩니다.</p><p id="236e264a-0fdc-8006-a1d3-cc493d9aa6a6" class="" dir="auto">그것이 모바일 시대에서 &quot;빤짝&quot;이 아닌 &quot;지속&quot;하는 앱이 되는 길 중 하나겠죠.</p><p id="236e264a-0fdc-803d-94b4-c8a1105466d9" class="" dir="auto">
+</p><p id="236e264a-0fdc-8003-a221-de8b6d865dc0" class="" dir="auto">플랫폼 앱은 그렇겠지만, 정말 특수 기능을 하는 유틸리티 앱은 또 다를 거 같고,,</p><p id="236e264a-0fdc-8072-8268-d48773061b6c" class="" dir="auto">다음엔 모바일 생태계에서의 유틸리티 앱 주제도 적어볼까 생각듭니다.</p><p id="236e264a-0fdc-80ae-90a6-f209e09e9daf" class="" dir="auto">
+</p><p id="236e264a-0fdc-8024-ad15-c00012863052" class="" dir="auto">
+</p></div></article></body></html>

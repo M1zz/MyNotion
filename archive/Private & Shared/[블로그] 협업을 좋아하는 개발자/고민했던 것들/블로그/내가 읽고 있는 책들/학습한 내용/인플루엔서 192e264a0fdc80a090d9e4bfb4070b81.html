@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>인플루엔서</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="192e264a-0fdc-80a0-90d9-e4bfb4070b81" class="page sans" data-notion-page-icon="🥻"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🥻"></span></div><h1 class="page-title" dir="auto">인플루엔서</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/arrow-circle-down_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="selected-value select-value-color-purple">학습과 행동이론</span></td></tr></tbody></table></header><div class="page-body"><p id="1e7e264a-0fdc-8074-9912-c050738c92e4" class="" dir="auto">인플루언서 - 영향을 미치는 사람</p><p id="1e7e264a-0fdc-8057-8c6f-df5cb843d9db" class="" dir="auto">내가 마주한 문제들은 많다. 그리고 이 문제를 바꾸고 싶은 그러다가 실패한 사람들도 많다.</p><p id="1e7e264a-0fdc-8005-9cd6-f4f3f94b08ae" class="" dir="auto">이 문제를 해결하는 방법은 내가 문제를 해결 할 만큼 대단한 사람이되거나 아니면 이 변화를 그냥 수용하고 살아가는 것이다</p><p id="1e7e264a-0fdc-80c5-ae6e-c92e9b2393ae" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-8052-a74f-f2d2d562d519" class="" dir="auto">뭔가를 변화시키는 데 있어서 필요한 것은 용기가 아니라 기술이다</p><p id="1e7e264a-0fdc-80de-8eef-ece706667d86" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-807d-b235-fe9dc38b3818" class="" dir="auto">이 책의 목적은 매일 직면 하는 문제의 해결책을 알려 주는 것이다. 세상에서 가장 훌륭한 인플루언서들이 매일 사용하는 방법과 전략이 담겨 있다.</p><p id="1e7e264a-0fdc-8041-acac-fad18dc0872e" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-808c-b272-eb3d4fdc09cd" class="" dir="auto">행동 과학 이론과 와 실천 가들이 만든 책</p><p id="1e7e264a-0fdc-803b-b27c-efdf4117e5b2" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-803d-b38f-edcbd0879fdd" class="" dir="auto">어려운 문제를 직면 한 사람들이 해결책보다 평온함을 구하는 이유는 혼자서 문제를 해결 할 좋은 방법이 떠오르지 않기 때문이다. 즉 좋은 방법이 있다면 평온이 아닌 해결책을 선택할 것이다. 그리고 그 해결책을 만드는 것은 배울 수 있는 기술이다</p><p id="1e7e264a-0fdc-80f6-9507-f453f6a8adc2" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-80c5-b366-effaff26bf2d" class="" dir="auto">세상은 아니 한 평온을 구하는 사람들로 가득 하지만 그 가운데서 인간 행동의 영향을 미치는 것이 무엇인지 알고 세상을 더 좋게 바꾸려는 사람들이 있다</p><p id="1e7e264a-0fdc-80f3-9dbd-d436f9c3ab8c" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-80fe-8915-e20b909fe828" class="" dir="auto">변화 주도 자로 가는 길</p><p id="1e7e264a-0fdc-80f4-a7e2-fb1eb5c94be3" class="" dir="auto">자신을 인플루언서로 보며 자기 이미지를 바꾸면 된다</p><p id="1e7e264a-0fdc-80fa-a222-cbbb7f752af5" class="" dir="auto">
+</p><h1 id="1e7e264a-0fdc-8098-a147-ee98aa843829" class="" dir="auto">핵심 행동을 찾는 법</h1><p id="1e7e264a-0fdc-8020-9672-e81c28042d4d" class="" dir="auto">타인을 변화 시키려면 먼저 무엇을 바꿀지 정해야 한다. 영향력에 귀재들은 그 행동에 집중 한다.</p><p id="1e7e264a-0fdc-804f-913b-e5e01443dd42" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-8063-8942-e1e9d6848e2c" class="" dir="auto"><strong>현재 상황을 개선 하려면 실제로 무엇을 해야 하는가?</strong></p><p id="1e7e264a-0fdc-8017-90d7-eedda76927f4" class="" dir="auto">무엇을 해야 하는가가 아니라 무엇을 이루어야 하는가였다</p><p id="1e7e264a-0fdc-80d4-b780-c7f6396b4e5d" class="" dir="auto">한 번에 하나씩만 바꾼다</p><p id="1e7e264a-0fdc-8037-b723-f223fcc25cfb" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-8083-bdd7-e0ac5f11d156" class="" dir="auto">핵심 행동을 찾아내는 좋은 방법 중 하나인 긍정적 일탈</p><p id="1e7e264a-0fdc-80cb-a41f-d962e7d4c720" class="" dir="auto">보통의 노력과 의지로 할 수 있는 범위를 벗어나는 특별하고 좋은 성과를 낸 행동</p><p id="1e7e264a-0fdc-80fb-8458-ec6e422ea729" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-80a6-9a87-cdde01bd07cd" class="" dir="auto">복구 행동 찾기 인간은 실수 하지 않을 수 없게 복구 계획을 세워둬 야만 한다</p><p id="1e7e264a-0fdc-802c-b1fb-d8f373ad6865" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-803d-906d-c91342aae91d" class="" dir="auto">행동을 찾아라 행동에 초점을 맞춘 전략을 찾아라. 결과를 마치 행동인 것처럼 말하는 전문가들에게 속아서는 안 된다. 당신은 이미 어떤 결과를 얻고 싶은지 알고 있다. 그러니 무슨 행동을 해야 하는지 알아야 한다. 모호한 조언을 조심하라.</p><p id="1e7e264a-0fdc-80e6-8878-f39e8c11938f" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-80f2-ac42-f17346847d61" class="" dir="auto">그리고 나서 핵심 행동을 찾아라. 몇 가지 행동이 큰 변화를 가져온다는 사실을 알고 변화의 흐름에 맞는 핵심 행동을 찾는다.</p><p id="1e7e264a-0fdc-804d-88cd-f3171c05976b" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-8067-b3e9-ca5acd9b50d6" class="" dir="auto">복구 행동을 찾아라 사람은 누구나 실수 하지만 어떤 사람들은 실수 때문에 절망 하는 대신 금세 회복할 수 있는 방법을 찾는다</p><p id="1e7e264a-0fdc-80c7-b2ac-f9e0cf8c5304" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-8090-85a5-d9a5b1712bbe" class="" dir="auto">당신의 결과를 검증하라. 직접 조사하여 효과적인 핵심 행동이라고 생각하는 행동 후보군을 발견 했다면 그것을 검증하라</p><p id="1e7e264a-0fdc-807b-bb55-e74938a1e6f3" class="" dir="auto">
+</p><h1 id="1e7e264a-0fdc-80b9-b151-fad2b9740f17" class="" dir="auto">생각을 전환 하는 방식</h1><p id="1e7e264a-0fdc-80e3-b14a-dfe54f271b50" class="" dir="auto">공포증 환자에서 배우는 사람들의 사고 방식을 바꾸는 방법</p><p id="1e7e264a-0fdc-80dd-b466-c3d44dd606fe" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-8036-8c1d-ee875d520e79" class="" dir="auto">첫 번째 공포증 환자의 감정은 왜곡 되어 있으며, 그 두려움을 없애는 것이 선결 과제이다</p><p id="1e7e264a-0fdc-8094-b911-ec14d1ee17e4" class="" dir="auto">둘째 공포증 환자는 항상 변화를 거부 한다</p><p id="1e7e264a-0fdc-8019-8f8b-e616849fb3b7" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-80e6-a2f6-fcc35d82c48a" class="" dir="auto">말로 설득 하는 것은 쉽지 않다</p><p id="1e7e264a-0fdc-8026-b5c6-d710d7cfc3e5" class="" dir="auto">말로 하는 설득 과거에는 환자들의 두려움과 무력함을 증대시킬 뿐이다</p><p id="1e7e264a-0fdc-802c-8366-fea047854327" class="" dir="auto">말로 설득 하는 것은 통하지 않고 직접 경험을 통해 극복 하게 만들 수도 없다. 그렇기 때문에 새로운 방법이 필요하다. 바로 대리 경험이다.</p><p id="1e7e264a-0fdc-80b4-9b57-df9b37cbf72a" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-8038-a0dc-e59d08e53abe" class="" dir="auto">행동을 바꾸고 싶으면 인과의 지도를 바꿔야 한다</p><p id="1e7e264a-0fdc-8004-8938-d1c4f19c3942" class="" dir="auto">사람들의 해석이 모두 사실에 근거를 두고 있지 않기 신화 와 동화 어리석은 오해와 미신 공포가 생긴다</p><p id="1e7e264a-0fdc-8053-a758-c8b0d89481c7" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-80cf-84e8-ce7782d86cc7" class="" dir="auto">타인의 행동을 받고 싶다면 그들이 두가지 질문에 대답하도록 도와줘야 한다. 첫 번째 질문은 해야 할 가치가 있는가 만일 가치가 없다면 그 이유는 무엇인가</p><p id="1e7e264a-0fdc-8005-ba81-c82bbd2a5b0b" class="" dir="auto">두 번째 질문은 그들은 할 수 있는가 만일 할 수 없다면 왜 시도 하는가?</p><p id="1e7e264a-0fdc-80ef-b456-ec39f963f9d8" class="" dir="auto">
+</p><p id="1e7e264a-0fdc-8040-a7df-cdd3757adc22" class="" dir="auto">좋은 설득 수단은 직접 경험이다</p><p id="1e8e264a-0fdc-806e-a88c-ee259bd186c5" class="" dir="auto">그래서 대리경험을 제공하라</p><p id="1e8e264a-0fdc-801d-bf16-cae5668222e8" class="" dir="auto">
+</p><p id="1e8e264a-0fdc-8055-9698-e848804ea91e" class="" dir="auto">Miguel 사비도 예서 살펴 보자</p><p id="1e8e264a-0fdc-801c-9abe-e7a7d9694f62" class="" dir="auto">직접 읽고 쓰는 방법을 가르쳐 주는 과거의 방법은 소수의 관심있는 사람들만 변화시켰다</p><p id="1e8e264a-0fdc-807e-acfb-fc2d30ceae50" class="" dir="auto">하지만 교훈을 주는 프로그램을 신설함으로써 몇 주 만에 변화를 이루어냈다 말로 하는 설득이 아니라 직접 경험 하게 하여 성공을 거둔 것이다</p><p id="1e8e264a-0fdc-80d4-a559-c58c5b2f968f" class="" dir="auto">
+</p><p id="1e8e264a-0fdc-8047-b78d-d5b3420e9fdd" class="" dir="auto">이야기로 생각 변화를 도와라</p><p id="1e8e264a-0fdc-804f-8ed7-c754524d49c3" class="" dir="auto">우리는 좋은 이야기꾼이 되면 된다. 훈계 보다는 이야기를 통해 타인이 내 사고 방식에 동조 하도록 설득 할 수 있다.</p><p id="1e8e264a-0fdc-800a-a7eb-e23959be78ea" class="" dir="auto">
+</p><p id="1e8e264a-0fdc-80cb-94ab-fb569bd178cb" class="" dir="auto">말하는 목적이 자신을 설득 하는 것임을 눈치챈는 순간 부터 당신의 말을 불신 하기 시작한다</p><p id="1e8e264a-0fdc-80c4-afe5-f12561e38e5a" class="" dir="auto">
+</p><p id="1e8e264a-0fdc-801e-9215-fc8c8ef1be2c" class="" dir="auto">첫 번째 단계에서 청자는 이야기 속 주인공을 자신이 알고 있는 사람으로 인식 함 두 번째 단계에서 작가는 독자는 시청자들로 하여금 이야기의 상황이 자신에게도 일어날 수 있다고 상상 하게 만듬</p><p id="1e8e264a-0fdc-80a7-b34a-f58dea05177f" class="" dir="auto">
+</p><p id="1e8e264a-0fdc-80db-9c58-e8b583c24509" class="" dir="auto">감정을 자극 한다</p><p id="1e8e264a-0fdc-80d4-ada9-f2fdd917cf66" class="" dir="auto">
+</p><p id="1e8e264a-0fdc-805b-8e24-dc9f6bda003d" class="" dir="auto">전체를 이야기 해 주고 희망을 줘라</p><p id="1e8e264a-0fdc-800f-933c-e19ca16726bc" class="" dir="auto">이야기와 경험을 결합 해라</p><p id="1e8e264a-0fdc-808f-a583-f182a216a551" class="" dir="auto">첫 번째 단계는 개인적인 경험을 말하게 하는 것</p><p id="1e8e264a-0fdc-8027-9342-f9b7f25e18e2" class="" dir="auto">그 다음 대리점과 실제 경험을 함께 사용한다</p><p id="1e8e264a-0fdc-8044-8481-c51ff47825c1" class="" dir="auto">
+</p><h1 id="1e8e264a-0fdc-801d-9aa4-d89dd09753fb" class="" dir="auto">2장 변화를 피할 수 없게 해라</h1><figure id="1e8e264a-0fdc-804c-b636-f1a9b3f5c939" class="image" data-notion-image="../../../../../../attachments/10f23f99-a45e-4ed5-9940-5673c8b39f45/IMG_8322.jpeg" dir="ltr"><a href="../../../../../../attachments/10f23f99-a45e-4ed5-9940-5673c8b39f45/IMG_8322.jpeg"><img style="width:600px" src="../../../../../../attachments/10f23f99-a45e-4ed5-9940-5673c8b39f45/IMG_8322.jpeg"/></a></figure><ol type="1" id="1e8e264a-0fdc-80e5-8a98-f82f415fa45e" class="numbered-list" start="1" dir="auto"><li>개인동기</li></ol><p id="1e8e264a-0fdc-80da-9fcc-c9868daf3aee" class="" dir="auto">필요한 행동이 즐겁지 않다고 생각하는 사람이라면 그냥 행동에 빠지게 하라. 살을 빼고 있는 사람이라면 그냥 운동을 해 보게 해라.</p><p id="1e8e264a-0fdc-8046-a920-ccccf35d7e54" class="" dir="auto">새로운 행동을 실험 할 때는 결과에 대한 성취감의 초점을 맞춰라 성취를 위한 성취를 즐기게 하라. 자긍심과 경쟁심을 이용하라.</p><p id="1e8e264a-0fdc-8042-9732-dfa49390921a" class="" dir="auto">장기적인 성취가 필요하다면 그들이 되고 싶어 하는 롤모델 상기 시켜라</p><p id="1e8e264a-0fdc-8021-ac2c-f6ad33095139" class="" dir="auto">만족스럽지 않은 활동 혹은 큰 쾌락을 주는 나쁜 행동을 다를 때는 활동 자체에 초점을 맞추지 말고 핵심 행동을 그의 가치관과 다시 연결 시켜라 담대하고 솔직하게 말해 줘라</p><ol type="1" id="1e8e264a-0fdc-8099-9159-c22e62702f8f" class="numbered-list" start="2" dir="auto"><li>개인 능력</li></ol></div></article></body></html>

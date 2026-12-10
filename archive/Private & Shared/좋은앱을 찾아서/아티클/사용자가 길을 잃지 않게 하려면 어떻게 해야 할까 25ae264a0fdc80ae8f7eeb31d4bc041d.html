@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>사용자가 길을 잃지 않게 하려면 어떻게 해야 할까?</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="25ae264a-0fdc-80ae-8f7e-eb31d4bc041d" class="page sans" data-notion-page-icon="🚘"><header><img class="page-cover-image" src="https://app.notion.com/images/page-cover/woodcuts_sekka_1.jpg" style="object-position:center 9.999999999999998%"/><div class="page-header-icon page-header-icon-with-cover"><span class="icon" data-emoji="🚘"></span></div><h1 class="page-title" dir="auto">사용자가 길을 잃지 않게 하려면 어떻게 해야 할까?</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="status-value"><div class="status-dot"></div>Not started</span></td></tr><tr class="property-row property-row-person"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/friends_gray.svg" style="width:14px;height:14px;display:block"/></span>Assign</th><td><span class="user"><img src="https://lh3.googleusercontent.com/-0QisLW2XxMo/AAAAAAAAAAI/AAAAAAAAXHc/4T3pQ5oUEO4/photo.jpg" class="icon user-icon"/>Leeo</span></td></tr></tbody></table></header><div class="page-body"><h1 id="266e264a-0fdc-8036-85f4-daa7ed347615" class="" dir="auto"><strong>사용자가 앱에서 하는 경험의 핵심: 맥락과 흐름</strong></h1><p id="266e264a-0fdc-800e-826a-feacf7cec55f" class="" dir="auto">
+</p><p id="26de264a-0fdc-80c6-b697-f726aaf3bd3b" class="" dir="auto">앱을 사용하다 보면 “여기서 어떻게 나가야 하지?”, “뒤로 가려면 어디를 눌러야 하지?” 같은 순간이 찾아올 때가 있습니다. 이런 혼란은 대부분 <strong>정보의 흐름</strong>과 <strong>경로(Navigation)</strong> 가 불분명할 때 생깁니다.</p><p id="26de264a-0fdc-80d4-ad19-f504247639e9" class="" dir="auto">반대로, 앱이 직관적으로 느껴지려면 사용자가 “지금 어디에 있고, 다음에 어디로 갈 수 있는지”를 명확히 알 수 있어야 합니다. 그래야 불필요한 고민 없이 자연스럽게 앱의 흐름을 따라갈 수 있습니다.</p><p id="26de264a-0fdc-800e-90e1-fb1d2f53dbf2" class="" dir="auto">
+</p><p id="268e264a-0fdc-80a2-8b76-c0f142a81b85" class="" dir="auto">이 때문에 앱을 설계할 때는 사용자가 길을 잃지 않도록 네비게이션, 탭 같은 구조를 제공합니다. 하지만 단순히 이런 기능을 배치하는 것만으로는 충분하지 않습니다. 중요한 것은 <strong>맥락을 잃지 않도록 언제, 어떻게 사용자를 안내할 것인지</strong>를 고민하는 일입니다. 결국 좋은 앱은 사용자가 끊김 없이 흐름을 이어가며 목적지까지 도달하도록 돕는 앱입니다.</p><p id="268e264a-0fdc-80e3-9c84-d09df8b72a1f" class="" dir="auto">
+</p><h1 id="266e264a-0fdc-807c-9f94-e7b6e692074c" class="" dir="auto"><strong>왜 예측 가능하고 끊김 없는 경험이 중요할까?</strong></h1><h2 id="267e264a-0fdc-80ad-b0cc-e91f21fc9cfe" class="" dir="auto"><strong>예측 가능성 </strong></h2><p id="267e264a-0fdc-80e7-b4fd-fa80ce9afee6" class="" dir="auto">앱을 사용할 때 예측 가능하다는 것은 사용자가 <strong>“내가 지금 어떤 행동을 하면, 다음에 어떤 일이 일어날지”</strong>를 쉽게 짐작할 수 있다는 뜻입니다. 버튼을 누르면 어떤 화면이 뜰지, 스와이프하면 무엇이 일어날지를 예상할 수 있다면 사용자는 불안하지 않고 안심하면서 앱을 탐색할 수 있습니다. 또 같은 동작이 항상 같은 결과를 만들어내면, 사용자는 따로 배우지 않아도 점점 익숙해지고 앱에 대한 신뢰도 쌓아갑니다. 결국 예측 가능성은 학습 비용을 낮추고 사용자가 편안하게 앱을 사용할 수 있도록 만드는 기본 전제입니다.</p><p id="267e264a-0fdc-80c6-8cf5-e89dc982843d" class="" dir="auto">
+</p><details id="267e264a-0fdc-80f1-a83b-ce96462e3f50" open="" class="toggle" dir="auto"><summary>맥도날드 키오스크</summary><div class="indented"><h3 id="267e264a-0fdc-80af-8144-d8047e53a2a3" class="" dir="auto">결제 프로세스</h3><figure id="267e264a-0fdc-8026-9ab2-e7bd2ff33ea2" class="image" data-notion-image="../../../attachments/21cc7853-49b6-4783-86ea-50e12e4a84f3/image.png" dir="ltr"><a href="../../../attachments/21cc7853-49b6-4783-86ea-50e12e4a84f3/image.png"><img style="width:480px" src="../../../attachments/21cc7853-49b6-4783-86ea-50e12e4a84f3/image.png"/></a></figure><ul id="267e264a-0fdc-80a1-9406-d307f229ce12" class="bulleted-list" dir="auto"><li style="list-style-type:disc">‘결제하기’ 라는 버튼이 바로 있지 않음</li></ul><ul id="267e264a-0fdc-80dd-90e1-d22d4894a399" class="bulleted-list" dir="auto"><li style="list-style-type:disc">“주문내역” 버튼을 눌러서 한단계 스텝을 진행해야 결제가 가능</li></ul><ul id="26de264a-0fdc-80ae-9082-fccf1ff8af46" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사용자는 결제를 하고싶은데 내가 뭘 주문했는지를 눌러야 결제가 가능함</li></ul><ul id="26de264a-0fdc-80b6-b5d4-c4757574a939" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그 프로세스에서 예측하지 못 했던 혼란이 생김</li></ul><p id="267e264a-0fdc-8057-bf01-fdca88279854" class="" dir="auto">
+</p><h3 id="267e264a-0fdc-8049-9dae-c2323eb92255" class="" dir="auto">테이블 서비스</h3><figure id="267e264a-0fdc-802c-813e-c2f1d46f9837" class="image" data-notion-image="../../../attachments/9de08712-e2c0-40db-8856-ed0f3d858879/image.png" dir="ltr"><a href="../../../attachments/9de08712-e2c0-40db-8856-ed0f3d858879/image.png"><img style="width:432px" src="../../../attachments/9de08712-e2c0-40db-8856-ed0f3d858879/image.png"/></a></figure><ul id="267e264a-0fdc-80fc-a73d-c7cf7d76708b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">결제를 하고나서는 매장에서 먹기 / 포장해서 먹기 가 일반적인 예측가능한 범위</li></ul><ul id="267e264a-0fdc-806d-b32d-d48b6b6056c4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">오히려 좀 더 친절한 가져다 드릴까요? 직접 가져가실래요? 같은 문구가 좀 더 직관적</li></ul></div></details><div id="267e264a-0fdc-8025-a6e0-cc1413d3afd4" class="column-list" data-notion-column-list="" dir="auto"><div id="267e264a-0fdc-80b4-956d-c9ef372f9fd9" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="267e264a-0fdc-8037-b8eb-dd28c2366e5c" class="image" data-notion-image="../../../attachments/43479013-2006-49c7-bb2e-dae7305d844c/IMG_71EBC3CB1B1E-1.jpeg" dir="ltr"><a href="../../../attachments/43479013-2006-49c7-bb2e-dae7305d844c/IMG_71EBC3CB1B1E-1.jpeg"><img style="width:384px" src="../../../attachments/43479013-2006-49c7-bb2e-dae7305d844c/IMG_71EBC3CB1B1E-1.jpeg"/></a></figure></div><div id="267e264a-0fdc-8098-aacf-d88c7bedae41" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="267e264a-0fdc-80e3-8798-c987ca97f518" class="image" data-notion-image="../../../attachments/d0c752aa-e405-4313-9cc6-bafdbb373dbf/IMG_2028.png" dir="ltr"><a href="../../../attachments/d0c752aa-e405-4313-9cc6-bafdbb373dbf/IMG_2028.png"><img style="width:331.9957275390625px" src="../../../attachments/d0c752aa-e405-4313-9cc6-bafdbb373dbf/IMG_2028.png"/></a></figure></div></div><p id="267e264a-0fdc-8079-a0a5-e093958e6f17" class="" dir="auto">구매하기를 눌러야 장바구니에 담을 수 있을 것 이라는 것이 예측하기 어렵습니다. 과거의 온라인 쇼핑의 프로세스는 지금 구매할 것인지 아니면 좀 더 둘러보다가 구매할 것인지인데 지금은 찜하기나 구매하기 이후에 장바구니 담기의 프로세스가 예측을 어렵게 만들었습니다.</p><h2 id="267e264a-0fdc-801e-80b8-fe44ab109a16" class="" dir="auto"><strong>사용에 끊김이 없음</strong></h2><p id="267e264a-0fdc-8087-8fb1-d2b427717501" class="" dir="auto">끊김 없는 경험은 예측 가능성과 짝을 이루는 또 다른 중요한 요소입니다. 이것은 앱을 사용하는 과정이 중간에 막히지 않고, <strong>하나의 흐름처럼 자연스럽게 이어지는 것</strong>을 의미합니다. 만약 사용자가 어떤 행동을 할 때마다 다시 처음으로 돌아가야 하거나, 진행이 끊겨버린다면 몰입이 깨지고 불필요한 좌절을 경험하게 됩니다. 반대로 매끄러운 흐름이 유지된다면 사용자는 원하는 목표에 더 빠르게 도달하고, 과정 자체를 즐기며 사용할 수 있습니다.</p><p id="267e264a-0fdc-8045-9141-fdd5277e3a1b" class="" dir="auto"><strong><br/> </strong></p><blockquote id="267e264a-0fdc-80ac-8e8e-f1e69d4aa42e" class="" dir="auto">예측 가능성과 끊김 없는 경험이 함께 작동할 때, 사용자는 길을 잃지 않고 앱 속에서 자연스럽게 목적지까지 나아갈 수 있습니다. 이는 단순한 편의성의 문제가 아니라, 앱을 다시 사용하고 싶게 만드는 <strong>신뢰와 만족</strong>으로 이어집니다. 결국 좋은 UX는 사용자가 별도의 설명 없이도 안심하며 몰입할 수 있는 경험을 제공하는 것에서 출발합니다.</blockquote><p id="267e264a-0fdc-8076-a1fe-c00a12e794ef" class="" dir="auto">
+</p><h1 id="267e264a-0fdc-806b-a9c2-e881b80da3b9" class="" dir="auto"><strong>일상 속 예시로 이해하기</strong></h1><h2 id="267e264a-0fdc-8042-a506-d6edfcfc6913" class="" dir="auto"><strong>사진 앱 (Photos)</strong></h2><h3 id="26de264a-0fdc-80a2-b872-ded2dc432530" class="" dir="auto"><strong>익숙한 흐름을 존중</strong></h3><p id="26de264a-0fdc-80f5-8f59-f806e6b74e7f" class="" dir="auto">사진 앱을 사용할 때 사용자는 이미 머릿속에 자연스러운 사용 흐름을 가지고 있습니다. 예를 들어, <strong>앨범에서 사진 목록을 보고, 원하는 사진을 누르면 상세 화면으로 이동하고, 거기서 편집이나 공유를 진행한 뒤 저장하는 과정</strong>은 누구나 직관적으로 떠올릴 수 있는 순서입니다. 앱은 이런 익숙한 흐름을 거스르지 않고 그대로 존중해야 사용자가 헤매지 않습니다. 만약 과정이 불필요하게 바뀌거나 순서가 뒤섞인다면 사용자는 혼란을 느끼고 길을 잃게 됩니다.</p><p id="26de264a-0fdc-8006-9858-f444846794d5" class="" dir="auto">
+</p><p id="26de264a-0fdc-8013-82de-d6169590ce51" class="" dir="auto">하지만 최근에는 좀 더 앨범선택의 과정이 생략된 경험을 제공합니다. 일반적으로 앨범을 선택하는 것 보다는 내가 계속 같은 곳에 사진을 찍고 보는 경험이 많고 예측가능하기 때문이라고 생각합니다.</p><p id="267e264a-0fdc-8081-89f3-e6ccd3d16a77" class="" dir="auto">
+</p><h3 id="267e264a-0fdc-80c2-9541-d35461fbca2c" class="" dir="auto"><strong>내비게이션의 일관성</strong></h3><p id="267e264a-0fdc-80cb-bd9f-c7b2ff5e12c8" class="" dir="auto">내비게이션은 전역과 지역으로 나누어 설계됩니다. 전역 탐색은 앱 전체의 주요 영역을 이동하는 기능으로, 사진 앱에서는 하단 탭에 있는 <strong>사진, For You, 앨범, 검색</strong>이 그 역할을 했었습니다. 반면 지역 탐색은 특정 맥락 안에서 전환을 가능하게 하는데, 사진 앱의 <strong>연도 / 월 / 일 / 전체 보기 전환</strong>이 대표적인 예입니다. 이처럼 전역과 지역의 탐색이 명확히 구분되어야 사용자가 앱 구조를 빠르게 이해하고 일관성 있게 이동할 수 있습니다.</p><p id="26de264a-0fdc-80aa-96a3-e4692456cc39" class="" dir="auto">
+</p><p id="26de264a-0fdc-8041-a9d7-dd156bbd5195" class="" dir="auto">최근에는 전역탐색 자체를 지역탐색처럼 한 단계 아래에서 진행하도록 바뀌었습니다. 그래서 사용자는 사진을 보다가 과거의 사진이나 다른 앨범의 사진을 탐색하러 갈 수 있습니다.</p><p id="26de264a-0fdc-808f-9bdc-f4838b850111" class="" dir="auto">
+</p><h3 id="267e264a-0fdc-8077-bbe7-f7267d0737ae" class="" dir="auto"><strong>버튼의 위치와 역할 고정</strong></h3><p id="267e264a-0fdc-8011-9a97-fbcc6c17408a" class="" dir="auto">버튼의 위치와 역할은 항상 예측 가능해야 합니다. 사진 앱에서 <strong>왼쪽 상단의 ‘뒤로’ 버튼</strong>은 사용자가 언제든 앨범이나 목록 화면으로 돌아가도록 돕고, <strong>오른쪽 상단에는 편집, 공유 같은 주요 행동 버튼</strong>이 배치됩니다. 이렇게 일관된 배치가 지켜져야 사용자는 화면이 달라져도 버튼의 기능을 즉시 이해하고 자연스럽게 사용할 수 있습니다. 이는 단순한 편의성의 문제가 아니라, 앱 전체의 신뢰감을 만드는 핵심 요소입니다.</p><figure id="267e264a-0fdc-8097-9bfa-ca8ada650382" class="image" data-notion-image="../../../attachments/c8dd4da7-aad7-4619-90e4-87e585a2f23d/image.png" dir="ltr"><a href="../../../attachments/c8dd4da7-aad7-4619-90e4-87e585a2f23d/image.png"><img style="width:710px" src="../../../attachments/c8dd4da7-aad7-4619-90e4-87e585a2f23d/image.png"/></a></figure><details id="267e264a-0fdc-80a6-91fb-cb499f90e23e" open="" class="toggle" dir="auto"><summary>iOS26</summary><div class="indented"><div id="267e264a-0fdc-802c-bd13-c0370192e463" class="column-list" data-notion-column-list="" dir="auto"><div id="267e264a-0fdc-8021-bd80-ea26e75bafbe" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="267e264a-0fdc-8000-92c6-fdcd30df027b" class="image" data-notion-image="../../../attachments/1ec9f889-ad9b-4c3a-a051-ab600a57a1a1/IMG_8527.png" dir="ltr"><a href="../../../attachments/1ec9f889-ad9b-4c3a-a051-ab600a57a1a1/IMG_8527.png"><img style="width:240px" src="../../../attachments/1ec9f889-ad9b-4c3a-a051-ab600a57a1a1/IMG_8527.png"/></a><figcaption>스크롤 중 </figcaption></figure></div><div id="267e264a-0fdc-80e4-82bb-d551e738c810" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="267e264a-0fdc-803b-bd67-df61f4d77f71" class="image" data-notion-image="../../../attachments/4a974bc1-9189-4be3-9fe7-551df1e970e9/IMG_8528.png" dir="ltr"><a href="../../../attachments/4a974bc1-9189-4be3-9fe7-551df1e970e9/IMG_8528.png"><img style="width:240px" src="../../../attachments/4a974bc1-9189-4be3-9fe7-551df1e970e9/IMG_8528.png"/></a><figcaption>가장 하단으로 스크롤 했을때</figcaption></figure></div></div><p id="26de264a-0fdc-8060-ab24-c7e7147af355" class="" dir="auto">심지어 더 탐색이 직관적으로 바뀌었습니다</p></div></details><p id="267e264a-0fdc-80d4-ae97-f6d716e8c103" class="" dir="auto">
+</p><h2 id="267e264a-0fdc-80e3-9d93-e29c7dd7da9f" class="" dir="auto"><strong>메시지 앱 (Messages)</strong></h2><p id="26de264a-0fdc-8065-a364-e74433545381" class="" dir="auto">
+</p><h3 id="26de264a-0fdc-802a-86d1-c1407a9789eb" class="" dir="auto"><strong>익숙한 흐름을 존중</strong></h3><p id="26de264a-0fdc-80e9-b827-c202f52472da" class="" dir="auto">메시지 앱의 기본 사용 흐름은 매우 단순하고 직관적입니다. 사용자는 먼저 <strong>대화 목록에서 특정 대화를 선택하고, 대화창으로 들어가 메시지를 입력한 뒤 전송</strong>하는 과정을 반복합니다. 이 순서는 누구나 예상할 수 있는 흐름이기 때문에 사용자가 별도의 학습 없이도 바로 앱을 사용할 수 있습니다. 이렇게 익숙한 패턴을 존중하는 것은 앱을 직관적으로 만드는 첫걸음입니다.</p><div id="26de264a-0fdc-8085-b864-ce2d55be71b3" class="column-list" data-notion-column-list="" dir="auto"><div id="26de264a-0fdc-803e-94f0-e9014e713b5d" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="267e264a-0fdc-80ce-8dcc-d11d2d14a82b" class="image" data-notion-image="../../../attachments/af115443-3fc4-49d6-9a13-0e0d979ebe6b/IMG_2020.png" dir="ltr"><a href="../../../attachments/af115443-3fc4-49d6-9a13-0e0d979ebe6b/IMG_2020.png"><img style="width:240px" src="../../../attachments/af115443-3fc4-49d6-9a13-0e0d979ebe6b/IMG_2020.png"/></a></figure></div><div id="26de264a-0fdc-80fc-9911-ed42d2acfc51" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="267e264a-0fdc-8006-a78e-cebac2c69cec" class="image" data-notion-image="../../../attachments/a5bc42db-cc22-4c94-9ed3-07d43e35cd98/IMG_2021.png" dir="ltr"><a href="../../../attachments/a5bc42db-cc22-4c94-9ed3-07d43e35cd98/IMG_2021.png"><img style="width:240px" src="../../../attachments/a5bc42db-cc22-4c94-9ed3-07d43e35cd98/IMG_2021.png"/></a></figure></div></div><p id="26de264a-0fdc-8059-b865-fe324802d067" class="" dir="auto">
+</p><h3 id="26de264a-0fdc-8003-97d2-eef50a1313e9" class="" dir="auto"><strong>내비게이션의 일관성</strong></h3><p id="26de264a-0fdc-803a-a12e-d3a48f913812" class="" dir="auto">메시지 앱은 앱 자체가 <strong>메시지 전송</strong>이라는 단일 목적에 집중되어 있어, 하단 탭 같은 전역 탐색이 따로 필요하지 않습니다. 대신 <strong>지역 탐색</strong>이 중요한데, 대화창 안에서 제공되는 ‘+ 버튼’을 통해 사진, 스티커, 앱스토어 미니앱 등 다양한 기능으로 확장할 수 있습니다. 이렇게 핵심 기능에 집중하면서도 필요한 순간에만 확장되는 구조 덕분에 사용자는 길을 잃지 않고 필요한 맥락 안에서 탐색할 수 있습니다. 또한 탭바와 같은 전역 네비게이션을 제공하지 않기때문에 사용자들은 메시지 이외의 탐색을 할 필요가 없습니다.</p><div id="267e264a-0fdc-8020-8a9e-fa70e5ef4934" class="column-list" data-notion-column-list="" dir="auto"><div id="267e264a-0fdc-8079-8d2a-e6e5b9f56eaa" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="267e264a-0fdc-8018-928c-d09ba1c7caa2" class="image" data-notion-image="../../../attachments/a3b38e0a-d33d-42e6-9972-b20dbb427180/IMG_2022.png" dir="ltr"><a href="../../../attachments/a3b38e0a-d33d-42e6-9972-b20dbb427180/IMG_2022.png"><img style="width:240px" src="../../../attachments/a3b38e0a-d33d-42e6-9972-b20dbb427180/IMG_2022.png"/></a></figure></div><div id="267e264a-0fdc-801a-8fa3-cfcb0bff1fb6" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="267e264a-0fdc-8032-8a80-e8997951b777" class="image" data-notion-image="../../../attachments/b248cc2a-ec32-4042-b906-836c344e1a0c/IMG_2023.png" dir="ltr"><a href="../../../attachments/b248cc2a-ec32-4042-b906-836c344e1a0c/IMG_2023.png"><img style="width:240px" src="../../../attachments/b248cc2a-ec32-4042-b906-836c344e1a0c/IMG_2023.png"/></a></figure></div></div><h3 id="26de264a-0fdc-8083-bcc7-f8af9a150acb" class="" dir="auto"><strong>버튼의 위치와 역할 고정</strong></h3><p id="26de264a-0fdc-80bd-aff1-c7a58092096e" class="" dir="auto">버튼의 위치 역시 일관되게 유지됩니다. <strong>왼쪽 상단에는 ‘뒤로’ 버튼</strong>이 있어 사용자가 언제든 대화 목록으로 돌아갈 수 있고, <strong>우측 하단에는 전송 버튼</strong>이 고정되어 있습니다. 특히 전송 버튼은 항상 같은 자리에 있으며, 텍스트를 입력했을 때 즉시 활성화되어 직관적인 피드백을 줍니다. 또한 전송 버튼을 <strong>롱프레스</strong>하면 풍선이나 불꽃놀이 같은 특별한 전송 효과를 선택할 수 있는데, 이 기능은 기본 동작을 방해하지 않으면서도 추가적인 경험을 제공하는 좋은 예시입니다. 사용자는 버튼의 위치와 역할을 헷갈리지 않고, 상황에 따라 확장된 옵션을 자연스럽게 발견할 수 있습니다. 한 가지 신기한 점은 다른 메세지 앱에서도 이런 기능들은 발견되지만 이렇게 특별한 효과를 제공하는 것은 보기 어려웠습니다.</p><h2 id="267e264a-0fdc-8075-8ad6-f98fad96b83f" class="" dir="auto"><strong>앱스토어 앱 (App Store)</strong></h2><h3 id="26de264a-0fdc-802d-93ea-ee85ceb2e2a8" class="" dir="auto"><strong>익숙한 흐름을 존중</strong></h3><p id="26de264a-0fdc-8098-bf33-ef48c8175690" class="" dir="auto">앱스토어의 사용 흐름은 매우 직관적입니다. 사용자는 먼저 <strong>탐색이나 검색을 통해 원하는 앱을 찾고, 앱 상세 화면으로 들어가 ‘다운로드’를 진행한 뒤 설치가 완료되면 열기 버튼을 눌러 실행</strong>합니다. 이 일련의 과정은 대부분의 사용자에게 익숙한 흐름으로 자리 잡아 있어, 새로운 사용자가 처음 앱스토어를 접하더라도 자연스럽게 따라갈 수 있습니다.</p><h3 id="26de264a-0fdc-80ab-975b-e0deaf7542a5" class="" dir="auto"><strong>내비게이션의 일관성</strong></h3><p id="26de264a-0fdc-8036-86e5-f98d937d16a6" class="" dir="auto">앱스토어는 다양한 목적을 가진 탐색을 지원하기 위해 <strong>하단 탭을 전역 탐색</strong>으로 제공합니다. ‘투데이’, ‘게임’, ‘앱’, ‘Arcade’, ‘검색’과 같이 명확하게 구분된 탭은 사용자가 어디서든 일관된 방식으로 원하는 영역에 접근할 수 있게 합니다. 한편, <strong>지역 탐색은 앱 상세 화면 내의 스크롤</strong>로 구현됩니다. 사용자는 앱의 스크린샷, 리뷰, 추가 정보 등을 위아래로 이동하면서 탐색할 수 있고, 이 과정은 다른 상세 화면에서도 동일하게 작동해 익숙한 경험을 제공합니다.</p><h3 id="26de264a-0fdc-80fa-851e-e32728fa2d6a" class="" dir="auto"><strong>버튼의 위치와 역할 고정</strong></h3><p id="26de264a-0fdc-80bd-8172-f0c101076c3d" class="" dir="auto">버튼의 위치와 역할 역시 고정되어 있습니다. <strong>왼쪽 상단에는 ‘뒤로’ 버튼</strong>이 항상 자리하여, 사용자가 언제든 검색 결과나 이전 목록으로 돌아갈 수 있습니다. 또한 <strong>중앙 혹은 오른쪽 영역에는 ‘받기/열기’ 버튼</strong>이 고정되어 있어, 사용자는 앱을 내려받거나 실행할 때 헷갈리지 않고 동일한 위치에서 조작할 수 있습니다. 이처럼 버튼의 자리를 일관되게 유지하면 사용자는 행동을 주저하지 않고, 예측 가능하게 앱스토어를 탐색할 수 있습니다.</p><p id="267e264a-0fdc-80a4-b3fb-cd08bd7931c6" class="" dir="auto">
+</p><div id="267e264a-0fdc-8081-a4a9-c880a4aa8607" class="column-list" data-notion-column-list="" dir="auto"><div id="267e264a-0fdc-80b5-8208-fdc7c8b5580e" style="width:33.333333333333336%" class="column" data-notion-column-ratio="0.33333333333333337" dir="auto"><figure id="267e264a-0fdc-809c-af10-cbe404b39e37" class="image" data-notion-image="../../../attachments/8686cc6e-f3cc-4cf4-aa4a-1f216c870f8f/IMG_2024.png" dir="ltr"><a href="../../../attachments/8686cc6e-f3cc-4cf4-aa4a-1f216c870f8f/IMG_2024.png"><img style="width:331.9921875px" src="../../../attachments/8686cc6e-f3cc-4cf4-aa4a-1f216c870f8f/IMG_2024.png"/></a></figure></div><div id="267e264a-0fdc-8031-97c2-f857f18cf989" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="267e264a-0fdc-8081-899f-de0c4fa6a7f9" class="image" data-notion-image="../../../attachments/898de57f-c53a-43a0-b9f8-61e475450430/IMG_2025.png" dir="ltr"><a href="../../../attachments/898de57f-c53a-43a0-b9f8-61e475450430/IMG_2025.png"><img style="width:288px" src="../../../attachments/898de57f-c53a-43a0-b9f8-61e475450430/IMG_2025.png"/></a></figure></div><div id="267e264a-0fdc-807b-adf8-da79fc3097f3" style="width:33.333333333333336%" class="column" data-notion-column-ratio="0.33333333333333337" dir="auto"><figure id="267e264a-0fdc-803a-bab7-c4fe46f98e7e" class="image" data-notion-image="../../../attachments/1bd77154-9476-4cbc-abd0-ff1982d4e28d/IMG_2026.png" dir="ltr"><a href="../../../attachments/1bd77154-9476-4cbc-abd0-ff1982d4e28d/IMG_2026.png"><img style="width:331.9921875px" src="../../../attachments/1bd77154-9476-4cbc-abd0-ff1982d4e28d/IMG_2026.png"/></a></figure></div></div><h1 id="267e264a-0fdc-805d-a1ba-fc41cd8d842a" class="" dir="auto"><strong>사용자가 이미 다른 경험을 통해 학습해 둔 멘탈 모델</strong></h1><p id="26de264a-0fdc-8032-b00f-e19e56179778" class="" dir="auto">그렇다면 이런 경험을 사용자에게 하도록 도와주려면 좋은 앱을 고민하는 사람들은 어떻게 무엇을 학습할 수 있을까요? 새롭게 주식앱을 만들어야 한다고 했을 때 어떤 과정을 거쳐서 만들 수 있을지 정리해보았습니다.</p><p id="26de264a-0fdc-80b5-9af4-e080b29ad1b4" class="" dir="auto">
+</p><h3 id="26de264a-0fdc-80f0-8fb7-fa79c012910d" class="" dir="auto"><strong>경쟁 앱 벤치마킹 </strong></h3><p id="26de264a-0fdc-8065-8157-e0337df16fa4" class="" dir="auto">경쟁 앱 벤치마킹은 이미 널리 쓰이고 있는 앱들을 직접 사용해보고 흐름을 기록하는 방법입니다. 예를 들어 네이버 증권, 키움, Robinhood, TradingView 같은 같은 카테고리의 규모가 큰 앱을 분석하면, 주식 앱의 보편적 흐름이 드러납니다. 대부분의 앱은 <strong>검색 → 종목 상세(차트/가격/뉴스) → 매수/매도 → 보유 내역 확인</strong>이라는 과정을 유지하고 있으며, 이러한 공통 패턴은 곧 사용자가 기대하는 “익숙한 흐름”이 됩니다. </p><p id="26de264a-0fdc-80ab-a6eb-ea7400c65489" class="" dir="auto">이 것을 학습하고 내가 만드는 앱을 쓰는 사람들이 일반적으로 예측할 경험을 알고 앱을 만들 수 있습니다.</p><p id="26de264a-0fdc-8007-a73f-d697009a293e" class="" dir="auto">
+</p><h3 id="26de264a-0fdc-80dc-aa45-e4491d465438" class="" dir="auto"><strong>사용자 인터뷰 &amp; 설문 </strong></h3><p id="26de264a-0fdc-80c9-802a-d1870cc4d8b7" class="" dir="auto">사용자 인터뷰와 설문은 실제로 주식을 거래하거나 조회하는 사람들에게 앱 사용 습관을 묻는 과정입니다. “보통 어떤 순서로 앱을 쓰나요?”, “앱에서 제일 먼저 찾는 기능은 무엇인가요?” 같은 질문을 던지면 사용자가 실제로 중요하게 여기는 행동 순서를 알 수 있습니다. 예를 들어 종목을 고를 때 어떤 정보를 먼저 확인하는지(가격, 뉴스, 차트, 거래량), 매수·매도 과정에서 불편했던 경험은 무엇인지, 앱을 열자마자 하고 싶은 행동은 무엇인지 같은 답변이 사용자 중심 흐름을 설계하는 데 중요한 단서가 됩니다. </p><p id="26de264a-0fdc-8068-a3fa-eda550f58567" class="" dir="auto">다만 내가 만들고 싶은 흐름의 답을 정해놓고 그 답이 유도 될 수 있는 질문들이 있지는 않은지 잘 살펴봐야 합니다.</p><p id="26de264a-0fdc-8094-999b-fd31dfcddb60" class="" dir="auto">
+</p><h3 id="26de264a-0fdc-8064-8ba8-d58d56dab75e" class="" dir="auto"><strong>행동 데이터 분석 </strong></h3><p id="26de264a-0fdc-809b-96f2-f8b0524f44b0" class="" dir="auto">행동 데이터 분석은 기존 서비스의 사용자 로그를 살펴보고 사람들이 실제로 어떤 경로로 이동하는지를 파악하는 방법입니다. 이를 통해 단순히 “이럴 것이다”라는 가정이 아니라 실제 행동 기반의 흐름을 설계할 수 있습니다. 예를 들어, 70%의 사용자가 앱 실행 직후 ‘관심 종목 → 차트 → 뉴스’ 순으로 이동한다면, 이 경로가 바로 자연스럽고 익숙한 흐름이라 할 수 있습니다.</p><p id="26de264a-0fdc-801b-b83e-e42650e596ad" class="" dir="auto">
+</p><h3 id="26de264a-0fdc-805b-b6e3-d2e3858bcdff" class="" dir="auto"><strong>멘탈 모델 다이어그램 </strong></h3><p id="26de264a-0fdc-8028-be81-f4dcac3c95e9" class="" dir="auto">멘탈 모델 다이어그램은 사용자가 머릿속에서 가지고 있는 시나리오를 시각화하는 과정입니다. 예컨대 주식 투자자는 보통 “종목을 고른다 → 지금 얼마인지 본다 → 차트를 본다 → 관련 뉴스 확인 → 사고/판다 → 내 자산 변화 확인”이라는 순서를 떠올립니다. 이런 멘탈 모델을 기반으로 UI를 설계하면, 앱의 화면 전환이나 기능 배치가 사용자의 기대와 맞아떨어져 길을 잃을 가능성이 줄어듭니다.</p><p id="26de264a-0fdc-804e-93f3-eeeb4c817ecd" class="" dir="auto">
+</p><h3 id="26de264a-0fdc-8051-9009-ec3d01a10537" class="" dir="auto"><strong>도메인 전문가/커뮤니티 관찰 </strong></h3><p id="26de264a-0fdc-80d1-9a50-c233fe8907e2" class="" dir="auto">마지막으로 도메인 전문가의 경험이나 투자자 커뮤니티를 관찰하는 것도 중요한 방법입니다. 예를 들어 네이버 종목 토론방이나 Reddit r/stocks 같은 커뮤니티를 살펴보면 투자자들이 앱 없이도 보통 어떤 순서로 정보를 찾는지가 드러납니다. “뉴스 → 종목 토론 → 호가창 → 매수/매도” 같은 흐름이 반복적으로 언급된다면, 이는 사용자들의 실제 사고 패턴을 반영하는 것이므로 앱 구조에 그대로 녹여낼 수 있습니다.</p><p id="26de264a-0fdc-802e-9378-f7584854ae5b" class="" dir="auto">
+</p><h1 id="267e264a-0fdc-80eb-ab67-d2192a6a1a45" class="" dir="auto">토론하고 싶은 주제</h1><ul id="267e264a-0fdc-8047-ae6e-d441b97914cc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱의 <strong>흐름을 단순하게 유지</strong>하는 것과 <strong>풍부한 기능 제공</strong>은 어디서 균형을 잡아야 할까?</li></ul><ul id="267e264a-0fdc-8075-ba12-ff02f0b99ed0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사용자의 <strong>멘탈 모델이 서로 다른 경우</strong>(초보자 vs 전문가), 흐름을 어떻게 설계할까?</li></ul><ul id="267e264a-0fdc-80e1-a02c-e9cb06cd72e8" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>돌아가는 경로</strong>를 단순화하면 좋지만, 과연 모든 상황에서 필요할까?</li></ul><ul id="267e264a-0fdc-8096-a24e-f7a198315da1" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>점진적 공개</strong>는 어디까지 감춰야 하고 언제 드러내야 최적일까?</li></ul><p id="267e264a-0fdc-80c4-85c6-e7ed44fd6c14" class="" dir="auto">
+</p><h1 id="267e264a-0fdc-80fb-bb81-f72635fccfc0" class="" dir="auto">직접 구현하면서 배우기</h1><ul id="267e264a-0fdc-80db-bc8f-de848e113718" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>사진 뷰어 앱 미니 버전 만들기</strong><br/></li></ul></div></article></body></html>

@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>챕터 5-1: 앱 아키텍처 기초 (MVC, MVVM)</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="1bbe264a-0fdc-80c6-a1e3-f35eebe3ab6e" class="page sans" data-notion-page-icon="📕"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="📕"></span></div><h1 class="page-title" dir="auto">챕터 5-1: <strong>앱 아키텍처 기초 (MVC, MVVM)</strong></h1><p class="page-description" dir="auto"></p></header><div class="page-body"><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8040-a4d6-e4e96ac178f8" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/94dbaed9-349c-449d-bc43-25de3ae5a780/SpartaIconScale9.png"/></div><div style="width:100%"><strong>수업 목표</strong><ul id="1c7e264a-0fdc-80c0-8619-c80e55dfdc21" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱 아키텍쳐의 종류에 대해서 학습합니다.</li></ul><ul id="1c7e264a-0fdc-806f-9610-e655b7668b76" class="bulleted-list" dir="auto"><li style="list-style-type:disc">MVC와 MVVM에 대해서 학습합니다.</li></ul><ul id="1c7e264a-0fdc-8065-a0e1-d6d95af19e55" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어떤 아키텍쳐를 선택해야하는지 학습합니다.</li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80b4-935c-d45df43ea478" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/393cd135-1603-4797-8fa6-42abcfedd782/SpartaIconS24.png"/></div><div style="width:100%"><strong>목차</strong><nav id="1c7e264a-0fdc-80c8-8f26-f8722c574ae6" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c7e264a-0fdc-801f-856c-cefcca406d7e">앱 아키텍처 기초: MVC vs MVVM</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c7e264a-0fdc-8063-a266-fe8f9b0cd1f3">아키텍처를 사용하는 이유</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c7e264a-0fdc-80b3-abbc-c644b48abddd">MVC(Model-View-Controller)</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c7e264a-0fdc-80eb-be46-dcf18e7c2911"><strong>MVC 예제</strong> (간단한 To-Do 앱)</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c7e264a-0fdc-808a-9dc3-f22607e60f8e">MVVM(Model-View-ViewModel)</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c7e264a-0fdc-80c8-8f87-c7356755c706"><strong>MVVM 예제</strong> (To-Do 앱 변환)</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c7e264a-0fdc-8077-9a57-e846098cce57">MVC vs MVVM 비교</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c7e264a-0fdc-80d5-94af-cb5c83a69b8d">어떤 패턴을 선택해야 할까?</a></div></nav></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="/icons/code_red.svg" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8051-a00e-e6634928d164" dir="ltr"><div style="font-size:1.5em"><img class="icon notion-static-icon" src="https://app.notion.com/icons/code_red.svg"/></div><div style="width:100%">모든 토글을 열고 닫는 단축키<br/>Windows : <code>Ctrl</code> + <code>alt</code> + <code>t</code> <br/>Mac : <code>⌘</code> + <code>⌥</code> + <code>t</code> </div></aside><p id="1c7e264a-0fdc-80e4-85f5-cf15c294217b" class="" dir="auto">
+</p><hr id="1c7e264a-0fdc-8057-a3b1-e6197104ce4e" dir="auto"/><h2 id="1c7e264a-0fdc-801f-856c-cefcca406d7e" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">앱 아키텍처 기초: MVC vs MVVM</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80c3-87b3-d15a016f3788" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c7e264a-0fdc-807a-842f-ef62f6e42f9f" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] MVC 예제 - 간단한 To Do 앱</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c7e264a-0fdc-809f-80c9-e63686eeaf83" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class TodoModel {
+    var tasks: [String] = []
+}
+
+class TodoViewController: UIViewController {
+    let model = TodoModel()
+
+    func addTask(task: String) {
+        model.tasks.append(task)
+        updateUI()
+    }
+
+    func updateUI() {
+        print(&quot;업데이트된 할 일 목록: \\(model.tasks)&quot;)
+    }
+}
+</code></pre></div></details><details id="1c7e264a-0fdc-8030-be9b-f3dd3e52afe5" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] MVVM 예제 - To Do 앱 변환</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c7e264a-0fdc-80c0-89f7-c7b75a7eddab" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class TodoModel {
+    var tasks: [String] = []
+}
+
+class TodoViewModel {
+    private var model = TodoModel()
+
+    var tasks: [String] {
+        return model.tasks
+    }
+
+    func addTask(task: String) {
+        model.tasks.append(task)
+    }
+}
+
+class TodoViewController: UIViewController {
+    let viewModel = TodoViewModel()
+
+    func addTask(task: String) {
+        viewModel.addTask(task: task)
+        updateUI()
+    }
+
+    func updateUI() {
+        print(&quot;업데이트된 할 일 목록: \\(viewModel.tasks)&quot;)
+    }
+}
+</code></pre></div></details></div></aside><h3 id="1c7e264a-0fdc-8063-a266-fe8f9b0cd1f3" class="" dir="auto">아키텍처를 사용하는 이유</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8088-8d4e-ef8aa5a0514c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80f6-87f0-e563b27bd1af" class="" dir="auto">앱 개발에서 아키텍처를 설계하는 것은 코드의 <strong>가독성</strong>, <strong>유지 보수성</strong>, <strong>확장성</strong>을 높이기 위해 필수적입니다.</p><p id="1c7e264a-0fdc-8027-ab7e-c93e8d90ca99" class="" dir="auto">MVC(Model-View-Controller)와 MVVM(Model-View-ViewModel)은 iOS 개발에서 가장 널리 사용되는 두 가지 아키텍처 패턴으로, 각각의 특징과 차이점을 이해하면 상황에 맞는 구조를 선택할 수 있습니다.</p></div></aside><p id="1c7e264a-0fdc-8082-9121-d4b664fdbb62" class="" dir="auto">
+</p><h3 id="1c7e264a-0fdc-80b3-abbc-c644b48abddd" class="" dir="auto">MVC(Model-View-Controller)</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8028-b166-c037d633bc7e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80b7-81c8-e5f211d8a522" class="" dir="auto">MVC는 전통적인 디자인 패턴으로, 앱의 구조를 <strong>모델(Model), 뷰(View), 컨트롤러(Controller)</strong> 세 개의 역할로 분리합니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8039-bb26-cd9f453b81d1" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80e6-ad72-de9a58d0cd6c" class="" dir="auto"><strong>Model</strong></p><ul id="1c7e264a-0fdc-80f7-9bce-da8340811a17" class="bulleted-list" dir="auto"><li style="list-style-type:disc">데이터 및 비즈니스 로직을 담당</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80b8-aa64-e8484cd7a6c8" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80bd-b472-e79ea5c65b77" class="" dir="auto"><strong>View</strong></p><ul id="1c7e264a-0fdc-80f4-aaac-c7a627f2e1ba" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사용자에게 보여지는 UI 요소</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8074-91ef-c50f6453ea6d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-8072-a213-ebc795e7169b" class="" dir="auto"><strong>Controller</strong></p><ul id="1c7e264a-0fdc-80fc-94c2-f913f581952a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Model과 View를 연결하는 중개자 역할</li></ul></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8070-9c8c-e5711708ae42" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-805e-a461-e01dbb57a163" class="" dir="auto"><strong>MVC 개념을 알기 쉬운 비유</strong></p><p id="1c7e264a-0fdc-80d4-9bde-fc27b128c920" class="" dir="auto">MVC 구조를 <strong>레스토랑 운영</strong>에 비유하면 이해하기 쉽습니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80d2-b375-e13252aa90b7" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80f6-a25b-e1ac31f290ae" class="" dir="auto"><strong>Model (주방장 &amp; 재료 창고)</strong></p><ul id="1c7e264a-0fdc-80cf-bf6c-d5aa3ac97925" class="bulleted-list" dir="auto"><li style="list-style-type:disc">주방장이 요리를 만들고 창고에서 재료를 관리하는 것처럼, Model은 데이터와 비즈니스 로직을 처리합니다.</li></ul><ul id="1c7e264a-0fdc-802f-8a24-c7409445383c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">손님(사용자)이 원하는 요리를 주문하면, 주방장은 창고에서 필요한 재료를 가져와 음식을 만듭니다.</li></ul><ul id="1c7e264a-0fdc-80a9-af04-d4a161e3ac3e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">즉, <strong>Model은 데이터를 저장하고 가공하는 역할</strong>을 합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80d1-ae40-fc1eb51285b8" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80ed-9362-c6f66b9198cd" class="" dir="auto"><strong>View (홀 &amp; 웨이터가 서빙하는 음식)</strong></p><ul id="1c7e264a-0fdc-8040-af79-f1fb84e2bce4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">레스토랑에서 손님이 보는 것은 맛있는 음식과 잘 꾸며진 테이블입니다.</li></ul><ul id="1c7e264a-0fdc-8056-a84e-ed9e808799c3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">View는 앱의 UI(사용자 인터페이스)로, 데이터를 보기 좋게 가공하여 사용자에게 보여줍니다.</li></ul><ul id="1c7e264a-0fdc-800b-b3dd-c7326cbd45f7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">손님은 주방이 어떻게 돌아가는지 신경 쓰지 않고, 음식만 보고 즐깁니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-805e-a163-f91f128e79a2" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-8046-9c1d-eda57a3aa8a6" class="" dir="auto"><strong>Controller (웨이터 &amp; 주문 관리 시스템)</strong></p><ul id="1c7e264a-0fdc-8038-bff4-c37d7396828f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">손님(사용자)이 음식을 주문하면, 웨이터(Controller)가 그 요청을 주방(모델)으로 전달합니다.</li></ul><ul id="1c7e264a-0fdc-8020-85a8-fc717e14c48a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">반대로 주방에서 요리가 완성되면, 웨이터는 이를 손님에게 가져다줍니다.</li></ul><ul id="1c7e264a-0fdc-807c-84d7-cadc188abf28" class="bulleted-list" dir="auto"><li style="list-style-type:disc">즉, <strong>Controller는 Model과 View 사이에서 다리 역할을 하며 데이터를 주고받는 역할</strong>을 합니다.</li></ul></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-800d-836b-ef0b9456245f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-8059-88c6-e018cb9724d4" class="" dir="auto"><strong>사용자의 인터랙션 흐름을 따라 MVC 설명하기 (레스토랑 비유)</strong></p><p id="1c7e264a-0fdc-80fa-b779-feb7669b5a6a" class="" dir="auto">손님(사용자)이 레스토랑(앱)에서 음식을 주문하는 과정은 MVC 패턴의 동작 방식과 유사합니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80c0-8c4b-f6305e9a3b54" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80ed-a6f9-ffc6c5d716c5" class="" dir="auto"><strong>사용자가 View에서 버튼을 클릭 (손님이 메뉴를 주문)</strong></p><p id="1c7e264a-0fdc-8000-8067-de865db065cf" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">비유</span></strong></p><ul id="1c7e264a-0fdc-805f-ad20-ccaa712fd0c2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">손님이 레스토랑에서 웨이터에게 <strong>&quot;파스타 하나 주세요!&quot;</strong>라고 요청합니다.</li></ul><p id="1c7e264a-0fdc-8019-bc5c-d36ea132a3fb" class="" dir="auto">
+</p><p id="1c7e264a-0fdc-80e6-8a6d-cae98e8a4e3e" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">MVC 동작</span></strong></p><ul id="1c7e264a-0fdc-8004-8166-f4bee1e60b63" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사용자가 버튼을 클릭하거나 입력을 하면 <strong>View(UI)</strong>가 이를 감지합니다.</li></ul></div></aside><hr id="1c7e264a-0fdc-8057-826b-f4606f504866" dir="auto"/><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80ec-8610-e1ee6787d191" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-805a-99a2-ffbbb49dda1d" class="" dir="auto"><strong>Controller가 요청을 처리하고 Model에 전달 (웨이터가 주방에 주문 전달)</strong></p><p id="1c7e264a-0fdc-8022-95ab-e59285e39064" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">비유</span></strong></p><ul id="1c7e264a-0fdc-8048-a0ce-cdaaae8bece5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">웨이터(Controller)는 손님의 주문을 주방장(Model)에게 전달합니다.</li></ul><p id="1c7e264a-0fdc-802b-a802-cf72295c4052" class="" dir="auto">
+</p><p id="1c7e264a-0fdc-80bf-bd17-ec6768ad6f49" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">MVC 동작</span></strong></p><ul id="1c7e264a-0fdc-809a-a145-dc7410ddb998" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Controller는 View에서 받은 요청을 Model에게 전달하여 필요한 데이터를 가져오거나 변경하도록 요청합니다.</li></ul></div></aside><hr id="1c7e264a-0fdc-80ab-b88d-fc63a06f3bf6" dir="auto"/><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80e6-b6a0-f3bceefd44fb" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80f5-ac6a-c3f667a31753" class="" dir="auto"><strong>Model이 데이터를 가공하여 반환 (주방장이 요리를 준비)</strong></p><p id="1c7e264a-0fdc-808e-a30b-d7ca4fcc2d7e" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">비유</span></strong></p><ul id="1c7e264a-0fdc-800e-8942-c8117341cc7a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">주방장(Model)은 창고에서 재료를 가져와 요리를 만듭니다.</li></ul><p id="1c7e264a-0fdc-80e9-a0aa-d0623751554b" class="" dir="auto">
+</p><p id="1c7e264a-0fdc-80f6-9005-f6a4ff1421f0" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">MVC 동작</span></strong></p><ul id="1c7e264a-0fdc-8052-a867-d6853668d47c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Model은 데이터베이스에서 필요한 정보를 가져오거나, 새로운 데이터를 생성 및 가공합니다.</li></ul></div></aside><hr id="1c7e264a-0fdc-80b4-b64f-e5337cf9c4ba" dir="auto"/><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="4️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80a5-b772-f6b3bca6045e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="4️⃣"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80f0-8c69-d89184575cb8" class="" dir="auto"><strong>Controller가 Model의 데이터를 View로 전달 (웨이터가 음식을 손님에게 전달)</strong></p><p id="1c7e264a-0fdc-80ab-a0de-e1791b1e88d6" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">비유</span></strong></p><ul id="1c7e264a-0fdc-8032-af0e-c9ab2acbbd8a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">주방장이 완성된 요리를 웨이터에게 주면, 웨이터는 그것을 손님에게 가져다줍니다.</li></ul><p id="1c7e264a-0fdc-8062-bef0-ecfe3b268210" class="" dir="auto">
+</p><p id="1c7e264a-0fdc-802f-9ba0-fde4753bc330" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">MVC 동작</span></strong></p><ul id="1c7e264a-0fdc-80a0-bae5-db64af80064b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Controller는 Model에서 받은 데이터를 View에 전달하여 UI가 업데이트되도록 합니다.</li></ul></div></aside><hr id="1c7e264a-0fdc-80d7-b8c9-ef9354386c37" dir="auto"/><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="5️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-807e-b2aa-c0f2975f47ef" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="5️⃣"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-803c-b768-fd4931a600d8" class="" dir="auto"><strong>View가 사용자에게 업데이트된 화면을 보여줌 (손님이 음식을 보고 즐김)</strong></p><p id="1c7e264a-0fdc-806b-a644-c679dee9cc62" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">비유</span></strong></p><ul id="1c7e264a-0fdc-80b1-8444-e0e4ba9acfbc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">손님은 서빙된 음식을 보며 &quot;와, 맛있어 보인다!&quot;라고 생각하며 식사를 즐깁니다.</li></ul><p id="1c7e264a-0fdc-807a-b5da-f080e57e129e" class="" dir="auto">
+</p><p id="1c7e264a-0fdc-804c-b865-cfe55ff1543b" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">MVC 동작</span></strong></p><ul id="1c7e264a-0fdc-8000-8f0f-fa8718da9d06" class="bulleted-list" dir="auto"><li style="list-style-type:disc">View는 Controller에서 받은 데이터를 바탕으로 UI를 업데이트하여 사용자에게 보여줍니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80a9-a476-f488c6208de7" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80e5-a940-c4e55af07d6d" class="" dir="auto"><strong>MVC의 흐름을 정리하면</strong></p><p id="1c7e264a-0fdc-802a-ae9f-daaa752fab10" class="" dir="auto">1️⃣ <strong>사용자</strong>가 <strong>View(UI)</strong>에서 버튼을 클릭 →</p><p id="1c7e264a-0fdc-806d-be3e-dc2b2ccc1c2b" class="" dir="auto">2️⃣ <strong>Controller</strong>가 <strong>Model</strong>에게 데이터 요청 →</p><p id="1c7e264a-0fdc-8094-bc01-ed7befad9446" class="" dir="auto">3️⃣ <strong>Model</strong>이 데이터를 가공하여 반환 →</p><p id="1c7e264a-0fdc-8052-b878-ce146dc65873" class="" dir="auto">4️⃣ <strong>Controller</strong>가 결과를 <strong>View</strong>에 전달 →</p><p id="1c7e264a-0fdc-80a5-b0a7-c293f2a567aa" class="" dir="auto">5️⃣ <strong>View</strong>가 UI를 업데이트하여 사용자에게 보여줌</p></div></aside><p id="1c7e264a-0fdc-8001-b5d6-cf6a2719f4ff" class="" dir="auto">
+</p><p id="1c7e264a-0fdc-8031-a58f-fb4b85c31b90" class="" dir="auto">이제 MVC가 어떻게 동작하는지 한눈에 이해되죠?<br/>마치 레스토랑에서 주문을 처리하는 과정처럼 역할이 분리되어 있답니다!</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-805e-a4a4-d620e9ad34de" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80ee-b8a2-cdac24b6b9aa" class="" dir="auto"><strong>MVC 특징</strong></p><p id="1c7e264a-0fdc-8036-8a29-c1c1ddab9fdf" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">장점</span></strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="✅" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-800c-946a-ed7cb98f15b6" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="✅"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-8044-99c9-e1d6a37936ef" class="" dir="auto"><strong>직관적이고 간단한 구조</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="✅" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80d7-829d-de75fb15537a" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="✅"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-8078-b0f6-f8203780d957" class="" dir="auto"><strong>iOS에서 기본적으로 권장하는 패턴</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="✅" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80fd-bde5-fb81b1c067de" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="✅"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-808f-a531-c9dcbd753acf" class="" dir="auto"><strong>소규모 프로젝트에 적합</strong></p></div></aside><p id="1c7e264a-0fdc-8005-ae6b-c5f0e5094adf" class="" dir="auto">
+</p><p id="1c7e264a-0fdc-80f2-a9aa-f9a074e29b2e" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">단점</span></strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8081-94d8-e89bc46a9301" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-8000-892c-ea3b19f34f98" class="" dir="auto">컨트롤러의 역할이 커지면서 코드가 복잡해지는 <strong>Massive View Controller 문제</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80f7-8995-cfe47bd7ae46" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-8023-b0cc-f45b9cda00b7" class="" dir="auto">테스트가 어렵고, 코드 재사용성이 낮음</p></div></aside></div></aside><p id="1c7e264a-0fdc-8076-8456-f2440dccabba" class="" dir="auto">
+</p><h3 id="1c7e264a-0fdc-80eb-be46-dcf18e7c2911" class="" dir="auto"><strong>MVC 예제</strong> (간단한 To-Do 앱)</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c7e264a-0fdc-8007-a8cb-f3b690555c53" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class TodoModel {
+    var tasks: [String] = []
+}
+
+class TodoViewController: UIViewController {
+    let model = TodoModel()
+
+    func addTask(task: String) {
+        model.tasks.append(task)
+        updateUI()
+    }
+
+    func updateUI() {
+        print(&quot;업데이트된 할 일 목록: \\(model.tasks)&quot;)
+    }
+}
+</code></pre><details id="1c7e264a-0fdc-80ae-8025-f7203b141b31" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] MVC 예제 - 간단한 To Do 앱</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c7e264a-0fdc-8064-9313-e49a5c045c79" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class TodoModel {
+    var tasks: [String] = []
+}
+
+class TodoViewController: UIViewController {
+    let model = TodoModel()
+
+    func addTask(task: String) {
+        model.tasks.append(task)
+        updateUI()
+    }
+
+    func updateUI() {
+        print(&quot;업데이트된 할 일 목록: \\(model.tasks)&quot;)
+    }
+}
+</code></pre></div></details><p id="1c7e264a-0fdc-8062-9d0a-f2e3d1f802ac" class="" dir="auto">
+</p><h3 id="1c7e264a-0fdc-808a-9dc3-f22607e60f8e" class="" dir="auto">MVVM(Model-View-ViewModel)</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8090-8cbc-fafbe6e2b1e6" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-808c-9d32-d1edc569c331" class="" dir="auto">MVVM은 MVC의 단점을 보완하기 위해 등장한 패턴으로, <strong>뷰(View)와 모델(Model) 사이에 뷰모델(ViewModel)을 추가</strong>하여 UI 로직을 분리합니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8079-8204-d065e0b36212" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80b4-a214-f675b0d48a4a" class="" dir="auto"><strong>Model</strong></p><ul id="1c7e264a-0fdc-8037-a519-cc273c5c4413" class="bulleted-list" dir="auto"><li style="list-style-type:disc">데이터 및 비즈니스 로직</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-800b-8460-f85bc44e1a06" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-804f-bbde-cbaebcc5ba15" class="" dir="auto"><strong>View</strong></p><ul id="1c7e264a-0fdc-80ac-a1ba-fa5327555484" class="bulleted-list" dir="auto"><li style="list-style-type:disc">UI 요소</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80b0-b48d-ee6231fbabc5" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-8089-81c7-cacb2a2f0f77" class="" dir="auto"><strong>ViewModel</strong></p><ul id="1c7e264a-0fdc-8058-9683-dca16c8abc60" class="bulleted-list" dir="auto"><li style="list-style-type:disc">UI와 모델을 연결하는 중간 계층, 비즈니스 로직과 UI 로직을 처리</li></ul></div></aside><p id="1c7e264a-0fdc-808b-b03f-f9baf37a6278" class="" dir="auto">
+</p><p id="1c7e264a-0fdc-8020-816f-fad23b360057" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">장점</span></strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="✅" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-802b-98ac-d8b13b632da9" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="✅"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-8048-ab84-d7320eceadd9" class="" dir="auto"><strong>UI 로직을 ViewModel에서 처리하여 컨트롤러가 가벼워짐</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="✅" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8076-ad81-f8fe2f2e95be" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="✅"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80c8-ac30-e53653cee918" class="" dir="auto"><strong>코드 재사용성이 증가</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="✅" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8002-ab97-cf333e3a3722" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="✅"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80b5-b6fb-e14b9ab164e1" class="" dir="auto"><strong>테스트하기 쉬움 (ViewModel을 단위 테스트 가능)</strong></p></div></aside><p id="1c7e264a-0fdc-8074-916c-d543d4ad2011" class="" dir="auto">
+</p><p id="1c7e264a-0fdc-8046-b6ed-d1173c716302" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">단점</span></strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8016-bfb2-c4cc9df880cb" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80fe-9746-f9986a58dcfc" class="" dir="auto"><strong>구조가 상대적으로 복잡하여 학습 비용이 높음</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8009-8754-e52e5675f358" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-803c-ab58-e4308699320a" class="" dir="auto"><strong>데이터 바인딩이 없으면 효율성이 떨어질 수 있음</strong></p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80f9-bdc6-e04def56060d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-8065-8cc4-e50239bdd622" class="" dir="auto"><strong>MVVM 개념을 알기 쉬운 비유</strong></p><p id="1c7e264a-0fdc-807d-abe4-d0f10c8d6e9d" class="" dir="auto">MVVM(Model-View-ViewModel)을 <strong>배달 음식 주문 시스템</strong>에 비유하면 쉽게 이해할 수 있습니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8014-bc4d-fc889841472e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-8087-bf15-c45470913165" class="" dir="auto"><strong>Model (주방 &amp; 재료 창고)</strong></p><ul id="1c7e264a-0fdc-806b-8e78-e6db7191df72" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배달 전문 음식점의 주방장이 요리를 만들고 재료를 관리하는 역할입니다.</li></ul><ul id="1c7e264a-0fdc-80a0-8aed-e88f32bbb954" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Model은 데이터와 비즈니스 로직을 처리하며, 주문이 들어오면 필요한 재료를 사용해 음식을 준비합니다.</li></ul><ul id="1c7e264a-0fdc-806e-ad1b-d4fb19c392be" class="bulleted-list" dir="auto"><li style="list-style-type:disc">즉, <strong>Model은 데이터를 저장하고 가공하는 역할</strong>을 합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8093-b44d-caf483783ea5" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80f9-8dc9-e5d839e201f6" class="" dir="auto"><strong>View (배달 앱 화면 &amp; 고객이 보는 음식 사진)</strong></p><ul id="1c7e264a-0fdc-80e6-8bc4-e239cc7339b3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배달 앱을 통해 고객이 메뉴를 보고 선택합니다.</li></ul><ul id="1c7e264a-0fdc-80b5-82ca-d85e9b004749" class="bulleted-list" dir="auto"><li style="list-style-type:disc">고객은 주방 내부가 어떻게 운영되는지 신경 쓰지 않고, 음식 사진과 설명만 보고 주문합니다.</li></ul><ul id="1c7e264a-0fdc-80ff-973d-f32eef2960ac" class="bulleted-list" dir="auto"><li style="list-style-type:disc">즉, <strong>View는 데이터를 보기 좋게 가공하여 사용자에게 보여주는 UI(화면) 역할</strong>을 합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80f5-9491-c1c880bb359c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80d1-b67c-f57df5c0e2f2" class="" dir="auto"><strong>ViewModel (배달 앱의 주문 처리 시스템)</strong></p><ul id="1c7e264a-0fdc-8090-9c7a-dd0b4bb56918" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사용자가 메뉴를 고르면, 배달 앱은 음식 정보를 가져와 가격을 계산하고, 배달 예상 시간을 표시해 줍니다.</li></ul><ul id="1c7e264a-0fdc-8057-a729-c05d22ae634b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">주방에서 음식이 완성되면, 배달 현황이 실시간으로 업데이트됩니다.</li></ul><ul id="1c7e264a-0fdc-80b1-988a-eb878b39f229" class="bulleted-list" dir="auto"><li style="list-style-type:disc">즉, <strong>ViewModel은 Model과 View를 중개하면서 데이터 변화를 실시간으로 반영하는 역할</strong>을 합니다.</li></ul></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80e1-b26e-eeca800cf22d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-803f-a515-c00feeb171fd" class="" dir="auto"><strong>MVVM의 흐름을 사용자의 인터랙션을 따라 설명</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80de-afa9-d5f413f0fe9d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-809d-8a37-f1a50d14adfe" class="" dir="auto"><strong>사용자가 View에서 주문을 선택 (배달 앱에서 메뉴 선택)</strong></p><p id="1c7e264a-0fdc-8034-a200-d736e7fdb8cc" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">비유</span></strong></p><ul id="1c7e264a-0fdc-8049-a802-d0d787514728" class="bulleted-list" dir="auto"><li style="list-style-type:disc">고객이 배달 앱에서 &quot;치킨 한 마리 주문!&quot;을 선택합니다.</li></ul><p id="1c7e264a-0fdc-80a6-b654-c78dd1e9c848" class="" dir="auto">
+</p><p id="1c7e264a-0fdc-801a-b7a8-e33b806e0fcc" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">MVVM 동작</span></strong></p><ul id="1c7e264a-0fdc-8080-bbc1-d6e378bc7294" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사용자가 버튼을 클릭하면 <strong>View(UI)</strong>에서 사용자의 입력을 ViewModel로 전달합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80b1-8fdf-c24879771e3e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80de-b36f-d9f52f4ba73f" class="" dir="auto"><strong>ViewModel이 주문을 처리하고 Model에 전달 (배달 앱이 주방에 주문 요청)</strong></p><p id="1c7e264a-0fdc-80e3-86e8-e17cd0b29c0b" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">비유</span></strong></p><ul id="1c7e264a-0fdc-80b1-8a3b-e5b8a2403a95" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배달 앱의 시스템(ViewModel)이 주문을 받아 요리 준비가 가능한지 확인한 후, 주방에 요청을 보냅니다.</li></ul><p id="1c7e264a-0fdc-8090-9e36-ece40b6da1bc" class="" dir="auto">
+</p><p id="1c7e264a-0fdc-803d-b3c7-ef8b778dd76a" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">MVVM 동작</span></strong></p><ul id="1c7e264a-0fdc-8041-8178-c6210ed7beb8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">ViewModel은 Model에게 데이터를 요청하거나 업데이트하며, 필요한 계산(예: 가격 합산, 배달 예상 시간 계산)을 수행합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80f3-8af1-db19f5049491" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80f5-ac21-e08311a99f2a" class="" dir="auto"><strong>Model이 데이터를 가공하여 반환 (주방장이 요리를 준비)</strong></p><p id="1c7e264a-0fdc-80db-8721-f959979f7c91" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">비유</span></strong></p><ul id="1c7e264a-0fdc-80e8-b179-fdd0d745791b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">주방장(Model)이 치킨을 튀기고 포장까지 완료합니다.</li></ul><p id="1c7e264a-0fdc-800d-9738-eef4ba081176" class="" dir="auto">
+</p><p id="1c7e264a-0fdc-8041-88a3-f8f688fe8458" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">MVVM 동작</span></strong></p><ul id="1c7e264a-0fdc-8084-80f7-d91b45d58f40" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Model은 데이터베이스에서 필요한 정보를 가져오거나, 새로운 데이터를 생성 및 가공합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="4️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-80ff-a785-f7568b8f0f49" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="4️⃣"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80dd-8053-d376f6e9a9b2" class="" dir="auto"><strong>ViewModel이 변경된 데이터를 View로 전달 (배달 앱이 실시간으로 주문 상태 업데이트)</strong></p><p id="1c7e264a-0fdc-807b-b01f-d9c7afc0af4a" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">비유</span></strong></p><ul id="1c7e264a-0fdc-80bf-b865-c2ae89be6091" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배달 앱(ViewModel)은 <strong>&quot;조리 중 → 배달 중 → 도착 완료&quot;</strong> 상태를 실시간으로 업데이트해 고객이 확인할 수 있도록 합니다.</li></ul><p id="1c7e264a-0fdc-8088-b038-d41b1aa9d999" class="" dir="auto">
+</p><p id="1c7e264a-0fdc-8016-b89d-dd258d2d40fc" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">MVVM 동작</span></strong></p><ul id="1c7e264a-0fdc-8039-9fd3-d2559335625d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">ViewModel은 Model의 변경 사항을 감지하고, View에 실시간으로 반영합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="5️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-8014-8974-e69376146f3d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="5️⃣"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80ff-bbe5-e5a4c17b7502" class="" dir="auto"><strong>View가 사용자에게 업데이트된 화면을 보여줌 (고객이 배달 현황을 보고 기다림)</strong></p><p id="1c7e264a-0fdc-8016-800c-d553c5823045" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">비유</span></strong></p><ul id="1c7e264a-0fdc-80e0-b757-ef9c9c2450ad" class="bulleted-list" dir="auto"><li style="list-style-type:disc">고객은 <strong>&quot;배달 중... 10분 후 도착 예정&quot;</strong>과 같은 정보를 보고 안심합니다.</li></ul><p id="1c7e264a-0fdc-80c4-b178-e47d8524bc6c" class="" dir="auto">
+</p><p id="1c7e264a-0fdc-80b4-b29b-cdafc76e0634" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">MVVM 동작</span></strong></p><ul id="1c7e264a-0fdc-808c-9754-f8a5e3095ea7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">View는 ViewModel에서 전달받은 데이터를 바탕으로 UI를 자동으로 업데이트하여 사용자에게 보여줍니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-808b-b4d7-e3fa678c3691" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-803e-ad5c-e6f96d75c601" class="" dir="auto"><strong>MVVM의 흐름을 정리하면</strong></p><p id="1c7e264a-0fdc-8047-9a7e-e6e255cc0971" class="" dir="auto">1️⃣ <strong>사용자</strong>가 <strong>View(UI)</strong>에서 메뉴 선택 →</p><p id="1c7e264a-0fdc-80f4-8c43-f45c776bb6be" class="" dir="auto">2️⃣ <strong>ViewModel</strong>이 <strong>Model</strong>에게 데이터 요청 및 처리 →</p><p id="1c7e264a-0fdc-80c5-9de4-e7781936e802" class="" dir="auto">3️⃣ <strong>Model</strong>이 데이터를 가공하여 반환 →</p><p id="1c7e264a-0fdc-8074-a11b-f8ed854a6549" class="" dir="auto">4️⃣ <strong>ViewModel</strong>이 변경된 데이터를 <strong>View</strong>에 전달 →</p><p id="1c7e264a-0fdc-8060-a060-f2b4be8dd44e" class="" dir="auto">5️⃣ <strong>View</strong>가 UI를 자동 업데이트하여 사용자에게 보여줌</p></div></aside></div></aside><p id="1c7e264a-0fdc-8087-afa5-c28d33a8432a" class="" dir="auto">
+</p><h3 id="1c7e264a-0fdc-80c8-8f87-c7356755c706" class="" dir="auto"><strong>MVVM 예제</strong> (To-Do 앱 변환)</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c7e264a-0fdc-80bb-81d3-ee04f934d00a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class TodoModel {
+    var tasks: [String] = []
+}
+
+class TodoViewModel {
+    private var model = TodoModel()
+
+    var tasks: [String] {
+        return model.tasks
+    }
+
+    func addTask(task: String) {
+        model.tasks.append(task)
+    }
+}
+
+class TodoViewController: UIViewController {
+    let viewModel = TodoViewModel()
+
+    func addTask(task: String) {
+        viewModel.addTask(task: task)
+        updateUI()
+    }
+
+    func updateUI() {
+        print(&quot;업데이트된 할 일 목록: \\(viewModel.tasks)&quot;)
+    }
+}
+</code></pre><details id="1c7e264a-0fdc-8079-a690-c3b6c2ffc011" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] MVVM 예제 - To Do 앱 변환</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c7e264a-0fdc-8000-be32-ec246f317f07" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class TodoModel {
+    var tasks: [String] = []
+}
+
+class TodoViewModel {
+    private var model = TodoModel()
+
+    var tasks: [String] {
+        return model.tasks
+    }
+
+    func addTask(task: String) {
+        model.tasks.append(task)
+    }
+}
+
+class TodoViewController: UIViewController {
+    let viewModel = TodoViewModel()
+
+    func addTask(task: String) {
+        viewModel.addTask(task: task)
+        updateUI()
+    }
+
+    func updateUI() {
+        print(&quot;업데이트된 할 일 목록: \\(viewModel.tasks)&quot;)
+    }
+}
+</code></pre></div></details><p id="1c7e264a-0fdc-8073-9eaf-dc69b339b5b2" class="" dir="auto">
+</p><h3 id="1c7e264a-0fdc-8077-9a57-e846098cce57" class="" dir="auto">MVC vs MVVM 비교</h3><table id="1c7e264a-0fdc-8017-8d75-e256bcf186b5" class="simple-table" dir="ltr"><tbody><tr id="1c7e264a-0fdc-80cc-b2e5-cf3d43040091" dir="ltr"><td id="rs[z" class="">비교 항목</td><td id="n&gt;iP" class="">MVC</td><td id="eQ&lt;z" class="">MVVM</td></tr><tr id="1c7e264a-0fdc-80c4-84b5-e3137025d5e3" dir="ltr"><td id="rs[z" class=""><strong>구조</strong></td><td id="n&gt;iP" class="">Model-View-Controller</td><td id="eQ&lt;z" class="">Model-View-ViewModel</td></tr><tr id="1c7e264a-0fdc-803c-aaea-db33ea09915a" dir="ltr"><td id="rs[z" class=""><strong>컨트롤러 역할</strong></td><td id="n&gt;iP" class="">크고 복잡해질 수 있음 (Massive View Controller)</td><td id="eQ&lt;z" class="">ViewModel이 UI 로직을 분리하여 컨트롤러가 가벼워짐</td></tr><tr id="1c7e264a-0fdc-8067-95dd-d09898dd510f" dir="ltr"><td id="rs[z" class=""><strong>코드 재사용성</strong></td><td id="n&gt;iP" class="">낮음</td><td id="eQ&lt;z" class="">높음 (ViewModel 재사용 가능)</td></tr><tr id="1c7e264a-0fdc-806a-ae22-d85e7e5c9e96" dir="ltr"><td id="rs[z" class=""><strong>유지 보수성</strong></td><td id="n&gt;iP" class="">코드가 많아지면 어려움</td><td id="eQ&lt;z" class="">ViewModel을 통한 분리가 되어 유지 보수 용이</td></tr><tr id="1c7e264a-0fdc-8080-a70a-ff5c8f436a11" dir="ltr"><td id="rs[z" class=""><strong>테스트 가능성</strong></td><td id="n&gt;iP" class="">어렵고 제한적</td><td id="eQ&lt;z" class="">용이 (ViewModel 단위 테스트 가능)</td></tr></tbody></table><p id="1c7e264a-0fdc-8089-a882-d9f005149b04" class="" dir="auto">
+</p><hr id="1c7e264a-0fdc-8029-93e7-cd2e2ac85e2a" dir="auto"/><h2 id="1c7e264a-0fdc-80d5-94af-cb5c83a69b8d" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">어떤 패턴을 선택해야 할까?</h2><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="✅" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-807e-afe5-d091188a7c08" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="✅"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-808d-8d42-ef9f1ffd581a" class="" dir="auto"><strong>소규모 프로젝트 &amp; 빠른 개발이 필요할 때</strong> → <strong>MVC</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="✅" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-801b-b26e-cbda824f0f95" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="✅"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-80ff-823f-c5e7fa6245bf" class="" dir="auto"><strong>유지 보수성과 확장성이 중요한 경우</strong> → <strong>MVVM</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="✅" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c7e264a-0fdc-807e-b7db-ef605069c767" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="✅"></span></div><div style="width:100%"><p id="1c7e264a-0fdc-8056-850c-e3b906f81e0e" class="" dir="auto"><strong>RxSwift와 결합하여 반응형 UI를 구현할 경우</strong> → <strong>MVVM 추천</strong></p></div></aside><p id="1c7e264a-0fdc-800c-ba69-d123cd1d8875" class="" dir="auto">
+</p><p id="1c7e264a-0fdc-80ef-8ebe-d122aa78dd5a" class="" dir="auto">
+</p><hr id="1c7e264a-0fdc-8062-b3bf-ec62dea9ec75" dir="auto"/><p id="1c7e264a-0fdc-8092-92fa-e293600ba632" class="" dir="auto"><mark class="highlight-gray" data-notion-highlight="gray">Copyright ⓒ TeamSparta All rights reserved.</mark></p></div></article></body></html>

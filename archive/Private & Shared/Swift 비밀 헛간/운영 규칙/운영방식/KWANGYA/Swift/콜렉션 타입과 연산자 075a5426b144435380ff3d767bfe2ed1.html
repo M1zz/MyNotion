@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>콜렉션 타입과 연산자</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="075a5426-b144-4353-80ff-3d767bfe2ed1" class="page sans"><header><h1 class="page-title" dir="auto">콜렉션 타입과 연산자</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-created_time"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/clock_gray.svg" style="width:14px;height:14px;display:block"/></span>Created</th><td><time datetime="2023-04-15T19:36">April 15, 2023 7:36 PM</time></td></tr><tr class="property-row property-row-multi_select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/list_gray.svg" style="width:14px;height:14px;display:block"/></span>Tags</th><td><span class="selected-value select-value-color-orange">연산자</span><span class="selected-value select-value-color-pink">콜렉션</span></td></tr></tbody></table></header><div class="page-body"><h1 id="1f348aaa-4744-4aa6-9e1d-4b013c994bbd" class="" dir="auto"><mark class="highlight-blue" data-notion-highlight="blue">Navigator</mark></h1><h3 id="db4b5943-f00b-4aff-b242-7ce4653e8cf3" class="" dir="auto"><a href="%EC%BD%9C%EB%A0%89%EC%85%98%20%ED%83%80%EC%9E%85%EA%B3%BC%20%EC%97%B0%EC%82%B0%EC%9E%90%20075a5426b144435380ff3d767bfe2ed1.html">1. Array</a></h3><h3 id="8d9e8efe-87cf-4e22-970d-b6b817f43dc2" class="" dir="auto"><a href="%EC%BD%9C%EB%A0%89%EC%85%98%20%ED%83%80%EC%9E%85%EA%B3%BC%20%EC%97%B0%EC%82%B0%EC%9E%90%20075a5426b144435380ff3d767bfe2ed1.html">2. Dictionary</a></h3><h3 id="78d60447-0ae0-4d2d-b2eb-6430a129d658" class="" dir="auto"><a href="%EC%BD%9C%EB%A0%89%EC%85%98%20%ED%83%80%EC%9E%85%EA%B3%BC%20%EC%97%B0%EC%82%B0%EC%9E%90%20075a5426b144435380ff3d767bfe2ed1.html">3. enum</a></h3><h3 id="8e5129a0-7e9a-4e2e-b95e-e99e2dd420b0" class="" dir="auto"><a href="%EC%BD%9C%EB%A0%89%EC%85%98%20%ED%83%80%EC%9E%85%EA%B3%BC%20%EC%97%B0%EC%82%B0%EC%9E%90%20075a5426b144435380ff3d767bfe2ed1.html">4. Set</a></h3><h3 id="2977f633-42a2-4482-be23-bbc8cf52c6fe" class="" dir="auto"><a href="%EC%BD%9C%EB%A0%89%EC%85%98%20%ED%83%80%EC%9E%85%EA%B3%BC%20%EC%97%B0%EC%82%B0%EC%9E%90%20075a5426b144435380ff3d767bfe2ed1.html">5. 연산자</a></h3><p id="fadb7fef-c418-4cce-9d57-5187adfef3a6" class="" dir="auto">
+</p><h1 id="39bbea9b-5067-4cdc-865e-dd246b4dedd6" class="" dir="auto">1. Array</h1><hr id="141e4905-46ea-4ead-a716-406d281b76ac" dir="auto"/><h3 id="8c82efe0-377b-4834-ae56-50cfc6c9f836" class="" dir="auto">배열의 정의</h3><ul id="b7569cfb-35c3-4ad1-b116-262ecc4ce57e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">swift에서 가장 일반적으로 사용되는 자료구조 중 하나</li></ul><ul id="ba0e9464-ee67-444b-b4fc-bc68a63b324a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">동일한 유형의 값의 순서가 있는 콜렉션 타입</li></ul><ul id="7b1a648b-da22-4052-91ce-63094b1cb62b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">각 요소는 인덱스를 사용해 접근 가능</li></ul><h3 id="af863dd7-6ed8-40bb-bb31-313a9da147b0" class="" dir="auto">배열의 선언과 초기화</h3><ul id="2a5dd0d1-7417-4075-975e-293a8c3fcba7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">대괄호([]) 기호를 사용하여 빈 배열을 선언</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="f548a82d-2283-406f-826d-5fe3be6e0979" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var numbers: [Int] = []
+var numbers = [Int]()</code></pre><ul id="2a595b50-1f35-41e9-a731-ea3b372af231" class="bulleted-list" dir="auto"><li style="list-style-type:disc">대괄호([]) 안에 값을 쉼표로 구분하여 나열</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="51f55834-8102-4aaa-9b68-2ce403e0d582" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var numbers = [1, 2, 3, 4, 5]</code></pre><ul id="f675654e-25e4-49c8-b76f-465a115a55f7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배열을 초기화 할 때, 타입 어노테이션(type annotation)을 사용하여 배열의 타입 지정 가능 </li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="c9c267f7-d55c-480c-b302-335f2edbe098" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var numbers: [Int] = [1, 2, 3, 4, 5]</code></pre><ul id="86e80d25-8cd1-4e78-92ca-1dc32a676bcf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Swift는  타입 추론(type inference)을 지원하기 때문에, 타입을 생략할 수 있음<ul id="0ee24cbe-86dc-4343-a04f-acd5638d761a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">초기값을 기반으로 배열의 타입을 추론</li></ul></li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="bf0475e0-d50b-40e2-9411-86135aac189f" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var numbers = [1, 2, 3, 4, 5] // numbers의 타입은 [Int]로 추론됩니다.</code></pre><ul id="df9f41a9-bfab-4ca3-b681-a819f14038c0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배열에 다른 타입의 요소들을 저장하는 혼합배열 또는 Any 배열을 생성 가능<ul id="95576bb3-26f1-4e06-a1c8-2ca93e8743db" class="bulleted-list" dir="auto"><li style="list-style-type:circle">가능한 모든 요소가 동일한 유형의 배열을 사용하는것이 좋음</li></ul></li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="6689f8c0-f3c9-4ef2-b2ef-e36dff4710ff" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var mixedArray = [1, &quot;two&quot;, 3.0]</code></pre><h3 id="fe78cf2d-131c-4972-b52f-6aaf9b415876" class="" dir="auto">배열 요소 접근</h3><ul id="7171471a-7547-4b3e-a74b-72a01a9926be" class="bulleted-list" dir="auto"><li style="list-style-type:disc">인덱스(index)를 사용하여 배열의 요소에 접근</li></ul><ul id="f9c15c63-80b6-4a18-83f9-43ff85944e2c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배열의 인덱스는 0부터 시작</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="65e69219-0237-449d-8688-6a737a69611f" class="code code-wrap" data-notion-code-syntax="docker"><code class="language-docker" style="white-space:pre-wrap;word-break:break-all">var numbers = [1, 2, 3, 4, 5] 
+let firstNumber = numbers[0] // 1 let secondNumber =numbers[1] // 2</code></pre><ul id="fe24d7d6-eccd-47f9-9302-e940c65787e7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배열의 마지막 요소에 접근하려면 <code>count</code> 속성을 사용하여 배열의 길이를 가져온 후, 인덱스는 <code>count-1</code>로 설정</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="378dffea-d3a4-497b-8223-4e26ca0e3bcc" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let lastNumber = numbers[numbers.count-1]
+
+let n = [1, 2, 3]
+print(n[1..&lt;2]) //2
+print(n[1...2]) //2, 3</code></pre><ul id="574342cd-3f05-4544-b50e-22f71f0edb92" class="bulleted-list" dir="auto"><li style="list-style-type:disc">특정 인덱스를 찾기 위해서는 <code>firstIndex(of: )</code> 메서드를 사용<ul id="68e9ae86-ee31-4f53-aba5-b82b8a5bcaad" class="bulleted-list" dir="auto"><li style="list-style-type:circle">배열에 동일한 요소가 있는 경우, 더 작은 인덱스를 반환</li></ul><ul id="d27c3376-bd11-4ea9-9737-d28f791cb4dd" class="bulleted-list" dir="auto"><li style="list-style-type:circle">optional 값으로 반환</li></ul></li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="14a7808c-7035-4b05-8913-5aefcad95f33" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var arr = [1,2,3,4,5]
+arr.firstIndex(of: 1) //Optional(0)</code></pre><h3 id="62153424-af7d-4888-9277-7aeca17f864a" class="" dir="auto">배열에 요소 추가</h3><ul id="6acda7e8-0c7d-429c-b769-3b39e6bf1f26" class="bulleted-list" dir="auto"><li style="list-style-type:disc">새로운 요소를 배열에 추가하기 위해서는, <code><strong>append()</strong></code> 메서드를 사용</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="29da8900-0f3b-4a25-9931-39c6930f4c1c" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var numbers = [1, 2, 3, 4, 5] 
+numbers.append(6) // 6을 배열의 마지막 요소로 추가합니다.</code></pre><ul id="3495a3f0-eeda-4867-860f-1c37a6cc285c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">특정 위치에 요소를 추가하기 위해서는, <strong><code>insert()</code></strong> 메서드를 사용<ul id="edfe8b73-64af-47bb-aa0a-ce5eb4569ec5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">insert를 하는 위치부터 배열을 재배치 해야 하기 때문에 오버헤드가 발생</li></ul><ul id="c0786bbf-e1ac-4cdf-af72-2693f685c917" class="bulleted-list" dir="auto"><li style="list-style-type:circle">가능한 append 사용</li></ul></li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="c03db691-23ef-4abd-bb25-00b2afdcc753" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var arr = [1, 2, 3, 4, 5]
+arr.insert(10, at: 3) //10을 배열의 3번째에 추가합니다.
+print(arr) //[1, 2, 3, 10, 4, 5]</code></pre><h3 id="d64352ed-2104-4b1c-98ab-85d502d322b7" class="" dir="auto">배열의 수정</h3><ul id="10080c1a-9f67-4cb6-8e21-6581f3b12fc9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배열의 요소를 수정하기 위해서는 인덱스를 사용하여 해당 요소에 접근한 후, 값을 변경</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="c78e1b25-89b6-46ed-8131-3768ae3d1115" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var numbers = [1, 2, 3, 4, 5] 
+numbers[2] = 30 // 세 번째 요소를 30으로 변경합니다.ㄱㄷ배</code></pre><ul id="f3a851f0-4192-4684-b64d-25a9987a9553" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배열의 특정 범위의 값을 수정하고 싶을 때 <code>replaceSubrange</code> 를 사용하여 값을 변경 가능</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="6a8b3242-655c-4f97-bcb2-e47ab538be13" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var array2 = [1, 2, 3]
+array2.replaceSubrange(0...2, with: [10, 20, 30])     // [10, 20, 30]
+array2.replaceSubrange(0...2, with: [0])              // [0]
+array2.replaceSubrange(0..&lt;1, with: [])               // []</code></pre><h3 id="e4c898e1-9b74-4d9d-92d7-3b115d73e603" class="" dir="auto">배열의 삭제</h3><ul id="a9ed60b5-3633-4a38-95be-0a4519a1a8cc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배열의 요소를 삭제하기 위해서는, <code><strong>remove()</strong></code> 메서드를 사용</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="21187c06-dc81-4654-a0a1-bcee9e85f169" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var numbers = [1, 2, 3, 4, 5] 
+numbers.remove(at: 2) // 세 번째 요소를 삭제합니다.
+
+numbers.removeFirst() //배열의 첫 번째 요소를 삭제합니다.
+numbers.removeLast()  //배열의 마지막 요소를 삭제합니다.
+numbers.removeAll()   //배열의 모든 요소를 삭제합니다.</code></pre><table id="9cac6a46-176f-4df8-a4ab-95289f0e3b25" class="simple-table" dir="ltr"><tbody><tr id="d24b8a08-d528-4c49-9f00-cd2a0afa88c5" dir="ltr"><td id="YAm&gt;" class="" style="width:210px"><strong>함수 이름</strong></td><td id="vzhn" class="" style="width:210px"><strong>용도</strong></td><td id="oAsy" class="" style="width:210px"><strong>리턴 타입</strong></td></tr><tr id="d479f452-658b-4f93-9ac4-15aabb6c2791" dir="ltr"><td id="YAm&gt;" class="" style="width:210px"><strong>remove(at:)</strong></td><td id="vzhn" class="" style="width:210px">파라미터로 받은 index에 해당하는 값 삭제</td><td id="oAsy" class="" style="width:210px">삭제된 값 리턴Non-Optional Type</td></tr><tr id="2722c218-2355-41a4-b8ef-d3ce73eba9af" dir="ltr"><td id="YAm&gt;" class="" style="width:210px"><strong>removeFirst</strong></td><td id="vzhn" class="" style="width:210px">첫 번째 요소 삭제</td><td id="oAsy" class="" style="width:210px">삭제된 값 리턴Non-Optional Type</td></tr><tr id="e54d752e-008f-4899-9e6c-2e388653e0fd" dir="ltr"><td id="YAm&gt;" class="" style="width:210px"><strong>removeFirst(_:)</strong></td><td id="vzhn" class="" style="width:210px">첫 번째 요소부터 파라미터로 받은 갯수 만큼 삭제</td><td id="oAsy" class="" style="width:210px">X</td></tr><tr id="3de0d6ee-bf15-436d-b6b2-806c20c49fed" dir="ltr"><td id="YAm&gt;" class="" style="width:210px"><strong>removeLast</strong></td><td id="vzhn" class="" style="width:210px">마지막 요소 삭제</td><td id="oAsy" class="" style="width:210px">삭제된 값 리턴Non-Optional Type</td></tr><tr id="f1080765-9b0a-42a9-93bb-b1bf68d30d96" dir="ltr"><td id="YAm&gt;" class="" style="width:210px"><strong>popLast</strong></td><td id="vzhn" class="" style="width:210px">마지막 요소 삭제</td><td id="oAsy" class="" style="width:210px">삭제된 값 리턴Optional Type</td></tr><tr id="9b3291e6-8f55-415a-9bed-32eb0c86b856" dir="ltr"><td id="YAm&gt;" class="" style="width:210px"><strong>removeLast(_:)</strong></td><td id="vzhn" class="" style="width:210px">마지막 요소부터 파라미터로 받은 갯수 만큼 삭제</td><td id="oAsy" class="" style="width:210px">X</td></tr><tr id="64ef21c1-596d-49e7-98b9-fc2f14fe60ed" dir="ltr"><td id="YAm&gt;" class="" style="width:210px"><strong>removeAll</strong></td><td id="vzhn" class="" style="width:210px">전체 요소 삭제</td><td id="oAsy" class="" style="width:210px">X</td></tr><tr id="d6fb7637-5cbd-4cd6-8b49-afdf7c91417a" dir="ltr"><td id="YAm&gt;" class="" style="width:210px"><strong>removeSubrange(_:)</strong></td><td id="vzhn" class="" style="width:210px">파라미터로 받은 범위만큼 index 요소 삭제</td><td id="oAsy" class="" style="width:210px">X</td></tr><tr id="a9128d12-b43e-4082-820e-927f8a05209a" dir="ltr"><td id="YAm&gt;" class="" style="width:210px"><strong>[n...m] = []</strong></td><td id="vzhn" class="" style="width:210px">Subscript 문법으로 n ~ m까지 index 요소 삭제</td><td id="oAsy" class="" style="width:210px">X</td></tr></tbody></table><h3 id="4a4561ac-3301-425a-a606-0a5c1d3a52d0" class="" dir="auto">배열의 기타 기능</h3><table id="1f961d55-ad77-4d91-b2a7-7fe8f3ff8590" class="simple-table" dir="ltr"><tbody><tr id="ade6ff7b-1880-4568-a99e-125a64e62548" dir="ltr"><td id="=JF@" class="" style="width:315px">max()</td><td id="v:FU" class="" style="width:315px">배열의 최대값 반환</td></tr><tr id="4c0f0885-afd7-4960-9b7c-098e7828f7a4" dir="ltr"><td id="=JF@" class="" style="width:315px">min()</td><td id="v:FU" class="" style="width:315px">배열의 최소값 반환</td></tr><tr id="5c96f8b1-2847-4e4d-9960-9dbc9eb67e87" dir="ltr"><td id="=JF@" class="" style="width:315px">sort()</td><td id="v:FU" class="" style="width:315px">배열을 오름차순으로 정렬</td></tr><tr id="4d49493d-e50d-45ae-bd50-5c0051d9f620" dir="ltr"><td id="=JF@" class="" style="width:315px">sort(by: &gt;)</td><td id="v:FU" class="" style="width:315px">배열을 내림차순으로 정렬</td></tr><tr id="f961d0a3-3e44-45e9-a09a-a81a6e79adbc" dir="ltr"><td id="=JF@" class="" style="width:315px">isEmpty</td><td id="v:FU" class="" style="width:315px">배열이 비어있는지 확인</td></tr><tr id="207822c0-b3bd-4334-8fb3-40c0a4879c95" dir="ltr"><td id="=JF@" class="" style="width:315px">elementsEqual(arr)</td><td id="v:FU" class="" style="width:315px">다른 배열과 같은 배열인지 비교	</td></tr><tr id="35a47575-ff17-4b91-9c03-b67a99a19676" dir="ltr"><td id="=JF@" class="" style="width:315px">contains(n)</td><td id="v:FU" class="" style="width:315px">배열에 n이 존재하는지 확인</td></tr><tr id="cfc78e55-4a94-48ec-a3fb-a34213150437" dir="ltr"><td id="=JF@" class="" style="width:315px">swapAt(a, b)</td><td id="v:FU" class="" style="width:315px">인덱스 a의 요소와 인덱스 b의 요소를 변경</td></tr></tbody></table><p id="27393b20-fcea-4a1f-882a-98671f15accd" class="" dir="auto">
+</p><h1 id="e5879b63-059d-4714-9ac5-82b9349c9a43" class="" dir="auto">2. Dictionary</h1><hr id="d65e0825-af6c-46d2-997c-83f0e2504ff7" dir="auto"/><h3 id="ffa2d326-2458-420a-ad60-e2a1a67078f7" class="" dir="auto">Dictionary의 정의</h3><ul id="bcf5b1f3-5ef8-4239-a55c-4e6ac63cad16" class="bulleted-list" dir="auto"><li style="list-style-type:disc">딕셔너리는 키(Key) 와 값(Value)의 쌍으로 구성되는 순서가 없는 자료구조</li></ul><ul id="fa4f7cd2-f5dc-4ea0-a36c-70f643fb03f8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">딕셔너리에서 key는 value를 대변하는 유일한 식별자가 됨<ul id="84d2308e-f527-469c-b417-64e0f9d57e9c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">딕셔너리 안에는 같은 이름을 가진 key가 존재하지 않음(유일성)</li></ul><ul id="bbd9a1f0-3e3b-4a2c-b11a-f840f9ef4920" class="bulleted-list" dir="auto"><li style="list-style-type:circle">딕셔너리 안에서 value는 유일하지 않음</li></ul></li></ul><ul id="e23c3fb8-9418-4f29-9487-6a840770a6ec" class="bulleted-list" dir="auto"><li style="list-style-type:disc">각 value는 key로 접근이 가능</li></ul><ul id="65560e9a-062c-4d7d-8a16-59272bb648f6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">딕셔너리 내부에 존재하지 않는 key로 접근하게 되면 nil 값을 반환</li></ul><p id="fbd5eb14-e570-49ff-99e6-e5e2e12fce21" class="" dir="auto">
+</p><h3 id="eee1bff6-3ed9-49be-a1c0-a4a4867787c4" class="" dir="auto">Dictionary의 선언</h3><ul id="34693f2c-d560-4d26-ad49-1029f05e3c65" class="bulleted-list" dir="auto"><li style="list-style-type:disc">대괄호([]) 안에 key와 value의 쌍들을 넣어 초기화</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="38ead025-2ee6-4576-9527-fd2a9b8ce436" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">/*
+	var [딕셔너리 이름]:  Dictionary&lt;키 타입, 값 타입&gt; = Dictionary&lt;키 타입, 값 타입&gt;()
+*/
+// Dictionary 선언
+var anyDictionary: Dictionary&lt;String, Int&gt; = [String: Int]()
+    
+// 동일 표현 - 리터럴 이용
+var anyDictionary: Dictionary&lt;String, Any&gt; = Dictionary&lt;String, Any&gt;()
+var anyDictionary: Dictionary&lt;String, Any&gt; = [:]
+var anyDictionary: [String: Any] = Dictionary&lt;String, Any&gt;()
+var anyDictionary: [String: Any] = [String: Any]()
+
+// 동일 표현 - 빈 딕셔너리 생성
+var anyDictionary: [String: Any] = [:]
+var anyDictionary = [String: Any]()
+
+// 초기화
+var anyDictionary: [String: Int] = [&quot;extramilejin&quot;: 28, &quot;korea&quot;: 2021]</code></pre><p id="aa956222-6578-448d-80ab-61777081a4b9" class="" dir="auto">
+</p><h3 id="998fb25c-fde9-4cde-8e96-cbd44429d69a" class="" dir="auto">Dictionary의 value 설정</h3><ul id="1c82d4af-0e55-4953-88c9-91437c8c7838" class="bulleted-list" dir="auto"><li style="list-style-type:disc">딕셔너리의 value에 접근하는 가장 흔한 방법은 key를 subscript로써 사용</li></ul><ul id="5015f38b-bd9f-4f8b-9bcc-5032904dfbeb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">딕셔너리에서 key에 해당하는 값이 없을 수 있기 때문에, 반환 값은 <strong>optional</strong> 인스턴스<details id="aa4dc641-f4c9-4f0b-9f81-2afc9d1fc2c0" open="" class="toggle" dir="auto"><summary>subscript</summary><div class="indented"><ul id="0d578416-d9b7-4830-afa3-6c3ce4f0ac5b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">컬렉션, 리스트, 집합 등 특정 member elements에 간단하게 접근하는 문법</li></ul><ul id="9f2d2af3-7fa4-4445-be80-87e7649fe080" class="bulleted-list" dir="auto"><li style="list-style-type:disc">괄호 안에 index를 넣어 member elements에 접근</li></ul><ul id="efccb43c-6b8e-45a2-8b39-aec3baa13688" class="bulleted-list" dir="auto"><li style="list-style-type:disc">추가적인 메소드 없이 특정 값을 할당하거나 가져올 수 있음</li></ul></div></details></li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="06183208-ca9b-4ba4-9e48-648240ad3f38" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var responseMessages = [200: &quot;OK&quot;,
+                        403: &quot;Access forbidden&quot;,
+                        404: &quot;File not found&quot;,
+                        500: &quot;Internal server error&quot;]
+
+print(responseMessages[200])
+// Optional(&quot;OK&quot;)</code></pre><ul id="5dcf0265-f584-4490-b61f-92e67e4b04ac" class="bulleted-list" dir="auto"><li style="list-style-type:disc">if let 구문을 사용하여 딕셔너리에서 key에 해당하는 값의 유무에 따라 다른 동작을 수행</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="a0fe05b4-87eb-4dc9-9d1a-1b0e8166f77c" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let httpResponseCodes = [200, 403, 301]
+for code in httpResponseCodes {
+		//key에 해당하는 값 존재
+    if let message = responseMessages[code] {
+        print(&quot;Response \(code): \(message)&quot;)
+    } 
+
+		//key에 해당하는 값 없음
+		else {
+        print(&quot;Unknown response \(code)&quot;)
+    }
+}
+// Prints &quot;Response 200: OK&quot;
+// Prints &quot;Response 403: Access forbidden&quot;
+// Prints &quot;Unknown response 301&quot;</code></pre><p id="ab9fdd41-c82f-4b86-8fff-0a7f79a11333" class="" dir="auto">
+</p><h3 id="274ccf4e-a4c6-4192-8938-58ab9138d8a8" class="" dir="auto">Dictionary 추가, 삭제, 수정</h3><ul id="ed2cc463-c15c-4f02-8a25-d16ac3f875f9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">subscripting을 사용하여 key와 value를 추가, 삭제, 수정을 할 수 있음<ul id="d3794d07-6620-4809-904d-c7109bde814c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">새로 추가하는 key-value pair은 dictionary에 존재하지 않는 key-value로 추가해야함 (키는 유일성 보장)</li></ul></li></ul><ul id="42304407-c795-4611-aa4f-bb8705fc1d3b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">key-value pair 삭제는 삭제하고자하는 key에 해당하는 value를 nil로 수정하면 영구적으로 삭제됨</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="3d32884a-c7b8-4ce7-950f-3667087e5c90" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// add key-value pair
+responseMessages[301] = &quot;Moved permaently&quot;
+print(responseMessages[301])
+// Prints Optional(&quot;Moved permaently&quot;)
+
+// update key-value pair
+responseMessages[301] = &quot;Deleted permanently&quot;
+print(responseMessages[301])
+// Prints Optional(&quot;Deleted permanently&quot;)
+
+// remove key-value pair
+responseMessages[500] = nil
+print(responseMessages)
+// Prints [200: &quot;OK&quot;, 301: &quot;Deleted permanently&quot;, 403: &quot;Access forbidden&quot;, 404: &quot;File not found&quot;]
+
+responseMessages.removeValue(forKey: 404)
+responseMessages.removeAll()</code></pre><p id="fd73ba39-188b-4417-b665-7aeabe42acbc" class="" dir="auto">
+</p><h3 id="4bedfe5e-d7ca-40d0-9a77-57d01cbe8d4e" class="" dir="auto">Dictionary의 프로퍼티와 메서드</h3><ul id="6c8edb52-03ea-4dfa-8ded-16b324ac7e0f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>isEmpty: </strong>딕셔너리가 비어있다면 true, 비어있지 않다면 false 반환</li></ul><ul id="1397f1fc-9fca-41db-91d4-f74e51f077b6" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>count</strong> : 딕셔너리의 요소의 개수를 반환</li></ul><ul id="0cf294f4-a111-4bc9-a3b7-9d04784277ca" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>removeValue(forKey: )</strong> : key에 해당하는 value를 찾아 제거하고 그 값을 반환 <ul id="0d8c96b2-a826-4628-a277-c15d35c6e45c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">만약 딕셔너리 안에 key에 해당하는 value가 없다면 nil을 반환</li></ul><ul id="a907b056-25bd-4ea2-a57c-421636ebdd82" class="bulleted-list" dir="auto"><li style="list-style-type:circle">이 경우 기본값을 돌려주는 것도 가능</li></ul></li></ul><ul id="10b74529-911c-4006-be45-1c04c8460f2d" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>keys</strong>: 딕셔너리 안에 있는 모든 key를 배열로 반환 </li></ul><ul id="7967e63c-8166-4a0a-b76b-a4c2e90f3097" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>values</strong>: 딕셔너리 안에 있는 모든 value를 배열로 반환</li></ul><ul id="72072358-6042-490c-9926-79fc8c900e80" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>contains(where:)</strong>: 딕셔너리에 요소가 존재하면 true, 아니라면 false 반환</li></ul><ul id="3e98dcac-2121-4a8a-8439-ca0cb7bb53e5" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>firstIndex(where:)</strong>: 딕셔너리에 해당 요소의 첫 번째 인덱스를 optional로 반환</li></ul><ul id="9208d892-6540-4965-9aa9-685e6d53a540" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>딕셔너리이름 [ 키 ] = 값</strong> : 딕셔너리에 키 와 값을 쌍을 추가</li></ul><ul id="db19276a-b561-469f-b3fa-ab1893b8ca0f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>딕셔너리이름 [ 키 ] = nil</strong> : 딕셔너리에서 키에 해당하는 값을 nil로 할당하여 제거</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="6b9081c3-8071-4256-9d66-b25b3d9c4445" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var intDictionary: [String: Int] = [&quot;extramilejin&quot;: 28, &quot;korea&quot;: 2021]
+
+print(intDictionary.isEmpty)                        // false
+print(intDictionary.count)                          // 2
+print(intDictionary.removeValue(forKey: &quot;korea&quot;))   // Optional(2021)
+print(intDictionary.count)                          // 1
+print(intDictionary.removeValue(forKey: &quot;korea&quot;))   // nil: 값이 없음을 뜻한다.
+print(intDictionary[&quot;korea&quot;, default: 0])           // 0: 값이 없으면 기본값 0
+
+let countryCodes = [&quot;BR&quot;: &quot;Brazil&quot;, &quot;GH&quot;: &quot;Ghana&quot;, &quot;JP&quot;: &quot;Japan&quot;]
+
+print(countryCodes.keys) //[&quot;GH&quot;, &quot;JP&quot;, &quot;BR&quot;]
+print(countryCodes.values) //[&quot;Ghana&quot;, &quot;Japan&quot;, &quot;Brazil&quot;]
+print(countryCodes.contains(where: {$0.value == &quot;Brazil&quot;})) //true</code></pre><p id="6e9f2d74-c593-4c79-8f74-e0e9882292a4" class="" dir="auto">
+</p><h3 id="df88750d-df47-4e7b-813f-46ea86989de1" class="" dir="auto">Dictionary의 기본 값</h3><ul id="8137f112-ccd2-4ee0-bc21-1d7abe0f70ad" class="bulleted-list" dir="auto"><li style="list-style-type:disc">존재하지 않는 key를 사용하여 딕셔너리에서 value를 읽으려고하면  <code>nil</code>을 반환</li></ul><ul id="dcd021f6-c01b-494a-8c83-1b90b6665196" class="bulleted-list" dir="auto"><li style="list-style-type:disc">존재하지 않는 key에 대한 value를 요청하는 경우 <strong>기본값</strong>을 미리 할당할 수 있음</li></ul><ul id="d5395379-e0a2-44f8-adb1-83f88b33671f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">딕셔너리에서 value에 증감 연산(+= 1, -= 1 … )을 하는 경우 사용</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="057ee46b-477e-4327-af65-6a4cbd9f67bb" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let favoriteIceCream = [ &quot;서근&quot;: &quot;초콜릿&quot;, &quot;포뇨&quot;: &quot;바닐라&quot; ]
+favoriteIceCream[&quot;서근&quot;]
+favoriteIceCream[&quot;하울&quot;] // nil이 반환됨 -&gt; 이는 해당 키에 대한 값이 없음을 의미함
+
+//딕셔너리에 &quot;Unknown&quot;의 기본값을 지정하여이 nil이 반환되는 것을 방지
+favoriteIceCream[&quot;하울&quot;, default: &quot;Unknown&quot;]</code></pre><p id="88dbd515-efe1-485c-bd53-eb7abc754261" class="" dir="auto">
+</p><h3 id="93614fee-10a7-4d26-a330-f26830ac114d" class="" dir="auto">Dictionary의 반복</h3><ul id="c8ffc02c-adec-418c-9041-4d7d4d125c7b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">딕셔너리 내부를 순회하기 위해, for-in loop를 사용해, key-value 쌍을 얻어 순회</li></ul><ul id="fc683ede-7a19-4ebc-9b01-d1eb64990f7a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">key-value쌍은 튜플 형태로 반환</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="7452e652-3dc8-4c3b-bc55-83e4964d8850" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let imagePaths = [&quot;star&quot;: &quot;/glyphs/star.png&quot;,
+                  &quot;portrait&quot;: &quot;/images/content/portrait.jpg&quot;,
+                  &quot;spacer&quot;: &quot;/images/shared/spacer.gif&quot;]
+
+for (name, path) in imagePaths{
+    print(&quot;The path to &#x27;\(name)&#x27; is &#x27;\(path)&#x27;.&quot;)
+}
+// The path to &#x27;spacer&#x27; is &#x27;/images/shared/spacer.gif&#x27;.
+// The path to &#x27;star&#x27; is &#x27;/glyphs/star.png&#x27;.
+// The path to &#x27;portrait&#x27; is &#x27;/images/content/portrait.jpg&#x27;.</code></pre><h1 id="46e2b00a-7627-4bd5-b59f-674b9c095c0d" class="" dir="auto">3. enum</h1><hr id="2701251c-d474-4209-9486-a72e0336e60a" dir="auto"/><h3 id="9cbcba22-1a37-41b3-ae96-a3c3f26bd96c" class="" dir="auto">enum의 정의</h3><ul id="f2f10816-220e-4cd3-840f-cdcd9a3c58bd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">열거형은 관련된 값 들의 그룹을 정의할 수 있도록 해주는 데이터 타입</li></ul><ul id="e04b67fc-ee17-480d-973e-f5d109c2aeba" class="bulleted-list" dir="auto"><li style="list-style-type:disc">코드의 가독성과 안전성을 높여줌</li></ul><ul id="e240e0f1-73ad-4a31-a306-cb7df7a5fdd4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">각기 다른 상태와 각기 다른 타입의 입력값을 나타내기 위해 사용</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="e2912000-976a-4b39-9e85-d4712f7180ef" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">enum Direction {
+    case north
+    case south
+    case east
+    case west
+}</code></pre><ul id="d57393ea-c0b6-4e23-9187-205e74502cb9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">각 case에 대한 추가적인 정보 부여 가능</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="f973bbd2-475b-484c-b6db-eb76d302af9e" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">enum HTTPResponse {
+    case success(Int)
+    case error(Int, String)
+}</code></pre><h3 id="c0068486-cb85-457e-a949-f768da43225f" class="" dir="auto">enum의 역할 및 필요성</h3><ul id="90ab88a5-2f5e-45eb-9009-da92501ea9d1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">가독성<ul id="68cb5f78-5e24-4078-979f-b2f7cd62bc27" class="bulleted-list" dir="auto"><li style="list-style-type:circle">관련 값에 의미 있는 이름을 지정할 수 있으므로 코드를 더 읽기 쉽고 쉽게 이해할 수 있음</li></ul></li></ul><ul id="4dbaa525-246b-4132-b6ef-c1efc10ee797" class="bulleted-list" dir="auto"><li style="list-style-type:disc">안전성<ul id="9718ab3c-d6ca-446c-973b-8f8ccfd009a4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">서로 다른 타입의 값이 잘못 변경되지 않도록함으로 형 안전성(type-safety)을 제공함</li></ul><ul id="4db4ac27-e315-41b4-a2a7-256c6b1b60b5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">ex- <code>Monday</code> 타입의 값이 <code>String</code> 타입이 예상되는 곳에 잘못 사용되지 않도록 할 수 있음</li></ul></li></ul><ul id="c5a4b0c3-cf92-4f21-9543-6ac4c363caad" class="bulleted-list" dir="auto"><li style="list-style-type:disc">단순화<ul id="a94405b0-c6bb-4a31-9264-1cb8496c4c60" class="bulleted-list" dir="auto"><li style="list-style-type:circle">열거형을 사용하면 작성해야 하는 코드의 양을 줄이고 코드를 보다 간결하게 만들 수 있음</li></ul><ul id="2f62572e-87a6-47b2-85b0-5268e036f6e0" class="bulleted-list" dir="auto"><li style="list-style-type:circle">여러 개의 상수 또는 변수 선언을 단일 열거형 선언으로 대체 할 수 있음</li></ul></li></ul><ul id="aedb1271-2998-46c5-b4d3-b86f0d16f662" class="bulleted-list" dir="auto"><li style="list-style-type:disc">조직<ul id="994bb9a1-ccf8-44d9-999e-28fcb98b617f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">관련 값들을 열거형으로 그룹화하면 코드를 보다 효율적으로 구성할 수 있고 유지 관리도 쉽게 할 수 있음</li></ul></li></ul><ul id="d95b3bd9-fee2-4794-8f14-0e3ddff05aed" class="bulleted-list" dir="auto"><li style="list-style-type:disc">값 매칭<ul id="abd0af01-3f3d-4f71-98bb-6b0bec6e5e94" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Swift의 스위치 구문은 열거형과의 값 매칭을 지원하므로 특정 값의 다양한 케이스를 쉽게 처리할 수 있음</li></ul><ul id="5d15e5d3-1a0c-45a2-a569-5fcb48709243" class="bulleted-list" dir="auto"><li style="list-style-type:circle">가능한 많은 수의 사례를 처리해야 할 때 특히 유용할 수 있음<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="d87d890b-d3aa-4c4e-a4c4-a558dc352169" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">enum HTTPResponse {
+    case success(Int)
+    case error(Int, String)
+}
+
+let response = HTTPResponse.success(200)
+
+switch response {
+case .success(let statusCode):
+    print(&quot;Success with status code \(statusCode)&quot;)
+case .error(let statusCode, let message):
+    print(&quot;Error with status code \(statusCode) and message \(message)&quot;)
+}</code></pre></li></ul></li></ul><h3 id="acc0187d-01e9-4d18-b69f-3b75b1ea8a5c" class="" dir="auto">enum의 사용법</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="74d0153a-2f4c-494a-9149-fc2313103b11" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">enum Direction {
+    case north
+    case south
+    case east
+    case west
+}
+
+// To use an enum value, you simply reference its name:
+let direction = Direction.north
+
+switch direction {
+case .north:
+    print(&quot;Heading north&quot;)
+case .south:
+    print(&quot;Heading south&quot;)
+case .east:
+    print(&quot;Heading east&quot;)
+case .west:
+    print(&quot;Heading west&quot;)
+}</code></pre><ul id="903736cf-fd93-469b-8fb0-befb592a7c34" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>enum</code> 키워드를 사용해 열거형 정의</li></ul><ul id="d1069388-8995-4b54-815c-45f5a0e7e588" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여러 케이스를 콤마(,)로 구분하여 한 줄에 적을 수 있음</li></ul><ul id="ca83e924-c056-46a3-a9de-5162b7acabef" class="bulleted-list" dir="auto"><li style="list-style-type:disc">완전 새로운 형 정의해야 함<ul id="a5570cb7-8183-4b98-ac7c-4111d5e04406" class="bulleted-list" dir="auto"><li style="list-style-type:circle"><code>Planet</code></li></ul><ul id="c381bef3-038f-4730-abce-c5fe678fe82f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">대문자로 시작해야 함</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="b2390573-2d53-4510-af23-109e66806959" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">enum Planet {
+    case mercury, venus, earth, mars, jupiter, saturn, uranus, neptune
+} </code></pre></li></ul><ul id="ea8a4265-6d89-4c44-89f0-6d2814d9a9dd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">형이 이미 한 번 정의된 경우, 다음에 값을 할당할 때에는 형을 생략한 <strong>점문법</strong>(dot syntax)을 이용해 값을 할당할 수 있음<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1326efdc-96bd-4fb6-a34a-b93f42fe4da9" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var whereToGo = Planet.earth
+whereToGo = .mercury</code></pre></li></ul><p id="f087b55a-d494-4c4f-aff3-ca22e0474cd3" class="" dir="auto">
+</p><h1 id="fd26885e-3def-4ac7-8373-d4cbcba7fdc2" class="" dir="auto">4. Set</h1><hr id="c8777b05-0aa6-493e-b77f-0558e4d2ce00" dir="auto"/><h3 id="eaffe434-cc26-47de-bfc3-c1576c3f4d3f" class="" dir="auto">Set의 정의</h3><ul id="c2eebc02-1551-4911-8d6b-5ac05abcae87" class="bulleted-list" dir="auto"><li style="list-style-type:disc">같은 데이터 타입의 값을 순서 없이 저장하는 리스트</li></ul><ul id="37653e42-36d3-46e8-b14e-40936e0e1c3a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">중복을 허용하지 않음</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="2a33b236-d3f6-457e-a173-78787fd8e6cf" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var setName: Set = Set&lt;Int&gt;()</code></pre><p id="ed319e21-389e-4e43-9703-5b4aa6cefe0c" class="" dir="auto">
+</p><h3 id="94b26401-e770-46db-adf1-02819d402916" class="" dir="auto">Set의 사용</h3><table id="7af7d9fb-fd8d-4ff6-b885-6d8e0090ac9c" class="simple-table" dir="ltr"><tbody><tr id="2872022e-75aa-4b9b-9bc7-47fdf2a74b96" dir="ltr"><td id="rr&gt;g" class="">count</td><td id="cHWM" class="" style="width:492px">set의 항목의 개수 반환</td></tr><tr id="a986444b-e848-4f9e-af19-88ca73882b3e" dir="ltr"><td id="rr&gt;g" class="">isEmpty</td><td id="cHWM" class="" style="width:492px">set이 비어있는지 확인</td></tr><tr id="98e040d8-4cb4-45bd-b914-caf009fc4560" dir="ltr"><td id="rr&gt;g" class="">insert(value)</td><td id="cHWM" class="" style="width:492px">set에 값 추가</td></tr><tr id="6a9f0944-a25f-4623-81c9-406775fa944a" dir="ltr"><td id="rr&gt;g" class="">remove(value)</td><td id="cHWM" class="" style="width:492px">set에서 값 삭제</td></tr><tr id="7531832c-f217-40e2-b302-96e2459d1586" dir="ltr"><td id="rr&gt;g" class="">contains(value)</td><td id="cHWM" class="" style="width:492px">set에 값이 존재하는지 확인</td></tr><tr id="95fd61eb-8d51-453b-9a18-21aa9c1e52ba" dir="ltr"><td id="rr&gt;g" class="">intersection(b)</td><td id="cHWM" class="" style="width:492px">set b와 같은 요소들만 반환,  교집합</td></tr><tr id="36d0d650-97f7-4845-bd2e-97012f57c500" dir="ltr"><td id="rr&gt;g" class="">union(b)</td><td id="cHWM" class="" style="width:492px">set b의 요소와 set의 요소 모두 부분 반환, 합집합</td></tr><tr id="ed7a1391-8df9-45af-90ab-c9305c464ec6" dir="ltr"><td id="rr&gt;g" class="">symmetricDifference(b)</td><td id="cHWM" class="" style="width:492px">set b의 요소와 set의 요소에서 같은 요소만 빼고 반환</td></tr><tr id="9576e63c-ed7c-4e95-9c10-05992369d246" dir="ltr"><td id="rr&gt;g" class="">subtracting(b)</td><td id="cHWM" class="" style="width:492px">set의 요소에서 set b와 같은 요소만 빼고 반환</td></tr></tbody></table><figure id="91d85687-2ee3-4b5a-9ca1-56170a5ece9d" class="image" data-notion-image="../../../../../../attachments/218d53e3-50e0-429a-9820-a52e8964de1c/Untitled.png" dir="ltr"><a href="../../../../../../attachments/218d53e3-50e0-429a-9820-a52e8964de1c/Untitled.png"><img style="width:1082px" src="../../../../../../attachments/218d53e3-50e0-429a-9820-a52e8964de1c/Untitled.png"/></a></figure><p id="ff8f0cd3-caf1-4974-8e8f-73ea34181872" class="" dir="auto">
+</p><h1 id="7b5057d1-d3b4-4cad-be79-20b2867b8b8a" class="" dir="auto">5. 연산자</h1><hr id="e70dea50-f797-444e-93f5-fc5c834dc4c9" dir="auto"/><h3 id="88bcaf50-4927-4868-9f48-037b0fb31029" class="" dir="auto">연산자의 우선순위</h3><ul id="5c530a9a-4ac6-4709-a6d4-f727ef1ccce1" class="bulleted-list" dir="auto"><li style="list-style-type:disc"></li></ul><p id="18fbdc97-b3c2-467d-a81a-41bd184de86b" class="" dir="auto">
+</p></div></article></body></html>

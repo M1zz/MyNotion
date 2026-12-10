@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>1. Command</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="1a9e264a-0fdc-8063-9b32-cbf76dd8110f" class="page sans" data-notion-page-icon="🕓"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🕓"></span></div><h1 class="page-title" dir="auto">1. Command</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><p id="1a9e264a-0fdc-81ea-a833-f08c780bdc2f" class="" dir="auto">We are going to start Learn to Code 1 from the beginning. Please start this section in Swift Playgrounds!</p><figure id="0fd7963d-3a37-481b-8d74-69e90e163001" class="image" data-notion-image="../../../../../../../../attachments/f40d50a1-6002-4cc7-b6e8-f85251e6d184/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-01-02_%EC%98%A4%ED%9B%84_6%2011%2032.png" dir="ltr"><a href="../../../../../../../../attachments/f40d50a1-6002-4cc7-b6e8-f85251e6d184/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-01-02_%EC%98%A4%ED%9B%84_6%2011%2032.png"><img style="width:288px" src="../../../../../../../../attachments/f40d50a1-6002-4cc7-b6e8-f85251e6d184/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-01-02_%EC%98%A4%ED%9B%84_6%2011%2032.png"/></a></figure><figure id="aad8717c-716c-46b2-949e-7f0d3bf79a13" class="image" data-notion-image="../../../../../../../../attachments/e28895b3-5a1a-4f43-b1ec-c6ffc39b080e/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-01-02_%EC%98%A4%ED%9B%84_6%2007%2033.png" dir="ltr"><a href="../../../../../../../../attachments/e28895b3-5a1a-4f43-b1ec-c6ffc39b080e/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-01-02_%EC%98%A4%ED%9B%84_6%2007%2033.png"><img style="width:707.984375px" src="../../../../../../../../attachments/e28895b3-5a1a-4f43-b1ec-c6ffc39b080e/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-01-02_%EC%98%A4%ED%9B%84_6%2007%2033.png"/></a></figure><h1 id="1a9e264a-0fdc-811e-9f42-ed140acb0a3d" class="" dir="auto">1-1. Introduction</h1><hr id="1a9e264a-0fdc-81c5-b496-c01194cf60e1" dir="auto"/><p id="1a9e264a-0fdc-81e4-a7e4-e324fb4b9541" class="" dir="auto">In the Command chapter, we will learn how to command a computer. By the end of this chapter, I should be able to give commands to the computer (Byte), and the computer should be doing what I command.</p><p id="1a9e264a-0fdc-8136-a48d-c5a109c3ab72" class="" dir="auto">The following introduction is a page that introduces the playground. Please read it lightly and move on to the next.</p><h3 id="1a9e264a-0fdc-81ec-a3a2-f58dc3770396" class="" dir="auto"><strong>What to do</strong></h3><ul id="1a9e264a-0fdc-816d-8d74-ec946da65781" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Read the explanation</span><div class="indented"></div></li></ul><h3 id="1a9e264a-0fdc-81fd-906c-f07635e26fa8" class="" dir="auto"><strong>Explore</strong></h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1a9e264a-0fdc-816a-a941-cb1b66769969" dir="ltr"><div style="width:100%"><p id="1a9e264a-0fdc-818f-84cc-c5dc5debf164" class="" dir="auto">It&#x27;s okay if I don&#x27;t know what I&#x27;m going to do next. But do I know how to move on to the next?</p></div></aside><details id="1a9e264a-0fdc-810c-892c-c6db20b0ad5d" open="" class="toggle" dir="auto"><summary><strong>Try to answer</strong></summary><div class="indented"><p id="1a9e264a-0fdc-81ff-80f7-ed1d62e2a8fa" class="" dir="auto">It&#x27;s okay if I don&#x27;t know what I&#x27;m going to do next. But do I know how to move on to the next?</p></div></details><h3 id="1a9e264a-0fdc-81f8-992c-e3aebdac6c2f" class="" dir="auto">Evaluate what you&#x27;ve learned</h3><ul id="1a9e264a-0fdc-81d6-b1f1-c3f74bc0c1c1" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Understanding how to proceed</span><div class="indented"></div></li></ul><h1 id="1a9e264a-0fdc-8152-b097-c3858320dfa8" class="" dir="auto">1-2. Executing Commands</h1><hr id="1a9e264a-0fdc-812a-882d-f06c9fb88c31" dir="auto"/><p id="1a9e264a-0fdc-8110-9ded-e857054f637a" class="" dir="auto">Write your first code and check the execution results with your eyes to see if it does what you told it to do.</p><h3 id="1a9e264a-0fdc-812c-905c-e42a507b8edf" class="" dir="auto"><strong>What to do</strong></h3><ul id="1a9e264a-0fdc-81cc-ab38-ed208923350e" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Try entering the given code</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-81f5-a5b3-c89578c35824" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Verify that the character moves according to commands</span><div class="indented"></div></li></ul><h3 id="1a9e264a-0fdc-8133-94f6-ca0024202a12" class="" dir="auto"><strong>Explore</strong></h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1a9e264a-0fdc-81a9-b4f2-e05d5e4f2d57" dir="ltr"><div style="width:100%"><p id="1a9e264a-0fdc-8112-80fd-e88e7142756a" class="" dir="auto">Can you make it move forward 3 spaces?</p><p id="1a9e264a-0fdc-819d-ae7d-db3079d67cba" class="" dir="auto">What commands do I need to make it move the way I want?</p></div></aside><details id="1a9e264a-0fdc-810c-950e-ef34848dfbbb" open="" class="toggle" dir="auto"><summary><strong>Try to answer</strong></summary><div class="indented"><p id="1a9e264a-0fdc-81c7-8cba-c9118e65e16a" class="" dir="auto">Can you make it move forward 3 spaces?</p><p id="1a9e264a-0fdc-81b0-af21-f717dc0861fd" class="" dir="auto">What commands do I need to make it move the way I want?</p></div></details><h3 id="1a9e264a-0fdc-8139-8baa-f1bcb9ce3c8c" class="" dir="auto">Evaluate what you&#x27;ve learned</h3><ul id="1a9e264a-0fdc-81d4-9ecd-ca432f59db8e" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Understanding how to command</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-819d-8404-df73bc097bda" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Knowing that there are commands needed to do what I want to do</span><div class="indented"></div></li></ul><h1 id="1a9e264a-0fdc-81e9-9f7c-feb8804bd720" class="" dir="auto">1-3. Adding New Commands</h1><hr id="1a9e264a-0fdc-81e9-8350-c55aca99f73b" dir="auto"/><p id="1a9e264a-0fdc-815c-8fa3-eea615c39057" class="" dir="auto">New commands are introduced in addition to the commands we learned before. Please read carefully and check what actions these commands allow you to do.</p><h3 id="1a9e264a-0fdc-8147-9d8d-e126f3696387" class="" dir="auto"><strong>What to do</strong></h3><ul id="1a9e264a-0fdc-8175-969e-cf755865ec9f" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Predict the function of the new command</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-8110-b6dd-c6cc6f855383" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Use the new command</span><div class="indented"></div></li></ul><h3 id="1a9e264a-0fdc-817d-841f-d96e6afb2459" class="" dir="auto"><strong>Explore</strong></h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1a9e264a-0fdc-8129-af3d-deabd2ce3961" dir="ltr"><div style="width:100%"><p id="1a9e264a-0fdc-81d0-9cda-f7ae17a8b54c" class="" dir="auto">Can you understand and use the newly introduced command?</p><p id="1a9e264a-0fdc-8169-b39e-fc366b350f1a" class="" dir="auto">How do you make a new command your own when it appears?</p></div></aside><details id="1a9e264a-0fdc-8133-b9b1-da8ca8c940e4" open="" class="toggle" dir="auto"><summary><strong>Try to answer</strong></summary><div class="indented"><p id="1a9e264a-0fdc-8120-9189-ee603fb477db" class="" dir="auto">Can you understand and use the newly introduced command?</p><p id="1a9e264a-0fdc-810b-aed1-e365c0dea1cc" class="" dir="auto">How do you make a new command your own when it appears?</p></div></details><h3 id="1a9e264a-0fdc-81d6-8de4-f68dca115ddb" class="" dir="auto">Evaluate what you&#x27;ve learned</h3><ul id="1a9e264a-0fdc-8117-9b9d-d012bc847b36" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Evaluate if you&#x27;ve learned the new command</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-81fd-812a-d6e2ebf8fd9f" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Organize your own method of understanding when a new command appears</span><div class="indented"></div></li></ul><details id="1a9e264a-0fdc-8155-88cf-eea80c0db346" open="" class="toggle" dir="auto"><summary>Leeo&#x27;s thoughts</summary><div class="indented"><p id="1a9e264a-0fdc-81be-8fbb-c78cfccdbef4" class="" dir="auto">We need to evaluate after learning something. While tests in school are conducted to rank students, there are no rankings in learning for survival. We evaluate only to check if we understood well.</p><p id="1a9e264a-0fdc-810b-a76f-d8bcb4229ed6" class="" dir="auto">To evaluate whether you&#x27;ve learned a new command, you need evaluation criteria.</p><p id="1a9e264a-0fdc-8127-9ad7-ced1d4cf6076" class="" dir="auto">You&#x27;ll need to practice creating these criteria yourself from now on. If I suggest criteria, they would be as follows:</p><ul id="1a9e264a-0fdc-81cb-9dba-f7b439783081" class="bulleted-list" dir="auto"><li style="list-style-type:disc">I understood how turnLeft moves the character</li></ul><ul id="1a9e264a-0fdc-8135-8a23-e3ec9a449590" class="bulleted-list" dir="auto"><li style="list-style-type:disc">I understood when to use turnLeft</li></ul><p id="1a9e264a-0fdc-819a-9f1f-fbcd5af456a8" class="" dir="auto">Since we&#x27;re learning simple things now, the criteria are also simple, but as we learn more complex things, the evaluation criteria will also become more complex.</p></div></details><h1 id="1a9e264a-0fdc-81a6-befe-e677155e1cb8" class="" dir="auto">1-4. Operating Switches</h1><hr id="1a9e264a-0fdc-819c-b330-f97f76223bf4" dir="auto"/><p id="1a9e264a-0fdc-814b-855d-db62d60bf139" class="" dir="auto">Another new command has appeared. Let&#x27;s take a close look at how to make it work.</p><h3 id="1a9e264a-0fdc-814a-93de-c5b53fb783af" class="" dir="auto"><strong>What to do</strong></h3><ul id="1a9e264a-0fdc-8170-b2d2-dd89a84ba0b3" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Predict the function of the new command</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-8146-bf0b-cafb45d6a77b" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Use the new command</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-81b6-b8b5-cedccc4e23ac" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Check if your method of learning new commands was useful</span><div class="indented"></div></li></ul><h3 id="1a9e264a-0fdc-814c-98f5-ca53b6af51e7" class="" dir="auto"><strong>Explore</strong></h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1a9e264a-0fdc-8156-8ccc-fcd9229ffbf7" dir="ltr"><div style="width:100%"><p id="1a9e264a-0fdc-8199-81cb-cedcd5728136" class="" dir="auto">What command does the new command give to the character?</p><p id="1a9e264a-0fdc-8163-a2d4-cfc34fc0ccb1" class="" dir="auto">When and how is the new command used?</p></div></aside><details id="1a9e264a-0fdc-8131-ae2f-d1bd92f4ebbe" open="" class="toggle" dir="auto"><summary><strong>Try to answer</strong></summary><div class="indented"><p id="1a9e264a-0fdc-813a-805a-ea92d6a63854" class="" dir="auto">What command does the new command give to the character?</p><p id="1a9e264a-0fdc-81bd-838b-fee5aae10129" class="" dir="auto">When and how is the new command used?</p></div></details><h3 id="1a9e264a-0fdc-8120-b3cb-f1857b4737db" class="" dir="auto">Evaluate what you&#x27;ve learned</h3><ul id="1a9e264a-0fdc-8105-bb31-c17735bed519" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Reflect on whether you&#x27;ve learned the new command</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-814e-b1bc-cec91c21cdd2" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Check if your method of making a new command your own when it appears was effective</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-8198-84c4-ef067faa67a6" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Try to improve your method of understanding when new commands appear</span><div class="indented"></div></li></ul><details id="1a9e264a-0fdc-810f-ae7a-cb1e5e53cb00" open="" class="toggle" dir="auto"><summary>Leeo&#x27;s thoughts</summary><div class="indented"><p id="1a9e264a-0fdc-8144-95c0-c6fa9020028c" class="" dir="auto">When we learn something new, we always organize it in our own language.</p><p id="1a9e264a-0fdc-81ee-a828-c50442a88041" class="" dir="auto">For example, we categorize commands in our own way.</p><p id="1a9e264a-0fdc-816b-b491-c91536042959" class="" dir="auto">Character Direction Control</p><ul id="1a9e264a-0fdc-81dc-bd66-c6604e9f5434" class="bulleted-list" dir="auto"><li style="list-style-type:disc">moveForward(): Moves the character forward 1 space</li></ul><ul id="1a9e264a-0fdc-81f1-bef2-dcb7f8acdc55" class="bulleted-list" dir="auto"><li style="list-style-type:disc">turnLeft(): Rotates the character 90 degrees to the left</li></ul><p id="1a9e264a-0fdc-8122-aeaf-dab651fb731c" class="" dir="auto">Character Action Control</p><ul id="1a9e264a-0fdc-8198-bb44-d6d4c5de20f8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">toggleSwitch(): Opens and closes switches</li></ul><p id="1a9e264a-0fdc-81fe-b930-c45747cc6782" class="" dir="auto">Drawings are good, documents are good, and it&#x27;s good to organize how it relates to what you&#x27;ve already learned.</p></div></details><h1 id="1a9e264a-0fdc-8120-a8af-c3976face68b" class="" dir="auto">1-5. Portal Practice</h1><hr id="1a9e264a-0fdc-812a-af6f-cc11a981b183" dir="auto"/><p id="1a9e264a-0fdc-8177-b2ca-fa0eae7938b8" class="" dir="auto">A new tool has appeared instead of a new command. We need to figure out how we can interact with this tool.</p><h3 id="1a9e264a-0fdc-8163-8e69-e4fd1338f124" class="" dir="auto"><strong>What to do</strong></h3><ul id="1a9e264a-0fdc-8175-af88-fff88364b3ce" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Find out how to use the new tool</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-81f6-b973-db31cd67cc41" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Try moving to another area using the portal</span><div class="indented"></div></li></ul><h3 id="1a9e264a-0fdc-8129-b785-cb7db83e930d" class="" dir="auto"><strong>Explore</strong></h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1a9e264a-0fdc-814e-9dc5-e03fa72de949" dir="ltr"><div style="width:100%"><p id="1a9e264a-0fdc-810b-a99b-f0cdfd19bfa9" class="" dir="auto">Is it possible to solve the problem without the new tool?</p><p id="1a9e264a-0fdc-81c1-99fc-daec3f38d3f3" class="" dir="auto">How can you determine when to use the new tool?</p><p id="1a9e264a-0fdc-81eb-881b-edbed8f69337" class="" dir="auto">What are the benefits of using the new tool?</p></div></aside><details id="1a9e264a-0fdc-8199-b395-c3516407d902" open="" class="toggle" dir="auto"><summary><strong>Try to answer</strong></summary><div class="indented"><p id="1a9e264a-0fdc-814d-9179-d16ee3c66564" class="" dir="auto">Is it possible to solve the problem without the new tool?</p><p id="1a9e264a-0fdc-81c5-9fd7-e43a5896cb19" class="" dir="auto">How can you determine when to use the new tool?</p><p id="1a9e264a-0fdc-81b3-835b-c9816d9a1c2e" class="" dir="auto">What are the benefits of using the new tool?</p></div></details><h3 id="1a9e264a-0fdc-81a3-887f-c3c671ce3e11" class="" dir="auto">Evaluate what you&#x27;ve learned</h3><ul id="1a9e264a-0fdc-810c-a427-e109e4c56ba9" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Compare the differences before and after using the tool, and check the advantages</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-819f-a044-e6258c95d6fa" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Write down when to use or not use portals</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-812d-b2a8-fd2b7dd5289d" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Think about the meaning of &quot;connecting different tasks&quot;</span><div class="indented"></div></li></ul><details id="1a9e264a-0fdc-812c-bbd9-e12fd9e5a3c3" open="" class="toggle" dir="auto"><summary>Leeo&#x27;s thoughts</summary><div class="indented"><p id="1a9e264a-0fdc-81f9-8289-d6dbcb6f7669" class="" dir="auto">What is the meaning of a portal?</p><p id="1a9e264a-0fdc-8121-bb87-e27b367d7906" class="" dir="auto">In reality, when we do certain tasks, we go back and forth between tasks. For example, after putting kimchi stew on to boil, we clean the table, set the plates, and then go back to check if the kimchi stew is cooked well. In this case, we go back and forth between two tasks. Portals connect separate spaces that are actually far apart, allowing us to go back and forth between them. From a broader perspective, it&#x27;s one task, but it can also be seen as two tasks connected by a portal.</p><p id="1a9e264a-0fdc-81f0-983b-d371ccb08286" class="" dir="auto">Let&#x27;s check if there&#x27;s a portal when we need to connect something. If not? We need to create a portal!</p></div></details><h1 id="1a9e264a-0fdc-81cf-916c-f479667f43fd" class="" dir="auto">1-6. Finding and Fixing Bugs</h1><hr id="1a9e264a-0fdc-81d7-bb8e-df996a5b9f8f" dir="auto"/><p id="1a9e264a-0fdc-8122-936c-e7b19be2caa0" class="" dir="auto">Someone has written logic to solve a problem. Can you understand which part has issues?</p><h3 id="1a9e264a-0fdc-8166-ba79-ed6c4f7c6544" class="" dir="auto"><strong>What to do</strong></h3><ul id="1a9e264a-0fdc-81c3-873f-e83d531bd96b" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Create your own logic</span><div class="indented"><ul id="1a9e264a-0fdc-8186-91e6-e9bada9f902c" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Think about the logic for about 2 minutes</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-8169-9511-fb00aa2af4c5" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Write it down line by line in your native language</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-811b-be98-f949e54aadf8" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Translate it into code</span><div class="indented"></div></li></ul></div></li></ul><ul id="1a9e264a-0fdc-8118-bf49-fb9faf4028cc" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Write down the intention and goal of the already written logic and check the difference with the logic you created</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-813c-a580-f2662794ee69" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Try to fix the parts that are not working properly in the written logic</span><div class="indented"></div></li></ul><h3 id="1a9e264a-0fdc-81aa-8a9a-c2e634efeaa4" class="" dir="auto"><strong>Explore</strong></h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1a9e264a-0fdc-8135-aa58-d9580bebeb9f" dir="ltr"><div style="width:100%"><p id="1a9e264a-0fdc-810d-b026-d765223695ec" class="" dir="auto">Have you identified the problem with the existing logic?</p><p id="1a9e264a-0fdc-81d7-a93d-cece935aee10" class="" dir="auto">What strategy do I have for solving it?</p><p id="1a9e264a-0fdc-8149-a55e-f1ae2c85fd7b" class="" dir="auto">Can you compare your strategy with someone else&#x27;s?</p></div></aside><details id="1a9e264a-0fdc-81c2-9bff-ddeeaa2a2d73" open="" class="toggle" dir="auto"><summary><strong>Try to answer</strong></summary><div class="indented"><p id="1a9e264a-0fdc-81c6-b5d6-c54f5f382bd6" class="" dir="auto">Have you identified the problem with the existing logic?</p><p id="1a9e264a-0fdc-8191-a4ad-e26d6fb0cda3" class="" dir="auto">What strategy do I have for solving it?</p><p id="1a9e264a-0fdc-817d-a5f0-cdd31e111d48" class="" dir="auto">Can you compare your strategy with someone else&#x27;s?</p></div></details><h3 id="1a9e264a-0fdc-81d7-8fe5-fd1113b979dc" class="" dir="auto">Evaluate what you&#x27;ve learned</h3><ul id="1a9e264a-0fdc-81cb-aed5-e8917d2cdbb7" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Organize the process of solving code problems</span><div class="indented"><details id="1a9e264a-0fdc-81a7-855f-cf8561921551" open="" class="toggle" dir="auto"><summary>Example</summary><div class="indented"><p id="1a9e264a-0fdc-8150-b703-d7314202f6bf" class="" dir="auto">&#x27;Problem definition → Logic creation → Code conversion → Execution → Debugging → Solution&#x27;</p></div></details></div></li></ul><ul id="1a9e264a-0fdc-8101-b930-eb79b75c4d18" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Organize the process of converting logic to code</span><div class="indented"><details id="1a9e264a-0fdc-81df-ac0f-fb95b8ce6e40" open="" class="toggle" dir="auto"><summary>Example</summary><div class="indented"><p id="1a9e264a-0fdc-81fc-8970-c866f75f8fbc" class="" dir="auto">List what should happen in order → Convert what should happen into commands → Check if the commands execute properly</p></div></details></div></li></ul><h1 id="1a9e264a-0fdc-8154-a0e8-ddb80edf4862" class="" dir="auto">1-7. Bug Catching Practice</h1><hr id="1a9e264a-0fdc-81fd-a938-c08abfd40674" dir="auto"/><p id="1a9e264a-0fdc-81cd-841b-dc1afff3a6c0" class="" dir="auto">Changing logic that someone else has already written is a very frequent task. To solve this, you need to be able to solve the problem yourself, and know how to solve the problem efficiently with minimal changes to the written code.</p><p id="1a9e264a-0fdc-811a-901a-fd704a126bf6" class="" dir="auto">This is a step to practice writing and modifying logic like the previous problem.</p><h3 id="1a9e264a-0fdc-8105-b330-edaf2d5710dc" class="" dir="auto"><strong>What to do</strong></h3><ul id="1a9e264a-0fdc-8181-8b1b-df3ef589a05f" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Create your own logic</span><div class="indented"><ul id="1a9e264a-0fdc-8167-a4a4-e58e2eef15da" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Think about the logic for about 2 minutes</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-816e-bd6d-f31106e09574" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Write down the commands for the character line by line in your native language</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-812c-b0db-d8c29a662cef" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Translate it into code</span><div class="indented"></div></li></ul></div></li></ul><ul id="1a9e264a-0fdc-8147-8188-e4bb54175994" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Write down the intention and goal of the already written logic</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-81df-9078-e66652969321" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Try to fix the parts that are not working properly in the written logic</span><div class="indented"></div></li></ul><h3 id="1a9e264a-0fdc-8151-b308-d42e54075bdb" class="" dir="auto"><strong>Explore</strong></h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1a9e264a-0fdc-8178-ac14-df3754de9269" dir="ltr"><div style="width:100%"><p id="1a9e264a-0fdc-817e-a4f0-f871e617cb4b" class="" dir="auto">Do you have a method for understanding the intentions of logic written by others?</p><p id="1a9e264a-0fdc-8161-a8e2-db557dc2b867" class="" dir="auto">How do you find a middle ground if your result is different from someone else&#x27;s?</p></div></aside><details id="1a9e264a-0fdc-81c1-9bac-d5520e35a3e2" open="" class="toggle" dir="auto"><summary><strong>Try to answer</strong></summary><div class="indented"><p id="1a9e264a-0fdc-81b6-aa84-ccfc1ead07ab" class="" dir="auto">Do you have a method for understanding the intentions of logic written by others?</p><p id="1a9e264a-0fdc-8134-9d59-fb88c2a5dee7" class="" dir="auto">How do you find a middle ground if your result is different from someone else&#x27;s?</p></div></details><h3 id="1a9e264a-0fdc-818d-b34e-da3c897606e3" class="" dir="auto">Evaluate what you&#x27;ve learned</h3><ul id="1a9e264a-0fdc-8123-b7d7-d6fd5263e506" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Organize methods for listing the problem-solving process</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-819b-bb50-f5713b7e51be" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Organize the process of converting logic to code</span><div class="indented"></div></li></ul><h1 id="1a9e264a-0fdc-81de-8b3e-cfb7b29d4960" class="" dir="auto">1-8. The Shortest Path</h1><hr id="1a9e264a-0fdc-8133-80d8-f618e1132396" dir="auto"/><p id="1a9e264a-0fdc-8149-87e2-e6cd76323575" class="" dir="auto">Check the problem and find your own solution. You don&#x27;t need to code it right away. Find a solution visually and manually. Our brains are good at solving problems. Then, structure your solution logically. Please write down your solution in a logical and sequential order.</p><p id="1a9e264a-0fdc-81a8-922c-e2002f1e6edb" class="" dir="auto">Convert the logic you&#x27;ve written down into code.</p><h3 id="1a9e264a-0fdc-81bc-a58e-ee29f188b53c" class="" dir="auto"><strong>What to do</strong></h3><ul id="1a9e264a-0fdc-8136-a92d-f67e807a2f1d" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Create your own logic</span><div class="indented"><ul id="1a9e264a-0fdc-81cb-b0e6-cf3deef9d4b1" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Think about the logic for about 2 minutes</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-811d-9435-f04aef07b74b" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Write it down line by line in your native language</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-81f0-8c73-e81ebe12e4b9" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Translate it into code</span><div class="indented"></div></li></ul></div></li></ul><h3 id="1a9e264a-0fdc-8156-a0bd-f07c627fa2fe" class="" dir="auto"><strong>Explore</strong></h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1a9e264a-0fdc-81f4-96af-fa791e5c6027" dir="ltr"><div style="width:100%"><p id="1a9e264a-0fdc-81ab-bd6e-cbb7bf73c87e" class="" dir="auto">Which is more difficult, creating logic or modifying someone else&#x27;s logic?</p><p id="1a9e264a-0fdc-812d-9a47-d1426ec0404d" class="" dir="auto">How can I be sure that the logic I&#x27;ve created is the most efficient?</p><p id="1a9e264a-0fdc-8107-959a-f68913eb20f9" class="" dir="auto">Is it okay not to use devices (portals) that I haven&#x27;t used?</p><p id="1a9e264a-0fdc-81af-8fe8-c5d0b6f5830b" class="" dir="auto">Is the logic I&#x27;ve created the same as the actual code?</p><p id="1a9e264a-0fdc-8170-813d-cb22e768a9ee" class="" dir="auto">Have you gotten a sense of what we&#x27;re practicing?</p></div></aside><details id="1a9e264a-0fdc-8171-bc3c-ef23883dc3a8" open="" class="toggle" dir="auto"><summary><strong>Try to answer</strong></summary><div class="indented"><p id="1a9e264a-0fdc-815e-a992-ccf1973824c8" class="" dir="auto">Which is more difficult, creating logic or modifying someone else&#x27;s logic?</p><p id="1a9e264a-0fdc-8199-9829-f031b153cee3" class="" dir="auto">How can I be sure that the logic I&#x27;ve created is the most efficient?</p><p id="1a9e264a-0fdc-816a-9fcd-d958738ec880" class="" dir="auto">Is it okay not to use devices (portals) that I haven&#x27;t used?</p><p id="1a9e264a-0fdc-81d2-b5dd-f194832e8dc3" class="" dir="auto">Is the logic I&#x27;ve created the same as the actual code?</p><p id="1a9e264a-0fdc-81ff-8fad-ee5c0c97c5e9" class="" dir="auto">Have you gotten a sense of what we&#x27;re practicing?</p></div></details><h3 id="1a9e264a-0fdc-81ef-b024-f079af4c60c0" class="" dir="auto">Evaluate what you&#x27;ve learned</h3><ul id="1a9e264a-0fdc-812f-a509-fcf758b1b035" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">I can define the problem I encountered in this chapter</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-8185-be3d-cf627b672a7e" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">I can find a solution to the problem I encountered in this chapter</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-810d-8ccf-d5acc4237e82" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">I can write down my solution logically in this chapter</span><div class="indented"></div></li></ul><ul id="1a9e264a-0fdc-8106-92da-e20658562af9" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">I can translate my solution into code in this chapter</span><div class="indented"></div></li></ul><details id="1a9e264a-0fdc-81da-83db-fb3c707a960d" open="" class="toggle" dir="auto"><summary>Peek at Leeo&#x27;s logic</summary><div class="indented"><p id="1a9e264a-0fdc-8105-9422-c0816ade57ba" class="" dir="auto">Move forward</p><p id="1a9e264a-0fdc-81f8-a27d-f5d020075b98" class="" dir="auto">Move forward</p><p id="1a9e264a-0fdc-8152-b44b-dfda4fe79dae" class="" dir="auto">Move forward</p><p id="1a9e264a-0fdc-8128-8121-fd90bb654c55" class="" dir="auto">Collect the gem</p><p id="1a9e264a-0fdc-818a-8b8e-d0febd83b944" class="" dir="auto">Move forward</p><p id="1a9e264a-0fdc-811d-8ad5-c2a713f8b092" class="" dir="auto">Move forward</p><p id="1a9e264a-0fdc-815c-9322-ccf71c012312" class="" dir="auto">Move forward</p><p id="1a9e264a-0fdc-8158-b5c1-d15b840a7f85" class="" dir="auto">Move forward</p><p id="1a9e264a-0fdc-81da-89a5-d57a3501d957" class="" dir="auto">Press the switch</p><p id="1a9e264a-0fdc-8192-9502-ee016d272cbf" class="" dir="auto">→ 7 total moves → Is this the minimum?</p></div></details></div></article></body></html>

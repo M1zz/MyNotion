@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Chapter 07 - Action Classification</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="494d1380-3c2f-494f-aa1a-ee7262968533" class="page sans"><header><h1 class="page-title" dir="auto">Chapter 07 - <strong>Action Classification</strong></h1><p class="page-description" dir="auto"></p></header><div class="page-body"><p id="aacb4aa1-23ef-4a6b-bb3f-4890eb52c99e" class="" dir="auto">
+</p><h1 id="a271a3c3-030f-4069-bd0a-4cd7b78df189" class="" dir="auto">Section 1. 행동을 구분하는 방법들</h1><p id="0219dd4b-3b4f-4108-9f41-89d30b256626" class="" dir="auto">액션 분류(Action Classification)&quot;는 컴퓨터 비전과 머신 러닝 분야에서 매우 중요한 주제입니다. 이 기술은 비디오나 실시간 스트림에서 인간이나 다른 객체들의 행동을 식별하고 분류하는 데 사용됩니다. 액션 분류의 주요 단계와 개념은 다음과 같습니다.</p><h2 id="ea89b4ac-a307-45e6-8d6a-ed852381c5d3" class="" dir="auto"><strong>데이터 수집 및 전처리</strong></h2><p id="193c822b-a0e6-4507-a81e-9ce9f584e7b2" class="" dir="auto">액션 분류에서 &quot;데이터 수집 및 전처리&quot; 단계는 매우 중요합니다. 이 과정은 크게 두 부분으로 나뉘며, 각각의 단계에 대해 자세히 설명하겠습니다:</p><h3 id="0d30c84a-98a5-4c7b-b46e-653ce45fa752" class="" dir="auto"><strong>데이터 수집</strong></h3><p id="242309fc-e169-4407-abb4-303c88c7c6fb" class="" dir="auto">이 단계에서는 알고리즘을 훈련시키기 위해 필요한 비디오 데이터를 수집합니다. 이 데이터는 사람들의 다양한 동작과 활동을 포함해야 합니다.</p><p id="26801e90-6af9-469a-896e-fb7398046484" class="" dir="auto">수집된 비디오는 여러 출처에서 올 수 있습니다. 예를 들어, 공개적으로 이용 가능한 데이터셋, 인터넷에서 다운로드할 수 있는 동영상, 특정 이벤트나 활동의 현장 촬영 등이 있습니다.</p><p id="214471a1-b9d2-45e9-ba4d-934980fdd8ea" class="" dir="auto">수집 과정에서는 다양한 환경, 배경, 조명 조건, 카메라 각도 및 동작 유형을 포함시키는 것이 중요합니다. 이는 알고리즘이 실세계에서 보다 정확하게 동작을 분류할 수 있도록 도와줍니다.</p><h3 id="d12afd8e-7d3e-4bd6-a5c7-3722cda251e6" class="" dir="auto"><strong>전처리</strong></h3><p id="430f0595-080c-49e0-9d5a-8e94cfe60aa8" class="" dir="auto">수집된 비디오 데이터는 다양한 전처리 과정을 거쳐 알고리즘에 적합한 형태로 만들어집니다.</p><p id="744dc904-956e-4290-a7fd-c7f5dd11080b" class="" dir="auto"><strong>해상도 조정</strong>: 비디오의 해상도를 변경하여 처리 속도를 높이거나 모델의 요구 사항에 맞춥니다.</p><p id="10384eb6-ff70-424f-8214-a6eb2c1ce0e2" class="" dir="auto"><strong>프레임 속도 표준화</strong>: 모든 비디오가 동일한 프레임 속도를 가지도록 조정합니다. 이는 시간적 특징을 일관되게 분석하는 데 도움이 됩니다.</p><p id="9d021b1d-154c-48be-90c3-a850b22ed6e2" class="" dir="auto"><strong>배경 잡음 제거</strong>: 배경 잡음이나 불필요한 요소를 제거하여 동작을 더 명확하게 강조합니다.</p><p id="b554a9d6-5943-4fbd-be6f-c18889d54187" class="" dir="auto"><strong>형식 변환</strong>: 비디오 파일을 알고리즘 처리에 적합한 형식(예: AVI, MP4)으로 변환합니다.</p><p id="67d465fc-38b4-4032-a635-539c74199724" class="" dir="auto"><strong>데이터 증강</strong>: 때로는 데이터를 더 다양하게 만들기 위해 회전, 뒤집기, 크기 조정과 같은 기법을 사용하여 데이터를 증강시킵니다.</p><p id="429dd69f-9226-49c5-829f-4c716acd4b03" class="" dir="auto">이러한 과정을 통해 수집된 데이터는 액션 분류 알고리즘이 효과적으로 학습하고, 실제 세계의 다양한 상황에서도 잘 작동할 수 있도록 준비됩니다.</p><p id="cba1fef6-55dc-4a69-a057-fbdb421018ad" class="" dir="auto">
+</p><h2 id="f1627ee1-b28e-473c-a9d6-1ac5056240a3" class="" dir="auto">특징 추출</h2><p id="ff69e9d0-c704-498b-b29b-b211f5e7219f" class="" dir="auto">액션 분류에서 &quot;특징 추출(Feature Extraction)&quot; 단계는 비디오에서 의미 있는 정보를 추출하여 동작을 효과적으로 분류할 수 있도록 하는 중요한 과정입니다. 이 단계는 주로 세 가지 유형의 특징을 추출하는데, 이는 다음과 같습니다.</p><h3 id="1b034310-a40c-4098-a0d3-d0335e4c30cc" class="" dir="auto">시간적 특징</h3><p id="5cf49d0f-7989-40b3-be25-e27b40aa94c7" class="" dir="auto">시간적 특징(Temporal Features)은 동작 인식과 액션 분류에서 핵심적인 역할을 하는 요소입니다. 이러한 특징들은 비디오나 동영상에서 관찰되는 동작이나 행위의 시간적 속성과 관련이 있습니다. 주요 특징으로는 동작의 지속 시간, 속도, 리듬 등이 있으며, 이들은 다음과 같은 방식으로 활용됩니다:</p><p id="a76d82e8-fcd4-46ac-a0e3-4386bdbf9905" class="" dir="auto"><strong>동작의 지속 시간</strong>: 이는 특정 행동이 얼마나 오래 지속되는지를 나타냅니다. 예를 들어, 누군가가 달리기 시작해서 멈출 때까지의 시간을 측정하는 것입니다. 지속 시간은 동작의 성격을 이해하는 데 중요한 정보를 제공합니다.</p><p id="f0e44c76-323c-4a46-a84a-a5af61a8893f" class="" dir="auto"><strong>속도</strong>: 동작이 수행되는 속도는 매우 중요한 정보입니다. 예를 들어, 걷기와 달리기는 비슷한 패턴을 가질 수 있지만, 속도에서 차이가 납니다. 속도 분석은 동작의 강도와 긴박감을 파악하는 데 도움이 됩니다.</p><p id="070abe90-29f4-4228-975d-41ebac1a1aed" class="" dir="auto"><strong>리듬</strong>: 리듬은 동작의 반복적인 특성을 나타냅니다. 예를 들어, 춤이나 운동과 같은 활동에서 리듬은 중요한 역할을 합니다. 리듬은 동작의 패턴과 순서를 이해하는 데 도움이 됩니다.</p><p id="02bb3df4-8f44-4667-92a2-739d312b46af" class="" dir="auto">이러한 시간적 특징들은 동작이 얼마나 빨리 또는 천천히 수행되는지, 동작이 일정한 리듬을 가지고 있는지, 또는 일정 기간 동안 어떤 변화가 있는지를 분석하는 데 사용됩니다. 특히, 동작의 패턴이 시간에 따라 어떻게 변화하는지 파악하는 데 매우 유용합니다. 예를 들어, 스포츠 분석에서 선수의 움직임 패턴을 분석하거나 의료 재활에서 환자의 운동 회복 과정을 평가하는 데 이러한 시간적 특징이 사용될 수 있습니다.</p><p id="fdcf431c-d42d-4fcd-85fe-2a5add392639" class="" dir="auto">종합적으로, 시간적 특징은 동작 인식 시스템이 비디오 내의 동작을 더 정확하고 섬세하게 이해하고 분석할 수 있게 해줍니다. 이를 통해 동작의 성격, 강도, 복잡성 등을 더 잘 파악하고, 이를 바탕으로 보다 정확한 분류 및 예측을 할 수 있습니다.</p><p id="2e66f927-3e58-4110-a13a-e87eb4563f3e" class="" dir="auto">
+</p><h3 id="a3626f06-49e5-475f-90a1-e84a06454f6c" class="" dir="auto">공간적 특징</h3><p id="c335026a-4a9c-47f3-a770-08301b3c8a8b" class="" dir="auto">공간적 특징(Spatial Features)은 액션 분류 및 동작 인식에서 매우 중요한 요소입니다. 이들은 비디오 프레임 내에서 객체의 위치, 형태, 자세와 같은 공간적 속성과 관련이 있습니다. 공간적 특징을 통해, 비디오 내의 객체들이 어떤 자세를 취하고 있는지, 어떤 형태를 가지고 있는지를 분석할 수 있으며, 이는 다음과 같은 방식으로 활용됩니다:</p><p id="e7bdbd99-fd2f-47c4-bdef-59be82fc1cea" class="" dir="auto"><strong>객체의 위치</strong>: 객체가 비디오 프레임 내에서 차지하고 있는 위치는 중요한 정보를 제공합니다. 예를 들어, 누군가가 화면의 중앙에 위치하고 있거나 특정 지점을 향해 이동하는 것 등이 이에 해당합니다.</p><p id="571b05c8-b748-40a0-be0f-f2997002abed" class="" dir="auto"><strong>신체 부위의 위치</strong>: 특히 인간의 동작을 분석할 때, 신체 부위의 위치는 중요한 정보를 제공합니다. 예를 들어, 팔이나 다리가 어느 위치에 있는지, 손이나 머리가 어떤 방향을 향하고 있는지 등이 분석됩니다.</p><p id="0f7158de-cfed-4b2c-87a6-259a14157d95" class="" dir="auto"><strong>신체의 형태와 자세</strong>: 신체의 형태와 자세는 특정 동작이나 활동을 식별하는 데 중요한 역할을 합니다. 예를 들어, 누군가가 앉아 있는지, 서 있거나 걷고 있는지, 또는 운동 중인지 등을 식별할 수 있습니다.</p><p id="d3c96b11-43d9-404c-b747-a32c60b72974" class="" dir="auto"><strong>객체 간의 상호작용</strong>: 여러 객체가 있는 경우, 이들 간의 상호작용도 중요한 공간적 특징입니다. 예를 들어, 두 사람이 서로 마주보고 있는지, 또는 물체를 들고 있는지 등이 포함됩니다.</p><p id="bacceda0-888f-4c14-83ff-08b11d3e64a5" class="" dir="auto">공간적 특징은 특히 고정된 카메라로 촬영된 비디오에서 중요합니다. 이러한 특징들은 컴퓨터 비전 기술, 특히 이미지 처리 및 패턴 인식 알고리즘을 통해 추출됩니다. 효과적인 공간적 특징 추출은 액션 분류 모델이 비디오 내에서 일어나는 다양한 동작과 활동을 정확하게 식별하고 분류하는 데 핵심적인 역할을 합니다. 예를 들어, 보안 감시, 스포츠 분석, 비디오 감시 시스템 등 다양한 분야에서 이러한 정보는 매우 유용하게 사용됩니다.</p><p id="ab56d100-e35d-4d53-bbb6-4b0be2d8f00d" class="" dir="auto">
+</p><h3 id="ca454b7b-4c94-461b-abf4-ef573ca79262" class="" dir="auto">시공간 특징</h3><p id="a758e7dc-b4c1-4595-911a-2a219bd8fe66" class="" dir="auto">시공간 특징(Spatio-Temporal Features)은 액션 분류와 동작 인식에서 매우 중요한 역할을 하는 개념입니다. 이들은 시간적 특징과 공간적 특징을 결합하여, 동작이 시간에 따라 공간적으로 어떻게 변화하는지를 나타내는 정보입니다. 시공간 특징의 주요 역할과 응용에 대해 자세히 살펴보겠습니다.</p><p id="f0f4068a-f56a-482a-b0de-25766f61d9e3" class="" dir="auto"><strong>동작의 흐름 포착</strong></p><p id="611f5f61-406e-4f26-be4d-a7b588f81575" class="" dir="auto">시공간 특징은 동작의 흐름과 같은 동적인 정보를 포착하는 데 중요합니다. 이는 단순히 한 순간의 자세가 아니라, 동작이 전개되는 과정 전체를 이해하는 데 도움을 줍니다.</p><p id="0f8975b4-a721-43a8-bf54-cdee88337723" class="" dir="auto">예를 들어, 누군가가 걷거나 달리는 동안, 각 단계에서 신체의 어떤 부분이 어떻게 움직이는지를 분석합니다.</p><p id="1594e348-d943-41ed-ac58-1ee08698ede8" class="" dir="auto"><strong>동작의 시공간적 변화 이해</strong>시공간 특징은 특정 동작을 수행하는 동안 신체가 어떻게 움직이는지를 분석합니다. 이는 신체의 각 부분이 어떤 순서로, 어떤 방향으로, 어떤 속도로 움직이는지를 포함합니다.</p><p id="3c16ba59-9f8a-43ab-9639-c3b2efd15014" class="" dir="auto">예를 들어, 춤을 추는 사람의 동작을 분석할 때, 팔, 다리, 몸통의 움직임이 시간에 따라 어떻게 변하는지를 분석합니다.</p><p id="19202687-bdea-48be-af59-11b5ada81e08" class="" dir="auto"><strong>동작의 복잡성과 다이내믹 이해</strong>시공간 특징은 동작의 복잡성과 다이내믹을 이해하는 데 필수적입니다. 이는 동작이 단순한 움직임의 연속이 아니라, 어떤 패턴과 리듬을 가지고 있는지를 분석하는 데 도움을 줍니다.</p><p id="421287dc-0c07-4d3b-bad1-fb5e1d657147" class="" dir="auto">예를 들어, 스포츠 선수가 특정 기술을 수행하는 동안 그들의 움직임 패턴을 분석하거나, 무용수의 춤 동작을 분석하는 데 이 정보가 사용될 수 있습니다.</p><p id="361bba63-c223-46a6-bbd8-a3bdc57dd1f3" class="" dir="auto">시공간 특징을 효과적으로 분석하고 활용함으로써, 액션 분류 시스템은 비디오 내에서 일어나는 다양한 동작과 활동을 보다 정확하고 세밀하게 인식하고 분류할 수 있습니다. 이는 보안 감시, 스포츠 분석, 비디오 감시 시스템, 헬스케어 및 재활 분야 등 다양한 응용 분야에서 중요한 역할을 합니다. 시공간 특징의 추출과 분석은 컴퓨터 비전과 머신 러닝 기술의 발전과 더불어 지속적으로 진화하고 있으며, 이는 동작 인식 기술의 정확도와 효율성을 높이는 데 기여합니다.</p><p id="6219b70d-a885-42a7-aeb8-33c8b175541c" class="" dir="auto">
+</p><h2 id="6e2eb373-6b9c-47ee-884d-541c2845a62c" class="" dir="auto"><strong>분류 알고리즘</strong></h2><p id="b1068180-6d4e-4f43-a4cf-e2f1d54315a0" class="" dir="auto">액션 분류에서 &quot;분류 알고리즘(Classification Algorithms)&quot; 단계는 수집된 데이터로부터 추출된 특징을 기반으로 동작을 특정 카테고리에 할당하는 과정입니다. 이 단계에서 사용되는 알고리즘은 크게 두 가지 범주로 나뉩니다: 전통적인 기계 학습 방법과 딥러닝 방법. 각각에 대해 자세히 살펴보겠습니다.</p><h3 id="4253dcfe-61ce-4db1-a2d2-3b28f989f4eb" class="" dir="auto"><strong>기계 학습 방법</strong></h3><p id="20eb5ec0-c98e-46c3-bb7f-9b8d6554fe62" class="" dir="auto">전통적인 기계 학습 알고리즘은 데이터의 수동으로 추출된 특징을 기반으로 합니다.</p><p id="c4c61e61-b0c6-47a9-a5b9-1e68ae85b4b6" class="" dir="auto"><strong>서포트 벡터 머신(SVM)</strong>: SVM은 분류 문제에 널리 사용되는 강력한 알고리즘입니다. 이는 데이터 포인트를 최적으로 분리하는 결정 경계(하이퍼플레인)를 찾아내는 방식으로 작동합니다.</p><p id="ec67ee23-a675-4a76-8ef6-2f307fc0e10f" class="" dir="auto"><strong>랜덤 포레스트</strong>: 앙상블 학습 방법의 일종으로, 다수의 결정 트리를 구축하고 이들의 예측을 평균내어 정확도를 높입니다. 이는 복잡한 데이터 구조를 모델링하는 데 유용합니다.</p><p id="1a2ced0f-4c9a-44d6-b2df-ede95777c176" class="" dir="auto"><strong>k-최근접 이웃(k-NN)</strong>: k-NN은 간단하지만 효과적인 분류 알고리즘으로, 새로운 데이터 포인트를 기존 데이터 포인트 중 가장 가까운 &#x27;k&#x27;개의 이웃을 기반으로 분류합니다.</p><h3 id="c2874c82-711d-46f6-9cf1-28e7adc085ca" class="" dir="auto"><strong>딥러닝 방법</strong></h3><p id="ff2b5110-8c60-4b3a-b6b0-4c176c8058a6" class="" dir="auto">딥러닝 기반 방법은 특히 시각적 데이터에서 복잡한 패턴을 학습하는 데 매우 효과적입니다.</p><p id="3e385380-806e-43b4-86c5-704e4693dfb4" class="" dir="auto"><strong>컨볼루션 신경망(CNN)</strong>: CNN은 이미지 처리에 널리 사용되며, 이미지의 시각적 특징을 자동으로 학습할 수 있습니다. 이는 액션 분류에서도 공간적 특징을 효과적으로 추출하는 데 사용됩니다.</p><p id="74b25251-db29-48ba-9427-6180743deae7" class="" dir="auto"><strong>재귀 신경망(RNN)</strong>: RNN은 시퀀스 데이터를 처리하는 데 특화된 신경망입니다. 이는 동작 인식에서 시간적 특징을 모델링하는 데 사용될 수 있습니다.</p><p id="22b5650e-2a09-45cc-95ac-5e99495224e5" class="" dir="auto"><strong>3D CNN</strong>: 3D CNN은 비디오와 같은 시간적 차원을 가진 데이터에서 공간적 및 시간적 특징을 함께 학습할 수 있습니다. 이는 특히 동작의 시공간적 특징을 포착하는 데 유용합니다.</p><p id="43d54835-667c-415d-94e8-801d269b7354" class="" dir="auto">분류 알고리즘의 선택은 사용할 데이터, 특정 애플리케이션의 요구 사항, 그리고 필요한 정확도 및 처리 속도에 따라 달라집니다. 전통적인 기계 학습 방법은 데이터의 수동 특징 추출이 필요하며, 일반적으로 더 단순한 데이터 세트에 적합합니다. 반면, 딥러닝 방법은 복잡한 패턴을 자동으로 학습하며, 큰 데이터 세트와 복잡한 동작 패턴이 있는 경우에 적합합니다. 이러한 방법들은 보안, 의료, 스포츠, 엔터테인먼트 등 다양한 분야에서 액션 분류의 효율성과 정확도를 크게 향상시키고 있습니다.</p><p id="a27a8c70-a360-4de7-9447-39d5636209e5" class="" dir="auto">
+</p><h2 id="a81d4960-cd20-41b4-adeb-5e135d6a04c4" class="" dir="auto">모델 평가</h2><p id="f7d29e07-1949-4042-abfc-04fb34089887" class="" dir="auto">모델 평가는 액션 분류 과정에서 중요한 마지막 단계로, 개발된 모델의 성능을 체계적으로 평가하는 과정입니다. 이 단계에서는 알고리즘의 정확도, 속도, 범용성과 같은 여러 측면을 고려하여 모델의 효과성과 실용성을 검증합니다. 모델 평가의 주요 측면에 대해 자세히 살펴보겠습니다:</p><h3 id="13240aca-544f-4835-b2ca-d9ea4ff71ad4" class="" dir="auto"><strong>정확도 (Accuracy)</strong></h3><p id="4f80b004-aa04-4746-afbe-98f220f354c5" class="" dir="auto">정확도는 모델이 얼마나 정확하게 동작을 분류하는지를 나타내는 척도입니다.</p><p id="92c70609-1ac0-4976-bf33-a559c259082c" class="" dir="auto">이는 일반적으로 테스트 데이터셋에서 모델의 예측이 실제 레이블과 얼마나 일치하는지를 측정함으로써 평가됩니다.</p><p id="031162ba-b08f-461b-af69-25fc02e21ac2" class="" dir="auto">높은 정확도는 모델이 다양한 동작과 상황에서 올바른 분류를 수행할 수 있음을 의미합니다.</p><h3 id="c1b70908-c136-44d8-bf28-e3125955dcad" class="" dir="auto"><strong>속도 (Speed)</strong></h3><p id="2fd3341b-0f29-4a99-93d5-b2fbec0b076a" class="" dir="auto">속도는 모델이 입력 데이터를 처리하고 결과를 생성하는 데 걸리는 시간을 의미합니다.특히 실시간 애플리케이션에서는 빠른 처리 속도가 필수적입니다.처리 속도는 하드웨어 성능, 알고리즘의 효율성, 그리고 데이터의 복잡도에 영향을 받습니다.</p><h3 id="a31cbf8f-2029-4f64-99e3-a61ff5056cfd" class="" dir="auto"><strong>범용성 (Generalizability)</strong></h3><p id="12260ddb-a45c-4357-bf8c-c7bf2d0b18f8" class="" dir="auto">범용성은 모델이 다양한 환경과 조건에서 얼마나 잘 작동하는지를 나타냅니다.이는 테스트 데이터셋이 훈련 데이터셋과 다른 조건(예: 다른 조명, 배경, 카메라 각도 등)을 포함하는 경우에 평가됩니다.높은 범용성은 모델이 실제 세계의 다양한 시나리오에 적용될 수 있음을 나타냅니다.</p><h3 id="a8229107-70f8-4d36-bd97-47fea8ec2e50" class="" dir="auto"><strong>추가 평가 지표 (Additional Metrics)</strong>:</h3><p id="86b2d922-10f6-4b48-b383-7ed2d9e3e7f9" class="" dir="auto">특정 애플리케이션에 따라, 정밀도(precision), 재현율(recall), F1 점수와 같은 추가적인 평가 지표가 사용될 수 있습니다.이러한 지표들은 특히 클래스 불균형이 있는 데이터셋에서 중요합니다.</p><p id="89b7430f-241b-4b49-b21c-8478c115c16d" class="" dir="auto">
+</p><p id="b1a90a2b-abe3-4b01-afbc-b469fc800dd1" class="" dir="auto">모델 평가는 연구자나 개발자가 모델의 성능을 정량적으로 이해하고, 필요한 개선 사항을 식별하는 데 도움을 줍니다. 이 과정을 통해 신뢰성 있는 모델을 구축하고, 실제 애플리케이션에서의 사용에 대한 신뢰도를 높일 수 있습니다. 또한, 이러한 평가는 모델이 특정 도메인이나 환경에 특화되지 않고 다양한 상황에 적용될 수 있는지를 검증하는 데 중요한 역할을 합니다.</p><p id="9599fba4-66a7-4e17-ae56-95c7dce8a035" class="" dir="auto">
+</p><p id="c62ee7bb-36cd-436f-895e-9e07faad9a73" class="" dir="auto">액션 분류는 보안 감시, 스포츠 분석, 비디오 감시, 인터랙티브 시스템 등 여러 분야에서 응용됩니다. 이 분야는 지속적으로 발전하고 있으며, 특히 실시간 분석 및 다양한 환경에서의 정확도 개선에 중점을 두고 연구가 진행되고 있습니다.</p><h1 id="e27e53cb-f91a-4c83-ba35-f153e3f8d2c6" class="" dir="auto">Section 2. 프로젝트 진행하기</h1><h3 id="4b1a62cf-2e70-4964-926b-90bb7cf2d8c0" class="" dir="auto">프로젝트 준비하기</h3><p id="c1cb56b1-61c4-4ad0-be4b-45581f47efcd" class="" dir="auto">애플이 2019년 WWDC에서 선보인 Create ML은 개발자들이 기계 학습 모델을 더욱 쉽게 만들고 훈련시킬 수 있도록 디자인된 혁신적인 도구입니다. 이전까지는 주로 Xcode의 플레이그라운드에서 Create ML UI를 사용해 Core ML 모델을 훈련시켰지만, Create ML의 등장으로 모델 훈련 과정이 간소화되어 개발자들이 더 복잡한 작업에 집중할 수 있게 되었습니다.</p><p id="9f4ee101-4f9a-4f37-916c-c0adce023260" class="" dir="auto">Create ML을 이용하면 이미지 인식부터 텍스트 분석, 수치 데이터 분석까지 다양한 머신 러닝 모델을 손쉽게 훈련시킬 수 있습니다. Core ML은 특히 이미지 분류와 객체 탐지 등의 중요 이미지 인식 기능을 지원합니다. 본 튜토리얼에서는 이미지 분류 기능을 중심으로 어떻게 효과적인 핸드 포즈 분류 모델을 만들 수 있는지 알아보겠습니다.</p><p id="47f6a3b5-f8f7-4167-809e-781559250ae3" class="" dir="auto">
+</p><figure id="5d10e983-f231-4961-ad48-31bb86de80f4" class="image" data-notion-image="../../../attachments/bbb1fe59-f379-42e2-825c-4a4434024c48/Screenshot_2023-11-23_at_8%2021%2011_PM.png" dir="ltr"><a href="../../../attachments/bbb1fe59-f379-42e2-825c-4a4434024c48/Screenshot_2023-11-23_at_8%2021%2011_PM.png"><img style="width:1572px" src="../../../attachments/bbb1fe59-f379-42e2-825c-4a4434024c48/Screenshot_2023-11-23_at_8%2021%2011_PM.png"/></a></figure><p id="29a9ccff-9935-45b5-9fdb-bd4978283262" class="" dir="auto">핸드 포즈 분류 모델을 만들기 위해선 몇 가지 준비가 필요합니다. 가장 중요한 것은 Xcode 11 이상의 버전을 갖추는 것입니다. Xcode는 애플의 통합 개발 환경으로, macOS, iOS, watchOS, tvOS 앱 개발에 필요한 모든 도구를 제공합니다. 그리고 훈련할 데이터셋도 준비해야 합니다. 이 데이터셋에는 모델이 학습할 이미지가 포함되어야 하며, 각 이미지는 적절한 레이블로 분류되어야 합니다.</p><p id="2ed55c0d-dae6-4849-bc8a-a4e6e52dfc4a" class="" dir="auto">Create ML을 사용하는 과정은 간단합니다. Xcode를 열고 Create ML 앱을 시작한 후, 새로운 이미지 분류 프로젝트를 생성합니다. 그 다음, 사용자는 자신의 데이터셋을 앱으로 드래그하여 모델 훈련을 시작할 수 있습니다. 훈련 과정 중에는 다양한 파라미터를 조정하여 모델의 정확도를 높일 수 있고, 모델이 완성되면 Core ML 모델 파일로 쉽게 내보내 애플의 다양한 플랫폼에서 활용할 수 있습니다.</p><p id="1a4dec30-5f36-4d92-82b6-be333f0cba69" class="" dir="auto">Create ML을 사용하여 이미지 분류 모델을 훈련시키는 것은 개발자에게 편리함을 제공할 뿐만 아니라, 머신 러닝 모델 개발의 접근성을 크게 향상시키는 중요한 발걸음입니다. 이를 통해 개발자들은 복잡한 작업에 더 많은 시간을 할애하고, 머신 러닝을 활용한 앱 개발의 잠재력을 극대화할 수 있습니다.</p><p id="26e2b6c5-e593-457c-b37a-d8799e796210" class="" dir="auto">
+</p><h3 id="b64f5e9d-f6b7-442e-97db-35513f6dda36" class="" dir="auto">Hand Pose Classification 선택하기</h3><p id="0aacf825-8382-412b-a11b-784382d73f31" class="" dir="auto">Create ML 애플리케이션은 이미지 분류 프로젝트를 시작하려는 사용자에게 매우 효과적이고 사용자 친화적인 도구입니다. 특히, 핸드 포즈 분류와 같은 세부적인 작업을 수행할 때 그 진가가 발휘됩니다. 애플리케이션에 처음 접속하면, 사용자는 화면 중앙 또는 상단 툴바에 명확하게 배치된 &#x27;New Document&#x27; 버튼을 발견할 수 있습니다. 이 버튼을 클릭하는 것으로, 사용자는 이미지 분류, 객체 감지, 자연어 처리 등 다양한 프로젝트 유형을 선택할 수 있는 옵션 메뉴로 안내됩니다.</p><figure id="53a47d4f-000a-4d66-8a25-8b72b8b37ddd" class="image" data-notion-image="../../../attachments/da7960fb-3a5e-4555-8925-73ef6f7d9eb6/Screenshot_2023-11-24_at_12%2008%2002_AM.png" dir="ltr"><a href="../../../attachments/da7960fb-3a5e-4555-8925-73ef6f7d9eb6/Screenshot_2023-11-24_at_12%2008%2002_AM.png"><img style="width:2324px" src="../../../attachments/da7960fb-3a5e-4555-8925-73ef6f7d9eb6/Screenshot_2023-11-24_at_12%2008%2002_AM.png"/></a></figure><p id="f43e4e4d-76e7-4884-a5e2-70b17d43df2e" class="" dir="auto">이미지 분류 프로젝트를 원하는 경우, &#x27;Hand Pose Classification&#x27; 옵션을 선택함으로써 사용자는 자신의 데이터에 맞는 분류 모델을 생성하기 위한 특화된 설정으로 진입하게 됩니다. 이 선택은 모델이 핸드 포즈를 정확히 인식하고 분류할 수 있도록 학습 데이터를 효과적으로 관리하고, 필요한 알고리즘과 매개변수를 설정할 수 있는 기반을 마련합니다.</p><p id="cbeffb11-e178-4f1a-8514-faa0bab48e07" class="" dir="auto">다음 단계로 넘어가기 위해 &#x27;Next&#x27; 버튼을 클릭하면, 사용자는 프로젝트의 세부 사항을 설정할 수 있는 화면으로 이동합니다. 여기서 데이터셋을 추가하고, 각 핸드 포즈의 레이블을 지정하며, 훈련 파라미터를 조정하는 등의 작업을 수행합니다. 이 모든 과정은 Create ML의 직관적인 인터페이스를 통해 진행되므로, 복잡한 코딩 지식이 없는 사용자도 손쉽게 접근할 수 있습니다.</p><p id="b45dffb6-3cf0-467b-b8e3-1b04bb9c7956" class="" dir="auto">모델 훈련 후에는 Create ML이 제공하는 다양한 도구를 활용하여 모델의 성능을 평가하고 최적화할 수 있습니다. 예를 들어, 훈련된 모델이 각기 다른 핸드 포즈를 얼마나 잘 인식하는지, 어떤 포즈에서 오류가 더 많이 발생하는지 등을 분석할 수 있습니다. 이러한 평가 과정을 통해 개발자는 모델의 정확도를 향상시키고, 실제 어플리케이션에 통합하기 전에 필요한 조정을 수행할 수 있습니다.</p><p id="bc57d13c-fec4-4819-b564-23f49d3dc37e" class="" dir="auto">Create ML의 이러한 접근성 높은 흐름은 핸드 포즈 분류와 같은 특수한 이미지 분류 작업을 위한 모델을 빠르고 효율적으로 개발하고자 하는 개발자들에게 매우 유용합니다. 복잡한 프로그래밍 없이도 효과적인 머신 러닝 모델을 구축할 수 있어, 개발의 장벽을 낮추고 더 많은 사용자가 머신 러닝의 혜택을 누릴 수 있게 합니다.</p><p id="1f07d631-1006-4d31-b3e2-794f4cd179a4" class="" dir="auto">
+</p><h3 id="811fc026-f8fa-4272-92e0-4ae9f75e7d30" class="" dir="auto">훈련 데이터 선택하기</h3><p id="2c93b55a-ba77-47be-8921-bf81a385e3ff" class="" dir="auto">Create ML을 이용한 핸드 포즈 분류 모델의 훈련은 사용자에게 간단하고 직관적인 데이터 준비 과정을 제공합니다. 이 과정의 첫 단계로, 훈련에 필요한 이미지 데이터셋을 신중하게 준비하고 구성해야 합니다. 준비된 데이터셋은 Create ML 애플리케이션의 &#x27;Training Data&#x27; 섹션에서 쉽게 관리할 수 있도록 설계되었습니다. 이 섹션은 사용자가 자신의 이미지들이나 데이터가 담긴 폴더를 애플리케이션으로 직접 드래그 앤 드롭하여 추가할 수 있는 인터페이스를 제공합니다.</p><figure id="b586b2ba-e6fe-49c6-8e9a-f31566f2eacc" class="image" data-notion-image="../../../attachments/534cd565-288e-43be-a1eb-9117eaa323f3/Screenshot_2023-11-24_at_12%2010%2003_AM.png" dir="ltr"><a href="../../../attachments/534cd565-288e-43be-a1eb-9117eaa323f3/Screenshot_2023-11-24_at_12%2010%2003_AM.png"><img style="width:3024px" src="../../../attachments/534cd565-288e-43be-a1eb-9117eaa323f3/Screenshot_2023-11-24_at_12%2010%2003_AM.png"/></a></figure><p id="2d5f52d8-65ee-4652-b1a0-efd61e25c947" class="" dir="auto">중요한 점은, 데이터를 애플리케이션으로 가져오기 전에, 각 이미지가 적절한 라벨로 분류되어 있는지 확인해야 한다는 것입니다. 이미지 분류 작업에서는 통상적으로, 분류될 카테고리에 따라 각각의 이미지가 해당 카테고리의 이름을 지닌 폴더 안에 위치하고 있어야 하며, 이 폴더 이름들이 자동으로 라벨로 쓰입니다. Create ML에 데이터를 드래그 앤 드롭하면, 애플리케이션은 폴더의 이름을 라벨로 인식하고, 그에 따라 이미지들을 적절한 카테고리로 분류합니다.</p><p id="ec03a1f2-d4b6-4552-a397-0fb38bcea980" class="" dir="auto">이러한 라벨링과 구성을 마친 데이터는 Create ML에 의해 분석되며, 이 분석을 통해 데이터의 질과 분포를 확인할 수 있습니다. 사용자는 이 정보를 바탕으로 데이터셋에 변화를 주거나, 더 많은 데이터를 추가함으로써 모델의 학습 능력을 강화시킬 수 있습니다. 효율적인 데이터 관리는 결국 모델의 성능 향상에 직접적인 영향을 미치기 때문에 이 단계는 무척 중요합니다.</p><p id="a3fd2d51-58eb-4792-945e-aac6d2967cdd" class="" dir="auto">모든 준비가 완료되면, 훈련 데이터가 성공적으로 추가된 것으로 간주되며, 사용자는 모델 훈련을 시작할 준비가 되었다고 볼 수 있습니다. Create ML의 드래그 앤 드롭 방식은 사용자가 데이터 전처리 과정을 쉽게 이해하고 수행할 수 있게 하며, 이는 전체 모델 훈련 프로세스를 보다 원활하게 만드는 중요한 요소입니다.</p><p id="7a458339-a139-4724-a8df-71ecce4f4059" class="" dir="auto">
+</p><h3 id="49c81f5f-662e-4cff-bc71-82238ed75465" class="" dir="auto">테스트 데이터 선택하기</h3><p id="2b2142b8-7ca3-4400-a84b-c0d109fe67e6" class="" dir="auto">핸드 포즈 분류는 손의 다양한 포즈를 인식하고 분류하는 머신 러닝 모델을 개발하는 과정에서 중요한 단계입니다. 이 과정에서 Create ML과 같은 애플리케이션을 사용하여 모델을 훈련시키고 테스트하는데, 여기서 테스트 데이터셋의 역할이 매우 중요해집니다.</p><p id="dd998637-a991-487a-805c-a7918874674d" class="" dir="auto">테스트 데이터셋은 모델이 훈련 과정에서 본 적 없는 새로운 데이터로, 모델이 실제 세계에서 얼마나 잘 작동할지 예측하는 데 사용됩니다. 이 데이터셋은 훈련 데이터셋과 동일한 방식으로 라벨링되어야 하지만, 내용은 서로 중복되지 않아야 합니다. 즉, 테스트 데이터는 훈련 데이터와는 별개의 이미지들로 구성되어야 하며, 모델이 이전에 학습하지 않은 완전히 새로운 사례들을 포함해야 합니다. 이는 모델이 학습한 패턴을 단순히 암기하는 것이 아니라, 실제로 학습하여 일반화할 수 있는 능력을 가지고 있는지를 검증하는 데 필수적입니다.</p><p id="24ff984e-ac74-408a-bd47-244930bd2367" class="" dir="auto">Create ML에서는 테스트 데이터를 추가하는 과정이 매우 간단합니다. 사용자는 자신의 데이터셋을 &#x27;테스트 데이터&#x27; 섹션으로 드래그 앤 드롭하면, Create ML이 자동으로 해당 파일들을 테스트 데이터로 인식하고 모델의 성능 평가에 사용합니다. 이 평가 과정은 모델이 새로운 데이터에 대해 얼마나 잘 예측하는지, 얼마나 오류가 적은지 등을 측정하여 정확도, 오류율, 그리고 다른 중요한 성능 지표들을 제공합니다.</p><p id="ab5b0025-57b7-4b94-8db0-46995a79bba8" class="" dir="auto">테스트 데이터를 통해 얻은 성능 결과는 모델의 질을 높이고, 실제 응용 프로그램에 적용하기 전에 필요한 조정을 하는 데 중요한 기준이 됩니다. 이는 개발자가 모델의 성능을 객관적으로 평가하고, 필요한 개선 사항을 파악하여 최종 제품의 품질을 보장할 수 있게 해줍니다. 따라서 테스트 데이터셋의 준비와 검증은 핸드 포즈 분류 모델이 실세계의 다양한 조건과 상황에서도 높은 성능을 발휘할 수 있도록 하는 데 결정적인 요소입니다.</p><p id="6972f78b-f983-4ca7-a3de-9b431372a3b7" class="" dir="auto">
+</p><p id="bddccbae-6577-405d-acb5-ca389c5b8a0c" class="" dir="auto">
+</p><h3 id="f616c9c6-4515-405c-9d63-ae9b1b0a8e9f" class="" dir="auto"><strong><strong>핸드 포즈 분류 모델의 에포크 설정</strong></strong></h3><p id="d3bdef96-9565-4fe3-a9f4-6e9cfa1d0674" class="" dir="auto">핸드 포즈 분류 모델 학습 시 에포크(epoch)의 설정은 모델의 성능과 일반화 능력에 직접적인 영향을 미치는 중요한 요소입니다. 에포크란 모델이 전체 데이터셋을 몇 차례 학습하는지를 나타내는 훈련 반복 횟수로, Create ML과 같은 머신 러닝 플랫폼은 이를 사용자가 조정할 수 있게 합니다.</p><p id="4106aaa5-3e3e-4b03-a8f6-9bfe4ee4c40c" class="" dir="auto">기본적으로 많은 플랫폼은 보수적인 에포크 값, 예를 들어 25를 기본 설정으로 제공합니다. 이는 모델이 데이터셋을 25번 보고 학습한다는 것을 의미하는데, 이는 상대적으로 적은 데이터셋이나 간단한 문제에 적합할 수 있습니다. 그러나 복잡한 문제, 예를 들어 다양한 핸드 포즈를 정확하게 분류해야 하는 경우에는 이보다 더 많은 훈련이 필요할 수 있습니다.</p><p id="6ad9cd48-d002-4b32-aef7-4b00bebdc2d3" class="" dir="auto">본 튜토리얼에서는 핸드 포즈 분류 모델에 대해 에포크를 100으로 설정하는 것을 권장합니다. 이는 모델에게 데이터셋을 더 많이 경험하게 하여, 손의 다양한 위치와 모양을 포함하는 복잡한 패턴을 인식하고 학습하는 데 도움이 됩니다. 이렇게 학습 횟수를 늘리면 모델이 데이터의 특성을 더 깊이 이해하고, 그 결과 더 정확한 분류를 할 수 있게 됩니다.</p><p id="6f700590-1608-4436-ba1b-9c9642721be9" class="" dir="auto">그러나 항상 주의해야 할 점은 에포크 수를 무작정 늘리는 것이 항상 좋은 결과를 가져오는 것은 아니라는 것입니다. 에포크 수를 많이 설정하면, 훈련 데이터에 대해 모델이 지나치게 최적화되어 새로운, 보지 못한 데이터에 대해 일반화하는 능력이 떨어질 수 있는 과적합(overfitting)이 발생할 위험이 있습니다. 따라서 에포크 수를 증가시킬 때는 학습 과정에서 모델의 성능 변화를 면밀히 모니터링하고, 손실(loss)과 정확도(accuracy)와 같은 지표들을 통해 모델의 상태를 지속적으로 체크하는 것이 중요합니다.</p><p id="b944bebd-5572-4bcb-908d-69893421b884" class="" dir="auto">Create ML 내에서 에포크 수를 조정하기 위해서는 훈련 설정 메뉴를 통해 &#x27;반복 횟수&#x27;나 &#x27;에포크 수&#x27; 같은 파라미터를 찾아 값을 변경할 수 있습니다. 100회로 설정한다면, 모델은 데이터셋을 100번 반복하여 학습하게 되고, 이는 모델이 데이터의 다양한 특성을 충분히 이해하고, 더욱 정확한 분류를 수행할 수 있도록 합니다.</p><p id="6921180e-7912-467e-a8d8-cd065e447170" class="" dir="auto">결국, 에포크 설정은 모델이 훈련 데이터를 얼마나 잘 학습할 수 있게 할지, 그리고 실제 세계의 데이터에 대해 얼마나 잘 일반화할 수 있을지 결정하는 데 있어 핵심적인 요소입니다. 적절한 에포크 수를 찾기 위한 실험은 모델의 성능을 최적화하고, 실제 세계의 다양한 핸드 포</p><p id="8c253bd2-dbe3-4b29-8b20-e97999373cea" class="" dir="auto">즈를 정확하게 분류하는 데 필수적인 과정입니다.</p><p id="d1cfd831-cc47-47a1-a5db-32da86801874" class="" dir="auto">
+</p><h3 id="27410f0b-7afa-4b0b-8a3a-cd15d6886b71" class="" dir="auto">모델의 정확도를 향상</h3><p id="e1efae6b-9d3e-4ecd-9ca4-875ddbd0c758" class="" dir="auto">손동작 분류를 위한 인공지능 모델의 정확도 향상에는 이미지 증강이 매우 중요한 역할을 합니다. 제한된 데이터셋으로도 모델이 다양한 시나리오와 변형을 경험할 수 있게 하여, 더욱 강력하고 견고한 학습 결과를 얻을 수 있습니다.</p><p id="2db7bc71-a0dd-4b46-b763-3d7556422da0" class="" dir="auto">노이즈 추가를 통해, 모델은 카메라 성능이 낮거나 조명이 좋지 않은 환경에서도 손동작을 정확히 인식할 수 있도록 훈련됩니다. 이는 모델이 실제 세계에서 마주할 수 있는 불완전한 데이터에 대해 더욱 강건하게 만듭니다.</p><p id="4ca25b79-f6ed-411f-85a0-670e738fa701" class="" dir="auto">흐림 효과는 이미지의 세부사항을 일부러 줄여 모델이 주요 특징에 더 집중하게 합니다. 이는 모델이 세부적인 패턴보다는 손동작의 핵심적인 특징을 학습하는 데 도움을 줍니다.</p><p id="69d3e918-fe8b-490a-9cb8-d5c198b3ca89" class="" dir="auto">이미지 자르기를 통해 모델은 이미지의 중앙뿐만 아니라 가장자리의 특징도 인식하도록 학습되며, 이는 모델이 이미지의 다양한 부분에 담긴 정보를 학습하여 인식 능력을 향상시키는 데 기여합니다.</p><p id="29f590a0-6695-4ae0-bf83-f94a459dd586" class="" dir="auto">노출 조정은 모델이 다양한 조명 조건에서도 손동작을 잘 인식할 수 있도록 훈련시키며, 특히 야외 활동이나 변동이 심한 조명 아래에서 유용합니다.</p><p id="14f5f06a-45be-4145-b04d-0a06b4ddcb2b" class="" dir="auto">뒤집기와 회전을 통해 모델은 손동작의 방향성에 관계없이 정확하게 인식할 수 있도록 훈련됩니다. 이는 모델이 특정 방향에 과적합되는 것을 방지하고, 모든 방향에서 일관된 성능을 발휘할 수 있도록 합니다.</p><p id="7c92babf-6711-4780-854f-18aee01fd0de" class="" dir="auto">Create ML을 사용하면 이러한 이미지 증강 옵션을 간단히 적용할 수 있습니다. 사용자는 체크박스를 선택하거나 슬라이더를 조정해 원하는 증강 효과를 쉽게 적용할 수 있고, 이는 모델의 정확도와 일반화 능력을 크게 향상시킬 수 있습니다. 이렇게 증강된 이미지들은 실제로 존재하지 않을 수 있지만, 모델이 실제 세계의 다양한 변화에 유연하게 대응할 수 있는 능력을 갖추게 하는 데 크게 기여합니다.</p><p id="520d4c73-53c9-4abe-a115-05dc08aeb5e0" class="" dir="auto">
+</p><h3 id="5352d36d-65f2-476e-a70b-ffd8e750848a" class="" dir="auto">Train 시키기</h3><p id="de76679f-2f49-4eff-9a4b-2d052c8c4346" class="" dir="auto">손동작 분류를 위한 인공지능 모델을 훈련시키는 것은 매우 정교한 과정입니다. 이를 위해 우선 다양한 손 모양과 포즈를 포함하는 광범위한 이미지 데이터셋이 필요합니다. 이 데이터셋은 다양한 손의 모양, 크기, 위치, 그리고 배경에 대해 모델이 학습할 수 있도록 충분한 변이를 제공해야 합니다.</p><p id="49cba215-0335-4741-a345-a0264124a042" class="" dir="auto">훈련 과정에서는 데이터의 다양성을 더욱 풍부하게 만들기 위해 이미지 증강 기술이 사용됩니다. 예를 들어, 이미지에 노이즈를 추가하거나 흐림 효과를 적용함으로써, 모델이 완벽하지 않은 실제 조건에서도 손동작을 정확히 인식하도록 합니다. 이미지를 자르거나 뒤집는 방식으로 모델이 이미지의 다양한 부분을 잘 인식하고, 손동작의 방향성에 구애받지 않도록 합니다.</p><p id="c26659b7-7d9d-463a-812a-e5a8d467fbc9" class="" dir="auto">데이터 증강 외에도, 모델의 학습 방법을 결정하는 것도 중요합니다. 이는 손동작의 특징을 추출하고 분류하는 데 적합한 신경망 구조를 선택하는 것을 포함합니다. Convolutional Neural Networks (CNN)는 이미지 내의 공간적 계층 구조를 학습하는 데 특히 효과적인데, 이를 통해 모델은 손의 각 관절과 손가락의 위치를 정확하게 파악하고 분류할 수 있습니다.</p><p id="5414bac3-5748-4e5a-90a0-40dc6cfbd5ff" class="" dir="auto">손동작 인식 모델의 학습 과정은 학습 데이터에 대한 모델의 성능을 지속적으로 평가하면서 진행됩니다. 성능 평가는 정확도, 정밀도, 재현율과 같은 지표를 통해 이루어집니다. 이러한 평가를 통해 모델이 오버피팅되지 않고 일반화 능력을 갖추도록 합니다.</p><p id="6e38110e-9266-4b96-9e9a-fede28b14532" class="" dir="auto">마지막으로, 훈련된 모델은 보이지 않는 데이터, 즉 테스트 데이터셋에서의 성능을 검증하여 실제 환경에서의 사용 가능성을 확인합니다. 이 과정에서 모델의 강점과 약점을 파악하고, 필요한 경우 추가적인 훈련 데이터를 수집하거나 모델 구조를 조정하여 성능을 더욱 개선할 수 있습니다.</p><p id="189aa2b6-9b28-4b41-ba30-7cd3f28db97b" class="" dir="auto">손동작 분류 모델의 훈련은 복잡하지만, 적절한 데이터 준비와 체계적인 학습 과정을 거치면 인공지능이 실생활에서 유용한 도구가 될 수 있습니다.</p><p id="93305bb7-b44d-4015-b219-cf3ad07db5ee" class="" dir="auto">
+</p><h3 id="c22c5b75-be3d-42e6-be86-f3f89dfbe798" class="" dir="auto">훈련 결과를 분석</h3><p id="c10b9e3f-feb1-40b1-8742-07edac98c0bb" class="" dir="auto">손동작 분류 모델의 훈련 결과를 분석하는 것은 모델의 성능을 이해하고 개선하는 데 중요한 과정입니다. 손동작 인식 모델의 경우, 훈련 데이터와 검증 데이터에 대한 모델의 정확도, 손실 값, 정밀도, 재현율과 같은 지표를 주의 깊게 살펴봐야 합니다.</p><p id="5e7fe014-edeb-4a46-bddf-478ec7b9a0c9" class="" dir="auto">첫째로, 정확도(accuracy)는 모델이 전체 데이터 중 얼마나 많은 예측을 정확하게 했는지를 나타냅니다. 이 지표가 높을수록 모델이 손동작을 잘 분류하고 있음을 의미합니다. 그러나 정확도만으로는 모델의 성능을 전체적으로 평가하기에는 부족할 수 있습니다.</p><p id="2abeec18-2de5-4529-8291-8a4e45393fe1" class="" dir="auto">둘째로, 손실 값(loss)은 모델의 예측이 실제 값에서 얼마나 벗어났는지를 나타내는 지표입니다. 훈련을 반복하면서 손실 값이 감소하는 추세를 보여야 합니다. 만약 손실 값이 줄어들지 않거나 증가한다면, 이는 오버피팅이 발생했거나 모델이 데이터에 적합하지 않을 가능성이 있습니다.</p><p id="f45c15d3-3986-4b27-a35d-05f111864916" class="" dir="auto">셋째로, 정밀도(precision)는 모델이 양성으로 예측한 경우 중 실제로 양성인 비율을 나타냅니다. 이는 모델이 얼마나 믿을 수 있는 양성 예측을 하는지를 보여줍니다. 손동작 분류에서 높은 정밀도는 특정 손동작을 정확히 인식하고 있다는 것을 의미합니다.</p><p id="c2f544e6-7289-4bec-976f-de0957c5e39f" class="" dir="auto">넷째로, 재현율(recall)은 실제 양성 중 모델이 양성으로 올바르게 예측한 비율을 나타냅니다. 손동작 분류에서 높은 재현율은 모델이 손동작을 놓치지 않고 잘 감지하고 있음을 의미합니다.</p><p id="5f7574b1-dd45-4a4d-83c6-b8250fc4133e" class="" dir="auto">이러한 지표들을 종합적으로 분석하여 모델의 성능을 평가하며, 혼동 행렬(confusion matrix)을 통해 어떤 손동작이 잘못 분류되었는지, 어떤 손동작이 모델에 의해 혼동되기 쉬운지를 파악할 수 있습니다. 또한 ROC 곡선과 AUC 값을 사용하여 모델의 분류 성능을 다각도로 분석할 수 있습니다.</p><p id="afd84957-8dd5-4c7c-a6bf-fceafa887954" class="" dir="auto">훈련 결과의 분석을 통해, 모델의 강점과 약점을 파악하고, 이를 바탕으로 데이터셋을 개선하거나 모델 구조를 조정할 수 있습니다. 최종적으로는 이러한 분석을 통해 모델의 일반화 능력을 강화하고 실제 환경에서의 사용성을 높일 수 있습니다.</p><p id="9ccfc998-f869-4a57-844f-51e4f0139000" class="" dir="auto">
+</p><h3 id="00d9455f-7caf-4fad-8abf-da12204febb7" class="" dir="auto">결과 개선하기</h3><p id="40089e12-3f9f-4f12-bbc5-9f515f452a04" class="" dir="auto">손동작 분류 모델의 성능 향상을 위한 접근 방법은 다면적이어야 합니다. 먼저, 모델의 다양성과 일반화 능력을 향상시키기 위해 다양한 배경, 조명 조건 하에서 촬영된 풍부한 손 이미지 데이터를 확보하는 것이 중요합니다. 이는 모델이 더 넓은 범위의 실세계 시나리오를 이해하고 적절히 반응할 수 있게 만듭니다. 두 번째로, 이미지 전처리를 통해 데이터의 품질을 향상시키는 것이 중요합니다; 예를 들어, 대비를 강화하고 잡음을 제거함으로써 모델이 중요한 특징을 더 쉽게 인식할 수 있도록 합니다. 데이터의 정규화와 표준화 역시 모델이 학습 데이터에 더 잘 적응하고, 이상치의 영향을 덜 받도록 도와줍니다.</p><p id="4b2cc991-da47-41c2-8327-6a0d04a1dbe3" class="" dir="auto">데이터 증강은 기존 훈련 데이터를 회전, 확대, 반전 등으로 변형하여 데이터 세트의 크기를 인위적으로 확장하고, 모델이 오버피팅을 방지하고 더 강건해지도록 합니다. 네 번째 전략은 모델 구조 자체를 조정하는 것입니다. 기존 모델을 개선하거나 복잡성을 조절하여 더 나은 결과를 도출할 수 있으며, 때로는 새로운 레이어나 신경망 구조의 실험을 통해 성능을 향상시킬 수 있습니다.</p><p id="83fc64e1-9bc6-4703-a49b-4cab91da9d34" class="" dir="auto">하이퍼파라미터 튜닝은 모델의 성능을 결정짓는 또 다른 중요한 요소입니다. 학습률, 배치 크기, 에포크 수와 같은 변수들을 조정함으로써 모델의 학습 과정을 최적화할 수 있습니다. 앙상블 기법은 서로 다른 모델의 예측을 결합하여 전체 성능을 향상시키는데 사용됩니다. 이는 각 모델의 장점을 활용하여 전체적인 정확도를 높일 수 있는 효과적인 방법입니다.</p><p id="ebd564b3-8de6-485f-9337-169f0f11d035" class="" dir="auto">모델의 정밀도와 재현율 사이의 균형을 맞추는 것도 중요합니다. 특정 클래스에 대한 성능이 부족할 경우, 손실 함수를 조정하거나 클래스 가중치를 부여함으로써 이를 개선할 수 있습니다. 또한, F1 점수와 같은 복합적인 평가 지표를 사용하여 모델의 성능을 보다 전체적으로 평가하는 것이 필요합니다.</p><p id="d8af8ccf-639f-4961-b52f-deeeb660ae68" class="" dir="auto">실시간 피드백은 모델이 실제 환경에서 어떻게 수행되는지를 이해하고, 필요한 조정을 통해 지속적으로 개선할 수 있게 해줍니다. 마지막으로, 도메인 전문가의 조언을 구하는 것은 새롭고 혁신적인 성능 향상 방법을 발견하는 데 큰 도움이 될 수 있습니다. 이러한 다각적인 전략들을 통합적으로 적용함으로써, 손동작 분류 모델의 성능을 지속적으로 향상시키고 실제 응용 분야에서의 유용성</p><p id="cd383381-b061-4f8b-b3a0-0d195acba642" class="" dir="auto">을 높일 수 있습니다.</p><p id="8478a278-38d3-41f3-b6d4-f81f5b90d7b1" class="" dir="auto">
+</p><p id="32763610-8440-4def-b000-8015e8c9dd22" class="" dir="auto">
+</p><h1 id="d6f377b0-2c84-453f-a915-93f52757cfca" class="" dir="auto">Section 3. 프로젝트 코드로 보기</h1><h2 id="204dec36-c996-4217-b255-67673ab260ea" class="" dir="auto">1. 프로젝트 만들기</h2><p id="2f66c86e-9a42-468d-9edb-138fcf1a2d02" class="" dir="auto">Xcode 프로젝트를 생성하는 과정은 애플리케이션 개발의 기본적인 첫 단계로, macOS 환경에서 진행됩니다. 먼저, Mac에서 Xcode 애플리케이션을 시작합니다. Xcode는 보통 macOS의 Applications 폴더에 있으며, Spotlight 검색을 통해서도 쉽게 찾을 수 있습니다.</p><p id="9da7d547-ef4f-4484-93c4-c9bfe5c751b8" class="" dir="auto">Xcode를 실행하면 &#x27;Welcome to Xcode&#x27;라는 창이 나타나는데, 여기서 &#x27;Create a new Xcode project&#x27;를 선택합니다. 이는 Xcode의 상단 메뉴에서 &#x27;File&#x27; &gt; &#x27;New&#x27; &gt; &#x27;Project...&#x27;를 선택하여도 동일하게 진행할 수 있습니다.</p><figure id="806c1f83-8302-481c-af0d-760311d844ed" class="image" data-notion-image="../../../attachments/8d921a67-77b0-4989-8883-c444d977d38a/Screenshot_2023-11-23_at_8%2021%2011_PM.png" dir="ltr"><a href="../../../attachments/8d921a67-77b0-4989-8883-c444d977d38a/Screenshot_2023-11-23_at_8%2021%2011_PM.png"><img style="width:1572px" src="../../../attachments/8d921a67-77b0-4989-8883-c444d977d38a/Screenshot_2023-11-23_at_8%2021%2011_PM.png"/></a></figure><p id="78679e74-60c9-4478-8121-f25b2a7ca361" class="" dir="auto">프로젝트를 시작할 때는 다양한 템플릿 중에서 원하는 앱 유형에 맞는 템플릿을 선택합니다. 예를 들어, iOS용 단일 뷰 앱을 개발하려면 &#x27;iOS Single View App&#x27;을, macOS 앱을 개발하려면 &#x27;macOS App&#x27; 템플릿을 선택합니다. iOS App을 개발할 예정이니 iOS를 선택해줍니다.</p><figure id="828b805c-22b8-4eab-94af-982c84fc8c87" class="image" data-notion-image="../../../attachments/54731563-6c3a-4ef2-92cb-6ceb1a4fe155/Screenshot_2023-11-23_at_10%2016%2056_PM.png" dir="ltr"><a href="../../../attachments/54731563-6c3a-4ef2-92cb-6ceb1a4fe155/Screenshot_2023-11-23_at_10%2016%2056_PM.png"><img style="width:3024px" src="../../../attachments/54731563-6c3a-4ef2-92cb-6ceb1a4fe155/Screenshot_2023-11-23_at_10%2016%2056_PM.png"/></a></figure><p id="789e5bb2-d81f-4e7a-9e3f-c4061959f324" class="" dir="auto">
+</p><p id="a63c257a-ad47-40e7-ae0c-a00b31e0cfac" class="" dir="auto">템플릿을 선택한 후에는 프로젝트의 기본 설정을 구성합니다. 여기에는 프로젝트의 이름, 팀, 번들 식별자, 사용할 프로그래밍 언어(Swift 또는 Objective-C) 등이 포함됩니다. 또한 프로젝트를 저장할 위치도 지정합니다.</p><p id="ce6eb0c8-c060-4a73-86bd-27b7037dfaf2" class="" dir="auto">
+</p><figure id="d67f3387-e5b4-4fa2-bfb9-588088e8a6b3" class="image" data-notion-image="../../../attachments/67bc6cff-4304-441c-ae46-a022ccf91f7b/Screenshot_2023-11-24_at_12%2011%2047_AM.png" dir="ltr"><a href="../../../attachments/67bc6cff-4304-441c-ae46-a022ccf91f7b/Screenshot_2023-11-24_at_12%2011%2047_AM.png"><img style="width:3024px" src="../../../attachments/67bc6cff-4304-441c-ae46-a022ccf91f7b/Screenshot_2023-11-24_at_12%2011%2047_AM.png"/></a></figure><p id="2e76f8d8-d00e-4b89-869e-6e9d07875d1d" class="" dir="auto">
+</p><p id="8bf2d355-9c23-410f-93f5-bf3893309f7d" class="" dir="auto">
+</p><p id="1f6b222c-2a76-42ff-9abc-f2028f135c5a" class="" dir="auto">이 모든 설정을 마치고 &#x27;Create&#x27; 버튼을 클릭하면 새 프로젝트가 생성됩니다. 생성된 프로젝트에서는 Xcode의 다양한 인터페이스를 통해 프로젝트 파일과 폴더 구조를 탐색하고, 코드를 편집하고, 프로젝트 설정을 조정할 수 있습니다.</p><p id="c0299840-b3ab-4d3d-94fe-c852fd096d3f" class="" dir="auto">이제 기본으로 생성된 소스 코드 파일들을 수정하거나 필요에 따라 새 파일을 추가하여 개발을 시작할 수 있습니다. Xcode는 코드 작성, 디버깅, 인터페이스 디자인, 앱 테스트 등 개발 과정의 다양한 단계를 지원하는 포괄적인 도구를 제공합니다. 이렇게 Xcode 프로젝트를 만드는 과정은 애플리케이션 개발의 출발점이 되며, 개발자가 앱을 구축하고 테스트하는 데 필요한 기반을 마련해줍니다.</p><figure id="02d90117-d3a3-413c-ad6f-70ff508bc4f3" class="image" data-notion-image="../../../attachments/1db54e9e-fe7d-426d-9386-5fd18132ce4c/Screenshot_2023-11-23_at_8%2021%2029_PM.png" dir="ltr"><a href="../../../attachments/1db54e9e-fe7d-426d-9386-5fd18132ce4c/Screenshot_2023-11-23_at_8%2021%2029_PM.png"><img style="width:3024px" src="../../../attachments/1db54e9e-fe7d-426d-9386-5fd18132ce4c/Screenshot_2023-11-23_at_8%2021%2029_PM.png"/></a></figure><p id="3586c78b-4124-4747-a8c5-11cdae12ac91" class="" dir="auto">Xcode를 실행하고 프로젝트를 만들어줍니다</p><figure id="129542b1-c2f9-4d43-85f4-45e971a13e54" class="image" data-notion-image="../../../attachments/6de401f4-51c2-4193-abdb-ef41787ca648/Screenshot_2023-11-24_at_12%2014%2054_AM.png" dir="ltr"><a href="../../../attachments/6de401f4-51c2-4193-abdb-ef41787ca648/Screenshot_2023-11-24_at_12%2014%2054_AM.png"><img style="width:3024px" src="../../../attachments/6de401f4-51c2-4193-abdb-ef41787ca648/Screenshot_2023-11-24_at_12%2014%2054_AM.png"/></a></figure><p id="75aca3eb-646a-49dd-9a42-adfa224ca230" class="" dir="auto">만든 모델을 Xcode에 넣어줍니다.</p><h2 id="52c90dbe-a1b5-4267-86ad-47c8c9edb2ce" class="" dir="auto">2. 화면 그리기</h2><h3 id="62723e90-9115-41a7-9ef6-f9bdf3a03d96" class="" dir="auto">ContentView</h3><figure id="614a12f3-98b7-46ed-9f2c-93b5dc92eccb" class="image" data-notion-image="../../../attachments/db405c27-d231-4072-99fe-c55450e734a7/Screenshot_2023-11-23_at_9%2034%2025_PM.png" dir="ltr"><a href="../../../attachments/db405c27-d231-4072-99fe-c55450e734a7/Screenshot_2023-11-23_at_9%2034%2025_PM.png"><img style="width:1716px" src="../../../attachments/db405c27-d231-4072-99fe-c55450e734a7/Screenshot_2023-11-23_at_9%2034%2025_PM.png"/></a></figure><figure id="ee75cc85-6367-4ed5-a2ca-c9796b8e85eb" class="image" data-notion-image="../../../attachments/fbd07804-5b5a-4d87-ad55-2e2e79e557bb/Screenshot_2023-11-24_at_12%2016%2000_AM.png" dir="ltr"><a href="../../../attachments/fbd07804-5b5a-4d87-ad55-2e2e79e557bb/Screenshot_2023-11-24_at_12%2016%2000_AM.png"><img style="width:1774px" src="../../../attachments/fbd07804-5b5a-4d87-ad55-2e2e79e557bb/Screenshot_2023-11-24_at_12%2016%2000_AM.png"/></a></figure><p id="4c842032-0c59-4114-be02-2ba5411e6725" class="" dir="auto"><code>ContentView</code> 구조체는 SwiftUI를 사용해 앱의 사용자 인터페이스(UI)를 정의합니다. 이 구조체 내에서, 우리는 앱의 레이아웃과 사용자와의 상호작용을 관리합니다. 이 예제에서는 세 가지 주요 상태를 관리하는데 사용되는 <code>@State</code> 속성 래퍼가 있습니다: <code>selectedImage</code>는 사용자가 선택한 이미지를 저장하며, <code>classificationLabel</code>은 이미지 분류 결과를 보여주는 데 사용되고, <code>isImagePickerPresented</code>는 이미지 선택기가 화면에 표시되어야 하는지 여부를 결정합니다.</p><p id="e7f3541e-e3c1-4a7e-ae1c-6914c6b8dde8" class="" dir="auto"><code>body</code> 부분에서는 앱의 실제 컨텐츠와 레이아웃을 정의합니다. 이곳에는 세 가지 주요 UI 요소가 포함됩니다: <code>Image</code>는 사용자가 선택한 이미지를 보여주고, <code>Button</code>은 사용자가 새 이미지를 선택할 수 있도록 하는 역할을 하며, <code>Text</code>는 이미지 분류 결과를 표시합니다. <code>.sheet</code> 모디파이어는 <code>isImagePickerPresented</code>의 상태에 따라 이미지 선택기를 표시하거나 숨기는 데 사용됩니다. 이를 통해 사용자가 버튼을 클릭하면 이미지 선택기가 나타나게 됩니다.</p><p id="93d5381c-6c72-4d8f-8e71-586f8b67fa4f" class="" dir="auto">이러한 구성 요소들이 함께 작동하여 사용자가 이미지를 선택하고, 해당 이미지를 분석하여 결과를 표시하는 전체적인 사용자 경험을 만들어냅니다.</p><p id="12728e85-f09f-451c-83dd-bb43946cb266" class="" dir="auto">
+</p><h3 id="ae11b5de-0a19-452e-8675-ec0a82589554" class="" dir="auto"><strong><strong>classifyImage 함수</strong></strong></h3><p id="86005169-1303-4b50-8696-a42a0156ea3f" class="" dir="auto"><code>classifyImage</code> 함수는 이미지 분류를 수행하는 데 핵심적인 역할을 합니다. 이 함수는 선택된 이미지를 <code>CatAndDogClassifier</code>라는 사전에 훈련된 Core ML 이미지 분류 모델에 전달합니다. 분류 과정은 Vision 프레임워크를 사용하여 수행됩니다.</p><p id="43cba625-f156-40c7-9feb-c523c6218f17" class="" dir="auto">함수는 먼저 <code>VNCoreMLModel</code>을 사용하여 <code>CatAndDogClassifier().model</code>을 Vision 프레임워크에서 사용할 수 있는 형식으로 변환합니다. 이 모델은 이미지를 분류하는 데 필요한 로직과 데이터를 포함하고 있습니다. 그 다음, <code>VNCoreMLRequest</code>를 생성하여 이미지 분류 요청을 정의합니다. 이 요청은 이미지를 모델에 전달하고, 분류 결과를 받는 데 사용됩니다. 분류가 완료되면, 요청의 결과 중 최상위 결과(가장 높은 확률을 가진 분류 항목)가 <code>classificationLabel</code>에 할당되어 사용자 인터페이스에 표시됩니다.</p><p id="e43dd3ed-0dbb-4b69-aea4-ec07395266c3" class="" dir="auto">마지막으로, <code>VNImageRequestHandler</code>를 사용하여 실제 이미지 분류 요청을 처리합니다. 이 핸들러는 선택된 이미지를 Core ML 모델로 전달하고, 모델에서 반환된 결과를 처리합니다. 이 과정을 통해 앱은 사용자가 선택한 이미지를 분석하고, 그 결과를 사용자에게 보여줄 수 있습니다.</p><p id="ade3c3b9-d0aa-4d32-879e-55476190861d" class="" dir="auto">이 함수의 구현은 SwiftUI와 Vision 프레임워크를 결합하여 이미지 분류 기능을 간단하고 효과적으로 제공하는 좋은 예입니다.</p><p id="3b74daee-6f26-4cdf-a72e-476ce3ca4965" class="" dir="auto">
+</p><p id="3d45636e-1841-43f4-aceb-6ced7837be6b" class="" dir="auto">
+</p><figure id="8ea6ce9b-9e1a-433f-a4ad-ff83a7cd881f" class="image" data-notion-image="../../../attachments/c63e74e5-71db-4822-b725-bd3388bb7396/Screenshot_2023-11-23_at_10%2020%2057_PM.png" dir="ltr"><a href="../../../attachments/c63e74e5-71db-4822-b725-bd3388bb7396/Screenshot_2023-11-23_at_10%2020%2057_PM.png"><img style="width:1820px" src="../../../attachments/c63e74e5-71db-4822-b725-bd3388bb7396/Screenshot_2023-11-23_at_10%2020%2057_PM.png"/></a></figure><figure id="31c8510c-1e8a-4fd9-94d0-4c8e785d2ec1" class="image" data-notion-image="../../../attachments/dac29814-e8be-4f03-ac26-af89e11d5cb5/Screenshot_2023-11-23_at_9%2055%2041_PM.png" dir="ltr"><a href="../../../attachments/dac29814-e8be-4f03-ac26-af89e11d5cb5/Screenshot_2023-11-23_at_9%2055%2041_PM.png"><img style="width:1990px" src="../../../attachments/dac29814-e8be-4f03-ac26-af89e11d5cb5/Screenshot_2023-11-23_at_9%2055%2041_PM.png"/></a></figure><h3 id="9797023a-1f6a-4874-9a96-7111b77a16dd" class="" dir="auto"><strong><strong>ImagePicker 구조체</strong></strong></h3><p id="ca3da6cf-fb60-4ec2-8a3b-3c80fa85dafe" class="" dir="auto"><code>ImagePicker</code>는 SwiftUI 환경에서 UIKit의 <code>UIImagePickerController</code> 기능을 사용하기 위해 만들어진 구조체입니다. SwiftUI는 iOS의 최신 UI 프레임워크로, 기존의 UIKit 컴포넌트와 다르게 작동합니다. 기존의 UIKit 컨트롤러를 SwiftUI에서 사용하려면, <code>UIViewControllerRepresentable</code> 프로토콜을 구현해야 하는데, <code>ImagePicker</code>는 바로 이 프로토콜을 통해 <code>UIImagePickerController</code>를 SwiftUI 뷰로 변환하는 역할을 합니다.</p><p id="2e64796e-f726-4793-adcf-7a00a2a5a935" class="" dir="auto">이 구조체는 몇 가지 주요 구성 요소를 가지고 있습니다. 첫째, <code>@Binding var selectedImage: UIImage?</code>는 사용자가 선택한 이미지를 저장하고, 이를 <code>ContentView</code>와 바인딩하여 UI와의 상호작용을 가능하게 합니다. 둘째, <code>@Environment(\\.presentationMode) var presentationMode</code>는 뷰의 표시 상태를 관리하는 SwiftUI 환경 변수입니다. 이를 통해 사용자가 <code>UIImagePickerController</code>를 닫았을 때 뷰의 표시 상태를 업데이트할 수 있습니다. 셋째, <code>classificationHandler</code>는 이미지 분류를 수행하는 함수로, 사용자가 이미지를 선택하면 호출됩니다.</p><p id="5dcb50af-3402-40fa-9eb5-5577f5a40f24" class="" dir="auto"><code>ImagePicker</code>는 <code>UIViewControllerRepresentable</code> 프로토콜의 <code>makeUIViewController(context:)</code> 메서드를 통해 <code>UIImagePickerController</code> 인스턴스를 생성하고 설정합니다. 또한 <code>updateUIViewController(_:context:)</code> 메서드는 뷰 컨트롤러가 업데이트될 때 호출되지만, 이 예제에서는 특별한 업데이트 로직이 필요하지 않습니다.</p><p id="5124c1ed-3576-4bad-8a5e-14428bfc25b9" class="" dir="auto">내부적으로 <code>ImagePicker</code>는 <code>Coordinator</code> 클래스를 사용하여 <code>UIImagePickerController</code>와의 상호작용을 관리합니다. 이 클래스는 <code>UIImagePickerControllerDelegate</code>와 <code>UINavigationControllerDelegate</code> 프로토콜을 준수하며, <code>imagePickerController(_:didFinishPickingMediaWithInfo:)</code> 메서드를 통해 사용자가 이미지를 선택했을 때의 동작을 정의합니다. 이 메서드는 선택된 이미지를 <code>selectedImage</code>에 할당하고, <code>classificationHandler</code>를 호출하여 이미지 분류를 수행합니다.</p><p id="39f0bca5-772c-4467-837a-4254df9f44b3" class="" dir="auto">이러한 과정을 통해 <code>ImagePicker</code>는 사용자가 <code>ContentView</code> 내의 &quot;Choose Image&quot; 버튼을 클릭하면 화면에 표시되며, 사용자가 이미지를 선택하고 이를 분석하여 결과를 <code>ContentView</code>의 <code>classificationLabel</code>에 표시하게 됩니다. 이 구조체는 UIKit 컨트롤러를 SwiftUI에 통합하고, 사용자가 이미지를 선택하고 분석하는 기능을 제공하는 좋은 예시입니다.</p><figure id="0d2749ba-f7f9-4222-8a39-645b0bed779a" class="image" data-notion-image="../../../attachments/67d4bbf3-36e5-4bec-8cea-fa0e3d9f4f14/IMG_4950.png" dir="ltr"><a href="../../../attachments/67d4bbf3-36e5-4bec-8cea-fa0e3d9f4f14/IMG_4950.png"><img style="width:192px" src="../../../attachments/67d4bbf3-36e5-4bec-8cea-fa0e3d9f4f14/IMG_4950.png"/></a></figure><p id="722bc0c3-fb5b-42bd-a88c-7d05a19fddd0" class="" dir="auto">
+</p><p id="dbd0632c-f47e-480b-9c51-b3151d180b3e" class="" dir="auto">
+</p><h3 id="5b27f607-d7fc-4da0-b515-5574c1a2f434" class="" dir="auto">CreateML Preview</h3><figure id="bb67b37b-5247-4d5b-a0b0-e7fce2a17c0b" class="image" data-notion-image="../../../attachments/2c76a634-19a8-4211-bdd3-f0c7d7b170bf/Screenshot_2023-11-23_at_11%2058%2025_PM.png" dir="ltr"><a href="../../../attachments/2c76a634-19a8-4211-bdd3-f0c7d7b170bf/Screenshot_2023-11-23_at_11%2058%2025_PM.png"><img style="width:3024px" src="../../../attachments/2c76a634-19a8-4211-bdd3-f0c7d7b170bf/Screenshot_2023-11-23_at_11%2058%2025_PM.png"/></a></figure><p id="9be57a91-0c4b-4525-a247-26bf2f97c5f4" class="" dir="auto">Create ML은 Apple에서 제공하는 macOS용 머신 러닝 모델 트레이닝 도구로, 사용자에게 친숙한 인터페이스를 통해 다양한 유형의 머신 러닝 모델을 쉽게 트레이닝하고 평가할 수 있게 해줍니다. Create ML 앱을 시작하려면 macOS의 Applications 폴더에서 찾을 수 있습니다. 앱을 실행한 후에는 새 프로젝트를 생성하거나 기존 프로젝트를 열 수 있습니다. 모델 유형을 선택한 후, 모델을 트레이닝하기 위한 데이터셋을 추가하고 &#x27;Train&#x27; 버튼을 클릭하여 트레이닝을 시작합니다.</p><p id="fc435bf6-445f-4e42-ac96-b1183691dc0a" class="" dir="auto">트레이닝이 완료되면, &#x27;Preview&#x27; 탭에서 트레이닝된 모델을 실제 데이터에 적용해 볼 수 있습니다. 이를 위해 테스트하고자 하는 샘플 데이터를 &#x27;Preview&#x27; 창에 드래그 앤 드롭하면, 모델이 해당 데이터에 대한 예측을 수행하고 결과를 화면에 표시합니다. 이렇게 Preview 기능을 통해 모델의 성능을 평가하고 필요에 따라 모델을 조정하거나 다시 트레이닝할 수 있습니다.</p><p id="d0f48165-8af1-4010-a1a3-e36bea2308c8" class="" dir="auto">Create ML은 macOS Mojave(10.14) 이상에서 사용할 수 있으며, 모델의 정확한 성능 평가를 위해 다양한 테스트 케이스를 사용하는 것이 중요합니다. Create ML의 Preview 기능은 모델이 실제 데이터에 어떻게 작동하는지 빠르게 평가할 수 있어, 모델의 성능을 개선하고 최종적으로 사용할 준비를 하는 데 유용한 도구입니다.</p></div></article></body></html>

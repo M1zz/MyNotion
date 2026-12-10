@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>4. 여러 상황 고려하기</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="238e264a-0fdc-802c-aee8-ffce24a99a91" class="page sans" data-notion-page-icon="🎾"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🎾"></span></div><h1 class="page-title" dir="auto">4. 여러 상황 고려하기</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><nav id="238e264a-0fdc-8137-9a26-f307634d4bb5" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#282e264a-0fdc-80cb-9bb8-efb8b103b11e">4-1. 판단이 필요한 순간 찾기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#283e264a-0fdc-80c1-b94c-e6b7995acb1d">학습의 목표</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#283e264a-0fdc-80ce-9614-c81a4d127c22">마주할 상황이 열려있음을 인지하기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#283e264a-0fdc-80f9-ab59-e032157a27ce">상태를 가지고 있는 요소</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#283e264a-0fdc-8013-a637-e47c0983cbf0">리이오의 생각</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#283e264a-0fdc-80f7-a75b-eaaecfdcc3ed">연습해보기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#282e264a-0fdc-8034-8ce2-d6f53098cf91">4-2. 논리로 분기하는 사고 훈련</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#283e264a-0fdc-8098-b8c9-cac7c0195d98">학습의 목표</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#283e264a-0fdc-80a9-8695-ec76cde56862">반복되는 상황에서 다르게 행동하기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#283e264a-0fdc-80ac-aa2f-eb0b5ed71807"><strong>패턴 속에서 판단을 설계하기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#283e264a-0fdc-80d9-a485-c6ca72eabf1e">리이오의 생각</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#284e264a-0fdc-8017-bc2c-df671567eae2">연습해보기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#282e264a-0fdc-8044-9038-f805d810c9a7">4-3. 유연한 로직 작성하기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#283e264a-0fdc-8066-83bf-de1db68a1757">학습의 목표</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#283e264a-0fdc-800c-88b9-c1f07721ddb7"><strong>왜 유연한 로직이 필요한가</strong></a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#284e264a-0fdc-8086-b270-f0a36c2cbb53"><strong>유연한 로직을 짜보는 연습하기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#284e264a-0fdc-80ad-ac3c-ceb086fc023a"><strong>상황을 고정하지 말고 ‘변형’해보기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#284e264a-0fdc-80c9-8afb-cf1462f57778"><strong>예상치 못한 입력을 가정하기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#284e264a-0fdc-8037-84c4-c0306950777e"><strong>패턴을 찾아 ‘확장 가능한 구조’로 바꾸기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#284e264a-0fdc-80f2-98c2-c39b6be4941a">리이오의 생각</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#284e264a-0fdc-8076-bdaa-e5eead73070d">연습해보기</a></div></nav><figure id="238e264a-0fdc-8163-8843-da2326fec029" class="image" data-notion-image="../../../../../../../../attachments/22b6b45a-e82a-4af8-a1b7-3f165fa3144d/image.png" dir="ltr"><a href="../../../../../../../../attachments/22b6b45a-e82a-4af8-a1b7-3f165fa3144d/image.png"><img style="width:497.9966735839844px" src="../../../../../../../../attachments/22b6b45a-e82a-4af8-a1b7-3f165fa3144d/image.png"/></a></figure><h1 id="282e264a-0fdc-80cb-9bb8-efb8b103b11e" class="" dir="auto">4-1. 판단이 필요한 순간 찾기</h1><h2 id="283e264a-0fdc-80c1-b94c-e6b7995acb1d" class="" dir="auto">학습의 목표</h2><p id="283e264a-0fdc-804e-9e86-c5ff3367be8b" class="" dir="auto">문제 속에서 ‘조건’을 인식하는 능력 기르기</p><p id="283e264a-0fdc-80fb-921b-e2737dd7d819" class="" dir="auto">
+</p><h1 id="283e264a-0fdc-80ce-9614-c81a4d127c22" class="" dir="auto">마주할 상황이 열려있음을 인지하기</h1><p id="283e264a-0fdc-804c-b440-da65ccdc9936" class="" dir="auto">운전을 하다 보면 우리는 수많은 상황을 마주하게 됩니다. 아무 일도 없을 때는 “목표 지점까지 직진한다”면 충분합니다. 하지만 현실의 도로에서는 예상치 못한 상황이 끊임없이 발생합니다. 예를 들어, 신호등이 빨간불이면 “멈춰라()”, 옆 차선의 차량이 깜빡이를 켜고 들어오면 “속도를 줄여라()”와 같이 대응해야 합니다.</p><p id="28de264a-0fdc-80c0-9fb9-c8ffc96a25fe" class="" dir="auto">
+</p><p id="28de264a-0fdc-805a-b555-cdf7762b9989" class="" dir="auto">이처럼 문제를 해결하는 과정에서도 우리는 단순히 ‘직진’하는 것이 아니라, <strong>상황을 인식하고 대응할 조건</strong>을 만들어야 합니다. 이러한 조건 설정 능력은 안전한 운전과 마찬가지로, <strong>문제가 발생하지 않도록 대비하는 사고력 훈련</strong>의 핵심입니다.</p><p id="283e264a-0fdc-8061-9d9e-ef5199641c63" class="" dir="auto">
+</p><h1 id="283e264a-0fdc-80f9-ab59-e032157a27ce" class="" dir="auto">상태를 가지고 있는 요소</h1><p id="283e264a-0fdc-80a8-864c-df37764bda8e" class="" dir="auto">문제를 해결하다 보면 도중에 값이 변하는 요소들을 만나게 됩니다. 이 변하는 값을 우리는 ‘변수’라고 부르고, 그 변수의 변화는 곧 ‘상태의 변화’로 볼 수 있습니다.</p><p id="28de264a-0fdc-8096-bfea-f375361fc85c" class="" dir="auto">프로그래밍에서 조건문은 이 <strong>변수의 상태</strong>를 근거로 작동합니다.</p><p id="28de264a-0fdc-8099-bcb4-e39c747f4d0e" class="" dir="auto">예를 들어, 신호등(변수)은 “빨강”, “노랑”, “초록”의 세 가지 상태를 가질 수 있습니다.</p><p id="28de264a-0fdc-8044-8b4c-c97f7d2d8e5d" class="" dir="auto">그래서 다음과 같은 조건을 걸 수 있습니다.</p><ul id="28de264a-0fdc-8041-bbbc-d1433388995e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">빨강이라면 → 멈춰라()</li></ul><ul id="28de264a-0fdc-8071-abfa-d95717ff85ca" class="bulleted-list" dir="auto"><li style="list-style-type:disc">노랑이라면 → 속도를 줄여라()</li></ul><ul id="28de264a-0fdc-802f-838c-feaab2a94a2f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">초록이라면 → 직진해라()</li></ul><p id="28de264a-0fdc-809a-b652-f2620c23278c" class="" dir="auto">이처럼 다양한 상태 값에 따라 상황을 가정하고, 그에 맞는 행동을 미리 설계하는 것은 <strong>로직 시뮬레이션 연습</strong>입니다.</p><p id="28de264a-0fdc-80d7-96ca-df9cf44a1126" class="" dir="auto">한 번에 완벽한 조건을 만들기는 어렵습니다. 그래서 처음에는 가능한 모든 상황을 나열하고, 각 상황이 어떤 상태에 속하는지 묶어보는 것이 좋습니다. 이 과정을 통해 사고의 폭이 넓어지고, 조건을 설계하는 사고력이 성장하게 됩니다.</p><figure id="28de264a-0fdc-8014-afb0-d5af69f4fabe" class="image" data-notion-image="../../../../../../../../attachments/b393bd6e-6f69-4189-8d90-16feab46b69e/fbbe08c7-6292-404a-8371-8cbe7e949b68.png" dir="ltr"><a href="../../../../../../../../attachments/b393bd6e-6f69-4189-8d90-16feab46b69e/fbbe08c7-6292-404a-8371-8cbe7e949b68.png"><img style="width:426.111833550065px" src="../../../../../../../../attachments/b393bd6e-6f69-4189-8d90-16feab46b69e/fbbe08c7-6292-404a-8371-8cbe7e949b68.png"/></a></figure><h1 id="283e264a-0fdc-8013-a637-e47c0983cbf0" class="" dir="auto">리이오의 생각</h1><p id="283e264a-0fdc-8056-8168-eafacacddc7d" class="" dir="auto">하나의 조건으로 두 가지 상황을 동시에 상상하는 일은 쉽지 않습니다. 하지만 거꾸로 생각해보면, <strong>처음부터 두 가지 상황이 존재했고 그것을 하나로 묶는 조건이 생긴 것</strong>입니다. 따라서 상상이 어렵다면 먼저 모든 상황을 나열해보고, 그 뒤에 묶을 수 있는 공통된 기준(조건)을 찾아보세요.</p><p id="28de264a-0fdc-80b1-8770-fd6b1cf61ca4" class="" dir="auto">
+</p><p id="28de264a-0fdc-8074-b659-c81f69671bb5" class="" dir="auto">예를 들어, “초록불”과 “빨간불” 신호등 두 개를 세워놓고 각각의 상황을 상상한 뒤, “신호등의 색깔”이라는 조건으로 묶으면 사고의 흐름이 훨씬 자연스러워집니다.</p><p id="28de264a-0fdc-80d0-8d1a-d60ca7c85ac1" class="" dir="auto">
+</p><p id="28de264a-0fdc-80a5-bab1-c491955a23ff" class="" dir="auto">조건은 프로그래밍에서 가장 많은 실수를 만들어내는 부분이기도 합니다.우리는 종종 자신이 집중한 조건만 고려하고, 나머지 경우를 빠뜨리기 때문입니다.</p><p id="28de264a-0fdc-80ab-bbcf-d789891ca774" class="" dir="auto">예를 들어, 출석체크 프로그램을 만든다고 해봅시다.</p><ul id="28de264a-0fdc-8015-8456-def6f5164499" class="bulleted-list" dir="auto"><li style="list-style-type:disc">출석이면 → “출석”</li></ul><ul id="28de264a-0fdc-80b3-8720-e2db5d40fc64" class="bulleted-list" dir="auto"><li style="list-style-type:disc">늦으면 → “지각”</li></ul><ul id="28de264a-0fdc-80f6-9bc6-fe102eefa87a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">오지 않으면 → “결석”</li></ul><p id="28de264a-0fdc-80dd-a1b3-c95605bbce58" class="" dir="auto">이렇게 얼핏 보면 완벽해 보입니다. 그러나 현실에는 예외가 늘 존재합니다.</p><p id="28de264a-0fdc-803e-a8f5-f6e4a68a20f1" class="" dir="auto">“아파서 조퇴한 경우”, “결혼식 때문에 결석한 경우”, “자연재해로 수업이 미뤄진 경우” 등</p><p id="28de264a-0fdc-80c5-9326-fde86143a12a" class="" dir="auto">우리가 처음에 고려하지 못한 케이스가 튀어나올 때마다 버그가 생깁니다. 이처럼 조건문은 <strong>세상을 단순화해서 다루는 도구</strong>이지만, 동시에 <strong>세상의 복잡성을 드러내는 거울</strong>이기도 합니다. 모든 조건을 처음부터 다 다룰 수는 없지만, 가능한 다양한 케이스를 상상하고 정리하는 과정 자체가 프로그래밍적 사고를 훈련하는 훌륭한 연습이 됩니다.</p><p id="283e264a-0fdc-8025-ab7c-cf6b5490ded1" class="" dir="auto">
+</p><h1 id="283e264a-0fdc-80f7-a75b-eaaecfdcc3ed" class="" dir="auto">연습해보기</h1><ul id="283e264a-0fdc-809e-b5ce-ff5a27908bfd" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제 안에서 변화하거나 달라질 수 있는 요소(상태) 찾아보기</span><div class="indented"></div></li></ul><ul id="28de264a-0fdc-8030-887b-f80f926605da" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">그 요소가 가질 수 있는 모든 상태를 나열하기</span><div class="indented"></div></li></ul><ul id="28de264a-0fdc-801e-923c-fe13c12f7d40" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">각 상태 별로 해야하는 것 구체적으로 정의하기</span><div class="indented"></div></li></ul><p id="283e264a-0fdc-80ef-aca1-c283e62ee202" class="" dir="auto">
+</p><p id="283e264a-0fdc-803f-805f-c1688de1a4d6" class="" dir="auto">아래의 챕터들을 사용해서 연습해보세요</p><ul id="283e264a-0fdc-80d5-8490-de6b596f8e1c" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">스위치 확인하기</span><div class="indented"></div></li></ul><ul id="283e264a-0fdc-8052-aed6-e42cdd18dbc8" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">else if 사용하기</span><div class="indented"></div></li></ul><h1 id="282e264a-0fdc-8034-8ce2-d6f53098cf91" class="" dir="auto">4-2. 논리로 분기하는 사고 훈련</h1><h2 id="283e264a-0fdc-8098-b8c9-cac7c0195d98" class="" dir="auto">학습의 목표</h2><p id="283e264a-0fdc-800a-9840-fc37ac6a8972" class="" dir="auto">반보되는 상황에서 조건에 따라 다르게 행동하도록 사고를 설계하는 능력 기르기</p><p id="283e264a-0fdc-80a0-93ee-c4668be6fcea" class="" dir="auto">
+</p><h1 id="283e264a-0fdc-80a9-8695-ec76cde56862" class="" dir="auto">반복되는 상황에서 다르게 행동하기</h1><p id="283e264a-0fdc-8078-b32f-ca614fafaa6f" class="" dir="auto">이제 우리는 조건에 따라 다르게 행동하는 방법을 이미 알고 있습니다. 하지만 실제로 많은 일을 처리하려면, 상황이 한 번만 일어나는 게 아니라 <strong>반복적으로 일어나는 패턴</strong>을 만들어야 합니다. 이때 중요한 것은, <strong>같은 패턴이 반복되더라도 상태에 따라 행동이 달라질 수 있는 로직</strong>을 구성하는 것입니다.</p><p id="28de264a-0fdc-808c-a68b-eb7459c07c77" class="" dir="auto">
+</p><p id="28de264a-0fdc-80d3-ac9b-e53eb7d74f42" class="" dir="auto">예를 들어, 신호등의 색에 따라 자동차가 다르게 움직이도록 로직을 만들었다면, 이제는 그 신호등이 <strong>도로 곳곳에 반복해서 등장하는 상황</strong>을 상상해볼 수 있습니다. 운전자가 계속해서 여러 개의 신호등을 지나치며 올바른 판단을 내릴 수 있도록, “신호등을 만났을 때마다 색깔을 확인하고 행동을 결정하는” 패턴을 반복하도록 구성해야 합니다.</p><p id="28de264a-0fdc-80eb-a77b-e49fde558f78" class="" dir="auto">이런 식으로 ‘반복되는 상황 안에서 상태에 따라 다르게 행동하는 로직’을 만들 수 있어야, 자동차는 목적지까지 멈추지 않고 쭉 달려갈 수 있습니다.</p><p id="283e264a-0fdc-8010-a307-ece250e4ddee" class="" dir="auto">
+</p><h1 id="283e264a-0fdc-80ac-aa2f-eb0b5ed71807" class="" dir="auto"><strong>패턴 속에서 판단을 설계하기</strong></h1><p id="283e264a-0fdc-8075-a4c7-fd06cadb4248" class="" dir="auto">반복되는 상황 속에서 판단이 가능하려면, <strong>상태를 구분하는 기준(조건)</strong> 과 <strong>그에 따른 행동의 결과(분기)</strong> 를 명확히 설계해야 합니다.</p><p id="28de264a-0fdc-8075-bfe6-db41184d39b7" class="" dir="auto">즉, “무엇을 보고 판단할 것인가?”와 “그 판단에 따라 어떤 행동을 취할 것인가?”를 구조적으로 구분하는 사고가 필요합니다.</p><p id="28de264a-0fdc-8023-bfac-fe3e016f29a4" class="" dir="auto">예를 들어, 신호등 상황을 다시 떠올려봅시다. 신호등은 단순히 색이 바뀌는 반복이 아니라, 매번 <strong>현재 상태(빨강, 노랑, 초록)</strong> 를 확인하고 <strong>그에 맞는 행동(멈춤, 주의, 출발)</strong> 을 선택하는 구조입니다. 이것은 “<strong>패턴 안에서 판단</strong>”이 이루어지는 대표적인 예시입니다.</p><p id="28de264a-0fdc-8077-872c-c1361f8b1fc8" class="" dir="auto">프로그래밍적으로 표현하면 다음과 같습니다:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="283e264a-0fdc-8015-9227-dbac4b2d63b5" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let signals = [&quot;red&quot;, &quot;green&quot;, &quot;yellow&quot;]
+
+for signal in signals {
+    if signal == &quot;red&quot; {
+        print(&quot;Stop&quot;)
+    } else if signal == &quot;green&quot; {
+        print(&quot;Go&quot;)
+    } else {
+        print(&quot;Wait&quot;)
+    }
+}</code></pre><p id="283e264a-0fdc-8061-9a29-c75360244bdf" class="" dir="auto">이 코드의 핵심은 단순히 반복하는 것이 아니라, <strong>반복할 때마다 현재 상태를 확인하고, 다르게 행동하는 로직을 만드는 것</strong>입니다.</p><p id="283e264a-0fdc-8064-aae5-fee91f7a7345" class="" dir="auto">이 로직을 만드는 과정을 통해 우리는 다음과 같은 프로그래밍적 사고를 훈련하게 됩니다.</p><ul id="283e264a-0fdc-8023-9f78-cbcfeb6410d2" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>패턴 인식</strong>: 어떤 일이 반복되고 있는가?</li></ul><ul id="283e264a-0fdc-809d-87b4-dc51988094a6" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>상태 구분</strong>: 매번 어떤 요소가 달라지는가?</li></ul><ul id="283e264a-0fdc-8083-b790-c60a1e408835" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>조건 설정</strong>: 상태를 기준으로 판단할 기준은 무엇인가?</li></ul><ul id="283e264a-0fdc-8077-9e4e-ef2d4f8fa6d1" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>분기 설계</strong>: 그 기준에 따라 다른 행동을 설계할 수 있는가?</li></ul><p id="283e264a-0fdc-80d0-a7d0-e132de4044f5" class="" dir="auto">이 사고 흐름을 익히면, 단순히 “반복”이나 “조건”이라는 문법을 배우는 것을 넘어, <strong>현실의 복잡한 상황을 논리적 판단과 규칙으로 단순화하는 능력</strong>을 키우게 됩니다.</p><p id="283e264a-0fdc-8058-a4ed-d855bd888a08" class="" dir="auto">
+</p><h1 id="283e264a-0fdc-80d9-a485-c6ca72eabf1e" class="" dir="auto">리이오의 생각</h1><p id="283e264a-0fdc-805f-acf6-f3b8dccff018" class="" dir="auto">문제를 해결하는 방법에는 정답이 없습니다. 다만 내가 의도한 대로 구현이 되었는지에 대해서는 정답이 있죠. 사과를 4명이 나누어 먹는 방법에는 정답이 없지만, 내가 균등하게 4등분하겠다고 의도했다면, 내가 자른 녀석들의 질량을 측정해서 다 같은지를 확인하거나 논리적으로 4등분일 수밖에 없는 방법으로 문제를 해결해봐야죠. 이렇게 문제를 해결하는 연습을 합니다.</p><p id="284e264a-0fdc-80bd-b5dd-dc1755e6aa5a" class="" dir="auto">
+</p><h1 id="284e264a-0fdc-8017-bc2c-df671567eae2" class="" dir="auto">연습해보기</h1><ul id="284e264a-0fdc-809e-9dfb-d30501acdeb8" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제를 작게 쪼개기</span><div class="indented"></div></li></ul><ul id="284e264a-0fdc-805f-9e2e-e2d6d19320ee" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">쪼갠 문제에서 패턴찾기</span><div class="indented"></div></li></ul><ul id="284e264a-0fdc-800a-9d88-c8cda788cdee" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">패턴중에 조건에 따라 다르게 행동해야 하는 부분 이름 붙이기</span><div class="indented"></div></li></ul><ul id="284e264a-0fdc-8082-ad08-cf8d21a4975f" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">반복되는 부분들을 묶어주기</span><div class="indented"></div></li></ul><p id="284e264a-0fdc-80de-86e3-d6c325c74acb" class="" dir="auto">
+</p><p id="284e264a-0fdc-80fc-9572-d3c62b3aedd7" class="" dir="auto">아래의 챕터들을 사용해서 연습해보세요</p><ul id="284e264a-0fdc-80ba-b95f-f5e92c3c3a8e" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">조건 코드 루프시키기</span><div class="indented"></div></li></ul><ul id="284e264a-0fdc-801d-8122-c2cd017c5c5c" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">조건에 따라 올라가기</span><div class="indented"></div></li></ul><h1 id="282e264a-0fdc-8044-9038-f805d810c9a7" class="" dir="auto">4-3. 유연한 로직 작성하기</h1><h2 id="283e264a-0fdc-8066-83bf-de1db68a1757" class="" dir="auto">학습의 목표</h2><p id="283e264a-0fdc-80cc-b2c5-f18f8d6d00b5" class="" dir="auto">변하는 환경에도 동작하는 로직 작성하기</p><h1 id="283e264a-0fdc-800c-88b9-c1f07721ddb7" class="" dir="auto"><strong>왜 유연한 로직이 필요한가</strong></h1><p id="284e264a-0fdc-8095-b6ce-c1201374e0dd" class="" dir="auto">우리가 지금까지 배운 로직들은 대부분 “정해진 상황” 안에서만 잘 작동했습니다. 하지만 실제 세상에서는 환경이 자주 변하고, 우리가 예측하지 못한 값이나 상황이 등장합니다. 그래서 결국 코드는 수정되고, 유연하게 대처할 수 있는 로직이 필요해집니다. </p><p id="28de264a-0fdc-8087-8c87-e3a7349b1e13" class="" dir="auto">
+</p><p id="28de264a-0fdc-80ac-8d3e-e8e90c82ab03" class="" dir="auto">예를 들어 매번 위치나 상황이 바뀐다면 우리는 하나의 고정된 로직으로는 문제를 해결하기 어려울 것입니다. “만약 스위치가 꺼져있다면 스위치를 켜라” 라는 조건문을 만들어 두었다고 해봅시다. 그런데 그 자리에 스위치 대신 보석이 생기게 된다면 어떻게 될까요? 혹은 이전에 스위치가 있던 위치가 빈 칸이 되어버린다면요? 이처럼 예상했던 상황이 달라지는 당황스러운 순간 어떻게 대처해야할까요?</p><div id="284e264a-0fdc-8008-bcb5-ecc942658dc6" class="column-list" data-notion-column-list="" dir="auto"><div id="284e264a-0fdc-80ad-96cf-c5963d0c1642" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="284e264a-0fdc-8031-9558-cec19d55ba88" class="image" data-notion-image="../../../../../../../../attachments/5e4466e0-8399-40c1-957a-2c417eb964f5/image.png" dir="ltr"><a href="../../../../../../../../attachments/5e4466e0-8399-40c1-957a-2c417eb964f5/image.png"><img style="width:240px" src="../../../../../../../../attachments/5e4466e0-8399-40c1-957a-2c417eb964f5/image.png"/></a></figure></div><div id="284e264a-0fdc-8095-89e5-cf6f7096c619" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="284e264a-0fdc-80af-ae84-d4ce3e5ea376" class="image" data-notion-image="../../../../../../../../attachments/787ff85b-9926-4479-b988-4d390eb5e9a2/image.png" dir="ltr"><a href="../../../../../../../../attachments/787ff85b-9926-4479-b988-4d390eb5e9a2/image.png"><img style="width:347px" src="../../../../../../../../attachments/787ff85b-9926-4479-b988-4d390eb5e9a2/image.png"/></a></figure></div></div><p id="284e264a-0fdc-802b-861d-fca20ce95172" class="" dir="auto">딱 정해진 조건만 고려해 로직을 구상했다면 새로운 상황이 생길 때 그대로 멈추거나 잘못된 결과를 낼 것입니다. 이럴 때 필요한 게 바로 <strong>유연한 로직</strong>입니다. 즉, “조건을 바꾸지 않고도 다양한 상황에 적응할 수 있는 구조”를 만드는 사고법의 연습이 필요합니다.</p><p id="284e264a-0fdc-80e5-b7c9-d93d2ae70eff" class="" dir="auto">
+</p><h1 id="284e264a-0fdc-8086-b270-f0a36c2cbb53" class="" dir="auto"><strong>유연한 로직을 짜보는 연습하기</strong></h1><h3 id="284e264a-0fdc-80ad-ac3c-ceb086fc023a" class="" dir="auto"><strong>상황을 고정하지 말고 ‘변형’해보기</strong></h3><p id="286e264a-0fdc-80c9-802d-d5e2ebdf60dd" class="" dir="auto">지금까지 만든 로직에서 하나의 요소만 바꾸어보는 상상을 해봅시다. </p><p id="286e264a-0fdc-80e0-b058-cf2f55cf52db" class="" dir="auto">예를들어</p><ul id="286e264a-0fdc-80c8-9d08-eb12be475ea7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스위치 대신에 보석이 등장한다면?</li></ul><ul id="286e264a-0fdc-8010-8c0b-f0e38ea5783f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">보석의 위치가 달라진다면?</li></ul><ul id="286e264a-0fdc-8007-966e-eef1456b21f7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">걸어가야 할 길이가 달라진다면?</li></ul><ul id="286e264a-0fdc-802b-92ac-f6b5fa436e36" class="bulleted-list" dir="auto"><li style="list-style-type:disc">먹어야 할 보석의 갯수가 달라진다면?</li></ul><p id="286e264a-0fdc-80a7-ab07-d9e982cbe54f" class="" dir="auto">이렇게 조건을 조금만 바꿔보아도 기존 로직이 얼마나 유연한지 그렇지 못 한지 알 수 있습니다. 이 연습은 “내 코드가 어디까지 버틸 수 있을까?”를 탐색하는 좋은 시작점입니다.</p><p id="284e264a-0fdc-801c-94c6-f8b41098450a" class="" dir="auto">
+</p><h3 id="284e264a-0fdc-80c9-8afb-cf1462f57778" class="" dir="auto"><strong>예상치 못한 입력을 가정하기</strong></h3><p id="284e264a-0fdc-803f-bac3-ce86ec05ebe3" class="" dir="auto">입력이 늘 “정상적”일 거라는 가정은 위험합니다. 물론 처음에 공부를 할 때의 모든 입력은 다 정상입니다. 원래는 보석이 있던 자리인데 갑자기 사라지거나 하는 일은 일어나지 않습니다. 하지만 우리가 케이스를 생각할 때는 “예외 상황을 어떻게 처리할지”를 생각하는 연습을 해야합니다.</p><ul id="28de264a-0fdc-80bd-b911-d14a08c074a6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">만약 보석이 있다면 먹고 뒤를 돌아라 </li></ul><p id="28de264a-0fdc-80af-aa1e-d1467ee58bf1" class="" dir="auto">라는 코드를 짰다고 생각해봅시다. if 문에는 보석이 있다는 것을 전제로 코드를 동작시킬텐데요</p><p id="28de264a-0fdc-808b-82ff-e6582780c60d" class="" dir="auto">없을 경우를 가정하는 else문을 꼭 생각해보는 연습을 해보면 좋습니다. “if 문이 동작하지 않을리 없다”는 이론상으로는 가능하지만 실제로 현실에서는 자주 일어납니다. 때문에 예상치 못한 입력이 들어오면 어떻게 할까?를 상상해보는 연습은 버그를 줄이는 훈련을 도와줍니다.</p><h3 id="284e264a-0fdc-8037-84c4-c0306950777e" class="" dir="auto"><strong>패턴을 찾아 ‘확장 가능한 구조’로 바꾸기</strong></h3><p id="286e264a-0fdc-8065-95d2-ed09df12702e" class="" dir="auto">같은 행동이 반복된다면, 그건 <strong>패턴이 있다는 신호</strong>입니다. 예를 들어 스위치, 보석은 모두 “상태를 확인하고, 그에 따라 반응한다”는 공통 로직을 가지고 있습니다. </p><p id="28de264a-0fdc-8047-9c1a-fa4521e1eb65" class="" dir="auto">
+</p><p id="28de264a-0fdc-806a-844e-f9e2bc69e024" class="" dir="auto">이 패턴을 하나의 함수나 클래스로 묶어두면, 새로운 종류의 객체가 등장해도 쉽게 대응할 수 있습니다. 좀 더 풀어서 설명해보면, 이런 애들은 이렇게 행동해야해라는 약속(틀)을 만들어 둘 수 있습니다. 이 약속을 코드에서는 프로토콜이라고 부릅니다. 이 약속을 만들어두면 새로운 객체(문, 레버, 버튼)이 나와도 “상태를 확인하고, 그에 따라 반응한다”는 같은 틀 안에 쉽게 추가할 수 있습니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="286e264a-0fdc-803b-a9b5-dc0b9dbbb6b9" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">protocol Interactable {
+    func interact()
+}</code></pre><p id="286e264a-0fdc-8051-a9d2-c4e5d3db239d" class="" dir="auto">처음 학습할 때는 이해하기 어렵지만 조금 더 연습을 하고 다시 유연한 코드를 짤 때 상기시킬 수 있을 정도만도 도움이 될 내용입니다.</p><h1 id="284e264a-0fdc-80f2-98c2-c39b6be4941a" class="" dir="auto">리이오의 생각</h1><p id="284e264a-0fdc-8058-923f-fd816614f8cb" class="" dir="auto">문제를 해결하는 순서를 견고히 하는 것이 중요합니다. 어떤 문제를 만날지 모르는 상황에서 어떻게 해서든 문제를 해결할 수 있는 나만의 프로세스를 정리해보세요. 꼭 “고정된 방식으로 문제를 풀고싶다”는 개인의 욕심입니다. </p><p id="286e264a-0fdc-8042-aaa4-e7656f22cbbc" class="" dir="auto">
+</p><p id="286e264a-0fdc-8006-a5c6-f5f7710b5909" class="" dir="auto">예를들어 “조건문을 반복문 안에 꼭 써서 해결하고 싶다.”, “함수 2개로 문제를 풀고싶다.” 이런 욕심은 문제를 해결한 다음에 더 진행해도 됩니다. </p><p id="286e264a-0fdc-808d-afe2-c4664d777234" class="" dir="auto">
+</p><p id="286e264a-0fdc-80a2-a35f-d72b4b611bbf" class="" dir="auto">가장 중요한 것은 최대한 효율적으로 문제를 풀어내는 방법을 연습하는 것 입니다. 그리고 나서 더 나은 코드를 만드는 고민을 해야합니다.</p><p id="286e264a-0fdc-80f4-979d-ddf0a7c96572" class="" dir="auto">
+</p><h1 id="284e264a-0fdc-8076-bdaa-e5eead73070d" class="" dir="auto">연습해보기</h1><ul id="286e264a-0fdc-80af-a5c4-d6cdc612605c" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">고정 된 것은 무엇인지 변하는 것은 무엇인지 구분하기</span><div class="indented"></div></li></ul><ul id="28de264a-0fdc-807b-8970-d70debe49ead" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">일단 돌아가게 만들어 문제 해결하기</span><div class="indented"></div></li></ul><ul id="28de264a-0fdc-8033-ae79-f023bae798c1" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">변하는 부분을 유연하게 처리할 수 있는 구조로 바꾸기</span><div class="indented"></div></li></ul><ul id="28de264a-0fdc-80ff-92e2-dd5d6b1dbb94" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">지금보다 더 나은 방법은 없나 고민하기</span><div class="indented"></div></li></ul><p id="284e264a-0fdc-8069-b3d2-f0a623db5062" class="" dir="auto">
+</p><p id="284e264a-0fdc-80ba-89e5-e17bc7bb3f3f" class="" dir="auto">아래의 챕터들을 사용해서 연습해보세요</p><ul id="284e264a-0fdc-8047-b1f4-d5e296c8da8f" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">스마트하게 함수 정의하기</span><div class="indented"></div></li></ul><ul id="284e264a-0fdc-808e-882f-c2f5aa59164d" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">박시 안에서</span><div class="indented"></div></li></ul><ul id="286e264a-0fdc-8018-b27d-e27749882373" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">의사 결정 트리</span><div class="indented"></div></li></ul><p id="28ae264a-0fdc-800b-aed3-dfaacc96a893" class="" dir="auto">
+</p></div></article></body></html>

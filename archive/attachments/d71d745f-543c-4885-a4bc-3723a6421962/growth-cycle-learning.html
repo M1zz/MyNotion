@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>성장고리 — Growth Cycle Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07070c;
+  --surface: #0f0f18;
+  --surface-alt: #141422;
+  --accent1: #ff6b35;
+  --accent2: #ffd166;
+  --accent3: #06d6a0;
+  --accent4: #118ab2;
+  --accent5: #ef476f;
+  --accent6: #a78bfa;
+  --white: #eae8e4;
+  --muted: #6b6b80;
+  --dim: #3a3a50;
+  --border: #1e1e30;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+.container {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+/* ─── Animations ─── */
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(6, 214, 160, 0.05); }
+  50% { box-shadow: 0 0 40px rgba(6, 214, 160, 0.12); }
+}
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ─── Header ─── */
+.header {
+  text-align: center;
+  margin-bottom: 36px;
+  animation: slideUp 0.6s ease;
+}
+.header-badge {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1px solid rgba(6, 214, 160, 0.35);
+  border-radius: 100px;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--accent3);
+  margin-bottom: 16px;
+}
+.header h1 {
+  font-size: 42px;
+  font-weight: 900;
+  line-height: 1.2;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, var(--accent3), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header p {
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.9;
+}
+
+/* ─── Core Formula ─── */
+.formula-box {
+  background: linear-gradient(135deg, var(--surface-alt), var(--surface));
+  border: 1.5px solid rgba(6, 214, 160, 0.2);
+  border-radius: 16px;
+  padding: 22px;
+  text-align: center;
+  margin-bottom: 28px;
+  animation: pulseGlow 4s ease-in-out infinite;
+}
+.formula-box .label {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--accent3);
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.formula-box .formula {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1.8;
+}
+.formula-box .note {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+/* ─── Tab Navigation ─── */
+.tab-nav {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 28px;
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 4px;
+  border: 1px solid var(--border);
+}
+.tab-btn {
+  flex: 1;
+  padding: 11px 0;
+  border: none;
+  border-radius: 11px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: 'Noto Sans KR', sans-serif;
+  background: transparent;
+  color: var(--muted);
+  transition: all 0.3s ease;
+}
+.tab-btn.active {
+  background: rgba(6, 214, 160, 0.1);
+  color: var(--accent3);
+}
+.tab-btn:hover:not(.active) {
+  color: var(--white);
+}
+
+/* ─── Tab Panels ─── */
+.tab-panel {
+  display: none;
+  animation: fadeSlide 0.35s ease;
+}
+.tab-panel.active { display: block; }
+
+.tab-intro {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-bottom: 16px;
+}
+
+/* ─── Phase Cards ─── */
+.phase-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+.phase-card.open {
+  border-color: var(--card-color, var(--border));
+  border-color: color-mix(in srgb, var(--card-color) 30%, transparent);
+  background: color-mix(in srgb, var(--card-color) 3%, var(--surface));
+}
+.phase-header {
+  padding: 16px 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  user-select: none;
+}
+.phase-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--card-color) 8%, transparent);
+  border: 2px solid color-mix(in srgb, var(--card-color) 25%, transparent);
+}
+.phase-meta { flex: 1; }
+.phase-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--card-color);
+  margin-right: 8px;
+}
+.phase-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--white);
+}
+.phase-eng {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.phase-summary {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-top: 6px;
+}
+.phase-detail-wrap {
+  display: none;
+  padding: 0 18px 20px;
+  animation: fadeSlide 0.3s ease;
+}
+.phase-card.open .phase-detail-wrap { display: block; }
+
+.phase-detail-text {
+  font-size: 13px;
+  color: #bbb;
+  line-height: 1.85;
+  margin-bottom: 16px;
+}
+
+/* ─── Shared Blocks ─── */
+.info-block {
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.info-block.imagine {
+  background: var(--surface-alt);
+  border-left: 3px solid color-mix(in srgb, var(--card-color) 30%, transparent);
+}
+.info-block .block-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.info-block .block-text {
+  font-size: 12.5px;
+  color: var(--white);
+  line-height: 1.75;
+  font-style: italic;
+}
+
+.grid-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+@media (max-width: 600px) {
+  .grid-2col { grid-template-columns: 1fr; }
+}
+.check-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid;
+}
+.check-box .box-label {
+  font-size: 10px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.check-box .box-item {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 4px;
+}
+
+.tip-box {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid;
+  margin-bottom: 16px;
+}
+.tip-box .tip-label {
+  font-size: 10px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.tip-box .tip-text {
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.example-list {
+  margin-bottom: 16px;
+}
+.example-list .el-label {
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.example-list .el-item {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.75;
+  margin-bottom: 4px;
+  padding-left: 10px;
+  border-left: 2px solid color-mix(in srgb, var(--card-color) 20%, transparent);
+}
+
+.reframe-block {
+  padding: 10px 14px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.reframe-block .rf-before { font-size: 11px; color: var(--accent5); }
+.reframe-block .rf-arrow { font-size: 11px; color: var(--muted); margin: 4px 0; }
+.reframe-block .rf-after { font-size: 11px; color: var(--accent3); font-weight: 600; }
+
+.reframe-table {
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.reframe-table .rt-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.reframe-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.reframe-row .rr-before { font-size: 11px; color: var(--accent5); text-decoration: line-through; }
+.reframe-row .rr-arrow { color: var(--muted); font-size: 11px; }
+.reframe-row .rr-after { font-size: 11px; color: var(--accent3); font-weight: 600; }
+
+.compass-block {
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid;
+  margin-bottom: 16px;
+}
+.compass-block .cb-title { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+.compass-block .cb-text { font-size: 12.5px; color: var(--muted); line-height: 1.75; margin-bottom: 10px; }
+.compass-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border-radius: 6px;
+}
+.compass-row .cr-before { font-size: 11px; color: var(--accent5); }
+.compass-row .cr-arrow { font-size: 11px; color: var(--muted); }
+.compass-row .cr-after { font-size: 11px; color: var(--accent3); font-weight: 600; }
+
+.evolution-block {
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.evolution-block .ev-title { font-size: 11px; font-weight: 700; margin-bottom: 10px; }
+.ev-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.ev-level {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  min-width: 36px;
+  text-align: center;
+}
+.ev-q { font-size: 12px; color: var(--white); }
+.ev-desc { font-size: 10px; color: var(--muted); }
+
+.process-block {
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid;
+  margin-bottom: 16px;
+}
+.process-block .pb-title { font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+.process-step { margin-bottom: 12px; }
+.process-step .ps-name { font-size: 12px; font-weight: 700; color: var(--white); }
+.process-step .ps-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.process-step .ps-example { font-size: 11px; font-style: italic; margin-top: 2px; }
+.process-step .ps-tip {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+  padding: 4px 8px;
+  background: var(--surface);
+  border-radius: 4px;
+}
+
+.record-block {
+  padding: 12px 14px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.record-block .rb-title { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+.record-block .rb-item { font-size: 11px; margin-bottom: 4px; }
+
+.tips-block {
+  padding: 10px 14px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.tips-block .tb-label { font-size: 10px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.tips-block .tb-item { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+
+.fail-block {
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid;
+  margin-bottom: 16px;
+}
+.fail-block .fb-title { font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+.fail-step { margin-bottom: 10px; }
+.fail-step .fs-do { font-size: 12px; font-weight: 700; color: var(--white); }
+.fail-step .fs-why { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.fail-step .fs-example { font-size: 10px; font-style: italic; margin-top: 2px; }
+
+.reflection-block {
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid;
+  margin-bottom: 16px;
+}
+.reflection-block .rfb-title { font-size: 12px; font-weight: 700; margin-bottom: 12px; }
+.rf-framework {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.rf-framework:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.rf-framework .rff-name { font-size: 12px; font-weight: 700; color: var(--white); margin-bottom: 4px; }
+.rf-framework .rff-template { font-size: 11px; margin-bottom: 4px; white-space: pre-line; }
+.rf-framework .rff-example { font-size: 10px; color: var(--muted); font-style: italic; }
+.rf-framework .rff-when { font-size: 10px; color: var(--dim); margin-top: 4px; }
+
+.questions-block {
+  padding: 12px 14px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.questions-block .qb-label { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+.questions-block .qb-item { font-size: 11px; margin-bottom: 4px; }
+
+.mistakes-block {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid;
+  margin-bottom: 16px;
+}
+.mistakes-block .mb-label { font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+.mistakes-block .mb-item { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+
+.better-block {
+  padding: 12px 14px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.better-block .bb-label { font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+.better-block .bb-item { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+
+.variations-block {
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.variations-block .vb-title { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+.var-item { margin-bottom: 8px; }
+.var-item .vi-type { font-size: 11px; font-weight: 600; color: var(--white); }
+.var-item .vi-desc { font-size: 10px; color: var(--muted); }
+.var-item .vi-example { font-size: 10px; font-style: italic; }
+
+.growth-signs {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid;
+  margin-bottom: 16px;
+}
+.growth-signs .gs-title { font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+.growth-signs .gs-item { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+
+.next-challenge {
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, rgba(255,209,102,0.04), rgba(6,214,160,0.03));
+}
+.next-challenge .nc-title { font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+.next-challenge .nc-item { font-size: 11px; color: var(--white); margin-bottom: 6px; line-height: 1.6; }
+
+.celebrate-block {
+  padding: 12px 14px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.celebrate-block .celeb-label { font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+.celebrate-block .celeb-do { font-size: 11px; font-style: italic; margin-bottom: 4px; }
+.celebrate-block .celeb-sep { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.celebrate-block .celeb-dont-label { font-size: 10px; color: var(--accent5); margin-bottom: 4px; }
+.celebrate-block .celeb-dont { font-size: 10px; color: var(--muted); }
+
+/* ─── Key Point & Inner Voice ─── */
+.key-point {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid;
+  margin-bottom: 12px;
+}
+.key-point .kp-label { font-size: 10px; font-weight: 700; margin-bottom: 4px; }
+.key-point .kp-text { font-size: 12.5px; line-height: 1.65; }
+
+.inner-voice {
+  padding: 10px 14px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  border-left: 3px solid var(--card-color);
+}
+.inner-voice .iv-label { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+.inner-voice .iv-text { font-size: 12px; color: var(--white); font-style: italic; }
+.inner-voice .iv-emotion { font-size: 10px; margin-top: 4px; }
+
+/* ─── Cycle Indicator ─── */
+.cycle-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 0;
+  gap: 10px;
+  margin-top: 6px;
+}
+.cycle-line {
+  height: 1px;
+  flex: 1;
+}
+.cycle-badge {
+  padding: 8px 20px;
+  border: 1.5px solid rgba(6, 214, 160, 0.35);
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent3);
+  background: rgba(6, 214, 160, 0.04);
+  white-space: nowrap;
+}
+
+/* ─── Energy Driver Cards ─── */
+.driver-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  margin-bottom: 12px;
+}
+.driver-card.open {
+  border-color: color-mix(in srgb, var(--card-color) 25%, transparent);
+  background: color-mix(in srgb, var(--card-color) 2.5%, var(--surface));
+}
+.driver-header {
+  padding: 16px 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+.driver-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.driver-icon { font-size: 26px; }
+.driver-name { font-size: 16px; font-weight: 700; color: var(--white); }
+.driver-eng { font-size: 11px; color: var(--card-color); }
+.driver-chevron {
+  color: var(--muted);
+  font-size: 18px;
+  transition: transform 0.3s;
+}
+.driver-card.open .driver-chevron { transform: rotate(90deg); }
+
+.driver-body {
+  display: none;
+  padding: 0 18px 18px;
+  animation: fadeSlide 0.3s ease;
+}
+.driver-card.open .driver-body { display: block; }
+
+.driver-oneliner {
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-style: italic;
+}
+
+.driver-section { margin-bottom: 14px; }
+.driver-section .ds-label { font-size: 11px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+.driver-section .ds-text { font-size: 12.5px; color: var(--muted); line-height: 1.85; }
+.driver-section .ds-item { font-size: 12px; color: var(--muted); margin-bottom: 4px; padding-left: 8px; }
+
+.signals-box {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: var(--surface-alt);
+  border-radius: 8px;
+}
+.signals-box .sb-label { font-size: 11px; font-weight: 700; color: var(--accent3); margin-bottom: 6px; }
+.signals-box .sb-item { font-size: 11px; color: var(--accent3); margin-bottom: 2px; font-style: italic; }
+
+.killers-box {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(239, 71, 111, 0.1);
+  background: rgba(239, 71, 111, 0.03);
+}
+.killers-box .kb-label { font-size: 11px; font-weight: 700; color: var(--accent5); margin-bottom: 6px; }
+.killers-box .kb-item { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+
+/* ─── Example Cards ─── */
+.example-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  margin-bottom: 12px;
+}
+.example-card.open {
+  border-color: color-mix(in srgb, var(--card-color) 25%, transparent);
+  background: color-mix(in srgb, var(--card-color) 2.5%, var(--surface));
+}
+.example-header {
+  padding: 16px 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+.example-info .ei-title { font-size: 16px; font-weight: 800; color: var(--white); margin-bottom: 2px; }
+.example-info .ei-subtitle { font-size: 12px; color: var(--muted); }
+.example-info .ei-duration { font-size: 10px; color: var(--card-color); margin-top: 4px; }
+.example-chevron {
+  color: var(--muted);
+  font-size: 18px;
+  transition: transform 0.3s;
+}
+.example-card.open .example-chevron { transform: rotate(90deg); }
+
+.example-body {
+  display: none;
+  padding: 0 18px 18px;
+  animation: fadeSlide 0.35s ease;
+}
+.example-card.open .example-body { display: block; }
+
+.example-overview {
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.75;
+}
+
+/* Timeline */
+.timeline { display: flex; flex-direction: column; }
+.timeline-step { display: flex; gap: 14px; position: relative; }
+.timeline-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 20px;
+  min-width: 20px;
+}
+.timeline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+.timeline-line {
+  width: 2px;
+  flex: 1;
+  margin-top: 2px;
+  opacity: 0.2;
+}
+.timeline-content { padding-bottom: 16px; flex: 1; }
+.timeline-phase { font-size: 10px; font-weight: 700; margin-bottom: 2px; }
+.timeline-title { font-size: 14px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+.timeline-situation { font-size: 12.5px; color: #b8b6b0; line-height: 1.75; margin-bottom: 8px; }
+.timeline-voice {
+  padding: 8px 12px;
+  background: var(--surface-alt);
+  border-radius: 8px;
+  border-left: 3px solid;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-style: italic;
+}
+.timeline-emotion {
+  display: inline-block;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.key-insight {
+  margin-top: 8px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid;
+}
+.key-insight .ki-label { font-size: 10px; font-weight: 700; margin-bottom: 6px; }
+.key-insight .ki-text { font-size: 13px; color: var(--white); line-height: 1.7; font-weight: 500; }
+
+/* ─── Assessment Section ─── */
+.assessment-principle {
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(167, 139, 250, 0.15);
+  background: rgba(167, 139, 250, 0.03);
+  margin-bottom: 20px;
+}
+.assessment-principle .ap-label { font-size: 10px; letter-spacing: 1.5px; color: var(--accent6); font-weight: 700; margin-bottom: 6px; }
+.assessment-principle h3 { font-size: 17px; font-weight: 800; color: var(--white); margin-bottom: 10px; }
+.assessment-principle p { font-size: 13px; color: var(--muted); line-height: 1.85; }
+
+.assessment-tools-label {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--accent2);
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.assessment-tool {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.assessment-tool .at-stripe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+}
+.at-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.at-header .at-icon { font-size: 20px; }
+.at-header .at-name { font-size: 15px; font-weight: 700; color: var(--white); }
+.at-what { font-size: 12.5px; color: var(--muted); line-height: 1.75; margin-bottom: 8px; }
+.at-how {
+  font-size: 11px;
+  color: #999;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  background: var(--surface-alt);
+  border-radius: 6px;
+}
+.at-how strong { color: var(--white); }
+.at-look {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.65;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid;
+  margin-bottom: 8px;
+}
+.at-example { font-size: 11px; color: var(--muted); font-style: italic; }
+
+/* ─── Footer ─── */
+.footer {
+  margin-top: 44px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 9px;
+  color: var(--dim);
+  letter-spacing: 0.5px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-badge mono">GROWTH CYCLE LEARNING</div>
+    <h1>성장고리</h1>
+    <p>도전 → 질문 → 시도 → 실패 → 성찰 → 재도전<br>이 순환을 반복하며 성장한다.</p>
+  </div>
+
+  <!-- CORE FORMULA -->
+  <div class="formula-box">
+    <div class="label mono">CORE FORMULA</div>
+    <div class="formula mono">
+      <span style="color:var(--accent3)">성장속도</span> = 
+      <span style="color:var(--accent1)">도전강도</span> × 
+      <span style="color:var(--accent2)">질문의 질</span> × 
+      <span style="color:var(--accent4)">시도횟수</span> × 
+      <span style="color:var(--accent6)">성찰깊이</span>
+    </div>
+    <div class="note">하나라도 0이면 성장도 0</div>
+  </div>
+
+  <!-- TAB NAV -->
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab(0)">프로세스</button>
+    <button class="tab-btn" onclick="switchTab(1)">에너지 드라이버</button>
+    <button class="tab-btn" onclick="switchTab(2)">성장 예제</button>
+    <button class="tab-btn" onclick="switchTab(3)">평가 도구</button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- TAB 0: PROCESS -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="tab-panel active" id="tab-0">
+
+    <!-- Phase 01 -->
+    <div class="phase-card" style="--card-color:var(--accent1)" onclick="toggleCard(this)">
+      <div class="phase-header">
+        <div class="phase-icon">⚡</div>
+        <div class="phase-meta">
+          <div><span class="phase-num mono">01</span><span class="phase-title">도전 만나기</span></div>
+          <div class="phase-eng mono">CHALLENGE</div>
+          <div class="phase-summary">지금의 나로는 바로 해결할 수 없는 문제를 만난다</div>
+        </div>
+      </div>
+      <div class="phase-detail-wrap">
+        <div class="phase-detail-text">학습은 '편안한 영역' 바깥에서 시작된다. 익숙하고 쉬운 일을 반복하면 실력이 늘지 않는다. 약간 긴장되고, 실패할 수도 있지만, 해보고 싶은 일 — 그게 좋은 도전이다.</div>
+        
+        <div class="info-block imagine">
+          <div class="block-label">🎯 이런 순간을 상상해보세요</div>
+          <div class="block-text">새로운 일을 시작하려고 하는데, 막상 어디서부터 해야 할지 모르겠는 그 순간. 살짝 불안하지만 동시에 설레는 느낌.</div>
+        </div>
+
+        <div class="grid-2col">
+          <div class="check-box" style="background:rgba(6,214,160,0.03); border-color:rgba(6,214,160,0.12)">
+            <div class="box-label mono" style="color:var(--accent3)">✓ 도전의 예</div>
+            <div class="box-item">• 처음 해보는 요리를 레시피 없이 만들어보기</div>
+            <div class="box-item">• 한 번도 안 써본 프로그램으로 뭔가 만들어보기</div>
+            <div class="box-item">• 새로운 악기로 좋아하는 노래 연주하기</div>
+            <div class="box-item">• 외국어로 3분 동안 자기소개하기</div>
+            <div class="box-item">• 평소보다 빠른 페이스로 달리기</div>
+          </div>
+          <div class="check-box" style="background:rgba(239,71,111,0.03); border-color:rgba(239,71,111,0.12)">
+            <div class="box-label mono" style="color:var(--accent5)">✗ 도전이 아닌 것</div>
+            <div class="box-item">• 이미 여러 번 해본 익숙한 일 (너무 쉬움)</div>
+            <div class="box-item">• 정해진 순서대로 따라만 하면 되는 일 (실패 가능성 없음)</div>
+            <div class="box-item">• 검색 한 번이면 바로 답이 나오는 일 (탐구가 필요 없음)</div>
+            <div class="box-item">• 1년 안에 마라톤 완주 같은 너무 먼 목표 (지금 수준과 동떨어짐)</div>
+          </div>
+        </div>
+
+        <div class="tip-box" style="background:rgba(255,209,102,0.03); border-color:rgba(255,209,102,0.12)">
+          <div class="tip-label mono" style="color:var(--accent2)">💡 이렇게 판단하세요</div>
+          <div class="tip-text" style="color:var(--accent2)">"이거 할 수 있을까?"라고 물었을 때, "글쎄... 해볼 만은 한데?"라는 대답이 나오면 적당한 도전이다. "당연히 되지"면 너무 쉽고, "절대 무리"면 너무 어렵다.</div>
+        </div>
+
+        <div class="key-point" style="background:rgba(255,107,53,0.05); border-color:rgba(255,107,53,0.15)">
+          <div class="kp-label mono" style="color:var(--accent1)">KEY POINT</div>
+          <div class="kp-text" style="color:var(--accent1)">좋은 도전 = 실패할 수도 있지만, 해보고 싶은 일</div>
+        </div>
+        <div class="inner-voice">
+          <div class="iv-label mono">이 순간의 마음</div>
+          <div class="iv-text">💭 "음... 이건 좀 어려운데? 근데 해보고 싶긴 하다."</div>
+          <div class="iv-emotion" style="color:var(--accent1)">설렘 + 약간의 긴장</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 02 -->
+    <div class="phase-card" style="--card-color:var(--accent5)" onclick="toggleCard(this)">
+      <div class="phase-header">
+        <div class="phase-icon">💡</div>
+        <div class="phase-meta">
+          <div><span class="phase-num mono">02</span><span class="phase-title">성장 포인트 발견</span></div>
+          <div class="phase-eng mono">FIND GROWTH POINT</div>
+          <div class="phase-summary">"아, 이 부분을 모르는구나" — 내가 성장할 수 있는 지점을 찾는다</div>
+        </div>
+      </div>
+      <div class="phase-detail-wrap">
+        <div class="phase-detail-text">도전을 시작하려고 보니, 내가 아는 것과 필요한 것 사이에 빈틈이 있다. 이 빈틈이 바로 '성장할 수 있는 지점'이다. 모르는 걸 발견한 건 부끄러운 게 아니라, 어디를 공부해야 하는지 알게 된 것이다.</div>
+        
+        <div class="info-block imagine">
+          <div class="block-label">🎯 이런 순간을 상상해보세요</div>
+          <div class="block-text">"어? 이건 어떻게 하는 거지?" 싶은 순간. 분명 아는 것 같았는데 막상 하려니까 모르겠는 그 느낌.</div>
+        </div>
+
+        <div class="example-list">
+          <div class="el-label mono" style="color:var(--accent5)">예시</div>
+          <div class="el-item">요리: 레시피에 '소테하세요'라고 쓰여있는데... 소테가 뭐지?</div>
+          <div class="el-item">코딩: 버튼은 만들었는데, 클릭하면 뭔가 되게 하려면 뭘 알아야 하지?</div>
+          <div class="el-item">운동: 폼이 중요하다는데, 내 폼이 맞는지 어떻게 알지?</div>
+          <div class="el-item">영어: 단어는 아는데, 왜 문장으로 말하려면 막히지?</div>
+        </div>
+
+        <div class="reframe-block">
+          <div class="rf-before">"나는 이걸 못해" → 나는 부족한 사람</div>
+          <div class="rf-arrow">↓</div>
+          <div class="rf-after">"나는 이걸 '아직' 못해" → 여기서부터 성장할 수 있다</div>
+        </div>
+
+        <div class="tip-box" style="background:rgba(6,214,160,0.03); border-color:rgba(6,214,160,0.12)">
+          <div class="tip-label mono" style="color:var(--accent3)">왜 중요한가?</div>
+          <div class="tip-text" style="color:var(--accent3)">이 단계를 건너뛰면 '뭘 모르는지도 모르는' 상태로 헤매게 된다. 빈틈을 정확히 알아야 어디를 채워야 하는지 방향이 잡힌다.</div>
+        </div>
+
+        <div class="key-point" style="background:rgba(239,71,111,0.05); border-color:rgba(239,71,111,0.15)">
+          <div class="kp-label mono" style="color:var(--accent5)">KEY POINT</div>
+          <div class="kp-text" style="color:var(--accent5)">모르는 걸 발견한 순간이 성장의 시작점이다</div>
+        </div>
+        <div class="inner-voice">
+          <div class="iv-label mono">이 순간의 마음</div>
+          <div class="iv-text">💭 "어... 이 부분을 모르겠네. 여기가 내가 배워야 할 부분이구나."</div>
+          <div class="iv-emotion" style="color:var(--accent5)">당황 + 호기심</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 03 -->
+    <div class="phase-card" style="--card-color:var(--accent2)" onclick="toggleCard(this)">
+      <div class="phase-header">
+        <div class="phase-icon">❓</div>
+        <div class="phase-meta">
+          <div><span class="phase-num mono">03</span><span class="phase-title">질문이 생긴다</span></div>
+          <div class="phase-eng mono">QUESTION</div>
+          <div class="phase-summary">막연한 '모르겠다'가 구체적인 질문으로 바뀐다</div>
+        </div>
+      </div>
+      <div class="phase-detail-wrap">
+        <div class="phase-detail-text">"모르겠어"에서 멈추면 아무것도 안 된다. 하지만 "왜 이렇게 되지?"라고 구체적인 질문이 생기면, 그 질문이 탐구의 방향을 잡아준다.</div>
+        
+        <div class="info-block imagine">
+          <div class="block-label">🎯 이런 순간을 상상해보세요</div>
+          <div class="block-text">막연한 답답함이 "잠깐, 왜 이렇게 되는 거지?"라는 구체적인 궁금증으로 바뀌는 순간.</div>
+        </div>
+
+        <div class="compass-block" style="background:rgba(255,209,102,0.03); border-color:rgba(255,209,102,0.12)">
+          <div class="cb-title" style="color:var(--accent2)">질문이 왜 '나침반'인가?</div>
+          <div class="cb-text">질문은 '어디로 가야 하는지'를 알려준다. "모르겠어"는 안개 속에 있는 상태다. 하지만 "왜 A가 B가 되는 거지?"라는 질문이 생기면, 그 방향으로 가면 된다는 걸 알게 된다.</div>
+          <div class="compass-row"><span class="cr-before">영어가 안 돼</span><span class="cr-arrow">→</span><span class="cr-after">왜 말할 때만 막히지?</span></div>
+          <div class="compass-row"><span class="cr-before">코딩이 어려워</span><span class="cr-arrow">→</span><span class="cr-after">이 에러 메시지는 뭔 뜻이지?</span></div>
+          <div class="compass-row"><span class="cr-before">요리가 실패했어</span><span class="cr-arrow">→</span><span class="cr-after">왜 이 단계에서 타버린 거지?</span></div>
+        </div>
+
+        <div class="evolution-block">
+          <div class="ev-title" style="color:var(--accent2)">질문이 깊어지는 단계</div>
+          <div class="ev-row"><span class="ev-level" style="background:rgba(255,209,102,0.1); color:var(--accent2)">표면</span><span class="ev-q">이거 어떻게 해요?</span><span class="ev-desc">(답만 원함)</span></div>
+          <div class="ev-row"><span class="ev-level" style="background:rgba(255,209,102,0.1); color:var(--accent2)">원인</span><span class="ev-q">왜 이렇게 되는 거예요?</span><span class="ev-desc">(이유가 궁금)</span></div>
+          <div class="ev-row"><span class="ev-level" style="background:rgba(255,209,102,0.1); color:var(--accent2)">가설</span><span class="ev-q">이렇게 하면 될까요?</span><span class="ev-desc">(직접 시도하려 함)</span></div>
+          <div class="ev-row"><span class="ev-level" style="background:rgba(255,209,102,0.1); color:var(--accent2)">본질</span><span class="ev-q">핵심 원리가 뭐예요?</span><span class="ev-desc">(깊이 이해하려 함)</span></div>
+        </div>
+
+        <div class="key-point" style="background:rgba(255,209,102,0.05); border-color:rgba(255,209,102,0.15)">
+          <div class="kp-label mono" style="color:var(--accent2)">KEY POINT</div>
+          <div class="kp-text" style="color:var(--accent2)">좋은 학습자 = 답을 잘 찾는 사람이 아니라, 점점 더 좋은 질문을 만드는 사람</div>
+        </div>
+        <div class="inner-voice">
+          <div class="iv-label mono">이 순간의 마음</div>
+          <div class="iv-text">💭 "잠깐, 왜 이렇게 되는 거지? 이게 궁금하네."</div>
+          <div class="iv-emotion" style="color:var(--accent2)">호기심 폭발</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 04 -->
+    <div class="phase-card" style="--card-color:var(--accent4)" onclick="toggleCard(this)">
+      <div class="phase-header">
+        <div class="phase-icon">🔬</div>
+        <div class="phase-meta">
+          <div><span class="phase-num mono">04</span><span class="phase-title">직접 해본다</span></div>
+          <div class="phase-eng mono">TRY</div>
+          <div class="phase-summary">머릿속으로만 생각하지 말고, 실제로 해본다</div>
+        </div>
+      </div>
+      <div class="phase-detail-wrap">
+        <div class="phase-detail-text">아무리 생각해도 직접 해보기 전에는 모른다. 시도는 '정답 맞추기'가 아니라 '정보 수집'이다. 성공해도 배우고, 실패해도 배운다.</div>
+        
+        <div class="info-block imagine">
+          <div class="block-label">🎯 이런 순간을 상상해보세요</div>
+          <div class="block-text">"일단 한번 해볼까?"하고 직접 손을 움직이기 시작하는 순간. 결과가 어떻게 될지 모르지만 일단 시작.</div>
+        </div>
+
+        <div class="process-block" style="background:rgba(17,138,178,0.03); border-color:rgba(17,138,178,0.12)">
+          <div class="pb-title" style="color:var(--accent4)">시도의 3단계</div>
+          <div class="process-step">
+            <div class="ps-name">1. 가설 세우기</div>
+            <div class="ps-desc">"이렇게 하면 될 것 같아"</div>
+            <div class="ps-example" style="color:var(--accent4)">예: "버터를 먼저 녹이면 더 잘 섞이지 않을까?"</div>
+            <div class="ps-tip">💡 완벽한 가설이 아니어도 된다. 일단 세워보는 게 중요하다.</div>
+          </div>
+          <div class="process-step">
+            <div class="ps-name">2. 실제로 해보기</div>
+            <div class="ps-desc">생각을 행동으로 옮긴다</div>
+            <div class="ps-example" style="color:var(--accent4)">예: 실제로 버터를 먼저 녹여서 반죽을 만들어본다</div>
+            <div class="ps-tip">💡 한 번에 한 가지만 바꿔본다. 여러 개 바꾸면 뭐 때문인지 모른다.</div>
+          </div>
+          <div class="process-step">
+            <div class="ps-name">3. 결과 관찰하기</div>
+            <div class="ps-desc">어떻게 됐는지 본다</div>
+            <div class="ps-example" style="color:var(--accent4)">예: "오, 더 부드러워졌다" 또는 "어? 별 차이 없네"</div>
+            <div class="ps-tip">💡 좋다/나쁘다 판단하지 말고, '어떻게 됐는지'를 관찰한다.</div>
+          </div>
+        </div>
+
+        <div class="record-block">
+          <div class="rb-title">📝 시도 기록하기</div>
+          <div class="rb-item" style="color:var(--accent4)">• 뭘 시도했나?</div>
+          <div class="rb-item" style="color:var(--accent4)">• 뭘 기대했나?</div>
+          <div class="rb-item" style="color:var(--accent4)">• 실제로 어떻게 됐나?</div>
+          <div class="rb-item" style="color:var(--accent4)">• 뭘 알게 됐나?</div>
+        </div>
+
+        <div class="tips-block">
+          <div class="tb-label">💡 Tips</div>
+          <div class="tb-item">• 첫 시도에서 성공하려고 하지 않기 — 첫 시도는 실험이다</div>
+          <div class="tb-item">• 결과를 기록해두기 — 나중에 성찰 재료가 된다</div>
+          <div class="tb-item">• 성공해도 "다른 방법은?"을 물어보기 — 한 가지 방법만 아는 것은 약하다</div>
+        </div>
+
+        <div class="key-point" style="background:rgba(17,138,178,0.05); border-color:rgba(17,138,178,0.15)">
+          <div class="kp-label mono" style="color:var(--accent4)">KEY POINT</div>
+          <div class="kp-text" style="color:var(--accent4)">시도는 '맞추기'가 아니라 '알아가기'. 틀려도 정보를 얻는다.</div>
+        </div>
+        <div class="inner-voice">
+          <div class="iv-label mono">이 순간의 마음</div>
+          <div class="iv-text">💭 "자, 이렇게 하면 될 것 같은데... 해보자!"</div>
+          <div class="iv-emotion" style="color:var(--accent4)">집중 + 기대</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 05 -->
+    <div class="phase-card" style="--card-color:var(--accent5)" onclick="toggleCard(this)">
+      <div class="phase-header">
+        <div class="phase-icon">🔥</div>
+        <div class="phase-meta">
+          <div><span class="phase-num mono">05</span><span class="phase-title">실패에서 배운다</span></div>
+          <div class="phase-eng mono">LEARN FROM FAILURE</div>
+          <div class="phase-summary">실패 = '무엇이 안 되는지' 알려주는 귀중한 정보</div>
+        </div>
+      </div>
+      <div class="phase-detail-wrap">
+        <div class="phase-detail-text">시도했는데 원하는 결과가 안 나왔다. 하지만 이건 '끝'이 아니라 '데이터 수집'이다. 이 방법은 안 된다는 것을 알게 됐다. 이 정보가 다음 시도를 더 정확하게 만든다.</div>
+        
+        <div class="info-block imagine">
+          <div class="block-label">🎯 이런 순간을 상상해보세요</div>
+          <div class="block-text">"어... 이게 아닌데?" 싶은 순간. 처음엔 당황하지만, 곧 "왜 안 됐지?"를 생각하기 시작하는 그 순간.</div>
+        </div>
+
+        <div class="fail-block" style="background:rgba(239,71,111,0.03); border-color:rgba(239,71,111,0.12)">
+          <div class="fb-title" style="color:var(--accent5)">🎯 실패를 '잘' 하는 법</div>
+          <div class="fail-step">
+            <div class="fs-do">1. 작게 실패한다</div>
+            <div class="fs-why">큰 실패는 회복이 어렵다. 작은 시도로 빠르게 실패하고 빠르게 배운다.</div>
+            <div class="fs-example" style="color:var(--accent5)">예: 전 재산을 걸지 말고, 작은 금액으로 먼저 테스트한다.</div>
+          </div>
+          <div class="fail-step">
+            <div class="fs-do">2. 기록한다</div>
+            <div class="fs-why">"뭐가 안 됐지?"를 구체적으로 적는다. 막연히 "실패했어"로 끝내지 않는다.</div>
+            <div class="fs-example" style="color:var(--accent5)">예: "불이 너무 세서 2분 만에 타버렸다"처럼 구체적으로.</div>
+          </div>
+          <div class="fail-step">
+            <div class="fs-do">3. 감정과 분석을 분리한다</div>
+            <div class="fs-why">"나는 실패자"가 아니라 "이 방법은 안 됐다"로 생각한다.</div>
+            <div class="fs-example" style="color:var(--accent5)">예: 자책하는 시간은 5분만. 그 다음엔 분석 모드로.</div>
+          </div>
+          <div class="fail-step">
+            <div class="fs-do">4. 바로 다음을 계획한다</div>
+            <div class="fs-why">"그럼 뭘 다르게 해볼까?"를 바로 생각한다. 실패에 머물지 않는다.</div>
+            <div class="fs-example" style="color:var(--accent5)">예: "이번엔 불을 중불로 낮춰볼까?"</div>
+          </div>
+        </div>
+
+        <div class="reframe-table">
+          <div class="rt-label">🔄 말 바꾸기</div>
+          <div class="reframe-row"><span class="rr-before">실패했어</span><span class="rr-arrow">→</span><span class="rr-after">데이터를 얻었어</span></div>
+          <div class="reframe-row"><span class="rr-before">나는 못해</span><span class="rr-arrow">→</span><span class="rr-after">이 방법은 안 되네</span></div>
+          <div class="reframe-row"><span class="rr-before">망했다</span><span class="rr-arrow">→</span><span class="rr-after">흥미로운 결과가 나왔네</span></div>
+          <div class="reframe-row"><span class="rr-before">왜 이렇게 못하지</span><span class="rr-arrow">→</span><span class="rr-after">왜 안 됐는지 이제 알겠어</span></div>
+        </div>
+
+        <div class="record-block">
+          <div class="rb-title">📋 실패 분석 로그</div>
+          <div class="rb-item" style="color:var(--accent5)">• 뭘 시도했나?</div>
+          <div class="rb-item" style="color:var(--accent5)">• 뭘 기대했나?</div>
+          <div class="rb-item" style="color:var(--accent5)">• 실제로 어떻게 됐나?</div>
+          <div class="rb-item" style="color:var(--accent5)">• 왜 그렇게 된 것 같나?</div>
+          <div class="rb-item" style="color:var(--accent5)">• 다음엔 뭘 다르게 해볼까?</div>
+        </div>
+
+        <div class="key-point" style="background:rgba(239,71,111,0.05); border-color:rgba(239,71,111,0.15)">
+          <div class="kp-label mono" style="color:var(--accent5)">KEY POINT</div>
+          <div class="kp-text" style="color:var(--accent5)">실패를 안 하는 게 목표가 아니다. 실패에서 최대한 많이 배우는 게 목표다.</div>
+        </div>
+        <div class="inner-voice">
+          <div class="iv-label mono">이 순간의 마음</div>
+          <div class="iv-text">💭 "어... 왜 안 되지? 잠깐, 뭐가 문제지?"</div>
+          <div class="iv-emotion" style="color:var(--accent5)">당황 → 분석 모드</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 06 -->
+    <div class="phase-card" style="--card-color:var(--accent3)" onclick="toggleCard(this)">
+      <div class="phase-header">
+        <div class="phase-icon">🔄</div>
+        <div class="phase-meta">
+          <div><span class="phase-num mono">06</span><span class="phase-title">돌아보고 이해한다</span></div>
+          <div class="phase-eng mono">REFLECT</div>
+          <div class="phase-summary">경험을 돌아보고, 이해를 업데이트한다</div>
+        </div>
+      </div>
+      <div class="phase-detail-wrap">
+        <div class="phase-detail-text">경험만으로는 학습이 안 된다. 경험을 '의식적으로 돌아볼 때' 비로소 배움이 완성된다. "그래서 뭘 알게 됐지?"를 정리하는 시간.</div>
+        
+        <div class="info-block imagine">
+          <div class="block-label">🎯 이런 순간을 상상해보세요</div>
+          <div class="block-text">한 발 물러서서 전체를 바라보는 순간. "아, 그래서 그랬구나"하고 퍼즐이 맞춰지는 느낌.</div>
+        </div>
+
+        <div class="reflection-block" style="background:rgba(6,214,160,0.03); border-color:rgba(6,214,160,0.12)">
+          <div class="rfb-title" style="color:var(--accent3)">🛠️ 성찰 프레임워크 3가지</div>
+          <div class="rf-framework">
+            <div class="rff-name">Before → After</div>
+            <div class="rff-template" style="color:var(--accent3)">처음에 나는 ___라고 생각했다.
+지금은 ___라고 생각한다.
+왜냐하면 ___ 때문이다.</div>
+            <div class="rff-example">예: 처음에 나는 불이 셀수록 빨리 익는다고 생각했다. 지금은 적정 온도가 중요하다고 생각한다. 왜냐하면 너무 세면 겉만 타고 속은 안 익으니까.</div>
+            <div class="rff-when">📌 이해가 어떻게 바뀌었는지 정리할 때</div>
+          </div>
+          <div class="rf-framework">
+            <div class="rff-name">WWW (What Worked / What didn't / What's next)</div>
+            <div class="rff-template" style="color:var(--accent3)">뭐가 됐지?
+뭐가 안 됐지?
+다음엔 뭘 하지?</div>
+            <div class="rff-example">예: 됐던 것: 재료 준비 / 안 됐던 것: 불 조절 / 다음: 온도계 사용해보기</div>
+            <div class="rff-when">📌 구체적인 다음 행동을 정할 때</div>
+          </div>
+          <div class="rf-framework">
+            <div class="rff-name">+/Δ (Plus / Delta)</div>
+            <div class="rff-template" style="color:var(--accent3)">잘한 것 (+)
+바꿀 것 (Δ)</div>
+            <div class="rff-example">예: +: 포기 안 하고 3번 시도함 / Δ: 다음엔 먼저 유튜브로 전체 과정 보기</div>
+            <div class="rff-when">📌 빠르게 핵심만 정리할 때</div>
+          </div>
+        </div>
+
+        <div class="questions-block">
+          <div class="qb-label">💬 성찰 질문들</div>
+          <div class="qb-item" style="color:var(--accent3)">• 이번에 가장 크게 알게 된 건 뭐야?</div>
+          <div class="qb-item" style="color:var(--accent3)">• 예상과 다르게 된 건 뭐야? 왜 그랬을까?</div>
+          <div class="qb-item" style="color:var(--accent3)">• 다시 한다면 뭘 다르게 할 거야?</div>
+          <div class="qb-item" style="color:var(--accent3)">• 아직 모르는 건 뭐야?</div>
+          <div class="qb-item" style="color:var(--accent3)">• 이번 경험에서 가장 중요한 한 문장은?</div>
+        </div>
+
+        <div class="mistakes-block" style="background:rgba(239,71,111,0.03); border-color:rgba(239,71,111,0.1)">
+          <div class="mb-label" style="color:var(--accent5)">⚠️ 흔한 실수</div>
+          <div class="mb-item">• "잘했어 / 못했어"로 끝내기 → '뭐가' 잘됐고 '왜' 못됐는지 구체적으로</div>
+          <div class="mb-item">• 감정에만 머무르기 → 감정 인정 후 분석으로 넘어가기</div>
+          <div class="mb-item">• 너무 많은 걸 한꺼번에 → 가장 중요한 1-2개에 집중</div>
+          <div class="mb-item">• 성찰 시간 안 잡기 → 최소 전체 시간의 15% 확보</div>
+        </div>
+
+        <div class="key-point" style="background:rgba(6,214,160,0.05); border-color:rgba(6,214,160,0.15)">
+          <div class="kp-label mono" style="color:var(--accent3)">KEY POINT</div>
+          <div class="kp-text" style="color:var(--accent3)">경험 × 성찰 = 학습. 경험만 있고 성찰이 없으면 같은 실수를 반복한다.</div>
+        </div>
+        <div class="inner-voice">
+          <div class="iv-label mono">이 순간의 마음</div>
+          <div class="iv-text">💭 "아, 그래서 그랬구나. 이 부분이 문제였네."</div>
+          <div class="iv-emotion" style="color:var(--accent3)">아하! + 명확해짐</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 07 -->
+    <div class="phase-card" style="--card-color:var(--accent4)" onclick="toggleCard(this)">
+      <div class="phase-header">
+        <div class="phase-icon">🎯</div>
+        <div class="phase-meta">
+          <div><span class="phase-num mono">07</span><span class="phase-title">더 나은 재도전</span></div>
+          <div class="phase-eng mono">RETRY</div>
+          <div class="phase-summary">배운 것을 적용해서 다시 시도한다</div>
+        </div>
+      </div>
+      <div class="phase-detail-wrap">
+        <div class="phase-detail-text">성찰에서 얻은 깨달음을 바탕으로 전략을 바꿔서 다시 도전한다. "다시 해도 된다"가 아니라 "다시 하는 게 당연하다". 한 번에 완벽히 하려는 압박을 버린다.</div>
+        
+        <div class="info-block imagine">
+          <div class="block-label">🎯 이런 순간을 상상해보세요</div>
+          <div class="block-text">"이번엔 이렇게 해보자"라고 생각하면서 다시 시작하는 순간. 아까보다 뭘 다르게 해야 하는지 알고 시작.</div>
+        </div>
+
+        <div class="better-block">
+          <div class="bb-label" style="color:var(--accent4)">더 나은 재도전이란?</div>
+          <div class="bb-item">• 이전에 안 됐던 부분을 의식하면서 시도한다</div>
+          <div class="bb-item">• 새로 알게 된 것을 적용한다</div>
+          <div class="bb-item">• "이번엔 뭘 다르게 했고, 결과가 어떻게 달라졌는지" 비교한다</div>
+        </div>
+
+        <div class="variations-block">
+          <div class="vb-title">재도전의 3가지 방식</div>
+          <div class="var-item">
+            <div class="vi-type">같은 문제, 다른 전략</div>
+            <div class="vi-desc">똑같은 문제를 새로 배운 방법으로 다시 풀어본다</div>
+            <div class="vi-example" style="color:var(--accent4)">예: 같은 요리를 불 조절 방법 바꿔서 다시</div>
+          </div>
+          <div class="var-item">
+            <div class="vi-type">비슷한 문제, 같은 원리</div>
+            <div class="vi-desc">원리는 같지만 상황이 살짝 다른 문제에 적용해본다</div>
+            <div class="vi-example" style="color:var(--accent4)">예: 다른 재료로 같은 조리법 적용해보기</div>
+          </div>
+          <div class="var-item">
+            <div class="vi-type">더 어려운 문제</div>
+            <div class="vi-desc">이전 단계를 성공했으니 난이도를 한 단계 올린다</div>
+            <div class="vi-example" style="color:var(--accent4)">예: 기본 파스타 성공 후 크림 파스타 도전</div>
+          </div>
+        </div>
+
+        <div class="record-block">
+          <div class="rb-title">📝 변화 기록하기</div>
+          <div class="rb-item" style="color:var(--accent4)">• 이전에 한 것:</div>
+          <div class="rb-item" style="color:var(--accent4)">• 이번에 바꾼 것:</div>
+          <div class="rb-item" style="color:var(--accent4)">• 결과가 어떻게 달라졌나:</div>
+        </div>
+
+        <div class="key-point" style="background:rgba(17,138,178,0.05); border-color:rgba(17,138,178,0.15)">
+          <div class="kp-label mono" style="color:var(--accent4)">KEY POINT</div>
+          <div class="kp-text" style="color:var(--accent4)">재도전은 '또 하기'가 아니라 '더 잘 하기'. 이전과 뭐가 다른지가 중요하다.</div>
+        </div>
+        <div class="inner-voice">
+          <div class="iv-label mono">이 순간의 마음</div>
+          <div class="iv-text">💭 "이번엔 이렇게 해보자. 아까 배운 걸 써먹어야지."</div>
+          <div class="iv-emotion" style="color:var(--accent4)">자신감 + 기대</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 08 -->
+    <div class="phase-card" style="--card-color:var(--accent2)" onclick="toggleCard(this)">
+      <div class="phase-header">
+        <div class="phase-icon">⭐</div>
+        <div class="phase-meta">
+          <div><span class="phase-num mono">08</span><span class="phase-title">성장, 그리고 다음 도전</span></div>
+          <div class="phase-eng mono">LEVEL UP</div>
+          <div class="phase-summary">해냈다! 이제 더 큰 도전을 할 수 있다</div>
+        </div>
+      </div>
+      <div class="phase-detail-wrap">
+        <div class="phase-detail-text">처음과 지금을 비교하면 성장이 보인다. 처음에 못했던 것을 이제는 할 수 있다. 이 성공 경험이 "나는 할 수 있다"는 확신이 되고, 더 큰 도전을 향한 용기가 된다.</div>
+        
+        <div class="info-block imagine">
+          <div class="block-label">🎯 이런 순간을 상상해보세요</div>
+          <div class="block-text">"해냈다!"라는 성취감. 그리고 "다음엔 뭘 해볼까?"라는 새로운 호기심이 생기는 순간.</div>
+        </div>
+
+        <div class="growth-signs" style="background:rgba(255,209,102,0.03); border-color:rgba(255,209,102,0.12)">
+          <div class="gs-title" style="color:var(--accent2)">성장했다는 건</div>
+          <div class="gs-item">✓ 처음에 못했던 걸 이제는 할 수 있다</div>
+          <div class="gs-item">✓ 처음보다 더 좋은 질문을 할 수 있다</div>
+          <div class="gs-item">✓ 비슷한 문제를 더 빠르게, 더 잘 풀 수 있다</div>
+          <div class="gs-item">✓ 다른 사람에게 설명해줄 수 있다</div>
+          <div class="gs-item">✓ "왜 그런지" 이유를 알고 있다</div>
+        </div>
+
+        <div class="next-challenge" style="border-color:rgba(255,209,102,0.15)">
+          <div class="nc-title" style="color:var(--accent2)">🚀 이제 다음 도전을 할 수 있는 이유</div>
+          <div class="nc-item">• 이번 성공 경험이 자신감이 됐다 — "나도 해낼 수 있어"</div>
+          <div class="nc-item">• 이번에 배운 것이 다음 도전의 기초가 된다 — 쌓인다</div>
+          <div class="nc-item">• "어려운 것도 결국 해낼 수 있다"는 걸 몸으로 알게 됐다</div>
+          <div class="nc-item">• 실패해도 다시 일어날 수 있다는 걸 경험했다</div>
+          <div class="nc-item">• 성장 순환을 어떻게 돌리는지 알게 됐다 — 다음에도 똑같이 하면 된다</div>
+        </div>
+
+        <div class="celebrate-block">
+          <div class="celeb-label" style="color:var(--accent2)">🎉 이렇게 축하해요</div>
+          <div class="celeb-do" style="color:var(--accent2)">"포기하지 않고 계속 시도한 게 대단해"</div>
+          <div class="celeb-do" style="color:var(--accent2)">"실패했을 때 분석하고 전략을 바꾼 게 핵심이었어"</div>
+          <div class="celeb-do" style="color:var(--accent2)">"처음보다 질문이 훨씬 좋아졌어"</div>
+          <div class="celeb-do" style="color:var(--accent2)">"세 번째 시도에서 방법을 바꾼 게 결정적이었어"</div>
+          <div class="celeb-sep">
+            <div class="celeb-dont-label">❌ 이렇게는 NO</div>
+            <div class="celeb-dont">"역시 똑똑하네" (결과/능력 칭찬은 오히려 해로움)</div>
+            <div class="celeb-dont">"재능이 있구나" (노력이 아닌 타고난 것으로 귀인)</div>
+          </div>
+        </div>
+
+        <div class="key-point" style="background:rgba(255,209,102,0.05); border-color:rgba(255,209,102,0.15)">
+          <div class="kp-label mono" style="color:var(--accent2)">KEY POINT</div>
+          <div class="kp-text" style="color:var(--accent2)">이번 성장이 다음 도전의 연료가 된다. 성장 → 자신감 → 더 큰 도전 → 더 큰 성장의 선순환.</div>
+        </div>
+        <div class="inner-voice">
+          <div class="iv-label mono">이 순간의 마음</div>
+          <div class="iv-text">💭 "해냈다! 이제 이건 할 수 있어. 다음엔 뭘 해볼까?"</div>
+          <div class="iv-emotion" style="color:var(--accent2)">뿌듯함 + 새로운 호기심</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cycle Indicator -->
+    <div class="cycle-indicator">
+      <div class="cycle-line" style="background:linear-gradient(90deg, transparent, rgba(6,214,160,0.3))"></div>
+      <div class="cycle-badge">↻ 다음 도전으로 → 순환 반복</div>
+      <div class="cycle-line" style="background:linear-gradient(90deg, rgba(6,214,160,0.3), transparent)"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- TAB 1: ENERGY DRIVERS -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-1">
+    <div class="tab-intro">성장 순환을 돌리는 5가지 내적 동력. 이 에너지들이 활성화되어 있어야 학습이 지속된다.</div>
+
+    <!-- Driver: 호기심 -->
+    <div class="driver-card" style="--card-color:var(--accent4)" onclick="toggleCard(this)">
+      <div class="driver-header">
+        <div class="driver-left"><span class="driver-icon">🔍</span><div><div class="driver-name">호기심</div><div class="driver-eng mono">Curiosity</div></div></div>
+        <div class="driver-chevron">›</div>
+      </div>
+      <div class="driver-body">
+        <div class="driver-oneliner" style="background:rgba(17,138,178,0.06); color:var(--accent4)">"이건 왜 이럴까?" — 모르는 것을 발견했을 때 느끼는 끌림</div>
+        <div class="driver-section"><div class="ds-label">이게 뭔가요?</div><div class="ds-text">호기심은 '내가 모르는 것'을 인식했을 때 생기는 긴장감이다. 뭔가 빠진 조각이 있다는 느낌. 이 느낌이 불편하지 않고 흥미롭게 다가올 때, 탐구가 시작된다.</div></div>
+        <div class="driver-section"><div class="ds-label">왜 중요한가요?</div><div class="ds-text">호기심이 없으면 학습의 시동이 안 걸린다. 억지로 배우는 것과 알고 싶어서 배우는 것은 완전히 다른 경험이다.</div></div>
+        <div class="driver-section">
+          <div class="ds-label" style="color:var(--accent3)">🔧 어떻게 활성화할까?</div>
+          <div class="ds-item">• 답을 바로 주지 않고 질문을 먼저 던진다</div>
+          <div class="ds-item">• "정답이 뭐야?"보다 "왜 그럴까?"를 묻는다</div>
+          <div class="ds-item">• 예상과 다른 결과를 보여줘서 "어?" 하는 순간을 만든다</div>
+          <div class="ds-item">• 학습자가 스스로 '모르는 것'을 발견하게 기다린다</div>
+        </div>
+        <div class="signals-box">
+          <div class="sb-label">✓ 활성화된 신호</div>
+          <div class="sb-item">"어? 이거 왜 이래?"</div>
+          <div class="sb-item">"더 알고 싶어"</div>
+          <div class="sb-item">"잠깐, 근데..."</div>
+          <div class="sb-item">스스로 찾아보기 시작함</div>
+        </div>
+        <div class="killers-box">
+          <div class="kb-label">⚠️ 이건 피하세요 (킬러)</div>
+          <div class="kb-item">• 답을 너무 빨리 알려줌</div>
+          <div class="kb-item">• "그냥 외워"</div>
+          <div class="kb-item">• 질문을 무시하거나 귀찮아함</div>
+          <div class="kb-item">• 모든 것이 정해진 대로 진행됨 (예상 가능)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Driver: 성장 마인드셋 -->
+    <div class="driver-card" style="--card-color:var(--accent3)" onclick="toggleCard(this)">
+      <div class="driver-header">
+        <div class="driver-left"><span class="driver-icon">🌱</span><div><div class="driver-name">성장 마인드셋</div><div class="driver-eng mono">Growth Mindset</div></div></div>
+        <div class="driver-chevron">›</div>
+      </div>
+      <div class="driver-body">
+        <div class="driver-oneliner" style="background:rgba(6,214,160,0.06); color:var(--accent3)">"지금은 못해도 연습하면 늘 수 있어"</div>
+        <div class="driver-section"><div class="ds-label">이게 뭔가요?</div><div class="ds-text">능력은 타고나는 것이 아니라 노력으로 키울 수 있다는 믿음. '똑똒하다/멍청하다'의 고정된 구분이 아니라, '아직 배우는 중'이라고 생각하는 것.</div></div>
+        <div class="driver-section"><div class="ds-label">왜 중요한가요?</div><div class="ds-text">이 믿음이 있어야 어려운 도전 앞에서 포기하지 않는다. "나는 원래 이런 건 못해"라고 생각하면 시도조차 하지 않게 된다.</div></div>
+        <div class="driver-section">
+          <div class="ds-label" style="color:var(--accent3)">🔧 어떻게 활성화할까?</div>
+          <div class="ds-item">• "똑똒하네" 대신 "좋은 전략을 썼네"라고 칭찬한다</div>
+          <div class="ds-item">• "못한다"를 "아직 못한다"로 바꿔 말한다</div>
+          <div class="ds-item">• 결과보다 과정과 노력을 인정한다</div>
+          <div class="ds-item">• 실패를 '배움의 기회'로 프레이밍한다</div>
+        </div>
+        <div class="signals-box">
+          <div class="sb-label">✓ 활성화된 신호</div>
+          <div class="sb-item">"어렵지만 해볼 수 있어"</div>
+          <div class="sb-item">"실패해도 배우면 돼"</div>
+          <div class="sb-item">"연습하면 늘겠지"</div>
+          <div class="sb-item">피드백을 환영함</div>
+        </div>
+        <div class="killers-box">
+          <div class="kb-label">⚠️ 이건 피하세요 (킬러)</div>
+          <div class="kb-item">• "넌 원래 이런 건 못해"</div>
+          <div class="kb-item">• 능력을 고정된 것으로 취급</div>
+          <div class="kb-item">• 결과만으로 평가</div>
+          <div class="kb-item">• 다른 사람과 비교</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Driver: 자기효능감 -->
+    <div class="driver-card" style="--card-color:var(--accent2)" onclick="toggleCard(this)">
+      <div class="driver-header">
+        <div class="driver-left"><span class="driver-icon">⚡</span><div><div class="driver-name">자기효능감</div><div class="driver-eng mono">Self-Efficacy</div></div></div>
+        <div class="driver-chevron">›</div>
+      </div>
+      <div class="driver-body">
+        <div class="driver-oneliner" style="background:rgba(255,209,102,0.06); color:var(--accent2)">"나도 할 수 있어" — 자기 능력에 대한 확신</div>
+        <div class="driver-section"><div class="ds-label">이게 뭔가요?</div><div class="ds-text">특정 과제를 성공적으로 해낼 수 있다는 자신에 대한 믿음. "나는 일반적으로 똑똒하다"가 아니라 "이 문제는 내가 풀 수 있다"라는 구체적인 확신.</div></div>
+        <div class="driver-section"><div class="ds-label">왜 중요한가요?</div><div class="ds-text">이 확신이 있어야 도전을 시작한다. "어차피 안 될 텐데"라고 생각하면 시도하지 않는다. 작은 성공 경험이 쌓이면서 만들어진다.</div></div>
+        <div class="driver-section">
+          <div class="ds-label" style="color:var(--accent3)">🔧 어떻게 활성화할까?</div>
+          <div class="ds-item">• 작은 성공부터 쌓는다 — 처음부터 큰 도전 X</div>
+          <div class="ds-item">• "저번에도 해냈잖아"라고 과거 성공을 상기시킨다</div>
+          <div class="ds-item">• 비슷한 사람의 성공을 보여준다 — "쟤도 했는데 나도"</div>
+          <div class="ds-item">• 도전의 난이도를 점진적으로 높인다</div>
+        </div>
+        <div class="signals-box">
+          <div class="sb-label">✓ 활성화된 신호</div>
+          <div class="sb-item">"저번에도 했으니까 이번에도 할 수 있어"</div>
+          <div class="sb-item">"어렵지만 해볼게"</div>
+          <div class="sb-item">새로운 도전을 시도함</div>
+          <div class="sb-item">실패해도 다시 시도</div>
+        </div>
+        <div class="killers-box">
+          <div class="kb-label">⚠️ 이건 피하세요 (킬러)</div>
+          <div class="kb-item">• 연속된 실패 경험</div>
+          <div class="kb-item">• "넌 못해"라는 말</div>
+          <div class="kb-item">• 처음부터 너무 어려운 도전</div>
+          <div class="kb-item">• 성공을 인정받지 못함</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Driver: 실패=연료 -->
+    <div class="driver-card" style="--card-color:var(--accent5)" onclick="toggleCard(this)">
+      <div class="driver-header">
+        <div class="driver-left"><span class="driver-icon">🔥</span><div><div class="driver-name">실패 = 연료</div><div class="driver-eng mono">Productive Failure</div></div></div>
+        <div class="driver-chevron">›</div>
+      </div>
+      <div class="driver-body">
+        <div class="driver-oneliner" style="background:rgba(239,71,111,0.06); color:var(--accent5)">실패는 끝이 아니라 다음 시도의 재료</div>
+        <div class="driver-section"><div class="ds-label">이게 뭔가요?</div><div class="ds-text">실패를 부끄러움이나 끝이 아니라, '무엇이 안 되는지'를 알려주는 정보로 바라보는 관점. 실패한 시도는 다음 시도를 더 정확하게 만들어주는 데이터다.</div></div>
+        <div class="driver-section"><div class="ds-label">왜 중요한가요?</div><div class="ds-text">실패를 두려워하면 안전한 선택만 하게 된다. 하지만 진짜 배움은 실패의 경계에서 일어난다. 실패를 피하면 성장의 기회도 피하게 된다.</div></div>
+        <div class="driver-section">
+          <div class="ds-label" style="color:var(--accent3)">🔧 어떻게 활성화할까?</div>
+          <div class="ds-item">• 실패해도 안전한 환경을 만든다 (놀림, 처벌 없음)</div>
+          <div class="ds-item">• "실패했다"를 "데이터를 얻었다"로 바꿔 말한다</div>
+          <div class="ds-item">• "뭘 알게 됐어?"라고 묻는다</div>
+          <div class="ds-item">• "이번 주 가장 생산적인 실패"를 공유하는 시간을 만든다</div>
+        </div>
+        <div class="signals-box">
+          <div class="sb-label">✓ 활성화된 신호</div>
+          <div class="sb-item">"이건 안 되는구나, 다른 방법을 찾아보자"</div>
+          <div class="sb-item">"실패해서 배웠어"</div>
+          <div class="sb-item">실패를 숨기지 않고 이야기함</div>
+          <div class="sb-item">실패 후 바로 다음 시도를 계획함</div>
+        </div>
+        <div class="killers-box">
+          <div class="kb-label">⚠️ 이건 피하세요 (킬러)</div>
+          <div class="kb-item">• 실패에 대한 조롱이나 비난</div>
+          <div class="kb-item">• 실패가 바로 성적에 반영됨</div>
+          <div class="kb-item">• "왜 실패했어?"라고 추궁</div>
+          <div class="kb-item">• 완벽주의 강요</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Driver: 몰입 -->
+    <div class="driver-card" style="--card-color:var(--accent1)" onclick="toggleCard(this)">
+      <div class="driver-header">
+        <div class="driver-left"><span class="driver-icon">🎯</span><div><div class="driver-name">몰입</div><div class="driver-eng mono">Flow</div></div></div>
+        <div class="driver-chevron">›</div>
+      </div>
+      <div class="driver-body">
+        <div class="driver-oneliner" style="background:rgba(255,107,53,0.06); color:var(--accent1)">시간 가는 줄 모르고 빠져드는 상태</div>
+        <div class="driver-section"><div class="ds-label">이게 뭔가요?</div><div class="ds-text">도전의 난이도와 내 능력이 딱 맞아떨어질 때 느끼는 완전한 집중 상태. 너무 쉬우면 지루하고, 너무 어려우면 불안하다. 그 사이 어딘가에서 몰입이 일어난다.</div></div>
+        <div class="driver-section"><div class="ds-label">왜 중요한가요?</div><div class="ds-text">몰입 상태에서 학습 효율이 가장 높다. 시간 가는 줄 모르고 하다 보면 엄청난 양의 연습이 저절로 된다.</div></div>
+        <div class="driver-section">
+          <div class="ds-label" style="color:var(--accent3)">🔧 어떻게 활성화할까?</div>
+          <div class="ds-item">• 능력보다 '살짝' 어려운 도전을 준다 (성공률 60-80%)</div>
+          <div class="ds-item">• 즉각적인 피드백을 제공한다</div>
+          <div class="ds-item">• 명확한 목표를 설정한다</div>
+          <div class="ds-item">• 방해 요소를 제거한다</div>
+        </div>
+        <div class="signals-box">
+          <div class="sb-label">✓ 활성화된 신호</div>
+          <div class="sb-item">"벌써 이렇게 시간이 지났어?"</div>
+          <div class="sb-item">"더 하고 싶어"</div>
+          <div class="sb-item">피로 대신 에너지를 느낌</div>
+          <div class="sb-item">완전히 집중한 표정</div>
+        </div>
+        <div class="killers-box">
+          <div class="kb-label">⚠️ 이건 피하세요 (킬러)</div>
+          <div class="kb-item">• 너무 쉬움 → 지루함</div>
+          <div class="kb-item">• 너무 어려움 → 불안, 좌절</div>
+          <div class="kb-item">• 자주 끊김, 방해</div>
+          <div class="kb-item">• 목표가 불명확함</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- TAB 2: EXAMPLES -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-2">
+    <div class="tab-intro">같은 성장 순환이 요리, 코딩, 음악, 언어, 운동, 글쓰기, 수학... 어떤 영역에서도 동일하게 작동한다.</div>
+
+    <!-- Example: 요리 -->
+    <div class="example-card" style="--card-color:var(--accent1)" onclick="toggleCard(this)">
+      <div class="example-header">
+        <div class="example-info"><div class="ei-title">🍳 요리 배우기</div><div class="ei-subtitle">"까르보나라를 제대로 만들고 싶어요"</div><div class="ei-duration mono">2주, 매일 30분</div></div>
+        <div class="example-chevron">›</div>
+      </div>
+      <div class="example-body">
+        <div class="example-overview" style="background:rgba(255,107,53,0.03)">유튜브 보고 따라하던 요리를 제대로 이해하고 싶어졌다. 레시피 없이도 맛있는 까르보나라를 만드는 게 목표.</div>
+        <div class="timeline">
+          <div class="timeline-step"><div class="timeline-track"><div class="timeline-dot" style="background:var(--accent1);box-shadow:0 0 8px rgba(255,107,53,0.3)"></div><div class="timeline-line" style="background:var(--accent1)"></div></div><div class="timeline-content"><div class="timeline-phase mono" style="color:var(--accent1)">01 도전</div><div class="timeline-title">레시피 없이 까르보나라</div><div class="timeline-situation">항상 레시피 보고 따라만 했는데, 이번엔 원리를 이해해서 레시피 없이 만들어보기로.</div><div class="timeline-voice" style="border-color:rgba(255,107,53,0.3)">💭 "매번 유튜브 틀어놓고 하는 게 답답했어. 이번엔 제대로 이해해보자."</div><span class="timeline-emotion" style="background:rgba(255,107,53,0.1);color:var(--accent1)">긴장 + 설렘</span></div></div>
+          <div class="timeline-step"><div class="timeline-track"><div class="timeline-dot" style="background:var(--accent1);box-shadow:0 0 8px rgba(255,107,53,0.3)"></div><div class="timeline-line" style="background:var(--accent1)"></div></div><div class="timeline-content"><div class="timeline-phase mono" style="color:var(--accent1)">02 성장 포인트</div><div class="timeline-title">뭘 모르는지 발견</div><div class="timeline-situation">막상 하려니 "계란은 언제 넣어야 안 익지?", "면수를 왜 넣는 거지?" 같은 질문이 터져나왔다.</div><div class="timeline-voice" style="border-color:rgba(255,107,53,0.3)">💭 "어? 나 이거 그냥 따라만 했지 원리를 모르네?"</div><span class="timeline-emotion" style="background:rgba(255,107,53,0.1);color:var(--accent1)">당황 + 호기심</span></div></div>
+          <div class="timeline-step"><div class="timeline-track"><div class="timeline-dot" style="background:var(--accent1);box-shadow:0 0 8px rgba(255,107,53,0.3)"></div><div class="timeline-line" style="background:var(--accent1)"></div></div><div class="timeline-content"><div class="timeline-phase mono" style="color:var(--accent1)">03 질문</div><div class="timeline-title">핵심 질문 발견</div><div class="timeline-situation">가장 중요한 질문: "계란이 익지 않으면서 크리미한 소스가 되려면 온도가 어때야 하지?"</div><div class="timeline-voice" style="border-color:rgba(255,107,53,0.3)">💭 "이게 핵심이다. 온도 컨트롤!"</div><span class="timeline-emotion" style="background:rgba(255,107,53,0.1);color:var(--accent1)">집중</span></div></div>
+          <div class="timeline-step"><div class="timeline-track"><div class="timeline-dot" style="background:var(--accent1);box-shadow:0 0 8px rgba(255,107,53,0.3)"></div><div class="timeline-line" style="background:var(--accent1)"></div></div><div class="timeline-content"><div class="timeline-phase mono" style="color:var(--accent1)">04 시도</div><div class="timeline-title">온도 실험</div><div class="timeline-situation">불 세기를 바꿔가며 3번 시도. 첫 번째는 스크램블이 됐고, 두 번째는 너무 묽었다.</div><div class="timeline-voice" style="border-color:rgba(255,107,53,0.3)">💭 "아, 불 끄고 여열로 해야 하는 거구나"</div><span class="timeline-emotion" style="background:rgba(255,107,53,0.1);color:var(--accent1)">실험 중</span></div></div>
+          <div class="timeline-step"><div class="timeline-track"><div class="timeline-dot" style="background:var(--accent1);box-shadow:0 0 8px rgba(255,107,53,0.3)"></div><div class="timeline-line" style="background:var(--accent1)"></div></div><div class="timeline-content"><div class="timeline-phase mono" style="color:var(--accent1)">05 실패에서 배움</div><div class="timeline-title">세 번째도 실패</div><div class="timeline-situation">불 끄고 했는데도 덩어리가 생겼다. 면이 너무 뜨거웠던 것 같다.</div><div class="timeline-voice" style="border-color:rgba(255,107,53,0.3)">💭 "면 온도도 문제였구나. 살짝 식히고 섞어야겠다."</div><span class="timeline-emotion" style="background:rgba(255,107,53,0.1);color:var(--accent1)">데이터 획득</span></div></div>
+          <div class="timeline-step"><div class="timeline-track"><div class="timeline-dot" style="background:var(--accent1);box-shadow:0 0 8px rgba(255,107,53,0.3)"></div><div class="timeline-line" style="background:var(--accent1)"></div></div><div class="timeline-content"><div class="timeline-phase mono" style="color:var(--accent1)">06 성찰</div><div class="timeline-title">원리 이해</div><div class="timeline-situation">정리: 계란 소스는 65-70도에서 크리미해진다. 면+팬이 너무 뜨거우면 안 됨.</div><div class="timeline-voice" style="border-color:rgba(255,107,53,0.3)">💭 "온도 구간이 좁구나. 그래서 어려운 거였어."</div><span class="timeline-emotion" style="background:rgba(255,107,53,0.1);color:var(--accent1)">아하!</span></div></div>
+          <div class="timeline-step"><div class="timeline-track"><div class="timeline-dot" style="background:var(--accent1);box-shadow:0 0 8px rgba(255,107,53,0.3)"></div><div class="timeline-line" style="background:var(--accent1)"></div></div><div class="timeline-content"><div class="timeline-phase mono" style="color:var(--accent1)">07 재도전</div><div class="timeline-title">네 번째 시도</div><div class="timeline-situation">면을 살짝 식히고, 소스를 넣고 빠르게 섞었다. 크리미한 소스 완성!</div><div class="timeline-voice" style="border-color:rgba(255,107,53,0.3)">💭 "됐다! 이제 왜 되는지 알겠어."</div><span class="timeline-emotion" style="background:rgba(255,107,53,0.1);color:var(--accent1)">성공!</span></div></div>
+          <div class="timeline-step"><div class="timeline-track"><div class="timeline-dot" style="background:var(--accent1);box-shadow:0 0 8px rgba(255,107,53,0.3)"></div></div><div class="timeline-content"><div class="timeline-phase mono" style="color:var(--accent1)">08 성장</div><div class="timeline-title">다음 도전 가능!</div><div class="timeline-situation">이제 레시피 없이도 만들 수 있고, 다른 크림 파스타에도 같은 원리를 적용할 수 있다.</div><div class="timeline-voice" style="border-color:rgba(255,107,53,0.3)">💭 "다음엔 리조또 도전해볼까? 온도 컨트롤 원리 비슷할 것 같아."</div><span class="timeline-emotion" style="background:rgba(255,107,53,0.1);color:var(--accent1)">자신감</span></div></div>
+        </div>
+        <div class="key-insight" style="background:rgba(255,107,53,0.05); border-color:rgba(255,107,53,0.15)">
+          <div class="ki-label mono" style="color:var(--accent1)">KEY INSIGHT</div>
+          <div class="ki-text">레시피는 '무엇을'만 알려주고, 성장 순환은 '왜'를 알게 해준다. 원리를 알면 응용이 된다.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example: 코딩 -->
+    <div class="example-card" style="--card-color:var(--accent4)" onclick="toggleCard(this)">
+      <div class="example-header">
+        <div class="example-info"><div class="ei-title">🖥️ 프로그래밍</div><div class="ei-subtitle">"웹사이트를 만들어 보고 싶어요"</div><div class="ei-duration mono">4주, 주 2회</div></div>
+        <div class="example-chevron">›</div>
+      </div>
+      <div class="example-body">
+        <div class="example-overview" style="background:rgba(17,138,178,0.03)">HTML도 모르는 상태에서 개인 포트폴리오 웹사이트 완성까지.</div>
+        <div class="timeline" id="tmpl-coding"></div>
+        <div class="key-insight" style="background:rgba(17,138,178,0.05); border-color:rgba(17,138,178,0.15)">
+          <div class="ki-label mono" style="color:var(--accent4)">KEY INSIGHT</div>
+          <div class="ki-text">처음엔 '코딩'을 배운다고 생각했지만, 실제로 배운 건 '문제를 쪼개서 해결하는 방법'이었다.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example: 기타 -->
+    <div class="example-card" style="--card-color:var(--accent3)" onclick="toggleCard(this)">
+      <div class="example-header">
+        <div class="example-info"><div class="ei-title">🎸 기타 연주</div><div class="ei-subtitle">"좋아하는 노래를 연주하고 싶어요"</div><div class="ei-duration mono">매 세션 30분</div></div>
+        <div class="example-chevron">›</div>
+      </div>
+      <div class="example-body">
+        <div class="example-overview" style="background:rgba(6,214,160,0.03)">좋아하는 곡 1개를 처음부터 끝까지 연주하는 것이 목표.</div>
+        <div class="timeline" id="tmpl-music"></div>
+        <div class="key-insight" style="background:rgba(6,214,160,0.05); border-color:rgba(6,214,160,0.15)">
+          <div class="ki-label mono" style="color:var(--accent3)">KEY INSIGHT</div>
+          <div class="ki-text">처음엔 '왼손 코드'가 전부인 줄 알았는데, 실제로는 '오른손 리듬'이 절반이었다.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example: 외국어 -->
+    <div class="example-card" style="--card-color:var(--accent5)" onclick="toggleCard(this)">
+      <div class="example-header">
+        <div class="example-info"><div class="ei-title">🗣️ 외국어 회화</div><div class="ei-subtitle">"영어로 대화하고 싶어요"</div><div class="ei-duration mono">매일 15분</div></div>
+        <div class="example-chevron">›</div>
+      </div>
+      <div class="example-body">
+        <div class="example-overview" style="background:rgba(239,71,111,0.03)">문법은 아는데 말이 안 나오는 상태. 3분 동안 막힘 없이 자기소개하기가 목표.</div>
+        <div class="timeline" id="tmpl-language"></div>
+        <div class="key-insight" style="background:rgba(239,71,111,0.05); border-color:rgba(239,71,111,0.15)">
+          <div class="ki-label mono" style="color:var(--accent5)">KEY INSIGHT</div>
+          <div class="ki-text">처음엔 '영어'를 배운다고 생각했지만, 실제로 배운 건 '말이 나오게 하는 연습법'이었다.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example: 러닝 -->
+    <div class="example-card" style="--card-color:var(--accent1)" onclick="toggleCard(this)">
+      <div class="example-header">
+        <div class="example-info"><div class="ei-title">🏃 운동/러닝</div><div class="ei-subtitle">"5km를 뛸 수 있게 되고 싶어요"</div><div class="ei-duration mono">6주</div></div>
+        <div class="example-chevron">›</div>
+      </div>
+      <div class="example-body">
+        <div class="example-overview" style="background:rgba(255,107,53,0.03)">1km도 못 뛰던 상태에서 5km 완주까지.</div>
+        <div class="timeline" id="tmpl-fitness"></div>
+        <div class="key-insight" style="background:rgba(255,107,53,0.05); border-color:rgba(255,107,53,0.15)">
+          <div class="ki-label mono" style="color:var(--accent1)">KEY INSIGHT</div>
+          <div class="ki-text">처음엔 '체력'을 키운다고 생각했지만, 실제로 배운 건 '점진적 과부하와 회복의 원리'였다.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example: 글쓰기 -->
+    <div class="example-card" style="--card-color:var(--accent6)" onclick="toggleCard(this)">
+      <div class="example-header">
+        <div class="example-info"><div class="ei-title">✍️ 글쓰기</div><div class="ei-subtitle">"읽히는 글을 쓰고 싶어요"</div><div class="ei-duration mono">글 1편씩</div></div>
+        <div class="example-chevron">›</div>
+      </div>
+      <div class="example-body">
+        <div class="example-overview" style="background:rgba(167,139,250,0.03)">블로그를 시작하고 싶은데, 글이 재미없게 느껴진다.</div>
+        <div class="timeline" id="tmpl-writing"></div>
+        <div class="key-insight" style="background:rgba(167,139,250,0.05); border-color:rgba(167,139,250,0.15)">
+          <div class="ki-label mono" style="color:var(--accent6)">KEY INSIGHT</div>
+          <div class="ki-text">처음엔 '문장력'의 문제라고 생각했는데, 실제로는 '구조 설계'가 핵심이었다.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example: 수학 -->
+    <div class="example-card" style="--card-color:var(--accent4)" onclick="toggleCard(this)">
+      <div class="example-header">
+        <div class="example-info"><div class="ei-title">📐 수학 개념</div><div class="ei-subtitle">"미분이 뭔지 이해하고 싶어요"</div><div class="ei-duration mono">90분 수업</div></div>
+        <div class="example-chevron">›</div>
+      </div>
+      <div class="example-body">
+        <div class="example-overview" style="background:rgba(17,138,178,0.03)">공식은 외웠는데 왜 이렇게 되는지 모르겠다. 미분의 핵심 개념을 이해하고 싶다.</div>
+        <div class="timeline" id="tmpl-math"></div>
+        <div class="key-insight" style="background:rgba(17,138,178,0.05); border-color:rgba(17,138,178,0.15)">
+          <div class="ki-label mono" style="color:var(--accent4)">KEY INSIGHT</div>
+          <div class="ki-text">처음엔 '공식'을 배운다고 생각했지만, 실제로 배운 건 '왜 이 공식이 필요한지'였다.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- TAB 3: ASSESSMENT -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-3">
+    <div class="assessment-principle">
+      <div class="ap-label mono">CORE PRINCIPLE</div>
+      <h3>평가 = 학습의 일부</h3>
+      <p>전통적 평가는 학습이 끝난 후에 일어난다. Growth Cycle에서 평가는 학습 중에 계속 일어난다. "나는 뭘 알게 됐지?", "뭐가 달라졌지?"를 스스로 묻는 것 자체가 학습이다.</p>
+    </div>
+
+    <div class="assessment-tools-label mono">ASSESSMENT TOOLS</div>
+
+    <!-- Tool: 질문 저널 -->
+    <div class="assessment-tool">
+      <div class="at-stripe" style="background:var(--accent2)"></div>
+      <div class="at-header"><span class="at-icon">📝</span><span class="at-name">질문 저널</span></div>
+      <div class="at-what">매번 학습할 때 떠오른 질문들을 기록</div>
+      <div class="at-how"><strong>기록 방법:</strong> 날짜 / 질문 내용 / 어떤 상황에서 생긴 질문인지</div>
+      <div class="at-look" style="color:var(--accent2); background:rgba(255,209,102,0.03); border-color:rgba(255,209,102,0.1)">🔍 확인할 것: 질문이 "이거 어떻게 해요?"에서 "왜 이렇게 되는 거지?"로 깊어지고 있는가?</div>
+      <div class="at-example">예: 5/1: "CSS가 왜 안 먹지?" → 5/5: "CSS 상속 구조가 어떻게 되는 거지?"</div>
+    </div>
+
+    <!-- Tool: 실패 분석 로그 -->
+    <div class="assessment-tool">
+      <div class="at-stripe" style="background:var(--accent5)"></div>
+      <div class="at-header"><span class="at-icon">🔥</span><span class="at-name">실패 분석 로그</span></div>
+      <div class="at-what">실패한 시도를 기록하고 원인을 분석</div>
+      <div class="at-how"><strong>기록 방법:</strong> 뭘 시도했나 / 뭘 기대했나 / 실제로 어떻게 됐나 / 왜 그런 것 같나 / 다음엔 뭘 다르게?</div>
+      <div class="at-look" style="color:var(--accent5); background:rgba(239,71,111,0.03); border-color:rgba(239,71,111,0.1)">🔍 확인할 것: 같은 유형의 실패가 반복되는가? 실패 원인을 점점 정확하게 진단하는가?</div>
+      <div class="at-example">예: 시도: 센 불에 2분 / 기대: 적당히 익음 / 결과: 겉만 탐 / 원인: 불이 너무 셌음 / 다음: 중불로</div>
+    </div>
+
+    <!-- Tool: 성찰 일지 -->
+    <div class="assessment-tool">
+      <div class="at-stripe" style="background:var(--accent3)"></div>
+      <div class="at-header"><span class="at-icon">🔄</span><span class="at-name">성찰 일지</span></div>
+      <div class="at-what">생각이 어떻게 바뀌었는지 기록</div>
+      <div class="at-how"><strong>기록 방법:</strong> "처음엔 ___라고 생각했다. 지금은 ___라고 생각한다. 왜냐하면 ___."</div>
+      <div class="at-look" style="color:var(--accent3); background:rgba(6,214,160,0.03); border-color:rgba(6,214,160,0.1)">🔍 확인할 것: '뭘 알게 됐나'보다 '어떻게 생각이 바뀌었나'를 설명할 수 있는가?</div>
+      <div class="at-example">예: 처음엔 불이 세면 빨리 익는다고 생각했다. 지금은 적정 온도가 중요하다고 생각한다. 왜냐하면...</div>
+    </div>
+
+    <!-- Tool: 성장 포트폴리오 -->
+    <div class="assessment-tool">
+      <div class="at-stripe" style="background:var(--accent2)"></div>
+      <div class="at-header"><span class="at-icon">⭐</span><span class="at-name">성장 포트폴리오</span></div>
+      <div class="at-what">전체 여정의 증거물 모음</div>
+      <div class="at-how"><strong>기록 방법:</strong> 처음 시도 vs 지금 / 핵심 실패 경험 / 전환점 / 배운 것들</div>
+      <div class="at-look" style="color:var(--accent2); background:rgba(255,209,102,0.03); border-color:rgba(255,209,102,0.1)">🔍 확인할 것: 시작→실패→깨달음→성장을 일관된 이야기로 설명할 수 있는가?</div>
+      <div class="at-example">예: 첫 웹사이트 스크린샷 vs 지금 스크린샷 + 중간에 CSS 때문에 고생한 이야기</div>
+    </div>
+
+    <!-- Tool: Before/After -->
+    <div class="assessment-tool">
+      <div class="at-stripe" style="background:var(--accent4)"></div>
+      <div class="at-header"><span class="at-icon">📊</span><span class="at-name">Before/After 비교</span></div>
+      <div class="at-what">학습 전과 후를 구체적으로 비교</div>
+      <div class="at-how"><strong>기록 방법:</strong> 같은 과제를 처음과 지금 해보고, 뭐가 달라졌는지 확인</div>
+      <div class="at-look" style="color:var(--accent4); background:rgba(17,138,178,0.03); border-color:rgba(17,138,178,0.1)">🔍 확인할 것: 변화가 눈에 보이는가? 본인이 그 변화를 설명할 수 있는가?</div>
+      <div class="at-example">예: 첫날 녹음 vs 4주차 녹음 들어보기</div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer mono">Growth Cycle Learning — 성장고리</div>
+
+</div>
+
+<script>
+// ─── Tab Switching ───
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.tab-panel').forEach((panel, i) => {
+    panel.classList.toggle('active', i === idx);
+  });
+}
+
+// ─── Card Toggle ───
+function toggleCard(el) {
+  // Don't toggle if clicking inside the detail area
+  if (event.target.closest('.phase-detail-wrap, .driver-body, .example-body')) return;
+  el.classList.toggle('open');
+}
+
+// ─── Generate Timeline Steps (for examples that use JS) ───
+const exampleData = {
+  coding: {
+    color: 'var(--accent4)', colorHex: '17,138,178',
+    steps: [
+      { phase: "01 도전", title: "포트폴리오 웹사이트", situation: "좋아하는 웹사이트를 하나 골라서 비슷하게 만들어보기로.", voice: "완성된 건 상상이 되는데, 어떻게 만드는지는 전혀 모르겠다.", emotion: "설렘 + 두려움" },
+      { phase: "02 성장 포인트", title: "모르는 게 산더미", situation: "HTML, CSS, JavaScript... 뭐부터 해야 하는지 모르겠다.", voice: "이게 다 뭐야... 일단 하나씩 가자.", emotion: "막막함" },
+      { phase: "03 질문", title: "구체적 질문", situation: "\"웹페이지는 어떤 구조로 되어 있지?\"라는 질문을 잡았다.", voice: "일단 화면에 뭔가 띄우는 것부터 해보자.", emotion: "호기심" },
+      { phase: "04 시도", title: "HTML 자기소개 페이지", situation: "간단한 태그들을 배우고 자기소개 페이지를 만들어봤다.", voice: "오! 내가 쓴 코드가 화면에 나온다!", emotion: "작은 성취감" },
+      { phase: "05 실패에서 배움", title: "CSS 넣었더니 붕괴", situation: "CSS를 적용했더니 레이아웃이 완전히 깨졌다. 3시간 삽질.", voice: "분명 맞게 한 것 같은데 왜 이래?", emotion: "좌절" },
+      { phase: "06 성찰", title: "구조의 중요성", situation: "CSS는 상속되는 거구나. 전체 구조를 이해하지 않고 부분만 건드려서 깨진 거였어.", voice: "Flexbox를 제대로 이해해야겠다.", emotion: "아하!" },
+      { phase: "07 재도전", title: "구조부터 다시", situation: "레이아웃 구조를 먼저 잡고, Flexbox를 적용했다.", voice: "이렇게 하니까 되네!", emotion: "자신감" },
+      { phase: "08 성장", title: "다음 도전 가능!", situation: "웹사이트 v1 완성. 다음은 JavaScript로 인터랙션 추가.", voice: "이제 CSS가 안 무서워. JavaScript도 할 수 있을 것 같아!", emotion: "자기효능감" },
+    ]
+  },
+  music: {
+    color: 'var(--accent3)', colorHex: '6,214,160',
+    steps: [
+      { phase: "01 도전", title: "좋아하는 노래 1곡", situation: "유튜브 커버 영상을 보고 \"나도 저렇게 치고 싶다\"고 생각했다.", voice: "저 사람처럼 칠 수 있으면...", emotion: "동경" },
+      { phase: "02 성장 포인트", title: "손가락이 안 따라옴", situation: "코드표를 보고 따라하지만 손가락이 말을 안 듣는다.", voice: "머리로는 아는데 손이 안 돼...", emotion: "답답함" },
+      { phase: "03 질문", title: "코드 전환 문제", situation: "G에서 C로 갈 때 소리가 끊긴다. 왜?", voice: "왜 넘어갈 때 끊기지?", emotion: "문제 특정" },
+      { phase: "04 시도", title: "G→C 전환 100번", situation: "코드 전환만 집중 연습. 5초 걸리던 게 2초로 줄었다.", voice: "따로 하면 되는데 왜 곡에서는 안 되지?", emotion: "조금씩 나아짐" },
+      { phase: "05 실패에서 배움", title: "녹음해서 들어보니", situation: "코드 전환도 문제지만 리듬도 불안정했다.", voice: "와... 이건 좀...", emotion: "객관화" },
+      { phase: "06 성찰", title: "오른손이 문제였다", situation: "분석 결과: 코드 전환은 나아졌는데 오른손 리듬이 흔들렸다.", voice: "오른손에 집중해봐야겠다.", emotion: "원인 발견" },
+      { phase: "07 재도전", title: "분리 연습 후 결합", situation: "오른손만, 왼손만 따로 연습한 후 합쳤다.", voice: "분리 연습이 핵심이었구나!", emotion: "방법 발견" },
+      { phase: "08 성장", title: "다음 도전 가능!", situation: "곡 하나 완주 성공. 녹음을 비교하니 성장이 들린다.", voice: "다음엔 바레코드 곡도 도전할 수 있을 것 같아!", emotion: "성취감" },
+    ]
+  },
+  language: {
+    color: 'var(--accent5)', colorHex: '239,71,111',
+    steps: [
+      { phase: "01 도전", title: "3분 영어 자기소개", situation: "문법은 아는데 막상 말하려면 머리가 하얘진다.", voice: "글로 쓰면 되는데 왜 말은 안 나오지?", emotion: "긴장" },
+      { phase: "02 성장 포인트", title: "머릿속 번역 문제", situation: "생각 → 한국어 문장 → 영어 번역 → 말하기... 이 과정이 너무 느리다.", voice: "번역하느라 말이 느려지는 거구나.", emotion: "답답함" },
+      { phase: "03 질문", title: "어떻게 바로 말하지?", situation: "한국어를 거치지 않고 바로 영어로 말하려면?", voice: "영어로 생각하는 연습이 필요한가?", emotion: "핵심 질문" },
+      { phase: "04 시도", title: "문장 통째로 연습", situation: "자주 쓰는 표현을 문장 통째로 외워서 반복.", voice: "입에 붙으면 생각 안 해도 나오겠지.", emotion: "반복 중" },
+      { phase: "05 실패에서 배움", title: "외운 것만 됨", situation: "외운 문장은 나오는데, 상황이 달라지면 또 막힌다.", voice: "이건 앵무새 같은데...", emotion: "한계 체감" },
+      { phase: "06 성찰", title: "패턴으로 접근", situation: "문장 통째가 아니라 패턴(덩어리)을 익혀야 응용이 된다.", voice: "\"I work as a ___\"가 패턴이구나.", emotion: "방향 수정" },
+      { phase: "07 재도전", title: "패턴 + 변형 연습", situation: "핵심 패턴 10개를 익히고, 다른 단어를 넣어 변형.", voice: "새로운 상황에서도 말이 나온다!", emotion: "효과적" },
+      { phase: "08 성장", title: "다음 도전 가능!", situation: "3분 자기소개 성공. 완벽하진 않지만 대화가 된다.", voice: "다음엔 5분 프리토킹도 할 수 있을 것 같아!", emotion: "자기효능감" },
+    ]
+  },
+  fitness: {
+    color: 'var(--accent1)', colorHex: '255,107,53',
+    steps: [
+      { phase: "01 도전", title: "5km 러닝 완주", situation: "지금은 1km도 힘든데, 6주 후에 5km를 뛰는 게 목표.", voice: "가능할까? 일단 시작해보자.", emotion: "의지 + 불안" },
+      { phase: "02 성장 포인트", title: "1km도 힘들다", situation: "첫날 1km 뛰었는데 숨이 턱까지 찬다.", voice: "생각보다 체력이 바닥이네...", emotion: "현실 직면" },
+      { phase: "03 질문", title: "왜 금방 지치지?", situation: "처음부터 너무 빨리 뛰는 것 같기도...", voice: "적정 페이스는 어떻게 찾지?", emotion: "분석 시작" },
+      { phase: "04 시도", title: "느린 페이스로 거리 늘리기", situation: "대화할 수 있는 속도로 천천히. 1km → 2km로 점진적 증가.", voice: "느리게 뛰니까 더 멀리 갈 수 있네.", emotion: "작은 성공들" },
+      { phase: "05 실패에서 배움", title: "3km에서 벽", situation: "3km 넘어가니 또 힘들어졌다. 다리가 무겁다.", voice: "페이스 말고 다른 문제가 있나?", emotion: "한계 체감" },
+      { phase: "06 성찰", title: "회복의 중요성", situation: "매일 뛰다 보니 회복이 안 됐다. 휴식일이 필요.", voice: "쉬는 것도 훈련이구나.", emotion: "깨달음" },
+      { phase: "07 재도전", title: "휴식일 포함 재설계", situation: "뛰는 날 / 쉬는 날 번갈아 배치. 안정적으로 증가.", voice: "쉬고 나면 확실히 컨디션이 좋다.", emotion: "지속 가능" },
+      { phase: "08 성장", title: "다음 도전 가능!", situation: "6주차에 5km 완주 성공!", voice: "해냈다! 10km도 할 수 있을 것 같아!", emotion: "성취감" },
+    ]
+  },
+  writing: {
+    color: 'var(--accent6)', colorHex: '167,139,250',
+    steps: [
+      { phase: "01 도전", title: "첫 블로그 글", situation: "관심 있는 주제로 글을 써서 올려보기로.", voice: "내 생각을 글로 정리해보고 싶다.", emotion: "의욕" },
+      { phase: "02 성장 포인트", title: "쓸 말이 없다", situation: "막상 쓰려고 하니 첫 문장에서 막힌다.", voice: "뭐부터 써야 하지?", emotion: "막막함" },
+      { phase: "03 질문", title: "왜 첫 문장이 안 나오지?", situation: "완벽한 문장을 쓰려고 해서 그런가?", voice: "일단 아무거나 쓰고 고치면 되지 않을까?", emotion: "실마리" },
+      { phase: "04 시도", title: "일단 쏟아내기", situation: "문법, 구조 신경 안 쓰고 머릿속 생각을 다 쏟아냈다.", voice: "일단 다 쓰긴 썼다. 근데...", emotion: "완료" },
+      { phase: "05 실패에서 배움", title: "중구난방", situation: "처음부터 끝까지 읽어보니 주제가 여기저기 튀고 핵심이 없다.", voice: "이건 일기장이지 글이 아니네.", emotion: "깨달음" },
+      { phase: "06 성찰", title: "구조가 필요하다", situation: "\"하나의 핵심 메시지 → 근거 3개 → 결론\" 구조로 다시 정리.", voice: "쓰기 전에 구조를 잡았어야 했구나.", emotion: "방법 발견" },
+      { phase: "07 재도전", title: "구조 잡고 다시", situation: "핵심 메시지 하나 정하고, 그걸 뒷받침하는 내용만 남겼다.", voice: "이 글이 말하고 싶은 건 딱 하나.", emotion: "명확함" },
+      { phase: "08 성장", title: "다음 도전 가능!", situation: "친구에게 보여줬더니 \"읽기 쉽다\"는 피드백.", voice: "다음엔 도입부를 더 재밌게 써볼 수 있을 것 같아!", emotion: "성취" },
+    ]
+  },
+  math: {
+    color: 'var(--accent4)', colorHex: '17,138,178',
+    steps: [
+      { phase: "01 도전", title: "순간 속도 구하기", situation: "\"이 순간의 정확한 속도를 구할 수 있을까?\" (평균속도 말고)", voice: "순간 속도? 그게 뭐지?", emotion: "호기심" },
+      { phase: "02 성장 포인트", title: "0으로 나눌 수 없다", situation: "시간 간격이 0이면 0/0이 되는데, 그러면 계산이 안 된다.", voice: "순간이라는 건 시간이 0이라는 건데... 어떻게 하지?", emotion: "인지적 충돌" },
+      { phase: "03 질문", title: "구간을 줄이면?", situation: "\"시간 간격을 무한히 작게 만들면 순간에 가까워지지 않을까?\"", voice: "0은 안 되지만, 0에 가깝게는 할 수 있잖아?", emotion: "가설 형성" },
+      { phase: "04 시도", title: "점점 작은 구간으로", situation: "1초 → 0.1초 → 0.01초... 점점 구간을 줄여본다. 값이 어딘가로 수렴하는 것 같다.", voice: "뭔가 가까워지긴 하는데...", emotion: "탐구 중" },
+      { phase: "05 실패에서 배움", title: "딱 그 순간은 못 구함", situation: "아무리 줄여도 '딱 그 순간'의 값은 못 구한다. 기존 방법의 한계.", voice: "한없이 가까워지긴 하는데, 도달은 못 하네.", emotion: "생산적 좌절" },
+      { phase: "06 성찰", title: "극한 개념 도입", situation: "\"0에 도달하진 않지만 무한히 가까이 간다\" = 극한. 접선의 기울기가 순간변화율!", voice: "그래서 극한이라는 개념이 필요한 거구나!", emotion: "아하!" },
+      { phase: "07 재도전", title: "극한으로 다시 풀기", situation: "같은 문제를 극한 개념으로 풀어본다. 이번엔 왜 이렇게 하는지 이해하면서.", voice: "공식 외우기가 아니라 원리를 이해한 거야.", emotion: "자신감" },
+      { phase: "08 성장", title: "다음 도전 가능!", situation: "미분이 '변화를 읽는 도구'임을 알게 됐다. 물리 속도 문제가 자연스럽게 연결된다.", voice: "그러면 적분은 미분의 반대겠네? 다음엔 그거 공부해볼까?", emotion: "통합적 이해" },
+    ]
+  }
+};
+
+function buildTimeline(containerId, data) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  
+  let html = '';
+  data.steps.forEach((step, i) => {
+    const isLast = i === data.steps.length - 1;
+    html += `
+      <div class="timeline-step">
+        <div class="timeline-track">
+          <div class="timeline-dot" style="background:${data.color};box-shadow:0 0 8px rgba(${data.colorHex},0.3)"></div>
+          ${!isLast ? `<div class="timeline-line" style="background:${data.color}"></div>` : ''}
+        </div>
+        <div class="timeline-content">
+          <div class="timeline-phase mono" style="color:${data.color}">${step.phase}</div>
+          <div class="timeline-title">${step.title}</div>
+          <div class="timeline-situation">${step.situation}</div>
+          <div class="timeline-voice" style="border-color:rgba(${data.colorHex},0.3)">💭 "${step.voice}"</div>
+          <span class="timeline-emotion" style="background:rgba(${data.colorHex},0.1);color:${data.color}">${step.emotion}</span>
+        </div>
+      </div>`;
+  });
+  container.innerHTML = html;
+}
+
+// Build all JS-generated timelines
+document.addEventListener('DOMContentLoaded', () => {
+  Object.keys(exampleData).forEach(key => {
+    buildTimeline('tmpl-' + key, exampleData[key]);
+  });
+});
+</script>
+
+</body>
+</html>

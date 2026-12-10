@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>행사 준비 타임라인</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="621c8002-0462-4d43-b70c-ed6fc5f315cc" class="page sans" data-notion-page-icon="🕢"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🕢"></span></div><h1 class="page-title" dir="auto">행사 준비 타임라인</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><p id="c94eca00-0bf0-48bf-8ab6-8c1de8ee7499" class="" dir="auto">
+</p><div id="f8075f6c-0733-4d49-9006-a6e588735ba4" class="collection-content" dir="ltr"><h4 class="collection-title">타임라인</h4><a href="%ED%96%89%EC%82%AC%20%EC%A4%80%EB%B9%84%20%ED%83%80%EC%9E%84%EB%9D%BC%EC%9D%B8/%ED%83%80%EC%9E%84%EB%9D%BC%EC%9D%B8%20f8075f6c07334d499006a6e588735ba4_all.csv"><code>행사 준비 타임라인/타임라인 f8075f6c07334d499006a6e588735ba4_all.csv</code></a><br/></div><p id="5f7dcbe0-09a4-49ca-bb2b-2aa8ee1e2a73" class="" dir="auto">
+</p><div id="d44e1882-47c0-4b99-ac83-a97a720d9958" class="collection-content" dir="ltr"><h4 class="collection-title">캘린더</h4><a href="%ED%96%89%EC%82%AC%20%EC%A4%80%EB%B9%84%20%ED%83%80%EC%9E%84%EB%9D%BC%EC%9D%B8/%EC%BA%98%EB%A6%B0%EB%8D%94%20d44e188247c04b99ac83a97a720d9958_all.csv"><code>행사 준비 타임라인/캘린더 d44e188247c04b99ac83a97a720d9958_all.csv</code></a><br/></div><p id="6fa4a482-3169-40d4-a957-de072dc80870" class="" dir="auto">
+</p><h3 id="072aa729-e3f3-47d4-ba3c-4668685550e0" class="" dir="auto">5월 해야할 일</h3><ul id="176ecc9b-4a93-4314-87b7-30056c6e01dc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">티켓 마감날짜 ← 사장님과의 이야기</li></ul><ul id="dd1189be-7a16-42e6-8c51-3ef9a5ff7596" class="bulleted-list" dir="auto"><li style="list-style-type:disc">연사자 확정(2명)<ul id="100771ee-0c47-401b-9a1a-74d8b1bf1fad" class="bulleted-list" dir="auto"><li style="list-style-type:circle">가제 5월 중순 → 확정 5월 중순</li></ul></li></ul><ul id="2cfb9f65-610a-49ba-9f93-6cb50c63389b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>Rosa</code> <ul id="925fb14d-fc65-462a-8ae4-da0b488727b7" class="bulleted-list" dir="auto"><li style="list-style-type:circle">홍보 문구 초안 작성</li></ul><ul id="8bc32000-c4ce-4e4c-a12f-98abcec7e130" class="bulleted-list" dir="auto"><li style="list-style-type:circle">홈페이지 디자인</li></ul><ul id="6261f287-5b2c-4954-9cac-2036bb9825ff" class="bulleted-list" dir="auto"><li style="list-style-type:circle">포스터<ul id="84cfb61c-689b-40a9-b1a1-61b474c7c220" class="bulleted-list" dir="auto"><li style="list-style-type:square">인스타 홍보 1 : 1</li></ul><ul id="098fb251-648b-4cd4-b35c-69c09d58cefd" class="bulleted-list" dir="auto"><li style="list-style-type:square">학교 홍보 </li></ul><ul id="271bab62-811c-4859-b714-ad00453eaf97" class="bulleted-list" dir="auto"><li style="list-style-type:square">페스타 <ul id="22f95b08-450f-4bf3-8e1e-875242f876d7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">타이틀용</li></ul><ul id="907fca43-1ab4-42ba-babd-00d1a7745bbb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내용-포스터</li></ul><ul id="e6787c11-a004-41ff-ba2f-b16d7806b66f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">타임 테이블</li></ul></li></ul></li></ul><ul id="fdb41b01-ab5c-4eac-aaa7-66dd9e8324d1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">배너</li></ul><ul id="25d6fca5-af62-41b9-8ddd-2780d73b9075" class="bulleted-list" dir="auto"><li style="list-style-type:circle">ppt 템플릿</li></ul><ul id="f9589600-8fc3-4fc0-a6bc-91d000e3fe1b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">계정 파기: 구글, 인스타(홍보용)</li></ul></li></ul><ul id="b8d715b8-8f49-4c4c-9cfe-fea827e4ff83" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>SoNak</code><ul id="17666d44-053d-4b40-bbe5-9ec5ee9a00c3" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Publish를 이용한 웹페이지(5월 말)</li></ul><ul id="1f6831cd-1068-4715-a10c-6da1e7d4e4e2" class="bulleted-list" dir="auto"><li style="list-style-type:circle">연사자 컨택(2명, 부산, 서울)</li></ul><ul id="94ad3a96-2f81-458a-8294-7500e61a51a0" class="bulleted-list" dir="auto"><li style="list-style-type:circle">후원사 찔러보기(5월 19일)</li></ul></li></ul><ul id="70d58b8c-b04a-4e24-879c-1a8057c11ac0" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>cpp</code> <ul id="b253b00d-7bb2-4da2-8ed1-84aff1077a44" class="bulleted-list" dir="auto"><li style="list-style-type:circle">GPT API (5월 말?)</li></ul><ul id="8884e30b-e42f-4ccc-8db2-6ab305753015" class="bulleted-list" dir="auto"><li style="list-style-type:circle">후원사 찔러보기</li></ul></li></ul><p id="834e7a46-22e0-4e53-ad51-4f3404f9a280" class="" dir="auto">⇒ 6월 초에 홍보 가능</p><p id="34a71411-d40d-4cac-979d-05f190c3cc26" class="" dir="auto">
+</p><h3 id="b8e0ce21-d579-4fde-abb2-76515f9cadbd" class="" dir="auto"><code>6월</code> 사야하는 물품</h3><ul id="e39827ee-6f5a-49e0-97e0-b11c84c391aa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">운영자: <ul id="73294c3f-99ee-4c3d-bb91-f07da88b21c1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">STAFF 완장 </li></ul></li></ul><ul id="c96dd44e-679b-40c8-aa18-a5fe47a4428a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">참여자: <ul id="39baf469-7c91-4fa7-a8a4-450566c4eb2c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">명찰, 흰색 종이</li></ul></li></ul><ul id="1bfcbe7b-d82b-4efe-b8f3-4b984b532f63" class="bulleted-list" dir="auto"><li style="list-style-type:disc">발표자: <ul id="b521a522-80d2-469e-b02b-1645c23ad459" class="bulleted-list" dir="auto"><li style="list-style-type:circle">명찰인데 다른 종이 색</li></ul></li></ul><ul id="8d84c573-c1bb-427d-8ddb-988cf7e28246" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배너</li></ul><p id="854cc2d8-96a1-45eb-88b1-20081d2b980d" class="" dir="auto">
+</p><h3 id="fc656a42-411c-4c06-b4bb-c3117f55d838" class="" dir="auto">타임라인</h3><ol type="1" id="7f120728-e0f9-4864-8b55-b16853a70b33" class="numbered-list" start="1" dir="auto"><li>✅ 공간 확정<ul id="6bc6d98f-fb0b-4536-8d45-927e157d7682" class="bulleted-list" dir="auto"><li style="list-style-type:disc">카페가 아니면 5월 1째주 까지</li></ul><ul id="061df484-b401-4dee-828a-b31fc931c34e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">늦어도 5월 2~3째주까지</li></ul></li></ol><ol type="1" id="71ebedf6-bf19-44cb-be00-a9b99cc1699a" class="numbered-list" start="2" dir="auto"><li><code><strong>5월</strong></code>연사자 확정 &amp; 주제 정하기</li></ol><ol type="1" id="21840ad8-5f61-4f47-b49d-823c895f5009" class="numbered-list" start="3" dir="auto"><li><code><strong>5월</strong></code> 연사자 분들의 발표 내용 검수</li></ol><ol type="1" id="9094542f-33fc-47b8-8de9-5e568095b2ae" class="numbered-list" start="4" dir="auto"><li><code><strong>5월</strong></code>홍보 문구 &amp; 포스터<ul id="c7240f6c-d6e6-4057-a6de-27e2dcea60e3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">5월말</li></ul></li></ol><ol type="1" id="cd8861dd-76c6-4b1a-a8ee-a7561c8c8537" class="numbered-list" start="5" dir="auto"><li><code><strong>5월</strong></code>ChatGPT 준비<ul id="89961475-cf96-4306-8736-ff24908cd0a6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">씨플: 6월중순 기말고사</li></ul><ul id="6b971bb3-0a4e-49f5-9ff3-2a43e9105bbd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">5월 초</li></ul></li></ol><ol type="1" id="fc19cf50-72c9-46ad-b6ba-fd0edb986ac0" class="numbered-list" start="6" dir="auto"><li>소낙님 홈페이지 제작<ol type="a" id="f135edc6-ad9b-4e4e-be0a-63790213fa79" class="numbered-list" start="1" dir="auto"><li>5월말까지</li></ol><ol type="a" id="6b0d77a9-9730-4a87-b1a8-26141f35f430" class="numbered-list" start="2" dir="auto"><li>rosa: 디자인자료 찾아두기</li></ol></li></ol><ol type="1" id="5a242f7b-22c8-40fc-a37b-f0a16748c714" class="numbered-list" start="7" dir="auto"><li>인스타 홍보 (2달전~ 행사일까지)</li></ol><ol type="1" id="26ba9276-29c9-4bbd-bd7e-b5ead6b63b4b" class="numbered-list" start="8" dir="auto"><li>Festa 등록 (한달전에서 2주전) ~ 마감</li></ol><ol type="1" id="445358ef-36cc-45de-b053-7e9bb7ec2263" class="numbered-list" start="9" dir="auto"><li><del>뒷풀이 장소 구하기</del><ul id="42160b45-2d75-4238-99dd-ab8023d34df0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">행사장에서 뒷풀이 하는게 베스트</li></ul></li></ol><p id="56661c5c-25ef-4bc3-a1ee-0543549fb2c1" class="" dir="auto">/</p><p id="ca7e49cb-ede4-4a70-a61f-4f0d5854f58a" class="" dir="auto">
+</p><h2 id="48ddf2da-6ca3-452f-8220-0b1ff18e9966" class="" dir="auto">5월</h2><p id="cd1140ed-f99e-4f7b-8bbd-80ecd551aab9" class="" dir="auto">
+</p><h2 id="fff85ca3-1bc9-4009-9d2d-6a2655e23df0" class="" dir="auto">6월</h2><p id="0f9afbc7-efe6-49bb-be44-9cab9c67b3f2" class="" dir="auto">6/8 티켓 발행</p></div></article></body></html>

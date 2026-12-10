@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>챕터 2-5: 클래스와 구조체</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="1bbe264a-0fdc-8071-ae9a-fca08340665b" class="page sans" data-notion-page-icon="📕"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="📕"></span></div><h1 class="page-title" dir="auto"><strong>챕터 2-5: 클래스와 구조체</strong></h1><p class="page-description" dir="auto"></p></header><div class="page-body"><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-8079-8292-d9b4ac8b2fe2" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/94dbaed9-349c-449d-bc43-25de3ae5a780/SpartaIconScale9.png"/></div><div style="width:100%"><strong>수업 목표</strong><ul id="1c3e264a-0fdc-8015-8262-d21e9e9033d8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">클래스(Class)와 구조체(Struct)의 개념과 차이점을 이해합니다.</li></ul><ul id="1c3e264a-0fdc-8063-b456-c00ccf54068b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">클래스와 구조체를 활용하여 데이터를 구조화하고 효율적으로 관리합니다.</li></ul><ul id="1c3e264a-0fdc-8022-bca5-f766ae3065ae" class="bulleted-list" dir="auto"><li style="list-style-type:disc">초기화, 프로퍼티, 메서드 등을 활용하여 클래스를 설계합니다.</li></ul><ul id="1c3e264a-0fdc-809e-a309-d30bcb0e56d8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">값 타입(Struct)과 참조 타입(Class)의 차이를 이해하고 적절한 상황에 적용합니다.</li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-805a-8350-e324a59eb97a" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/393cd135-1603-4797-8fa6-42abcfedd782/SpartaIconS24.png"/></div><div style="width:100%"><strong>목차</strong><nav id="1c3e264a-0fdc-80b7-a2d6-c935b03ca012" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c3e264a-0fdc-80d3-896b-cabeb2adb773">클래스(Class)</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c3e264a-0fdc-8011-b8b2-ceaeb12643de">클래스가 필요한 이유</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c3e264a-0fdc-80b4-9e04-d5ef79e6113f">클래스의 개념과 설명</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c3e264a-0fdc-8021-bdb2-cc9eb1e0e1f1">클래스 개념</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c3e264a-0fdc-8098-8d1f-e8feb95cf553">클래스의 특성: 참조 타입</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c3e264a-0fdc-8006-800f-f8444681c52f">클래스의 속성(프로퍼티)와 메서드</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c3e264a-0fdc-803b-9013-df8dbcc38dd4">클래스 문제 풀어보기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c3e264a-0fdc-8052-aa4c-d5b1e0f7efd8">문제 1</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c3e264a-0fdc-8010-8319-cf4651a6cf3b">문제 2</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c3e264a-0fdc-8061-a9b5-f5886d40b9a3"><br/>문제 3</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c3e264a-0fdc-80d4-bc56-e82f6303c443">구조체(Struct)</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c3e264a-0fdc-8015-8f0b-eeb59ba37e25">구조체가 필요한 이유</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c3e264a-0fdc-8067-9c39-e0ee48bb6c66">구조체의 개념과 설명</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c3e264a-0fdc-80f1-b499-e43661cc6950">구조체 개념</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c3e264a-0fdc-804d-95bd-cb160ede64b6">구조체의 특성: 값 타입</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c3e264a-0fdc-801c-acdd-ce5c43fbdb6b">구조체의 프로퍼티, 메서드, 이니셜라이저</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c3e264a-0fdc-80c0-9dc6-e37dba51aa71">구조체 문제 풀어보기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c3e264a-0fdc-809d-a647-ee234f4e9b41">문제 1</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c3e264a-0fdc-80ce-a368-d55e7f16b353">문제 2</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c3e264a-0fdc-80cb-b629-e87f23d2bba9">문제 3</a></div></nav></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="/icons/code_red.svg" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-8020-b8b6-c88bc7c19572" dir="ltr"><div style="font-size:1.5em"><img class="icon notion-static-icon" src="https://app.notion.com/icons/code_red.svg"/></div><div style="width:100%">모든 토글을 열고 닫는 단축키<br/>Windows : <code>Ctrl</code> + <code>alt</code> + <code>t</code> <br/>Mac : <code>⌘</code> + <code>⌥</code> + <code>t</code> </div></aside><p id="1c3e264a-0fdc-806c-9b90-e5b608a91037" class="" dir="auto">
+</p><hr id="1c3e264a-0fdc-806b-81e8-e248e3ec113b" dir="auto"/><h2 id="1c3e264a-0fdc-80d3-896b-cabeb2adb773" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">클래스(Class)</h2><h3 id="1c3e264a-0fdc-8011-b8b2-ceaeb12643de" class="" dir="auto">클래스가 필요한 이유</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-809a-bf1b-dd61b6307244" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-807b-9da5-d2bf9efa071b" class="" dir="auto"><strong>클래스의 필요성</strong></p><p id="1c3e264a-0fdc-80db-a8dd-d70779323d9f" class="" dir="auto">프로그램을 작성하다 보면 <strong>현실 세계의 개념을 코드로 표현</strong>해야 할 때가 많아요.</p><p id="1c3e264a-0fdc-8045-b8aa-dac106217a11" class="" dir="auto">예를 들어 학생, 자동차, 은행 계좌처럼 속성과 행동이 함께 있는 개념들을 다루어야 해요.<br/>이때 이러한 개념을 표현하기 위해 클래스를 사용해요.</p><p id="1c3e264a-0fdc-8034-96d2-e193fc9bcda4" class="" dir="auto">
+</p><p id="1c3e264a-0fdc-805b-aecc-d008c5e1c8b8" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">클래스가 필요한 상황 예시</span></strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-80cc-8c0e-f70ddecc957d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-8092-86ff-fedf06bae57e" class="" dir="auto"><strong>사용자 정보 관리</strong></p><ul id="1c3e264a-0fdc-8076-93d9-cac3a66c6429" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사용자의 이름, 나이, 이메일을 관리해야 할 때</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-8023-bc59-c75d7236ae1e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-8069-b836-ca8337a18967" class="" dir="auto"><strong>게임 캐릭터 설계</strong></p><ul id="1c3e264a-0fdc-80fe-8b1c-dceece11d8c8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">체력, 공격력, 방어력 등의 속성을 가진 캐릭터를 생성할 때</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-80cc-ac7f-eb94c1b1a6d7" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-8060-9b39-ef6630f3bb7e" class="" dir="auto"><strong>데이터베이스 연결 관리</strong></p><ul id="1c3e264a-0fdc-80bb-a4f9-c70da6c0fb98" class="bulleted-list" dir="auto"><li style="list-style-type:disc">데이터베이스 연결을 생성하고 재사용해야 할 때</li></ul></div></aside></div></aside><p id="1c3e264a-0fdc-807e-af8e-fea86b6ef8f7" class="" dir="auto">
+</p><hr id="1c3e264a-0fdc-801d-aa40-d3b6e3907a0b" dir="auto"/><h2 id="1c3e264a-0fdc-80b4-9e04-d5ef79e6113f" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">클래스의 개념과 설명</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-8074-bcd1-c6c4ace2aefb" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c3e264a-0fdc-8069-ac6e-d2b4bd8928e5" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] 클래스 예제</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-80e4-ba1b-d4211f8cb3dc" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class Person {
+    var name: String
+    var age: Int
+
+    init(name: String, age: Int) {
+        self.name = name
+        self.age = age
+    }
+
+    func introduce() {
+        print(&quot;안녕하세요, 저는 \(name)이고 \(age)살이에요.&quot;)
+    }
+}
+
+let person1 = Person(name: &quot;철수&quot;, age: 25)
+person1.introduce()</code></pre></div></details><details id="1c3e264a-0fdc-8043-b3b7-d5857c8bc1d1" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>클래스의 특성 - 참조 타입</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-80f8-b52b-fc37fb4afae7" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let person2 = person1
+person2.name = &quot;영희&quot;
+
+print(person1.name)</code></pre></div></details><details id="1c3e264a-0fdc-8001-93fe-d7abc1be33e2" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>클래스의 속성(프로퍼티)와 메서드</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-801d-b212-e5b1765434d7" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class Dog {
+    var name: String = &quot;강아지&quot;
+
+    func bark() {
+        print(&quot;\(name)가 짖어요! 멍멍!&quot;)
+    }
+}
+
+let dog = Dog()
+dog.bark()</code></pre></div></details></div></aside><h3 id="1c3e264a-0fdc-8021-bdb2-cc9eb1e0e1f1" class="" dir="auto">클래스 개념</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-8078-9e2d-faa02da88d1c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-8027-8d60-d400a6ce4a98" class="" dir="auto">클래스는 속성(프로퍼티)과 기능(메서드)을 정의하는 사용자 정의 타입이에요.</p><p id="1c3e264a-0fdc-80f6-839a-c476fbf576da" class="" dir="auto">클래스를 사용하면 <strong>객체지향적으로 프로그램을 구성 </strong>할 수 있어요.</p><p id="1c3e264a-0fdc-8000-a0cc-c8b0be9e36ed" class="" dir="auto">
+</p><p id="1c3e264a-0fdc-8095-98bd-de1877e0e846" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">클래스 기본 문법</span></strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-80b7-9f45-c437fe7e5aef" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class 클래스이름 {
+    var 속성이름: 타입
+    init(초기화할값) {
+        self.속성 = 초기화할값
+    }
+    func 메서드이름() {
+        실행할 코드
+    }
+}</code></pre><p id="1c3e264a-0fdc-80f7-b2e7-d2dc633fe9f1" class="" dir="auto">
+</p><p id="1c3e264a-0fdc-8087-9c80-c0a69203e495" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">클래스 예제</span></strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-8080-9935-cdd512f9fe53" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class Person {
+    var name: String
+    var age: Int
+
+    init(name: String, age: Int) {
+        self.name = name
+        self.age = age
+    }
+
+    func introduce() {
+        print(&quot;안녕하세요, 저는 \(name)이고 \(age)살이에요.&quot;)
+    }
+}
+
+let person1 = Person(name: &quot;철수&quot;, age: 25)
+person1.introduce()</code></pre><details id="1c3e264a-0fdc-8064-845f-d4401c3093bb" open="" class="toggle" dir="auto"><summary><strong>출력 결과</strong></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-80fa-add7-dcdc2a0274a6" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">안녕하세요, 저는 철수이고 25살이에요.</code></pre></div></details><details id="1c3e264a-0fdc-80a7-9c87-d3acac0c2ad3" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] 클래스 예제</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-80b6-9112-cedbeee9ff7e" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class Person {
+    var name: String
+    var age: Int
+
+    init(name: String, age: Int) {
+        self.name = name
+        self.age = age
+    }
+
+    func introduce() {
+        print(&quot;안녕하세요, 저는 \(name)이고 \(age)살이에요.&quot;)
+    }
+}
+
+let person1 = Person(name: &quot;철수&quot;, age: 25)
+person1.introduce()</code></pre></div></details></div></aside><p id="1c3e264a-0fdc-800f-8432-fa431a863902" class="" dir="auto">
+</p><h3 id="1c3e264a-0fdc-8098-8d1f-e8feb95cf553" class="" dir="auto">클래스의 특성: 참조 타입</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-803c-882b-fbfeacaa1ef4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-80f1-8eaa-f444138b2e89" class="" dir="auto">클래스는 <strong>참조 타입</strong>이에요. 즉, 객체를 변수에 할당하거나 함수에 전달할 때 <strong>값이 복사되는 것이 아니라 참조</strong>가 전달돼요.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-8008-ae82-f7fe4851de1c" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let person2 = person1
+person2.name = &quot;영희&quot;
+
+print(person1.name)</code></pre><details id="1c3e264a-0fdc-8099-b363-e5bbe0b8277f" open="" class="toggle" dir="auto"><summary><strong>출력 결과</strong></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-80f2-be8c-f1aaedc1b5e6" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">영희</code></pre><p id="1c3e264a-0fdc-8035-a0e4-d060b31778f9" class="" dir="auto">→ <code>person1</code>과 <code>person2</code>는 같은 객체를 참조하고 있기 때문에, 한쪽을 바꾸면 다른 쪽도 영향을 받아요.</p></div></details><details id="1c3e264a-0fdc-8091-b5af-db40777c5ad0" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>클래스의 특성 - 참조 타입</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-80e4-bd81-de7e8c1ecfaa" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let person2 = person1
+person2.name = &quot;영희&quot;
+
+print(person1.name)</code></pre></div></details></div></aside><p id="1c3e264a-0fdc-800a-9f2e-dd111c691bed" class="" dir="auto">
+</p><h3 id="1c3e264a-0fdc-8006-800f-f8444681c52f" class="" dir="auto">클래스의 속성(프로퍼티)와 메서드</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-8048-adb9-fd3b71d9950c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-80e1-944a-fc15463c49d9" class="" dir="auto">클래스 내부에는 데이터를 저장하는 프로퍼티와, 동작을 수행하는 메서드가 있어요.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-80fd-8328-d02f3fed0fb2" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class Dog {
+    var name: String = &quot;강아지&quot;
+
+    func bark() {
+        print(&quot;\(name)가 짖어요! 멍멍!&quot;)
+    }
+}
+
+let dog = Dog()
+dog.bark()</code></pre><details id="1c3e264a-0fdc-80a3-90a8-ddba637370a4" open="" class="toggle" dir="auto"><summary><strong>출력 결과</strong></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-806d-b04b-ef7671ea46e5" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">강아지가 짖어요! 멍멍!</code></pre></div></details><details id="1c3e264a-0fdc-807c-90d6-edd262d4b55d" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>클래스의 속성(프로퍼티)와 메서드</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-8025-b3de-c366e1087587" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class Dog {
+    var name: String = &quot;강아지&quot;
+
+    func bark() {
+        print(&quot;\(name)가 짖어요! 멍멍!&quot;)
+    }
+}
+
+let dog = Dog()
+dog.bark()</code></pre></div></details></div></aside><p id="1c3e264a-0fdc-80a6-8d43-ee3fc5531b20" class="" dir="auto">
+</p><hr id="1c3e264a-0fdc-803a-bcdf-cf0849f7114c" dir="auto"/><h2 id="1c3e264a-0fdc-803b-9013-df8dbcc38dd4" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">클래스 문제 풀어보기</h2><h3 id="1c3e264a-0fdc-8052-aa4c-d5b1e0f7efd8" class="" dir="auto">문제 1</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💬" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-8067-8889-f6999e52209d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💬"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-8059-9dba-ee54f58cc79b" class="" dir="auto"><strong>학생 정보를 저장하고 자기소개를 출력하는 </strong><code><strong>Student</strong></code><strong> 클래스를 작성하세요.</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-80ad-85e4-d53640241c8b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-8024-ab24-eab4254489fe" class="" dir="auto"><strong>요구사항</strong></p><ul id="1c3e264a-0fdc-80b4-bd7d-f7c30dca07d2" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>name</code>과 <code>school</code> 프로퍼티를 갖고 있어야 해요.</li></ul><ul id="1c3e264a-0fdc-80d5-a89d-e5db361ba0e8" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>introduce()</code> 메서드는 자기소개 문장을 출력해야 해요.</li></ul></div></aside><details id="1c3e264a-0fdc-8011-8cac-effc95c2afbb" open="" class="toggle" dir="auto"><summary><strong>정답</strong></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-8010-b836-c2eec13c0922" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class Student {
+    var name: String
+    var school: String
+
+    init(name: String, school: String) {
+        self.name = name
+        self.school = school
+    }
+
+    func introduce() {
+        print(&quot;저는 \(school)에 다니는 \(name)입니다.&quot;)
+    }
+}
+
+let student = Student(name: &quot;민수&quot;, school: &quot;서울고등학교&quot;)
+student.introduce() // 저는 서울고등학교에 다니는 민수입니다.</code></pre></div></details></div></aside><p id="1c3e264a-0fdc-8040-b3de-f495903bb775" class="" dir="auto">
+</p><h3 id="1c3e264a-0fdc-8010-8319-cf4651a6cf3b" class="" dir="auto">문제 2</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💬" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-805a-8ea2-e02a36658eb0" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💬"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-8083-a8ca-f45d8963d89d" class="" dir="auto"><code><strong>Car</strong></code><strong> 클래스를 만들어 자동차의 현재 속도를 출력하는 메서드를 작성하세요.</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-80ca-87fb-d7ea1a63c268" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-8035-96cd-ff430951a4f6" class="" dir="auto"><strong>요구사항</strong></p><ul id="1c3e264a-0fdc-80c9-b3f4-fa4bbc1dfd03" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>brand</code>, <code>speed</code>라는 프로퍼티가 있어야 해요.</li></ul><ul id="1c3e264a-0fdc-808b-b34f-ee6804a7f429" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>describe()</code> 메서드는 브랜드명과 속도를 출력해야 해요.</li></ul></div></aside><details id="1c3e264a-0fdc-80f2-8110-f4f19b9ced0c" open="" class="toggle" dir="auto"><summary><strong>정답</strong></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-80b9-ad87-d7dfcf1d209e" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class Car {
+    var brand: String
+    var speed: Int
+
+    init(brand: String, speed: Int) {
+        self.brand = brand
+        self.speed = speed
+    }
+
+    func describe() {
+        print(&quot;\(brand) 자동차가 \(speed)km/h로 달리고 있어요.&quot;)
+    }
+}
+
+let car = Car(brand: &quot;현대&quot;, speed: 80)
+car.describe() // 현대 자동차가 80km/h로 달리고 있어요.</code></pre></div></details></div></aside><h3 id="1c3e264a-0fdc-8061-a9b5-f5886d40b9a3" class="" dir="auto"><br/>문제 3</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💬" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-803c-a938-c49f4d6200c1" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💬"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-80dd-854e-c48ab685dbb9" class="" dir="auto"><code><strong>BankAccount</strong></code><strong> 클래스를 작성해서 입금과 출금 기능을 구현하세요.</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-800a-9aa3-d78e07316d73" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-8003-8537-f6e6ab71ef5e" class="" dir="auto"><strong>요구사항</strong></p><ul id="1c3e264a-0fdc-80d0-bd5e-ea8327340ff3" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>owner</code>, <code>balance</code> 프로퍼티가 있어야 해요.</li></ul><ul id="1c3e264a-0fdc-8089-8afb-ed4d37980482" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>deposit(amount:)</code>과 <code>withdraw(amount:)</code> 메서드를 통해 잔액을 변경할 수 있어야 해요.</li></ul><ul id="1c3e264a-0fdc-801f-84ea-d196feb330eb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">출금 시 잔액이 부족하면 &quot;잔액 부족&quot; 메시지를 출력해야 해요.</li></ul></div></aside><details id="1c3e264a-0fdc-80bd-b69a-f0d4cc5cb6bf" open="" class="toggle" dir="auto"><summary><strong>정답</strong></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-805e-992d-c51a5356ab09" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class BankAccount {
+    var owner: String
+    var balance: Int
+
+    init(owner: String, balance: Int) {
+        self.owner = owner
+        self.balance = balance
+    }
+
+    func deposit(amount: Int) {
+        balance += amount
+        print(&quot;\(amount)원을 입금했습니다. 현재 잔액: \(balance)원&quot;)
+    }
+
+    func withdraw(amount: Int) {
+        if amount &gt; balance {
+            print(&quot;잔액 부족&quot;)
+        } else {
+            balance -= amount
+            print(&quot;\(amount)원을 출금했습니다. 현재 잔액: \(balance)원&quot;)
+        }
+    }
+}
+
+let account = BankAccount(owner: &quot;영희&quot;, balance: 10000)
+account.deposit(amount: 5000)
+account.withdraw(amount: 12000)
+account.withdraw(amount: 8000)</code></pre></div></details></div></aside><p id="1c3e264a-0fdc-8083-8cd8-dba2e00a281a" class="" dir="auto">
+</p><hr id="1c3e264a-0fdc-8025-aeb6-e8a2e4a86dd7" dir="auto"/><h2 id="1c3e264a-0fdc-80d4-bc56-e82f6303c443" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">구조체(Struct)</h2><h3 id="1c3e264a-0fdc-8015-8f0b-eeb59ba37e25" class="" dir="auto">구조체가 필요한 이유</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-800a-a820-c866753d6332" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-80bd-9f97-c5c2f8deb7be" class="" dir="auto"><strong>구조체의 필요성</strong></p><p id="1c3e264a-0fdc-80d7-a9c8-d0062093c1b1" class="" dir="auto">간단한 데이터 집합을 표현하고 싶을 때 구조체를 사용해요.</p><p id="1c3e264a-0fdc-8082-bea4-edd1eab5f258" class="" dir="auto">값을 복사해서 사용해야 할 경우, 즉 <strong>독립적인 복사본이 필요한 경우 </strong>구조체가 적합해요.</p><p id="1c3e264a-0fdc-8085-b849-caccdf293ca1" class="" dir="auto">
+</p><p id="1c3e264a-0fdc-8045-b8fa-d19cb0d2a9ae" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">구조체가 필요한 상황 예시</span></strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-80ad-8e58-eb86ee40e1e0" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-802a-b10a-e95c5cc4b4fd" class="" dir="auto"><strong>좌표 데이터 관리</strong></p><ul id="1c3e264a-0fdc-8051-864a-cfab36fa0545" class="bulleted-list" dir="auto"><li style="list-style-type:disc">2D 좌표(x, y)를 저장할 때</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-80af-874c-e5bb78b8febf" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-80da-866b-e780f688519f" class="" dir="auto"><strong>네트워크 응답 데이터 저장</strong></p><ul id="1c3e264a-0fdc-80e6-b7a6-d4c05261bdf6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">API에서 받은 데이터를 일시적으로 저장할 때</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-80eb-8c9c-d03a737e4861" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-806e-981a-f535b8dafd5b" class="" dir="auto"><strong>설정값 저장</strong></p><ul id="1c3e264a-0fdc-808d-b72b-ca8fb56c5b3b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사용자 설정값을 변경 없이 유지할 때</li></ul></div></aside></div></aside><p id="1c3e264a-0fdc-8087-bc36-d2593875fa4c" class="" dir="auto">
+</p><hr id="1c3e264a-0fdc-8061-b6df-e72f16bdd66f" dir="auto"/><h2 id="1c3e264a-0fdc-8067-9c39-e0ee48bb6c66" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">구조체의 개념과 설명</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-80a1-bd1f-d4e355872ef4" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c3e264a-0fdc-8036-9327-d2a0ed2e9374" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] 구조체 예제</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-808a-b2e9-d4fca478d219" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">struct Rectangle {
+    var width: Double
+    var height: Double
+
+    func area() -&gt; Double {
+        return width * height
+    }
+}
+
+let rect = Rectangle(width: 5.0, height: 10.0)
+print(&quot;면적은 \(rect.area())입니다.&quot;)
+</code></pre></div></details><details id="1c3e264a-0fdc-80f1-a050-f6977a3c7f6c" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] 구조체의 특성 - 값 타입</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-8037-ad96-cdf5f5b93e25" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var rect1 = Rectangle(width: 5.0, height: 10.0)
+var rect2 = rect1
+
+rect2.width = 20.0
+print(rect1.width)
+print(rect2.width)</code></pre></div></details><details id="1c3e264a-0fdc-8032-99cf-d3fb286f503a" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>구조체의 프로퍼티, 메서드, 이니셜라이저</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-8032-98ff-cef674c0813a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">struct User {
+    var username: String
+
+    func greet() {
+        print(&quot;안녕하세요, \(username)님!&quot;)
+    }
+}
+
+let user = User(username: &quot;철수&quot;)
+user.greet()</code></pre></div></details></div></aside><h3 id="1c3e264a-0fdc-80f1-b499-e43661cc6950" class="" dir="auto">구조체 개념</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-8048-b44a-f72ac941660f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-80b0-a1be-fc0b33dfd254" class="" dir="auto">구조체는 클래스처럼 속성과 메서드를 가질 수 있지만, <strong>값 타입 </strong>이에요.</p><p id="1c3e264a-0fdc-8025-a9a9-f4341713be6b" class="" dir="auto">값 타입이란 변수나 상수에 할당될 때 <strong>값이 복사 </strong>된다는 뜻이에요.</p><p id="1c3e264a-0fdc-8009-b897-d0cba570d08f" class="" dir="auto">
+</p><p id="1c3e264a-0fdc-80cb-9e1b-d5fa9107f411" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">구조체 기본 문법</span></strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-8013-9ac4-c6da0e52b586" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">struct 구조체이름 {
+    var 속성: 타입
+    func 메서드이름() {
+        실행할 코드
+    }
+}</code></pre><p id="1c3e264a-0fdc-808b-a632-dd92c8d3d683" class="" dir="auto">
+</p><p id="1c3e264a-0fdc-80a3-907b-d2cd3ded5d15" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">구조체 예제</span></strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-809b-96b8-daf610926c38" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">struct Rectangle {
+    var width: Double
+    var height: Double
+
+    func area() -&gt; Double {
+        return width * height
+    }
+}
+
+let rect = Rectangle(width: 5.0, height: 10.0)
+print(&quot;면적은 \(rect.area())입니다.&quot;)
+</code></pre><details id="1c3e264a-0fdc-8030-8266-ca62e06eb85c" open="" class="toggle" dir="auto"><summary><strong>출력 결과</strong></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-8046-beef-d77def26fc07" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">면적은 50.0입니다.</code></pre></div></details><details id="1c3e264a-0fdc-80b0-b2a9-ff53bcaf7b5e" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] 구조체 예제</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-8024-8a3a-f95285f300ec" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">struct Rectangle {
+    var width: Double
+    var height: Double
+
+    func area() -&gt; Double {
+        return width * height
+    }
+}
+
+let rect = Rectangle(width: 5.0, height: 10.0)
+print(&quot;면적은 \(rect.area())입니다.&quot;)
+</code></pre></div></details></div></aside><p id="1c3e264a-0fdc-80f3-bbf2-d25242ce9e7f" class="" dir="auto">
+</p><h3 id="1c3e264a-0fdc-804d-95bd-cb160ede64b6" class="" dir="auto">구조체의 특성: 값 타입</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-8037-a1f0-fdc82ea96371" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-80e8-b053-e60bd6a25972" class="" dir="auto">구조체는 값 타입이기 때문에 변수에 할당되거나 함수에 전달될 때 <strong>값이 복사</strong>돼요.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-807d-90b6-f56098935e9b" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var rect1 = Rectangle(width: 5.0, height: 10.0)
+var rect2 = rect1
+
+rect2.width = 20.0
+print(rect1.width)
+print(rect2.width)</code></pre><details id="1c3e264a-0fdc-80c4-8ea1-deb93bb3ab44" open="" class="toggle" dir="auto"><summary><strong>출력 결과</strong></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-80ba-b624-c8fc0bd9ced6" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">5.0
+20.0</code></pre><p id="1c3e264a-0fdc-808e-a11d-d5d5059c9484" class="" dir="auto">→ <code>rect1</code>과 <code>rect2</code>는 독립적인 값을 가지므로 한쪽을 수정해도 다른 쪽에 영향이 없어요.</p></div></details><details id="1c3e264a-0fdc-808d-992c-feb953ca01bf" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] 구조체의 특성 - 값 타입</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-8085-a1b9-d0020fbd0fa4" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var rect1 = Rectangle(width: 5.0, height: 10.0)
+var rect2 = rect1
+
+rect2.width = 20.0
+print(rect1.width)
+print(rect2.width)</code></pre></div></details></div></aside><p id="1c3e264a-0fdc-807a-8976-c484db401bda" class="" dir="auto">
+</p><h3 id="1c3e264a-0fdc-801c-acdd-ce5c43fbdb6b" class="" dir="auto">구조체의 프로퍼티, 메서드, 이니셜라이저</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-8067-a0e0-cc5cbed0f1da" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-80a1-bfe2-e64462c2f2aa" class="" dir="auto">구조체는 기본적으로 멤버와이즈 이니셜라이저를 제공해요.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-8007-9bac-ea7917adacfa" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">struct User {
+    var username: String
+
+    func greet() {
+        print(&quot;안녕하세요, \(username)님!&quot;)
+    }
+}
+
+let user = User(username: &quot;철수&quot;)
+user.greet()</code></pre><details id="1c3e264a-0fdc-80c1-9f94-f5504b23381b" open="" class="toggle" dir="auto"><summary><strong>출력 결과</strong></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-80ff-9739-d0e7b36d691e" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">안녕하세요, 철수님!</code></pre></div></details><details id="1c3e264a-0fdc-8038-82a9-f1dae4cde526" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>구조체의 프로퍼티, 메서드, 이니셜라이저</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-809a-af70-c1505cc04728" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">struct User {
+    var username: String
+
+    func greet() {
+        print(&quot;안녕하세요, \(username)님!&quot;)
+    }
+}
+
+let user = User(username: &quot;철수&quot;)
+user.greet()</code></pre></div></details></div></aside><p id="1c3e264a-0fdc-80f0-ba43-c510540b322c" class="" dir="auto">
+</p><hr id="1c3e264a-0fdc-8011-8e51-dfa62d38830c" dir="auto"/><h2 id="1c3e264a-0fdc-80c0-9dc6-e37dba51aa71" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">구조체 문제 풀어보기</h2><h3 id="1c3e264a-0fdc-809d-a647-ee234f4e9b41" class="" dir="auto">문제 1</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💬" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-802a-b51d-c9588a2de1eb" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💬"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-805e-83be-d931c0039cbd" class="" dir="auto"><strong>책 정보를 저장하는 </strong><code><strong>Book</strong></code><strong> 구조체를 작성하세요.</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-806a-a2de-f3a42fbce549" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-804e-8ba9-f0dbd1f88db8" class="" dir="auto"><strong>요구사항</strong></p><ul id="1c3e264a-0fdc-8021-91fd-d9b02e254a84" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>title</code>과 <code>author</code> 프로퍼티를 갖고 있어야 해요.</li></ul><ul id="1c3e264a-0fdc-8080-817c-fd855249daeb" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>description()</code> 메서드는 책 정보를 출력해야 해요.</li></ul></div></aside><details id="1c3e264a-0fdc-8004-b803-ce48ba57ad56" open="" class="toggle" dir="auto"><summary><strong>정답</strong></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-8064-b933-eb39bb1e3cc4" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">struct Book {
+    var title: String
+    var author: String
+
+    func description() {
+        print(&quot;책 제목: \(title), 저자: \(author)&quot;)
+    }
+}
+
+let book = Book(title: &quot;스위프트 마스터&quot;, author: &quot;홍길동&quot;)
+book.description() // 책 제목: 스위프트 마스터, 저자: 홍길동</code></pre></div></details></div></aside><p id="1c3e264a-0fdc-80e7-ba51-ed2f19854a7b" class="" dir="auto">
+</p><h3 id="1c3e264a-0fdc-80ce-a368-d55e7f16b353" class="" dir="auto">문제 2</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💬" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-80eb-894b-d49a1b9b53f5" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💬"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-8098-86c7-f92f55fb8066" class="" dir="auto"><code><strong>Point</strong></code><strong> 구조체를 만들어 좌표를 표현하고, 두 점 사이의 거리를 계산하는 메서드를 작성하세요.</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-803b-b25c-f1dd9034773a" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-8025-bc4a-ec2a5d5c77ca" class="" dir="auto"><strong>요구사항</strong></p><ul id="1c3e264a-0fdc-800a-a2ee-ffc6938c0100" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>x</code>, <code>y</code> 프로퍼티를 갖고 있어야 해요.</li></ul><ul id="1c3e264a-0fdc-80d1-bea0-d16ff27c7e0c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>distance(to:)</code> 메서드는 다른 점과의 거리를 반환해야 해요.</li></ul><ul id="1c3e264a-0fdc-80e9-9988-cd9e87ec531d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">피타고라스 정리를 사용하세요.</li></ul></div></aside><details id="1c3e264a-0fdc-8051-b395-e04f2b41111f" open="" class="toggle" dir="auto"><summary><strong>정답</strong></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-80e8-a4bb-c861a0f0fb24" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import Foundation
+
+struct Point {
+    var x: Double
+    var y: Double
+
+    func distance(to other: Point) -&gt; Double {
+        let dx = x - other.x
+        let dy = y - other.y
+        return sqrt(dx * dx + dy * dy)
+    }
+}
+
+let p1 = Point(x: 0, y: 0)
+let p2 = Point(x: 3, y: 4)
+print(p1.distance(to: p2)) // 5.0</code></pre></div></details></div></aside><p id="1c3e264a-0fdc-8005-8050-edae6c6779ed" class="" dir="auto">
+</p><h3 id="1c3e264a-0fdc-80cb-b629-e87f23d2bba9" class="" dir="auto">문제 3</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💬" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-8078-b853-f5e28d6bb7b8" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💬"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-800b-9b63-f2c621746223" class="" dir="auto"><code><strong>Movie</strong></code><strong> 구조체를 만들어 영화 정보를 저장하고 별점을 계산하는 메서드를 작성하세요.</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c3e264a-0fdc-806d-b5d0-cd05d1e11b7f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c3e264a-0fdc-80d5-b177-fdf6e773a847" class="" dir="auto"><strong>요구사항</strong></p><ul id="1c3e264a-0fdc-800e-9e2a-d20736d62ada" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>title</code>, <code>ratingTotal</code>, <code>ratingCount</code> 프로퍼티를 갖고 있어야 해요.</li></ul><ul id="1c3e264a-0fdc-8004-9837-f57da834f314" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>averageRating()</code> 메서드는 평균 평점을 Double로 반환해야 해요.</li></ul><ul id="1c3e264a-0fdc-80ff-9832-df5e5ea23928" class="bulleted-list" dir="auto"><li style="list-style-type:disc">ratingCount가 0일 경우 0.0을 반환하세요.</li></ul></div></aside><details id="1c3e264a-0fdc-80b4-ae88-d0f33b37e47b" open="" class="toggle" dir="auto"><summary><strong>정답</strong></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c3e264a-0fdc-803b-9c59-ffd55d71a088" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">struct Movie {
+    var title: String
+    var ratingTotal: Int
+    var ratingCount: Int
+
+    func averageRating() -&gt; Double {
+        if ratingCount == 0 {
+            return 0.0
+        }
+        return Double(ratingTotal) / Double(ratingCount)
+    }
+}
+
+let movie = Movie(title: &quot;스위프트의 정석&quot;, ratingTotal: 85, ratingCount: 20)
+print(movie.averageRating()) // 4.25</code></pre></div></details></div></aside><p id="1c3e264a-0fdc-8058-b78d-cf6c90bc8b1f" class="" dir="auto">
+</p><p id="1c3e264a-0fdc-80c0-823f-fb27cc0e0014" class="" dir="auto">
+</p><hr id="1c3e264a-0fdc-80a7-9ce2-c8d2dfb5b9fa" dir="auto"/><p id="1c3e264a-0fdc-801c-a797-fea74f0e72b3" class="" dir="auto"><mark class="highlight-gray" data-notion-highlight="gray">Copyright ⓒ TeamSparta All rights reserved.</mark></p></div></article></body></html>

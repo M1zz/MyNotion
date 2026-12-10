@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Challenges and Problems - Understanding the Difference</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="261e264a-0fdc-8032-9034-fd69f56acc3c" class="page sans"><header><h1 class="page-title" dir="auto">Challenges and Problems - Understanding the Difference</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><details id="276e264a-0fdc-80e1-b97c-dcde4e96504c" open="" class="toggle" dir="auto"><summary>퍼온 내용</summary><div class="indented"><p id="261e264a-0fdc-8098-a61d-c5a0e2dbfd78" class="" dir="auto">The terms &quot;challenge&quot; and &quot;problem&quot; are often confused when planning and executing Challenges. This confusion becomes more noticeable when the solution involves creating an app. Clarifying the fundamental distinctions between a challenge and a problem will help facilitate a more in-depth discussion about designing Challenges in the Academy and Foundation programs.</p><p id="261e264a-0fdc-80ec-9ffe-ef4e4c6dfc68" class="" dir="auto"><strong>Problems</strong></p><p id="261e264a-0fdc-808a-ba3a-d83e1249df3b" class="" dir="auto">A problem is a negative situation or obstacle that needs to be solved or overcome. It often implies that something has gone wrong or requires a fix. The focus is finding the right solution to eliminate or resolve the issue. Personal problems can include a bathroom leak or a malfunctioning technical device. In the Academy, &quot;problem&quot; statements are added to Challenges to follow a product development model where a practical and marketable app solves users&#x27; problems. Problems can also arise when designing and coding the solution.</p><p id="261e264a-0fdc-8061-becf-c468f80f68fd" class="" dir="auto"><strong>Challenges</strong></p><p id="261e264a-0fdc-807a-9f8e-d12c2a887336" class="" dir="auto">Conversely, a challenge is a difficult task or situation that tests someone&#x27;s abilities and resources. Unlike a problem, a challenge is more positive and can lead to growth, learning, or achievement. Challenges evoke a sense of motivation and opportunity. Instead of something that needs fixing, challenges are opportunities to rise to, engage with, and ultimately overcome. Examples of challenges include completing a marathon, learning to create an app, or leading a team that pushes individuals to go beyond their current capabilities.</p><p id="261e264a-0fdc-8035-8006-c142f082bbc4" class="" dir="auto"><strong>The Difference</strong></p><p id="261e264a-0fdc-8021-9700-d85d4cc40973" class="" dir="auto">The critical differences between challenges and problems lie in perception and response. A problem is usually viewed as something negative that disrupts and needs to be fixed. In contrast, a challenge is an opportunity for improvement or success, inviting personal and team growth and positive outcomes. When confronted with a problem, the response is often reactive, focused on finding and implementing a solution. Challenges, however, inspire proactive behavior, encouraging effort, action, and the pursuit of excellence.</p><p id="261e264a-0fdc-8000-9846-f5b04d475d34" class="" dir="auto"><strong>In CBL</strong></p><p id="261e264a-0fdc-8033-9d5a-fc3da80ac152" class="" dir="auto">Challenge Based Learning (CBL) emphasizes framing real-world issues as challenges rather than problems. This shift in perspective significantly impacts how learners engage with content and process. Instead of merely fixing problems, learners take on challenges that require content knowledge, critical thinking, creativity, and collaboration. The result is more contextual and relevant learning that prepares individuals for real-world situations where challenges are inevitable and lifelong learning is a critical professional skill.</p><p id="261e264a-0fdc-8086-bdd3-eedde75633eb" class="" dir="auto"><strong>In the Academy</strong></p><p id="261e264a-0fdc-80f6-8563-dedc9927e943" class="" dir="auto">The distinction between problems and challenges is crucial within the Academy. At their heart, Challenges are a structure for inspiring, contextualizing, and making learning useful, not solving problems. Problems may arise during challenges, and if warranted, a problem statement may be needed to identify a marketable app as part of the solution. But these are not fundamental elements of a Challenge.</p><p id="261e264a-0fdc-80a9-9978-eef271d31089" class="" dir="auto">In Challenges, when the focus gravitates to identifying and fixing problems under a time constraint, there tends to be less learning and more getting things done by “any means necessary,” including cutting and pasting code, isolated coding and design efforts, and less risk-taking. All of these behaviors constrain learning - which is the focus of Challenges.</p><p id="261e264a-0fdc-80f5-9730-d7da4286b097" class="" dir="auto">In conclusion, while problems and challenges may seem similar, how we perceive and respond to them can lead to vastly different approaches. By viewing challenges as opportunities rather than problems, we can cultivate a mindset that fosters growth, resilience, and innovation. Realizing that every Challenge does not need to be the pursuit of identifying a problem frees the learners up to use Challenges to meet their specific needs and goals.</p><p id="261e264a-0fdc-80bb-8eff-c3004e5d4839" class="" dir="auto"><strong>Note:</strong> I experimented by collaborating with Grammarly’s Generative AI to write this. While the overall ideas are mine, Grammarly assisted with some of the structure and hopefully grammatically correct expression.</p><p id="276e264a-0fdc-80e4-8b27-d2f1e5e8994c" class="" dir="auto">
+</p><h1 id="276e264a-0fdc-8047-8e84-d6ef01fa2f87" class="" dir="auto">번역</h1><p id="276e264a-0fdc-801a-ad84-fec5668244a4" class="" dir="auto">
+</p><h3 id="276e264a-0fdc-80bc-8519-f092c843ccd1" class="" dir="auto"><strong>도전(Challenge)과 문제(Problem)의 구분</strong></h3><p id="276e264a-0fdc-806d-a6aa-de2da28dd9e2" class="" dir="auto">“Challenge(도전)”와 “Problem(문제)”이라는 용어는 종종 혼동되며, 특히 <strong>앱(App)을 만드는 것을 포함하는 과제</strong>에서는 그 차이가 더욱 눈에 띕니다. 두 개념을 명확히 구분하는 것은 아카데미와 파운데이션 프로그램에서 <strong>Challenge를 설계할 때 더 깊이 있는 논의를 가능하게</strong> 합니다.</p><hr id="276e264a-0fdc-80d8-b569-e4c0086be9a3" dir="auto"/><h3 id="276e264a-0fdc-804e-90c6-e640e5a8920b" class="" dir="auto"><strong>문제(Problems)</strong></h3><p id="276e264a-0fdc-8065-9661-cefaccbd48f3" class="" dir="auto">문제란 <strong>해결되거나 극복되어야 하는 부정적인 상황이나 장애물</strong>을 의미합니다. 보통 무언가 잘못되었거나 고쳐야 할 것이 있다는 뉘앙스를 담고 있습니다. 초점은 <strong>문제를 없애거나 해결하기 위한 올바른 해법을 찾는 것</strong>에 있습니다.</p><p id="276e264a-0fdc-8097-a5ce-fbdce30d6a51" class="" dir="auto">개인적인 문제는 욕실 누수나 고장 난 기기처럼 나타날 수 있습니다. 아카데미에서는 <strong>사용자의 문제를 해결하는 실용적이고 시장성 있는 앱</strong>을 개발하기 위해 <strong>Challenge에 문제 진술(problem statement)을 포함</strong>하기도 합니다. 또한, 문제는 솔루션을 설계하거나 코드를 작성하는 과정에서 발생할 수도 있습니다.</p><hr id="276e264a-0fdc-80f7-8555-d9f45c8c87eb" dir="auto"/><h3 id="276e264a-0fdc-8011-9928-c62b55ed7ae6" class="" dir="auto"><strong>도전(Challenges)</strong></h3><p id="276e264a-0fdc-8017-847f-fa97b6edf339" class="" dir="auto">반대로 도전은 <strong>개인의 능력과 자원을 시험하는 어려운 과제나 상황</strong>을 말합니다. 문제와 달리 도전은 보다 긍정적인 의미를 지니며, <strong>성장, 학습, 성취</strong>로 이어질 수 있습니다. 도전은 <strong>동기와 기회</strong>를 불러일으키며, 단순히 고쳐야 할 것이 아니라 <strong>극복하고 성장할 수 있는 기회</strong>입니다.</p><p id="276e264a-0fdc-8004-abfc-e5c227afde32" class="" dir="auto">예를 들어 마라톤 완주, 앱 만들기 학습, 팀 리딩과 같이 개인이 현재 역량을 넘어설 수 있도록 이끄는 상황이 바로 도전입니다.</p><hr id="276e264a-0fdc-8017-a386-d4d16c6b90e0" dir="auto"/><h3 id="276e264a-0fdc-80e3-a7be-e4a677d62aee" class="" dir="auto"><strong>차이점(The Difference)</strong></h3><p id="276e264a-0fdc-8072-b564-f24debd2f2a9" class="" dir="auto">도전과 문제의 **핵심적인 차이점은 인식(perception)과 반응(response)**에 있습니다.</p><ul id="276e264a-0fdc-8035-88b4-f9668d4bdfc0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제는 부정적이며 흐름을 방해하는 요소로 인식되며, 이를 해결하는 반응은 보통 <strong>“해결책을 찾아 적용하는” 반응적 접근</strong>입니다.</li></ul><ul id="276e264a-0fdc-80c7-adb5-c265b3c2ca5c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">반면 도전은 <strong>개선이나 성공의 기회</strong>로 인식되며, 개인과 팀의 성장을 이끌어냅니다. 이에 대한 반응은 <strong>능동적이며, 노력과 행동, 탁월함을 향한 추구</strong>를 자극합니다.</li></ul><hr id="276e264a-0fdc-8051-896b-fc40b8fb5fd7" dir="auto"/><h3 id="276e264a-0fdc-8078-a876-dfb0898ee192" class="" dir="auto"><strong>CBL(Challenge Based Learning)에서</strong></h3><p id="276e264a-0fdc-80e0-8022-f11971d7b7d0" class="" dir="auto">Challenge Based Learning(CBL)은 <strong>현실 세계의 이슈를 문제(problem)가 아니라 도전(challenge)으로 정의</strong>하는 것을 강조합니다.</p><p id="276e264a-0fdc-808b-bd13-efec47a0eba9" class="" dir="auto">이러한 관점의 전환은 학습자가 콘텐츠와 과정을 <strong>어떻게 받아들이고 참여하는지</strong>에 큰 영향을 줍니다. 단순히 문제를 고치는 것이 아니라, <strong>도전</strong>을 수행하는 과정에서 학습자는 지식, 비판적 사고, 창의성, 협업을 발휘해야 합니다. 그 결과 학습은 더 맥락적이고 실제적이 되며, <strong>현실 세계의 도전에 대비한 평생 학습 역량</strong>을 키울 수 있습니다.</p><hr id="276e264a-0fdc-8084-8c22-e429923fdb87" dir="auto"/><h3 id="276e264a-0fdc-80a8-acd1-cb5dc8dd0023" class="" dir="auto"><strong>아카데미에서</strong></h3><p id="276e264a-0fdc-80c0-9f34-d6e8e9976582" class="" dir="auto">아카데미에서는 <strong>문제(problem)와 도전(challenge)을 구분하는 것이 매우 중요</strong>합니다.</p><p id="276e264a-0fdc-80ad-8e49-ee9ebeef58a2" class="" dir="auto">Challenge의 본질은 문제를 해결하는 것이 아니라, <strong>학습을 영감을 주고, 맥락화하며, 실질적으로 만드는 구조</strong>입니다. 물론 Challenge 안에서 문제는 발생할 수 있고, 시장성 있는 앱 개발을 위해 문제 진술이 필요할 수도 있습니다. 하지만 이는 Challenge의 <strong>본질적인 요소가 아닙니다.</strong></p><p id="276e264a-0fdc-8016-be3e-d6c9ebcb8e95" class="" dir="auto">Challenge에서 초점이 “문제를 찾아 해결하는 것”으로만 쏠리게 되면, 학습보다는 <strong>제한된 시간 안에 일을 끝내는 것</strong>에 집중하게 됩니다. 그 과정에서 복붙된 코드, 고립된 코딩/디자인 작업, 위험을 감수하지 않는 태도 등이 나타나며, 이는 <strong>학습을 제약</strong>하게 됩니다.</p><hr id="276e264a-0fdc-80d3-96d1-d39924c0a73a" dir="auto"/><h3 id="276e264a-0fdc-8057-8494-e672ff00663d" class="" dir="auto"><strong>결론</strong></h3><p id="276e264a-0fdc-8079-a789-df05abe28270" class="" dir="auto">문제와 도전은 비슷해 보이지만, 이를 <strong>어떻게 인식하고 대응하는가</strong>에 따라 접근 방식은 크게 달라집니다. 도전을 문제로 보는 대신 <strong>기회로 본다면</strong>, 성장, 회복탄력성, 혁신을 이끌어낼 수 있습니다.</p><p id="276e264a-0fdc-80a5-a638-ce2ba00b71ba" class="" dir="auto">또한 모든 Challenge가 반드시 “문제를 찾는 과정”이 될 필요는 없습니다. 학습자는 Challenge를 <strong>자신의 필요와 목표에 맞추어</strong> 활용할 수 있으며, 이는 학습 경험을 더욱 풍부하게 만듭니다.</p><hr id="276e264a-0fdc-80a4-a2e6-cc880ffbc9e7" dir="auto"/><p id="276e264a-0fdc-806a-9504-c2ad276cc589" class="" dir="auto">👉 참고: 이 글은 제가 직접 아이디어를 정리한 것이며, 문법적 구조와 표현에는 <strong>Grammarly Generative AI</strong>의 도움을 받았습니다.</p><p id="276e264a-0fdc-80ce-b6fd-e805476ba3a7" class="" dir="auto">
+</p></div></details><h1 id="276e264a-0fdc-808a-bf03-e98f36e6d1fa" class="" dir="auto">챌린지와 도전의 인식의 차이에서 오는 가이딩의 변화</h1><p id="276e264a-0fdc-8047-85f4-e815fc7907c1" class="" dir="auto">
+</p><p id="276e264a-0fdc-808a-bd92-d1e6f491bd86" class="" dir="auto">아카데미에서 챌린지와 문제는 다릅니다.</p><p id="276e264a-0fdc-80c2-ab3f-dbb955ca4d8d" class="" dir="auto">솔루션을 제작할 때에 이 차이가 만들어 내는 파급력이 다릅니다</p><p id="276e264a-0fdc-80fa-bd9b-d0ecc8701d84" class="" dir="auto">
+</p><p id="276e264a-0fdc-8050-875e-f0b1af77ddd2" class="" dir="auto">문제는 해결해야하거나 극복해야하는 장애물을 바라볼 때 사용합니다. 무언가가 잘 못 되었고 고쳐야만 하는 것 이라는 인식이 생깁니다.</p><p id="276e264a-0fdc-80ab-b67c-e8419303b318" class="" dir="auto">
+</p><p id="276e264a-0fdc-8074-8f0a-cbce74051ed0" class="" dir="auto">도전은 누군가의 능력으로는 도달하기 어려운 작업이나 상황입니다. 성장, 학습, 성취로 이어집니다. 그렇기 때문에 개인은 도전을 통해서 자신이 모르는 것을 배우고 익히게 됩니다.</p><p id="276e264a-0fdc-8030-bc40-e9826960cbe5" class="" dir="auto">
+</p><h1 id="276e264a-0fdc-80de-b530-e9d37ef3cf45" class="" dir="auto">마주하게 되는 감정의 차이</h1><table id="276e264a-0fdc-80f2-97d8-de9ab0c27cff" class="simple-table" dir="ltr"><tbody><tr id="276e264a-0fdc-808b-a25e-dad23a0c7d53" dir="ltr"><td id="KNVr" class="">구분</td><td id="GfHS" class="">도전 (Challenge)</td><td id="G^mD" class="">문제 (Problem)</td></tr><tr id="276e264a-0fdc-8040-a110-d51a90725a1b" dir="ltr"><td id="KNVr" class=""><strong>정의</strong></td><td id="GfHS" class="">극복하면 성취감을 얻는 어려운 목표</td><td id="G^mD" class="">해결하지 않으면 곤란해지는 장애물</td></tr><tr id="276e264a-0fdc-8071-b1b3-e65b34e5511f" dir="ltr"><td id="KNVr" class=""><strong>예시</strong></td><td id="GfHS" class="">제한된 시간 안에 나만의 앱을 처음부터 끝까지 만들어보기 → 시행착오도 경험이 되고, 완성 못해도 배움이 남음</td><td id="G^mD" class="">앱이 완성이 안돼서 실행 시 계속 크래시 난다 → 오류를 수정하지 않으면 앱이 아예 안 돌아간다.</td></tr><tr id="276e264a-0fdc-80f0-8f1f-e6b84df5d8ea" dir="ltr"><td id="KNVr" class=""><strong>감정</strong></td><td id="GfHS" class="">“힘들겠지만 해보자!”</td><td id="G^mD" class="">“이걸 어떻게 해결하지?”</td></tr><tr id="276e264a-0fdc-80dd-8a4d-df26c80f5fa4" dir="ltr"><td id="KNVr" class=""><strong>실패하면</strong></td><td id="GfHS" class="">“실패 = 끝”이 아니라 “실패 = 다음 단계로 가는 단서”</td><td id="G^mD" class="">실패하면 <em>내 능력이 부족하다</em>는 낙인처럼 느껴짐</td></tr><tr id="276e264a-0fdc-80ec-96f1-d233451d9e45" dir="ltr"><td id="KNVr" class="">의미</td><td id="GfHS" class="">의도적으로 자신을 시험하고 성장하려는 기회</td><td id="G^mD" class="">지금 당장 고쳐야 할 부정적 상황</td></tr></tbody></table><p id="276e264a-0fdc-80e3-8a6b-c81466907cee" class="" dir="auto">
+</p><p id="276e264a-0fdc-807d-898a-d3908f35ae15" class="" dir="auto">아카데미에서 진행하는 챌린지는 현실세계에서 의미가 있게 하기위해서 문제를 추가합니다. 그렇기에 어떤 것이 좋다 나쁘다 잘 되었다를 이야기 하는 것을 가르는 것은 큰 의미가 없습니다.</p><p id="276e264a-0fdc-8061-b7c8-d768aa645478" class="" dir="auto">
+</p><p id="276e264a-0fdc-803b-bff7-f6c0321245ca" class="" dir="auto">멘토가 해야하는 것은 러너가 “챌린지 문장”을 통해 도전을 마주하고 성장의 기회로 삼도록 하는 것이지 해결해야 할 문제로 여기도록 하면 안됩니다. 문제를 마주했을 때 해결책을 찾도록 반응하는 것이 아닌, 도전을 마주하고 노력하고 성장하도록 도와야 합니다.</p><p id="276e264a-0fdc-80b4-945b-c6cbf3c9543a" class="" dir="auto">
+</p><p id="276e264a-0fdc-8099-bd6f-ffa3f3f69c95" class="" dir="auto">결과적으로 챌린지 문장을 어떻게 인식하고 반응하도록 가이드 하는지가 중요합니다.</p><p id="276e264a-0fdc-8076-8e32-d53c6ca1ec9c" class="" dir="auto">
+</p><h1 id="276e264a-0fdc-8064-b3db-dee79fbf3b9d" class="" dir="auto">실패했을 때 대응</h1><p id="276e264a-0fdc-80fa-89ec-eff5793bd18a" class="" dir="auto">도전에 실패했을 때에는 문제가 무엇이었는지 그리고 다음에는 어떻게 다르게 할 지 이야기하는 것이 어렵지 않습니다. 쉽게 실패를 분해해서 그 안에서 배울 수 있는 내용을 가져올 수 있습니다. </p><p id="276e264a-0fdc-803e-b5b3-e963a869e8de" class="" dir="auto">
+</p><p id="276e264a-0fdc-8078-8605-ee2e45c79676" class="" dir="auto">문제를 해결하는데 실패할 때는 부정적인 감정들이 더 많이 생겨납니다. “나는 이것을 해결하지 못 하는 모자란 사람.” “주어진 시간과 기회를 날려버림”과 같은 부정적인 감정과 생각을 극복해야 다음에 다시 문제를 해결할 용기를 얻을 수 있습니다.</p><p id="276e264a-0fdc-809a-ad8b-cdca23bdba40" class="" dir="auto">
+</p><h1 id="276e264a-0fdc-8095-8b7d-d39003cd8479" class="" dir="auto">마주했던 실제사례</h1><div id="276e264a-0fdc-807e-9fd0-e1301dfe3223" class="collection-content" dir="ltr"><h4 class="collection-title">실제 사례 모음</h4><a href="Challenges%20and%20Problems%20-%20Understanding%20the%20Differ/%EC%8B%A4%EC%A0%9C%20%EC%82%AC%EB%A1%80%20%EB%AA%A8%EC%9D%8C%20276e264a0fdc807e9fd0e1301dfe3223_all.csv"><code>Challenges and Problems - Understanding the Differ/실제 사례 모음 276e264a0fdc807e9fd0e1301dfe3223_all.csv</code></a><br/></div><p id="276e264a-0fdc-8095-b218-da002aaf3d2f" class="" dir="auto">
+</p></div></article></body></html>

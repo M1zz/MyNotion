@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>3. For 루프</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="171e264a-0fdc-806d-96f0-d08cfe400094" class="page sans" data-notion-page-icon="🌡️"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🌡️"></span></div><h1 class="page-title" dir="auto">3. For 루프</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><nav id="171e264a-0fdc-8082-9ac5-dfa125518ae8" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#171e264a-0fdc-8007-8613-e0b8890d0309">3-1. 소개</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-8018-9782-ee705da666e9"><strong>해야하는 것</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-80b8-9d1e-ece54ee8c06c"><strong>탐험하기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-80b7-8ab6-cc38aa637a7d">배운 것 평가하기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#171e264a-0fdc-8013-8920-f8932833903d">3-2. 루프 사용하기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-80c1-874b-f006124cf8d7"><strong>해야하는 것</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-8086-969d-d9a98aeb4565"><strong>탐험하기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1a6e264a-0fdc-80d5-8946-d44a4735ede7">배운 것 평가하기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#171e264a-0fdc-800a-9e80-f2bba9e7b708">3-3. 모든 면을 루프로 해결하기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-806c-9cf2-cd7a9b5738ec"><strong>해야하는 것</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-8096-9d85-f1f148002ad7"><strong>탐험하기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1a6e264a-0fdc-809f-8102-c26297d7e58c">배운 것 평가하기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#171e264a-0fdc-80b4-abfc-f972e93fd1db">3-4. 끝까지 갔다가 되돌아 오기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-80b4-b05a-d1f83daeb4fb"><strong>해야하는 것</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-8094-9c2d-cf8e7ed6ca9d"><strong>탐험하기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1a6e264a-0fdc-806b-8e5d-c4e50722b0b8">배운 것 평가하기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#171e264a-0fdc-8036-bbae-ee230a866478">3-5. 루프 점프</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-80dc-8631-fa6912224b99"><strong>해야하는 것</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-8045-886f-d881a1318ac4"><strong>탐험하기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1a7e264a-0fdc-80ee-b9b7-c1ae22ed4b8c">배운 것 평가하기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#171e264a-0fdc-808b-bbb4-cea73d3dbd66">3-6. 기술 확장하기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-8093-8322-feaebb3fc313"><strong>해야하는 것</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-80ec-93d0-f078e9b700fc"><strong>탐험하기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#a2633d96-660e-413a-8a01-0675c595c2df">배운 것 평가하기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#171e264a-0fdc-8015-81b2-f93306cc3597">3-7. 보석 농장</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-8098-ab26-c9a76e9a5737"><strong>해야하는 것</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-809e-a89d-cbcb450e5013"><strong>탐험하기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1a7e264a-0fdc-80c1-b78d-f088f5a3e4c5">배운 것 평가하기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#171e264a-0fdc-80c6-9b0d-e25a4aeacb5e">3-8. 네 번 돌아가기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-80fc-9271-cf739ba985c7"><strong>해야하는 것</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#171e264a-0fdc-80fb-b53f-fcb85bc903c8"><strong>탐험하기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1a7e264a-0fdc-8015-b0c3-fffab2c54144">배운 것 평가하기</a></div></nav><p id="171e264a-0fdc-8049-bc88-f7a460144b19" class="" dir="auto">
+</p><figure id="171e264a-0fdc-8048-8166-c7ca79e4bc34" class="image" data-notion-image="../../../../../../../../attachments/178990da-019d-49c0-ad04-30ec40cb1b02/image.png" dir="ltr"><a href="../../../../../../../../attachments/178990da-019d-49c0-ad04-30ec40cb1b02/image.png"><img style="width:493.99554443359375px" src="../../../../../../../../attachments/178990da-019d-49c0-ad04-30ec40cb1b02/image.png"/></a></figure><h1 id="171e264a-0fdc-8007-8613-e0b8890d0309" class="" dir="auto">3-1. 소개</h1><hr id="171e264a-0fdc-806b-a535-edf936d3da92" dir="auto"/><p id="171e264a-0fdc-807c-93b7-dd29e90fa4a3" class="" dir="auto">For 루프를 소개하는 페이지입니다. 반복은 컴퓨터가 가장 잘 하는 일 중에 하나입니다. 어떻게 컴퓨터에게 반복을 시킬 수 있을까요?</p><p id="171e264a-0fdc-8028-bce8-d6072a457906" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-8018-9782-ee705da666e9" class="" dir="auto"><strong>해야하는 것</strong></h3><ul id="171e264a-0fdc-80c9-af62-d39ff241daee" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">설명읽기</span><div class="indented"></div></li></ul><p id="171e264a-0fdc-809a-ba1c-f263225a2b6c" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-80b8-9d1e-ece54ee8c06c" class="" dir="auto"><strong>탐험하기</strong></h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="171e264a-0fdc-8045-aa52-d2a9b82d22e8" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="8aa0c346-51f8-4703-a312-6e7b7222de5b" class="" dir="auto">어떤 상황에서 반복을 시킬 수 있을까요?</p><p id="bfde8d31-be34-4cfa-b3e0-f8b12117a71d" class="" dir="auto">내가 가진 새로운 개념을 이해하는 방법에 대한 과정이 잘 동작했나요?</p><p id="171e264a-0fdc-80bd-8f92-d8462e2b0107" class="" dir="auto">새로운 개념을 어떻게 더 잘 이해할 수 있을까요?</p></div></aside><details id="171e264a-0fdc-8072-95f8-f48762d39a58" open="" class="toggle" dir="auto"><summary><strong>답해보기</strong></summary><div class="indented"><p id="1e2993f8-b252-4fc8-959d-2fcfca4758c6" class="" dir="auto">어떤 상황에서 반복을 시킬 수 있을까요?<div class="indented"><p id="171e264a-0fdc-8080-830e-c554ecf47375" class="" dir="auto">명령들이 패턴을 가지고 있을 때</p></div></p><p id="2afdde71-b3fb-4373-99c3-0407deb108a1" class="" dir="auto">내가 가진 새로운 개념을 이해하는 방법에 대한 과정이 잘 동작했나요<div class="indented"><p id="171e264a-0fdc-8085-add6-ee179b8b5f56" class="" dir="auto">네</p></div></p><p id="67a83bb2-cd2e-4dbe-9a75-7e79e03297fb" class="" dir="auto">
+</p><p id="40fda306-8e8a-420b-a5ee-541d9ccd4d16" class="" dir="auto">새로운 개념을 어떻게 더 잘 이해할 수 있을까요?<div class="indented"><p id="171e264a-0fdc-80a7-b93d-f949a58c2cee" class="" dir="auto">개념을 적어보면서 내가 개념을 쓸만한 상황을 생각해본다.</p></div></p></div></details><p id="1a6e264a-0fdc-80ec-b208-cf91a08283ab" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-80b7-8ab6-cc38aa637a7d" class="" dir="auto">배운 것 평가하기</h3><ul id="171e264a-0fdc-8094-9336-d7e0f519bbc8" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">새로운 개념을 익히는 방법 개선해보기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-803a-a80b-fa27fe827b43" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">개념을 익히는 방법에 무엇이 추가되어야 나는 더 잘 이해하고 나만의 언어로 바꿀 수 있나요?</span><div class="indented"></div></li></ul><p id="171e264a-0fdc-8072-84a7-c4462a3e6072" class="" dir="auto">
+</p><details id="171e264a-0fdc-8059-9c79-c615e89713f4" open="" class="toggle" dir="auto"><summary>리이오의 생각</summary><div class="indented"><p id="171e264a-0fdc-80f3-b2ea-fcdc329b4ff8" class="" dir="auto">저는 실제 예시를 여러개 생각해보고 공통점들을 묶어서 새로운 개념과 비교해보는 방법을 생각합니다. 반복이 필요한 부분들의 예시를 여러개 생각해보고 공통적으로 패턴이 존재했구나. 아 반복이라는 것은 패턴이 있어야 하는 것이네 다음부터는 패턴을 찾아야겠다 와 같은 순서를 거칩니다.</p></div></details><p id="171e264a-0fdc-80a3-8e90-e7df90dcab88" class="" dir="auto">
+</p><p id="1a6e264a-0fdc-80c8-a665-f91e45d6f3e5" class="" dir="auto">
+</p><p id="1a6e264a-0fdc-8068-8c20-c4018e2961af" class="" dir="auto">
+</p><p id="171e264a-0fdc-80f8-a1b4-f4b3e778065c" class="" dir="auto">
+</p><h1 id="171e264a-0fdc-8013-8920-f8932833903d" class="" dir="auto">3-2. 루프 사용하기</h1><hr id="171e264a-0fdc-800c-b19c-dc6ec691209a" dir="auto"/><p id="171e264a-0fdc-80a4-b19c-d0e36627711c" class="" dir="auto">반복을 시키는 방법에 대해서 알아봅시다. 어떻게 컴퓨터에게 반복하라고 해야 알아듣나요? 그 형식과 반복을 시키는 의미를 생각해 봅시다.</p><p id="171e264a-0fdc-805c-beb3-d24c2fd5f4e1" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-80c1-874b-f006124cf8d7" class="" dir="auto"><strong>해야하는 것</strong></h3><ul id="171e264a-0fdc-804b-bb34-c049163c4ce1" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">For 루프의 형식 이해하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-80fd-9f52-ddf0ce18ff92" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제의 패턴 찾기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8030-aadd-e916580b27a2" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">패턴이 반복되는 부분 For 루프를 사용해서 동작하게 하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8063-82e9-ecaafb6bb40e" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제 해결되는지 확인하기</span><div class="indented"></div></li></ul><p id="171e264a-0fdc-8093-b627-e9d820ef82a7" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-8086-969d-d9a98aeb4565" class="" dir="auto"><strong>탐험하기</strong></h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="171e264a-0fdc-807b-ae24-e8a52e6bfa58" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="2fe37e57-aee9-413b-9688-8025918e3b9b" class="" dir="auto">내가 생각한대로 움직이나요?</p><p id="99fd4f01-568a-4112-bd7d-5bb3063e4f7c" class="" dir="auto">반복문이 필요할 상황을 어떻게 정하고 있나요?</p></div></aside><details id="171e264a-0fdc-8030-8416-c628d1b7832f" open="" class="toggle" dir="auto"><summary><strong>답해보기</strong></summary><div class="indented"><p id="5d424686-1c09-459e-9c1c-385fb449c138" class="" dir="auto">내가 생각한대로 움직이나요?</p><p id="75e3e465-09c5-4d27-9edb-8d69a2f53e7f" class="" dir="auto">
+</p><p id="c52fb7c9-aa72-43da-abc9-33f9f3b5bba4" class="" dir="auto">
+</p><p id="ff23e805-d670-4081-a420-bd35b6532ed4" class="" dir="auto">반복이 될 상황을 어떻게 정하고 있나요?<div class="indented"><p id="46ee7db8-9a54-4df4-9e5a-23f533b37161" class="" dir="auto">
+</p></div></p><p id="96e30032-6260-4b1a-bb1b-4d4cedc9d119" class="" dir="auto">
+</p><p id="d69815b6-0fb5-4562-9ff9-34e9055e8b31" class="" dir="auto">
+</p></div></details><p id="1a6e264a-0fdc-807e-938c-c4e2909844a2" class="" dir="auto">
+</p><h3 id="1a6e264a-0fdc-80d5-8946-d44a4735ede7" class="" dir="auto">배운 것 평가하기</h3><ul id="171e264a-0fdc-8073-a2c5-de0ec1a238ec" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">For 루프의 형태 설명해보기</span><div class="indented"></div></li></ul><ul id="1a6e264a-0fdc-8049-a996-e7da935dc299" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 만든 해결책에서 “반복”되는 패턴 찾는 방법 정리하기</span><div class="indented"></div></li></ul><details id="171e264a-0fdc-80f1-9caf-d7efe4a27289" open="" class="toggle" dir="auto"><summary>리이오의 생각</summary><div class="indented"><p id="1e609071-0d4d-472a-a455-fc6b30d39496" class="" dir="auto">반복문을 쓰는 이유는 반복하는 것이 너무 힘들기 때문입니다. 같은 것을 여러번 반복하는 작업을 하는 것은 비용과 시간이 많이 들기에 기계에게 맡기게되었죠. 만약 내가 기계에게 반복 시키는 것이 내가하는 것 보다 힘들면 먼저 직접해보세요!</p><p id="171e264a-0fdc-80da-bec3-f2c1d31a839e" class="" dir="auto">반복문을 사용하지 않고 개발하는 것이 더 쉽다면 반복문을 사용하지 않아도 됩니다. 여러분을 위한 편리한 도구이기에 편리하지 않다면 아직 사용할 준비가 되지 않은 것 입니다.</p></div></details><p id="171e264a-0fdc-80dd-b978-e98280d29314" class="" dir="auto">
+</p><p id="171e264a-0fdc-8043-96a3-f504ab2db70d" class="" dir="auto">
+</p><p id="171e264a-0fdc-8039-a642-d15b6fb46f18" class="" dir="auto">
+</p><p id="171e264a-0fdc-8059-b340-e4b2b39c8049" class="" dir="auto">
+</p><h1 id="171e264a-0fdc-800a-9e80-f2bba9e7b708" class="" dir="auto">3-3. 모든 면을 루프로 해결하기</h1><hr id="171e264a-0fdc-8040-976d-c30d25169c2f" dir="auto"/><p id="171e264a-0fdc-80bd-830e-e8bb53af9671" class="" dir="auto">이전에 배웠던 함수가 바로 생각날 것 입니다. 미묘한 차이를 설명하자면 반복하기 용이하도록 하나의 동적으로 그룹을 만든 것이 함수입니다. 그리고 하나의 함수를 여러번 반복하면 반복되는 패턴의 문제를 해결하기 쉽습니다. 그래서 For 루프안에 함수를 넣어도 되고, 함수에 들어갈 만한 그룹을 넣어도 되는 것 처럼 보입니다.</p><p id="171e264a-0fdc-802c-8165-c07d9cd78d78" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-806c-9cf2-cd7a9b5738ec" class="" dir="auto"><strong>해야하는 것</strong></h3><ul id="171e264a-0fdc-80be-919e-eed8cfdd0430" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제를 확인하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8055-98a2-e37c8eaaa4a2" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 할 수 있는 가장 긴 코드를 만들기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8050-a919-e1b04aa13a44" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 만든 코드에서 패턴찾기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-800e-9406-f40e06e6e2b4" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 찾은 패턴으로 함수에 들어갈 만한 그룹 만들기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-802e-847a-c294845fb23b" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">반복문으로 반복하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-806b-9ff3-e725283b9a3d" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제가 해결되는지 확인하기</span><div class="indented"></div></li></ul><p id="171e264a-0fdc-80b0-ae05-de43b5125103" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-8096-9d85-f1f148002ad7" class="" dir="auto"><strong>탐험하기</strong></h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="171e264a-0fdc-805c-8acf-ffbe4ca19165" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="53f789b5-1fa7-4516-b194-4541b1c004f2" class="" dir="auto">무엇을 어떻게 반복해야하는지 감이 오시나요?</p><p id="1a6e264a-0fdc-805b-b163-ecb9900e5a86" class="" dir="auto">얼마만큼을 한 그룹으로 묶어서 반복해야하나요?</p></div></aside><details id="171e264a-0fdc-804f-89f0-f97e7833a00b" open="" class="toggle" dir="auto"><summary><strong>답해보기</strong></summary><div class="indented"><p id="899f7467-87a1-4ec7-9294-5bc1ac5117ac" class="" dir="auto">무엇을 어떻게 반복해야하는지 감이 오시나요?</p><p id="727e56eb-1732-4aaa-9350-4d90ea646628" class="" dir="auto">
+</p><p id="2f1c7f2c-10c6-4c36-9fbb-51a089ae8da7" class="" dir="auto">
+</p><p id="3a258d46-6958-42ab-9290-629c26016999" class="" dir="auto">얼마만큼을 한 그룹으로 묶어서 반복해야하나요?</p><p id="1a6e264a-0fdc-801a-ab78-d5115df9e8e5" class="" dir="auto">
+</p><p id="1a6e264a-0fdc-8038-8a26-fe729fa3eb97" class="" dir="auto">
+</p><p id="1a6e264a-0fdc-8035-b8b0-eed03f85b4e2" class="" dir="auto">
+</p><p id="02b004c1-7a2e-41ee-87fe-41f6ccaabead" class="" dir="auto">
+</p></div></details><p id="1a6e264a-0fdc-80e2-9b41-cb3ede38da1a" class="" dir="auto">
+</p><h3 id="1a6e264a-0fdc-809f-8102-c26297d7e58c" class="" dir="auto">배운 것 평가하기</h3><ul id="171e264a-0fdc-8016-957c-e16f45298325" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">반복문을 쓴 코드가 적절했던 이유 설명하기</span><div class="indented"></div></li></ul><ul id="1a6e264a-0fdc-8051-aeaa-e846c0aa222e" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 배운 것 정리하기</span><div class="indented"></div></li></ul><details id="171e264a-0fdc-80bb-b612-f01022f1f9eb" open="" class="toggle" dir="auto"><summary>리이오의 생각</summary><div class="indented"><p id="5702c26f-cb34-48e5-8d32-ff5cc3bac48d" class="" dir="auto">간단한 반복문 이라면 하나의 함수를 넣어서 동작시키는 것과 같겠지만 조금 더 복잡해지면 여러개의 함수를 넣어야 할 수도 있습니다. 우리는 얼마나 쪼개서 반복시킬지를 고민해봅니다</p></div></details><p id="171e264a-0fdc-803f-ab1d-fdf1bb3acdca" class="" dir="auto">
+</p><p id="171e264a-0fdc-8093-82a6-d0aa8ef514b3" class="" dir="auto">
+</p><p id="171e264a-0fdc-8026-a3cb-da41c198f5e5" class="" dir="auto">
+</p><p id="171e264a-0fdc-80bf-9add-c12f63a9f4cd" class="" dir="auto">
+</p><h1 id="171e264a-0fdc-80b4-abfc-f972e93fd1db" class="" dir="auto">3-4. 끝까지 갔다가 되돌아 오기</h1><hr id="171e264a-0fdc-80b5-a678-c90bea38c4e0" dir="auto"/><p id="171e264a-0fdc-80fa-882f-d7b09010b51d" class="" dir="auto">우리의 목표를 확인해주세요. 목표를 확인하고 문제를 해결해주세요. 그리고나면 좀 더 효율적으로 구성하는 방법을 고민할 길이 보일 것 입니다.</p><p id="171e264a-0fdc-8038-b853-e420c0b3a49a" class="" dir="auto">문제를 해결하고 그리고 패턴을 찾아보세요.</p><p id="171e264a-0fdc-8051-9fd0-df5003e9821c" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-80b4-b05a-d1f83daeb4fb" class="" dir="auto"><strong>해야하는 것</strong></h3><ul id="171e264a-0fdc-8031-a171-c0120aa60908" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제를 확인하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8036-9a30-dcd74c322873" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 가장 빠르게 해결할 수 있는 방법으로 해결하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8028-8dfd-ce75febcecc4" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 만든 코드에서 패턴찾기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-80be-ac4b-d94dbae3393a" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">패턴중에 반복되는 부분 반복문으로 감싸기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-809d-9ee8-ff1b701aacce" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제가 해결되는지 확인하기</span><div class="indented"></div></li></ul><p id="171e264a-0fdc-8085-9584-fc2459fb91ef" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-8094-9c2d-cf8e7ed6ca9d" class="" dir="auto"><strong>탐험하기</strong></h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="171e264a-0fdc-809f-aa01-de1c46f7c676" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="7a6c24a4-10f9-4ddb-bb4f-273221b8ec4a" class="" dir="auto">목표를 달성하기 위해 도구를 사용하고 있나요?</p><p id="171e264a-0fdc-80e7-b414-c211048e4365" class="" dir="auto">도구를 잘 쓰고있다면 어떤 차이점이 있나요?</p></div></aside><details id="171e264a-0fdc-8004-b117-ea68e5780d88" open="" class="toggle" dir="auto"><summary><strong>답해보기</strong></summary><div class="indented"><p id="ac00977e-08e1-4f0b-b44a-e18d27de5bcc" class="" dir="auto">목표를 달성하기 위해 도구를 사용하고있나요?</p><p id="1a7e264a-0fdc-80d5-92b9-dae59fb340f3" class="" dir="auto">
+</p><p id="171e264a-0fdc-80be-9f45-f7b13f8f2285" class="" dir="auto">
+</p><p id="171e264a-0fdc-8081-bf13-c6724bb0746e" class="" dir="auto">
+</p><p id="171e264a-0fdc-8051-9121-d444b4950c95" class="" dir="auto">도구를 잘 쓰고있다면 어떤 느낌이 들어야 하나요?</p><p id="1a6e264a-0fdc-80b0-be04-c8fad0f75215" class="" dir="auto">
+</p><p id="1a6e264a-0fdc-80b2-b388-f6cfe0d079bb" class="" dir="auto">
+</p><p id="14358540-cc87-43a9-af7e-11f482b70431" class="" dir="auto">
+</p></div></details><p id="1a6e264a-0fdc-806e-92fa-c0f07e7387c3" class="" dir="auto">
+</p><h3 id="1a6e264a-0fdc-806b-8e5d-c4e50722b0b8" class="" dir="auto">배운 것 평가하기</h3><ul id="171e264a-0fdc-80ed-bc3a-eaf06d3f407f" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">패턴을 반복하는 방법 정리하기</span><div class="indented"></div></li></ul><ul id="1a6e264a-0fdc-8035-ad71-da5d7465d69f" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내 로직 그림으로 남겨두기</span><div class="indented"></div></li></ul><details id="171e264a-0fdc-8074-8536-e191fadc4d4c" open="" class="toggle" dir="auto"><summary>리이오의 생각</summary><div class="indented"><p id="30c47774-3e58-47f8-ba16-f5d1e93cff74" class="" dir="auto">For 루프를 처음 배울 때 모든 것을 완벽하게 반복해야 한다는 강박에 시달릴 수 있습니다. 위에서 언급했듯이 우리는 반복하는 것이 힘들어서 반복문을 사용하고 있기에 패턴을 찾는 연습을 하다가 패턴이 반복되는 것을 확인하면 반복문을 사용해도 늦지 않으니 너무 조급해 하지 않아도 됩니다. 처음에 적용해야 할 곳을 찾기도 어렵고 익숙하지 않은 사고를 해야하기에 어려움을 느낄 수 있습니다.</p></div></details><p id="171e264a-0fdc-8093-8df7-e106f90ca6be" class="" dir="auto">
+</p><p id="171e264a-0fdc-8029-99c4-f91480102b9c" class="" dir="auto">
+</p><h1 id="171e264a-0fdc-8036-bbae-ee230a866478" class="" dir="auto">3-5. 루프 점프</h1><hr id="171e264a-0fdc-8013-95a8-c94dc375e00c" dir="auto"/><p id="171e264a-0fdc-80d6-abfa-feafe201e329" class="" dir="auto">앞에서 배웠던 For 루프를 사용해 패턴을 반복해보세요.</p><p id="171e264a-0fdc-80d0-afc0-cf8dba1e0589" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-80dc-8631-fa6912224b99" class="" dir="auto"><strong>해야하는 것</strong></h3><ul id="171e264a-0fdc-80c0-95e3-e4e3971d98fd" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제를 확인하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-80f6-b069-f19e720c6194" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 가장 빠르게 해결할 수 있는 방법으로 해결하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8083-a91e-dc9535be19cf" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 만든 코드에서 패턴찾기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8066-81f7-cffd911df91a" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 찾은 패턴에서 반복되는 부분 찾기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8052-a4af-fedf83e8bdc9" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">For 루프를 사용해서 반복되는 부분 처리하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-80a2-872f-ea0bc29eefae" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제가 해결되는지 확인하기</span><div class="indented"></div></li></ul><p id="171e264a-0fdc-80c0-a072-d597d9ca1f59" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-8045-886f-d881a1318ac4" class="" dir="auto"><strong>탐험하기</strong></h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="171e264a-0fdc-80ab-bb5a-c28983ee7260" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="70519453-36ad-40a8-8f10-14b44a857723" class="" dir="auto">새로운 문제가 등장했을 때 For 루프를 적용하는 나만의 기준이 생겼나요?</p></div></aside><details id="171e264a-0fdc-800f-b41f-e77dc98afb2f" open="" class="toggle" dir="auto"><summary><strong>답해보기</strong></summary><div class="indented"><p id="407f7a93-90c8-48de-9a76-e2792f6a56a3" class="" dir="auto">새로운 문제가 등장했을 때 For 루프를 적용하는 나만의 기준이 생겼나요?</p><p id="867f614b-a4b0-4091-89a0-8275263a1073" class="" dir="auto">
+</p><p id="a7cdb6bc-5b96-4a6e-abde-c9dd49c69c23" class="" dir="auto">
+</p></div></details><p id="1a7e264a-0fdc-80b2-8bab-fb3ce0ab94af" class="" dir="auto">
+</p><h3 id="1a7e264a-0fdc-80ee-b9b7-c1ae22ed4b8c" class="" dir="auto">배운 것 평가하기</h3><ul id="171e264a-0fdc-8028-bfc8-f7d807427dd7" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">For 루프를 적용해야 하는 이유 확인</span><div class="indented"></div></li></ul><details id="171e264a-0fdc-8082-9148-e447eb8200a2" open="" class="toggle" dir="auto"><summary>리이오의 생각</summary><div class="indented"><p id="571155aa-11ae-479e-b407-89a15d90726f" class="" dir="auto">먼저 손으로 반복을 하다가 힘이들면 반복문으로 옮겨가보세요. 처음에는 손으로 반복하는 것이 더 쉽기도하고 적용 시점을 잡기가 어렵습니다. 이렇게 반복해서 코딩을 하다가 보면 나중에는 자연스럽게 반복문이 필요한 순간이 딩 하고 느껴지게 됩니다. 고생할 각이 보이는거죠. 그래서 일단은 반복문을 쓰지 않고 손으로 다 하나씩 해 보는 것을 추천합니다.</p></div></details><p id="171e264a-0fdc-8081-8d39-c23839d85386" class="" dir="auto">
+</p><p id="171e264a-0fdc-80f3-bb96-dbe35943a899" class="" dir="auto">
+</p><p id="171e264a-0fdc-8051-a67c-c7245ccedc58" class="" dir="auto">
+</p><p id="171e264a-0fdc-80a8-991d-e0e301b5ba57" class="" dir="auto">
+</p><p id="171e264a-0fdc-80c8-88f1-cbfd07493e99" class="" dir="auto">
+</p><h1 id="171e264a-0fdc-808b-bbb4-cea73d3dbd66" class="" dir="auto">3-6. 기술 확장하기</h1><hr id="171e264a-0fdc-80f1-88be-f459cb499c17" dir="auto"/><p id="171e264a-0fdc-80ca-81d8-ef91796d40e5" class="" dir="auto">지금까지 배웠던 기술들을 활용해서 작은 문제를 하나 해결해 봅시다.</p><p id="171e264a-0fdc-8047-b339-fe812bd66df6" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-8093-8322-feaebb3fc313" class="" dir="auto"><strong>해야하는 것</strong></h3><ul id="171e264a-0fdc-80d8-a21f-f39cd85bfc57" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제를 확인하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-806f-9bc6-e7760d9a12ad" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제 해결하는 방법 생각해보기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8038-8a71-f62ae9f0a48c" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제를 해결한 로직 작성하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-803a-9a5f-e1ac80d86e8c" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 작성한 로직을 코드로 옮기기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-804e-ae3f-e80bf4a662f7" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 작성한 코드에서 패턴찾기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-804c-bc62-e09449c8d75b" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">패턴을 바탕으로 함수를 구성하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-80f3-b7d4-d4ef1032847a" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">하나의 큰 문제를 작은 문제로 나누어 생각하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-80d6-8fb0-c44275b7cfa4" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">작은 문제를 해결해주는 함수를 재구성하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-80ff-a250-c384c5b985b2" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">반복이 되는 부분은 없는지 확인하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8000-a063-ecf67286b58d" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제가 해결되는지 확인하기</span><div class="indented"></div></li></ul><p id="171e264a-0fdc-8088-94f6-d32bda11fc3f" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-80ec-93d0-f078e9b700fc" class="" dir="auto"><strong>탐험하기</strong></h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="171e264a-0fdc-8000-94ba-ddadd794ecbf" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="7a6c9fb1-d875-4de4-9f30-9049e06a3705" class="" dir="auto">처음과 비교해서 문제 해결력이 늘었음을 보일 증거가 있나요?</p></div></aside><details id="171e264a-0fdc-80a4-9216-d897092655f2" open="" class="toggle" dir="auto"><summary><strong>답해보기</strong></summary><div class="indented"><p id="d80c4219-367e-4ea7-be25-72d285955eb9" class="block-color-gray" data-notion-highlight="gray" dir="auto">처음과 비교해서 문제 해결력이 늘었음을 보일 증거가 있나요?</p><p id="52fd64bb-60a1-46bd-b90b-2cc9bd7ca9ce" class="" dir="auto">
+</p><p id="5d1f1b26-fa88-4d10-9b62-b56b9f8097d0" class="" dir="auto">
+</p></div></details><p id="1a7e264a-0fdc-8059-ae97-d34a48ee3cf2" class="" dir="auto">
+</p><h3 id="a2633d96-660e-413a-8a01-0675c595c2df" class="" dir="auto">배운 것 평가하기</h3><ul id="171e264a-0fdc-8084-ae3d-c973fa135a92" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제 해결과정 복기가 가능한가요?</span><div class="indented"></div></li></ul><details id="171e264a-0fdc-8094-9822-c6b02540e450" open="" class="toggle" dir="auto"><summary>리이오의 생각</summary><div class="indented"><p id="8b141d3a-e7ee-42da-80a9-a8fffb70d0ba" class="" dir="auto">반복해서 연습을 할 때 나아지고 있음을 어떻게 확인하시나요? 시간을 재보는 것도 좋고 시작하기 전에 나의 수준을 가늠해보는 것도 좋습니다. 그 보다 더 잘했다면 성장하고 있는 것 일테니까요.</p></div></details><p id="171e264a-0fdc-80f9-8594-eddfac68e594" class="" dir="auto">
+</p><h1 id="171e264a-0fdc-8015-81b2-f93306cc3597" class="" dir="auto">3-7. 보석 농장</h1><hr id="171e264a-0fdc-80b2-9c00-de860846aea0" dir="auto"/><p id="171e264a-0fdc-808a-9038-f0a44296cf33" class="" dir="auto">또 다른 문제를 해결하면서 내가 공부했던 것이 내 것이 되었는지 해결해 봅시다.</p><p id="171e264a-0fdc-80d2-a8c7-fc31756a4bd1" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-8098-ab26-c9a76e9a5737" class="" dir="auto"><strong>해야하는 것</strong></h3><ul id="171e264a-0fdc-807b-9f24-da1bad010adf" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제를 확인하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8059-a07c-f5b3c6f7c00b" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제 해결하는 방법 생각해보기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8008-801e-e7b44deb1411" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제를 해결한 로직 작성하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-809a-8939-c083a0cb3e12" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 작성한 로직을 코드로 옮기기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-80a1-a752-fa9669f7311c" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 작성한 코드에서 패턴찾기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8059-bbc9-f52daf6d6bef" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">패턴을 바탕으로 함수를 구성하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-80be-b89a-ec573f6cdff5" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">하나의 큰 문제를 작은 문제로 나누어 생각하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-80ba-b045-d4ecad368770" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">작은 문제를 해결해주는 함수를 재구성하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-807a-a902-d0a3f94f4c0c" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">반복이 되는 부분은 없는지 확인하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-80ae-a345-f91e383f5a8f" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제가 해결되는지 확인하기</span><div class="indented"></div></li></ul><p id="171e264a-0fdc-80bd-baee-d60df73117cf" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-809e-a89d-cbcb450e5013" class="" dir="auto"><strong>탐험하기</strong></h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="171e264a-0fdc-80ef-97c5-f2d46beb8753" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="759d039b-838b-4096-b41d-7e6b9045ef00" class="" dir="auto">문제의 난이도가 올라가면서 내가 더 알아야 할 것은 무엇인가요?</p></div></aside><details id="171e264a-0fdc-807d-ab3b-faa0830746d2" open="" class="toggle" dir="auto"><summary><strong>답해보기</strong></summary><div class="indented"><p id="03b32d58-c586-4411-9830-8c58a2d43a41" class="" dir="auto">문제의 난이도가 올라가면서 내가 더 알아야 할 것은 무엇인가요?</p><p id="b9260302-95aa-4ced-866f-1a9062767105" class="" dir="auto">이게 가장 효율적인 방법인지, 어떤 부분을 함수 혹은 루프로 만들어야할지…</p><p id="b30f5d7c-6062-489a-862c-a8f44e967b45" class="" dir="auto">
+</p><p id="3ea3f4d8-a73b-421b-a749-f3e6c1b37d49" class="" dir="auto">
+</p></div></details><p id="1a7e264a-0fdc-8003-aba6-c41cd5806e2b" class="" dir="auto">
+</p><h3 id="1a7e264a-0fdc-80c1-b78d-f088f5a3e4c5" class="" dir="auto">배운 것 평가하기</h3><ul id="171e264a-0fdc-805d-aef9-f617b14d60fc" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제를 풀면서 어려웠던 부분을 최대한 정확히 짚어봅시다</span><div class="indented"></div></li></ul><ul id="1a7e264a-0fdc-80df-8400-eb1d38fd7bab" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">오답노트를 작성한다면 어떻게 작성할 수 있을까요?</span><div class="indented"></div></li></ul><p id="171e264a-0fdc-80dd-a245-ca94ef291d5e" class="" dir="auto">
+</p><p id="171e264a-0fdc-80c6-98cb-dbf63332eaf3" class="" dir="auto">
+</p><p id="171e264a-0fdc-80b7-bafe-eaf9a87bad35" class="" dir="auto">
+</p><h1 id="171e264a-0fdc-80c6-9b0d-e25a4aeacb5e" class="" dir="auto">3-8. 네 번 돌아가기</h1><hr id="171e264a-0fdc-8005-9bc1-e39fb656ce6b" dir="auto"/><p id="171e264a-0fdc-801e-9305-c7f4f79a35a1" class="" dir="auto">앞서 배운 것들을 전체적으로 연습합니다.</p><p id="171e264a-0fdc-8052-b306-e79642df4056" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-80fc-9271-cf739ba985c7" class="" dir="auto"><strong>해야하는 것</strong></h3><ul id="171e264a-0fdc-80e4-999b-f6bd36c492db" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제를 확인하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-80e8-a709-d268b654a24e" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제 해결하는 방법 생각해보기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-800a-913a-d32f55fcbc40" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제를 해결한 로직 작성하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8077-890f-e45cf6fda8cc" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 작성한 로직을 코드로 옮기기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8025-83ef-ff611a429702" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 작성한 코드에서 패턴찾기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-802e-b4f7-c35f127ae244" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">패턴을 바탕으로 함수를 구성하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-80c6-97bf-d60ec985b2c8" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">하나의 큰 문제를 작은 문제로 나누어 생각하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-803c-96ad-e9b9872ae86c" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">작은 문제를 해결해주는 함수를 재구성하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-809d-83b2-c6c7ca97c724" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">반복이 되는 부분은 없는지 확인하기</span><div class="indented"></div></li></ul><ul id="171e264a-0fdc-8041-a612-e470c2632a1b" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제가 해결되는지 확인하기</span><div class="indented"></div></li></ul><p id="171e264a-0fdc-800b-a268-fda9e0377db1" class="" dir="auto">
+</p><h3 id="171e264a-0fdc-80fb-b53f-fcb85bc903c8" class="" dir="auto"><strong>탐험하기</strong></h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="171e264a-0fdc-808d-8d57-c54b6461cc6c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="5438083b-8b64-4e7c-8447-434f39caabcf" class="" dir="auto">아직 부족하다고 느껴진다면 어떻게 더 연습을 할 수 있나요?</p><p id="171e264a-0fdc-8056-8f25-cc8d409715a3" class="" dir="auto">나는 지금 무엇을 연습하고 있나요?</p><p id="171e264a-0fdc-80ba-b450-ee4513630aaa" class="" dir="auto">지금 연습하고 있는 것을 더 잘하려면 무엇을 해야해나요?</p></div></aside><details id="171e264a-0fdc-800e-9b0a-de329104e855" open="" class="toggle" dir="auto"><summary><strong>답해보기</strong></summary><div class="indented"><p id="171e264a-0fdc-80fb-aaf6-d9882f7fc974" class="" dir="auto">아직 부족하다고 느껴진다면 어떻게 더 연습을 할 수 있나요?</p><p id="171e264a-0fdc-8017-9570-c70e15425f6c" class="" dir="auto">
+</p><p id="171e264a-0fdc-8015-8a0c-ccdf7c884d0d" class="" dir="auto">
+</p><p id="171e264a-0fdc-80fa-ba3b-d69e583af6f3" class="" dir="auto">나는 지금 무엇을 연습하고 있나요?</p><p id="171e264a-0fdc-8042-874e-cd5183d1b179" class="" dir="auto">
+</p><p id="171e264a-0fdc-8005-ae21-c63b9b1d7d31" class="" dir="auto">
+</p><p id="171e264a-0fdc-8080-a79a-e419419cc7ba" class="" dir="auto">지금 연습하고 있는 것을 더 잘하려면 무엇을 해야해나요?</p><p id="3c52bd0a-372f-4e90-8f3f-d843a488270f" class="" dir="auto">
+</p><p id="1387a277-b71b-4b46-851d-612a86ad5a60" class="" dir="auto">
+</p></div></details><p id="1a7e264a-0fdc-80c9-bf2e-f72e43bd7424" class="" dir="auto">
+</p><h3 id="1a7e264a-0fdc-8015-b0c3-fffab2c54144" class="" dir="auto">배운 것 평가하기</h3><ul id="171e264a-0fdc-8095-a576-c204683dc43d" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">나의 성장을 기록해봅시다</span><div class="indented"></div></li></ul><p id="171e264a-0fdc-801e-b77a-d500e60e1c70" class="" dir="auto">
+</p></div></article></body></html>

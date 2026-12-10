@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>(작성중..)방향성을 정하기 위한 질문들</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="1cee264a-0fdc-8018-9141-e1508843a8c2" class="page sans"><header><h1 class="page-title" dir="auto">(작성중..)방향성을 정하기 위한 질문들</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="status-value select-value-color-blue"><div class="status-dot status-dot-color-blue"></div>In progress</span></td></tr></tbody></table></header><div class="page-body"><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.5em;line-height:1.3;margin:0"><h2 id="1cee264a-0fdc-80b3-8b27-f17c16eb18c7" style="display:inline-block">✅ 엘런의 100p 이상의 전자책~~ 같은 것들이 왜 쓸데 없다고 생각하는가?</h2></summary><div class="indented"><blockquote id="1cee264a-0fdc-80dd-89c2-f315bce60489" class="" dir="auto">그것들이 왜 쓸데없는가, 이걸 차별화 전략으로 들고가면 좋을 것 같다.</blockquote><ul id="1e2e264a-0fdc-807c-a1e2-e787acf67282" class="bulleted-list" dir="auto"><li style="list-style-type:disc">두꺼운 책은 한 번에 너무 많은 정보를 제공하여 학습자에게 인지적 과부하를 일으켜 효과적인 학습을 방해할 수 있다 → 책도 잘 쪼개져 있으면 괞찮음 / 그렇지 않다면?</li></ul><ul id="1e3e264a-0fdc-8086-aea2-f23d70152c69" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>빠르게 변하는 세상에서 학습법이 비효율적이면 생존할 수 없기 때문에</strong><p id="1e3e264a-0fdc-8038-be44-fab7d5c2e401" class="" dir="auto">세상은 점점 더 빠르게 변하고 있다. 기술, 시장, 문화, 심지어 일상의 룰까지도 짧은 시간 안에 달라진다. 이런 환경에서는 &#x27;천천히, 비효율적으로&#x27; 배우는 것이 단순한 시간 낭비를 넘어, <strong>경쟁력 상실</strong>로 직결된다.</p><p id="1e3e264a-0fdc-8042-8637-c5786899439b" class="" dir="auto">비효율적인 학습은</p><ul id="1e3e264a-0fdc-80fd-85bf-ebe7875cc18e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">새로운 기회를 놓치게 하고,</li></ul><ul id="1e3e264a-0fdc-808f-a7f4-e119b4f9cfbf" class="bulleted-list" dir="auto"><li style="list-style-type:circle">변화에 적응하는 속도를 늦추며,</li></ul><ul id="1e3e264a-0fdc-80f3-ad89-f7ae5a09b265" class="bulleted-list" dir="auto"><li style="list-style-type:circle">결국 뒤처지고 말게 만든다.</li></ul><p id="1e3e264a-0fdc-8037-ad81-f8178cd54766" class="" dir="auto">효율적인 학습은 단순히 &#x27;빨리&#x27; 배우는 것을 넘어,</p><ul id="1e3e264a-0fdc-80f0-ae85-eaaa26c7a0d6" class="bulleted-list" dir="auto"><li style="list-style-type:circle">필요한 것을 <strong>정확하게 골라내고</strong>,</li></ul><ul id="1e3e264a-0fdc-80fc-b5c0-e6272dea7d13" class="bulleted-list" dir="auto"><li style="list-style-type:circle"><strong>실전에 바로 적용할 수 있게</strong> 만들며,</li></ul><ul id="1e3e264a-0fdc-8094-9eca-fa22cbb37c7c" class="bulleted-list" dir="auto"><li style="list-style-type:circle"><strong>지속적으로 성장할 수 있는 기반</strong>을 마련한다.</li></ul><p id="1e3e264a-0fdc-80fa-a6f1-fca7d47dc0d5" class="" dir="auto">빠른 변화 속에서 살아남고, 기회를 잡기 위해서는</p><p id="1e3e264a-0fdc-80de-9eaa-cb74131b8473" class="" dir="auto"><strong>학습 그 자체가 민첩하고 유연해야 한다.</strong></p><p id="1e3e264a-0fdc-8091-bb14-ef6c18251e31" class="" dir="auto">느리고 비효율적인 학습은,</p><p id="1e3e264a-0fdc-80a6-a994-e8252687b546" class="" dir="auto">변화하는 세상에서는 곧 퇴장하는 것과 같다.</p></li></ul><ul id="1e2e264a-0fdc-8030-bd42-f1ee00277346" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제를 해결하면서 배우는 방식은 &#x27;<strong>당장의 필요</strong>&#x27;와 &#x27;<strong>즉각적인 적용</strong>&#x27;을 중심에 둔다. 이 방법은 스스로 부딪히고, 시행착오를 겪고, 그 과정에서 필요한 지식만을 골라 흡수한다. 반면, 책은 저자가 설계한 &#x27;순차적이고 체계적인&#x27; 흐름을 따른다. 독자가 겪고 있는 구체적인 문제와는 맞지 않는 내용이 나오거나, 당장 필요하지 않은 이론을 먼저 설명하기도 한다.<p id="1e3e264a-0fdc-80e3-942a-c52a51bb6c73" class="" dir="auto">이런 차이로 인해,</p><ul id="1e3e264a-0fdc-8014-b1c0-d898164cf29d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">책을 읽을 때 당장 해결하고 싶은 문제와 동떨어진 부분이 지루하게 느껴지고,</li></ul><ul id="1e3e264a-0fdc-80db-8966-f72ab4eb11c9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">필요한 정보에 빨리 도달하지 못해 답답함을 느끼고,</li></ul><ul id="1e3e264a-0fdc-80f6-bac5-d4c6eab8f1dd" class="bulleted-list" dir="auto"><li style="list-style-type:circle">학습 동기가 떨어지거나, 책을 끝까지 읽지 못하는 경우가 많다.</li></ul><p id="1e3e264a-0fdc-80b0-9f47-ec99d0ade1d1" class="" dir="auto">문제를 해결하면서 배우는 사람은 &#x27;<strong>필요한 만큼, 필요한 순간에</strong>&#x27; 지식을 얻고 싶어 한다. 반면 책은 &#x27;전체 맥락을 이해시키기 위한&#x27; 흐름을 제시하기 때문에, 문제 중심 학습자에게는 비효율적이거나 답답하게 느껴질 수 있는 것이다.</p></li></ul></div></details><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.5em;line-height:1.3;margin:0"><h2 id="1cee264a-0fdc-8059-b59d-c50bc2a0cb93" style="display:inline-block">✅ 강의를 통해 [핵심가치]를 가지게 되면, 어떤 모습이 되는가?</h2></summary><div class="indented"><blockquote id="1cee264a-0fdc-8075-a499-c685977c1f84" class="" dir="auto">- 납득가능한, 실체적인 업적(ex. 토스 디자이너가 될 수 있었던 ~~ , 월 1,000수입 찍을 수 있었던)<br/>- 어떤 가치관에 따라 지금 행동하고 있는 것(ex. 현재의 중요성을 전달하기 위한 아이스크림 가게 사장 <a href="https://www.instagram.com/before.it.melts/">인스타</a> , 완벽주의자들의 공감을 일으킨 <a href="https://www.instagram.com/sena.is.bear">세나곰의 완벽주의 탈출기 </a>인스타)<br/>구체적일 수록 좋습니다.</blockquote><figure id="1e4e264a-0fdc-80cd-8717-e59d804461db" class="image" data-notion-image="../../../../../../attachments/3e9948fe-3358-4fe9-b7c7-44738321eb03/image.png" dir="ltr"><a href="../../../../../../attachments/3e9948fe-3358-4fe9-b7c7-44738321eb03/image.png"><img style="width:240px" src="../../../../../../attachments/3e9948fe-3358-4fe9-b7c7-44738321eb03/image.png"/></a></figure><p id="1e4e264a-0fdc-8032-9b0d-d7e5062f0950" class="" dir="auto">
+</p><ul id="1cee264a-0fdc-8022-a447-ef7a5ee60611" class="bulleted-list" dir="auto"><li style="list-style-type:disc">눈으로 보이는 것은 혼자만의 힘으로 개발할 수 있게 됩니다</li></ul><ul id="1e4e264a-0fdc-80d4-bcfb-d02905ad28dd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그 누구도 작성하지 않은 컨텐츠의 기술블로그를 작성할 수 있게 됩니다</li></ul><ul id="1e4e264a-0fdc-80fa-8af8-d52e2285c06e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">더 이상의 인강없이 스스로 자료를 찾아서 공부할 수 있게 됩니다</li></ul></div></details><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.5em;line-height:1.3;margin:0"><h2 id="1cee264a-0fdc-800f-8b6f-c5d19aba207b" style="display:inline-block">✅ 메인 타겟을 누구로 하면 좋을까?</h2></summary><div class="indented"><blockquote id="1cee264a-0fdc-8092-a4be-c9995e17c786" class="" dir="auto"><strong>학생,취준생 타겟으로 하기엔, 취업 외의 이상향이 안들린다</strong><br/>리이오도 그랬듯이, 더 잘 배우는 법을 배우는 것의 중요성은 일단 신입의 관문을 통과하고 난 뒤 느끼게 된다.<br/>학생~주니어 타겟이 원하는 것은 ‘당장 취업에 도움이 되는’, ‘실무 노하우 압축’ 콘텐츠다.(정작 효과는 그렇지 않더라도)<br/>콘텐츠가 어린 학생을 타겟으로 하기엔 설득이 좀 더 필요하지 않나? 그들에게 가장 필요한건 맞는데, 효과를 직접 못느끼면 아무 의미가 없네용..</blockquote><ul id="1cee264a-0fdc-80b3-85fd-da7281420c64" class="bulleted-list" dir="auto"><li style="list-style-type:disc">공부를 했지만 남은게 아무것도 없다는 느낌을 받는사람 → 실제로 남는거 없이 공부하는 방법이 많음</li></ul><ul id="1e4e264a-0fdc-805d-b00a-e115d42f9f4c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제를 해결하면서 내가 배운것을 활용해 문제를 해결하는 느낌을 받고싶은 사람</li></ul><ul id="1e4e264a-0fdc-802d-a3fe-fffeaef3c24f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">성공을 통해서 배우고 실패를 통해서도 배우고 싶은 사람</li></ul></div></details><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.5em;line-height:1.3;margin:0"><h2 id="1cee264a-0fdc-80db-aaf7-ff7a01ffecc0" style="display:inline-block">✅ 개발자취업코치 vs 뇌과학학습코치 vs 일잘러</h2></summary><div class="indented"><ul id="1e0e264a-0fdc-809e-af32-e17fc5117e67" class="bulleted-list" dir="auto"><li style="list-style-type:disc">✅ 인생을 살면서 실제 도움이 되었다고 생각하는 일잘러</li></ul><ul id="1f0e264a-0fdc-8023-8062-f5501fdb8e8d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개발자로 취업하지 않아도 좋음, 개발자로 되라고 할 생각도 없음, 그런데 개발자라면 고민해봐야 할 지점은 던져줌 → 어떻게든 개발자가 되도록 해 줄 생각은 없음</li></ul><ul id="1f0e264a-0fdc-809c-afd8-fafade6dfd2f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">뇌과학과 학습은 일잘러가 되기위해 지금 필요했던 부분</li></ul></div></details><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.5em;line-height:1.3;margin:0"><h2 id="1cee264a-0fdc-80bc-9bb8-f6ac11a2f901" style="display:inline-block">요즘 이슈와 연결 지을 수 있을까?</h2></summary><div class="indented"><blockquote id="1cee264a-0fdc-80c7-bafb-f26576f1fd63" class="" dir="auto">호황없는 불황 미래, 불안함 다스리기<br/>수시 때때로 불안을 느끼고 구원을 기대할 수 없는 세대. <br/>어떻게 불안을 다스릴까? &lt; 이런 컨셉 어때요<figure id="1cee264a-0fdc-80e7-b605-fb0278549510" class="image" data-notion-image="../../../../../../attachments/863ec78c-9397-46ad-8564-32fc0596b36d/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-04-07_%EC%98%A4%ED%9B%84_10%2008%2042.png" dir="ltr"><a href="../../../../../../attachments/863ec78c-9397-46ad-8564-32fc0596b36d/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-04-07_%EC%98%A4%ED%9B%84_10%2008%2042.png"><img style="width:732.5390625px" src="../../../../../../attachments/863ec78c-9397-46ad-8564-32fc0596b36d/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-04-07_%EC%98%A4%ED%9B%84_10%2008%2042.png"/></a></figure></blockquote><p id="1cee264a-0fdc-800d-b170-e1bed42e9fd0" class="" dir="auto">
+</p></div></details><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.5em;line-height:1.3;margin:0"><h2 id="1cee264a-0fdc-80e1-9c50-fe6c22190141" style="display:inline-block">✅ 무료로 뿌릴만한 실용적인 툴 없을까?</h2></summary><div class="indented"><p id="1e1e264a-0fdc-8052-9882-df6b8a1437a9" class="" dir="auto">실제 레시피를 만들어야 함</p><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.5em;line-height:1.3;margin:0"><h2 id="1f1e264a-0fdc-80a1-ae9a-d90a1b44abe5" style="display:inline-block"><strong>작은 문제 해결 템플릿 </strong><strong><span class="user">@호도도</span></strong><strong> ← 이런거는 어때요?</strong></h2></summary><div class="indented"><ol type="1" id="1f1e264a-0fdc-80fa-a141-fc4a38625c69" class="numbered-list" start="1" dir="auto"><li><strong>문제:</strong></li></ol><ol type="1" id="1f1e264a-0fdc-801e-8226-f6769dc59c61" class="numbered-list" start="2" dir="auto"><li><strong>문제 상황/원인:</strong></li></ol><ol type="1" id="1f1e264a-0fdc-80a9-bfae-f1f54bb66e49" class="numbered-list" start="3" dir="auto"><li><strong>배워야 할 것:</strong></li></ol><ol type="1" id="1f1e264a-0fdc-8078-b819-dc4ad08a07d1" class="numbered-list" start="4" dir="auto"><li><strong>학습 및 인출 내용:</strong></li></ol><ol type="1" id="1f1e264a-0fdc-8039-a7a9-f2b25147cde5" class="numbered-list" start="5" dir="auto"><li><strong>내 언어로 정리:</strong></li></ol><ol type="1" id="1f1e264a-0fdc-801d-b7c3-c4258669695b" class="numbered-list" start="6" dir="auto"><li><strong>문제 해결 결과:</strong></li></ol><ol type="1" id="1f1e264a-0fdc-80ba-8688-c075ef19f979" class="numbered-list" start="7" dir="auto"><li><strong>회고(잘된 점/어려웠던 점/다음 액션):</strong></li></ol><p id="1f1e264a-0fdc-8039-991a-f5d2e71e995c" class="" dir="auto">
+</p><h2 id="1f1e264a-0fdc-80ac-a8fd-c933df6680e1" class="" dir="auto">📝 작은 문제 해결 템플릿 예시</h2><ol type="1" id="1f1e264a-0fdc-80fb-9d65-f4ffc8cf3666" class="numbered-list" start="1" dir="auto"><li><strong>문제:</strong><ul id="1f1e264a-0fdc-80d9-9bf4-d1ab72bf5d1e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">‘고전적 조건형성’ 강의 내용을 시험 전에 잘 기억하지 못한다.</li></ul></li></ol><ol type="1" id="1f1e264a-0fdc-80af-a9c6-cb8f8f275f4f" class="numbered-list" start="2" dir="auto"><li><strong>문제 상황/원인:</strong><ul id="1f1e264a-0fdc-80b3-bb98-f3f929d9bf40" class="bulleted-list" dir="auto"><li style="list-style-type:disc">강의 시간에는 이해가 되는데, 시간이 지나면 용어와 실험 예시가 헷갈린다.</li></ul><ul id="1f1e264a-0fdc-80cd-93a3-fd07c6c88f85" class="bulleted-list" dir="auto"><li style="list-style-type:disc">복습할 때 노트만 읽고, 스스로 떠올려보는 연습을 하지 않는다.</li></ul></li></ol><ol type="1" id="1f1e264a-0fdc-80ed-849c-fa2fb5677600" class="numbered-list" start="3" dir="auto"><li><strong>배워야 할 것:</strong><ul id="1f1e264a-0fdc-8015-9bdf-e8f246006a6f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">고전적 조건형성의 정의</li></ul><ul id="1f1e264a-0fdc-803b-b836-e1b5b375cfe1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">파블로프의 개 실험 개요</li></ul><ul id="1f1e264a-0fdc-8021-a082-e866deecb518" class="bulleted-list" dir="auto"><li style="list-style-type:disc">무조건 자극, 조건 자극, 무조건 반응, 조건 반응의 의미</li></ul><ul id="1f1e264a-0fdc-8047-a474-cbefbe1cc51d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">조건형성의 과정(획득, 소거, 자발적 회복 등)</li></ul><ul id="1f1e264a-0fdc-80e6-89a3-f8186b93483b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">일상생활에서의 예시</li></ul></li></ol><ol type="1" id="1f1e264a-0fdc-8058-a0c5-d337527eb2a1" class="numbered-list" start="4" dir="auto"><li><strong>학습 및 인출 내용:</strong><ul id="1f1e264a-0fdc-8091-8a2f-c27b16ab8405" class="bulleted-list" dir="auto"><li style="list-style-type:disc">[인출 연습]<ol type="1" id="1f1e264a-0fdc-80b3-a5d6-c1414460bcf3" class="numbered-list" start="1" dir="auto"><li>고전적 조건형성이란 무엇인가?</li></ol><ol type="1" id="1f1e264a-0fdc-80ed-8a98-e69630622d35" class="numbered-list" start="2" dir="auto"><li>파블로프의 개 실험에서 무조건 자극과 조건 자극은 각각 무엇인가?</li></ol><ol type="1" id="1f1e264a-0fdc-80bf-a1aa-e581e8f2e7a0" class="numbered-list" start="3" dir="auto"><li>조건형성의 과정에서 ‘소거’란 무엇을 의미하는가?</li></ol><ol type="1" id="1f1e264a-0fdc-8085-8f39-c9836a313fa4" class="numbered-list" start="4" dir="auto"><li>일상에서 볼 수 있는 고전적 조건형성의 예는?</li></ol></li></ul><details id="1f1e264a-0fdc-802e-8bc4-e951aed4d194" open="" class="toggle" dir="auto"><summary>인출 연습을 위한 GPT 프롬프트<br/>내가 복습하려는 강의 주제는 &quot;[여기에 강의 주제 입력]&quot;야.</summary><div class="indented"><p id="1f1e264a-0fdc-802c-8f22-df013820bc0f" class="" dir="auto">이 주제에 대해 내가 스스로 답해볼 수 있도록,</p><p id="1f1e264a-0fdc-8076-924f-c73d1a3c0d36" class="" dir="auto">핵심 개념, 용어 정의, 예시, 과정, 원인과 결과, 실생활 응용 등 다양한 유형의 질문 5개를 만들어줘.</p></div></details><ul id="1f1e264a-0fdc-80a6-8144-d627f8537305" class="bulleted-list" dir="auto"><li style="list-style-type:disc">노트 없이 위 질문에 답해보고, 기억이 안 나는 부분은 다시 강의 자료를 확인함.</li></ul></li></ol><ol type="1" id="1f1e264a-0fdc-8087-b722-dbeffebbe700" class="numbered-list" start="5" dir="auto"><li><strong>내 언어로 정리:</strong><ul id="1f1e264a-0fdc-807c-92f6-d2dd16bd7ed4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">고전적 조건형성은 원래 반응을 일으키지 않던 자극(조건 자극)이 반복적으로 무조건 자극과 함께 제시될 때, 나중에는 조건 자극만으로도 반응이 일어나는 현상이다.</li></ul><ul id="1f1e264a-0fdc-806e-8ad5-e7734982eea1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">파블로프의 실험에서 종소리(조건 자극)와 음식(무조건 자극)을 함께 제시하면, 나중엔 종소리만 들어도 개가 침을 흘린다(조건 반응).</li></ul><ul id="1f1e264a-0fdc-8001-b712-c568daadb9d8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">소거는 조건 자극만 계속 제시하면 반응이 점점 사라지는 현상이다.</li></ul></li></ol><ol type="1" id="1f1e264a-0fdc-8013-8806-c86d97d99a11" class="numbered-list" start="6" dir="auto"><li><strong>문제 해결 결과:</strong><ul id="1f1e264a-0fdc-80b5-8818-e80cc8fdfb5c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">인출 연습을 통해 강의 주요 개념을 스스로 설명할 수 있게 되었고, 파블로프 실험과 소거 개념도 정확히 기억하게 되었다.</li></ul></li></ol><ol type="1" id="1f1e264a-0fdc-801f-990c-d272b1c73fdf" class="numbered-list" start="7" dir="auto"><li><strong>회고(잘된 점/어려웠던 점/다음 액션):</strong><ul id="1f1e264a-0fdc-8062-bd7e-c0eeaa699a13" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>잘된 점:</strong> 스스로 떠올리면서 개념이 더 확실해졌다.</li></ul><ul id="1f1e264a-0fdc-804a-a9f0-fd82c740ae2c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>어려웠던 점:</strong> 처음엔 용어가 헷갈렸지만, 반복하니 정리가 됐다.</li></ul><ul id="1f1e264a-0fdc-80bb-b3b6-e04d286ff7fe" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>다음 액션:</strong> 다음 강의(조작적 조건형성)도 같은 방식으로 복습해보기.</li></ul></li></ol></div></details><p id="1e1e264a-0fdc-8071-be31-f5c15397309d" class="" dir="auto">
+</p><p id="1e1e264a-0fdc-80dc-8201-dcde2a23b132" class="" dir="auto">
+</p></div></details><p id="1e1e264a-0fdc-8028-bb63-d2724391f218" class="" dir="auto">
+</p><p id="1e1e264a-0fdc-804c-870f-d1b119d311bb" class="" dir="auto">
+</p></div></article></body></html>

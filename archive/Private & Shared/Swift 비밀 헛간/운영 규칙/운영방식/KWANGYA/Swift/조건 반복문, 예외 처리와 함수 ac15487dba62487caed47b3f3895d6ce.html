@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>조건/반복문, 예외 처리와 함수</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="ac15487d-ba62-487c-aed4-7b3f3895d6ce" class="page sans"><header><h1 class="page-title" dir="auto">조건/반복문, 예외 처리와 함수</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-created_time"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/clock_gray.svg" style="width:14px;height:14px;display:block"/></span>Created</th><td><time datetime="2023-04-15T19:36">April 15, 2023 7:36 PM</time></td></tr><tr class="property-row property-row-multi_select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/list_gray.svg" style="width:14px;height:14px;display:block"/></span>Tags</th><td><span class="selected-value select-value-color-gray">반복문</span><span class="selected-value select-value-color-brown">예외 처리</span><span class="selected-value select-value-color-default">조건문</span><span class="selected-value select-value-color-blue">함수</span></td></tr></tbody></table></header><div class="page-body"><h1 id="f87583fb-0823-46cd-95ad-bd1bc9c363d1" class="block-color-blue" data-notion-highlight="blue" dir="auto">Navigator</h1><h3 id="931d6835-fdf0-4727-b8e9-617ca147e573" class="" dir="auto"><a href="%EC%A1%B0%EA%B1%B4%20%EB%B0%98%EB%B3%B5%EB%AC%B8,%20%EC%98%88%EC%99%B8%20%EC%B2%98%EB%A6%AC%EC%99%80%20%ED%95%A8%EC%88%98%20ac15487dba62487caed47b3f3895d6ce.html">1. 조건문</a></h3><h3 id="1a0a6797-c912-44db-837e-6687f3c2a476" class="" dir="auto"><a href="%EC%A1%B0%EA%B1%B4%20%EB%B0%98%EB%B3%B5%EB%AC%B8,%20%EC%98%88%EC%99%B8%20%EC%B2%98%EB%A6%AC%EC%99%80%20%ED%95%A8%EC%88%98%20ac15487dba62487caed47b3f3895d6ce.html">2. 반복문</a></h3><h3 id="d782f94c-e684-461d-a736-ed2ea6265a0a" class="" dir="auto"><a href="%EC%A1%B0%EA%B1%B4%20%EB%B0%98%EB%B3%B5%EB%AC%B8,%20%EC%98%88%EC%99%B8%20%EC%B2%98%EB%A6%AC%EC%99%80%20%ED%95%A8%EC%88%98%20ac15487dba62487caed47b3f3895d6ce.html">3. 예외 처리</a></h3><h3 id="9ffc124f-3ad9-4d08-aa24-e49f215fc98b" class="" dir="auto"><a href="%EC%A1%B0%EA%B1%B4%20%EB%B0%98%EB%B3%B5%EB%AC%B8,%20%EC%98%88%EC%99%B8%20%EC%B2%98%EB%A6%AC%EC%99%80%20%ED%95%A8%EC%88%98%20ac15487dba62487caed47b3f3895d6ce.html">4. 함수</a></h3><p id="3d7e921e-a86a-4877-9bfd-283ea5eec0ee" class="" dir="auto">
+</p><h1 id="b99e05d8-f6f8-451d-bdcc-87bd83d914e3" class="" dir="auto">1. 조건문</h1><hr id="d2d22800-500d-4377-bb5b-d6019762621e" dir="auto"/><h3 id="01a70d15-4ccd-4135-b906-34efbaf01c87" class="" dir="auto">조건문의 개념</h3><p id="83b3ac48-e98a-448b-9c9a-ded7e6834c63" class="" dir="auto">: 어떠한 값이 특정 조건에 해당할 때만 선택적으로 코드를 실행</p><p id="1607c925-5dfa-4064-9c17-99c0a2793a79" class="" dir="auto">
+</p><h3 id="1d5d67a0-8ea4-460f-93ad-9af1d78c6fec" class="" dir="auto">if-else</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="b16359e9-75df-4a06-bd19-67be247f0d0a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">if 조건 {
+	//조건이 만족되면 실행
+} else {
+	//조건이 만족되지 않으면 실행
+}</code></pre><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="a67589b7-2332-422d-9ce3-16e1081e44f9" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var a : String = &quot;철수&quot;
+var b : String = &quot;짱구&quot;
+var c : String = &quot;맹구&quot;
+ 
+if a == &quot;철수&quot; {
+    print(&quot;정답!&quot;)
+}
+else {
+    print(&quot;a는 \(a)입니다.&quot;)
+}
+
+if b == &quot;유리&quot; {
+    print(&quot;정답!&quot;)
+}
+else {
+    print(&quot;b는 \(b)입니다.&quot;)
+}
+// 정답!
+// b는 짱구입니다.</code></pre><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="b566365a-ff88-4993-9bda-d2efbf94d8ea" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var age : Int = 19
+var student : String = &quot;&quot;
+
+if age &gt;= 8 &amp;&amp; age &lt; 14 {
+  student = &quot;초등학생&quot;
+} else if age &lt; 17 {
+  student = &quot;중학생&quot;
+} else if age &lt; 20 {
+  student = &quot;고등학생&quot;
+} else {
+  student = &quot;기타&quot;
+}</code></pre><ul id="d15f78ad-e546-4da5-bbad-13ba71a776f1" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>else if</code>를 사용하면 다중 제어 가능</li></ul><p id="967813d4-a6dd-43a5-972f-23ade5c260e5" class="" dir="auto">
+</p><h3 id="2e972b45-72bc-45bc-adfc-ed4ab1d9d9e5" class="" dir="auto">switch-case</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="c1383514-6306-4996-a697-d0936436526d" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">switch 비교값 {
+case 패턴:
+  /*실행구문*/
+ 
+default:      //else if 같은 개념
+  /*실행구문*/
+}</code></pre><p id="81f0933a-e919-419c-8a51-484bc690609f" class="" dir="auto">
+</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="e7ae8efa-df2c-42bf-bc0e-3ac3608d52da" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">switch value
+{
+case value1:
+    respond to value 1
+case value2,
+     value3:
+    respond to value 2 or 3
+default:
+    otherwise, do something else
+}</code></pre><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="c4262278-4298-431e-a86a-a88ac55a3141" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">switch weather {
+case &quot;rain&quot;:
+    print(&quot;Bring an umbrella&quot;)
+case &quot;snow&quot;:
+    print(&quot;Wrap up warm&quot;)
+case &quot;sunny&quot;:
+    print(&quot;Wear sunscreen&quot;)
+    fallthrough
+default:
+    print(&quot;Enjoy your day!&quot;)
+}
+//Wear sunscreen
+//Enjoy your day!</code></pre><ul id="831edaf8-4451-480e-ac35-4eaaa8f22ba0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">패턴 비교문</li></ul><ul id="874e6fda-2d27-4560-9122-bb8a0467b596" class="bulleted-list" dir="auto"><li style="list-style-type:disc">가장 첫 번째 매칭되는 패턴의 구문 실행</li></ul><ul id="fb0264c0-728a-43f0-961b-e44c7fb40f19" class="bulleted-list" dir="auto"><li style="list-style-type:disc">switch문의 입력 값으로 숫자 표현이 아닌 <mark class="highlight-yellow_background" data-notion-highlight="yellow_background">문자, 문자열, </mark><a href="%EC%BD%9C%EB%A0%89%EC%85%98%20%ED%83%80%EC%9E%85%EA%B3%BC%20%EC%97%B0%EC%82%B0%EC%9E%90%20075a5426b144435380ff3d767bfe2ed1.html"><mark class="highlight-yellow_background" data-notion-highlight="yellow_background">열거형</mark></a><mark class="highlight-yellow_background" data-notion-highlight="yellow_background">, 튜플, 범위, 패턴이 적용된 타입 등</mark> 다양한 타입의 값도 사용 가능함.</li></ul><ul id="8a15470a-2c88-4cea-a368-2f46918edc73" class="bulleted-list" dir="auto"><li style="list-style-type:disc">각 상태는 키워드 <code>case</code>를 통해 나타낼 수 있음<ul id="a965fe91-2805-4748-8ec5-b0eed1787804" class="bulleted-list" dir="auto"><li style="list-style-type:circle"><code>case</code> 내부의 코드를 모두 실행하면 <code>break</code> 없이도 구문이 종료</li></ul><ul id="3bcabd80-1e7e-4edf-af3a-b8a465dda7d2" class="bulleted-list" dir="auto"><li style="list-style-type:circle"><code>case</code>는 원하는 만큼 여러 번 작성 가능</li></ul><ul id="92e23975-ee9e-4e9d-a7f1-b2321a053e27" class="bulleted-list" dir="auto"><li style="list-style-type:circle">잘못된 <code>case</code> 사용<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="ad1faa7b-336b-43bb-b20d-16cf841dfe99" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let stringValue: String = &quot;아카데미&quot;
+
+switch stringValue {
+case &quot;애플&quot;:
+    print(&quot;안녕하세요 애플입니다.&quot;)
+case &quot;삼성&quot;:
+    //실행될 코드가 없기 때문에 오류 발생
+default:
+    print(&quot;안녕하세요 \(stringValue)에 찾아와주셔서 감사드립니다&quot;)
+}
+
+// 안녕하세요 아카데미에 찾아와주셔서 감사드립니다</code></pre><p id="2beda306-ad33-43aa-a957-ea4ca95f5391" class="" dir="auto">⬇️</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="d939bbc3-24ee-4bc6-99f0-b2623964c6ce" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let stringValue: String = &quot;아카데미&quot;
+
+switch stringValue {
+case &quot;애플&quot;:
+    fallthrough
+case &quot;삼성&quot;:
+    fallthrough
+case &quot;하울&quot;:
+    fallthrough
+case &quot;포뇨&quot;, &quot;소피아&quot;, &quot;캘시퍼&quot;:
+    print(&quot;안녕하세요. \(stringValue)&quot;)
+default:
+    print(&quot;안녕하세요 \(stringValue)에 찾아와주셔서 감사드립니다&quot;)
+}
+
+// 안녕하세요 아카데미에 찾아와주셔서 감사드립니다</code></pre><ul id="b42e2960-429b-445d-be04-436126a0138e" class="bulleted-list" dir="auto"><li style="list-style-type:square">위 <code>case</code> 블럭의 &quot;포뇨&quot;, &quot;소피아&quot;, &quot;캘시퍼&quot;: 처럼 여러 개의 항목을 한 번에 <code>case</code><br/>로 지정해주는 것도 가능<ul id="b9716cad-614a-4576-bc3f-c2e2c1613f2c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여러 항목을 나타내기 위해 <code>case</code>를 연달아 쓰는 것은 불가능</li></ul><ul id="2276c6eb-59dd-4401-94f8-6a3ead7c2cc7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>case XXX:</code>다음에는 꼭 실행 가능한 코드가 위치해야 함</li></ul><p id="c2dd06e0-6e6e-48c6-b199-0bfbc03cf9fb" class="" dir="auto">
+</p></li></ul></li></ul></li></ul><ul id="5406ab24-bb54-46b8-bc8d-85befca2302b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">switch문의 모든 경우를 커버하기 위해서는 마지막에 <code>default</code> 키워드를 사용해야 함<ul id="1eec15f6-c2ad-42e6-9af8-af411ab7aabb" class="bulleted-list" dir="auto"><li style="list-style-type:circle">매우 한정적인 값 (<code>enum</code>, <code>case</code> 등)이 비교 값이 아닌 한 <code>default</code> 구문은 반드시 작성해야 함</li></ul><ul id="3cb7e658-f3f8-443c-aaef-80821a50dcb4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">단, default 키워드 없이도 모든 경우가 커버 되었다면, default 키워드가 없어도 됨.</li></ul></li></ul><ul id="cc36689d-719e-439b-a688-75c5d3182c95" class="bulleted-list" dir="auto"><li style="list-style-type:disc">switch문의 <code>case</code>를 연속 실행 → <code>fallthrough</code> 키워드 사용<ul id="eb25d6da-a4a5-4d78-b25d-58a18a16111a" class="bulleted-list" dir="auto"><li style="list-style-type:circle"><code>fallthrough</code>는 원하는 만큼 여러 번 사용 가능</li></ul></li></ul><ul id="2a451d1b-549d-4c5f-afd0-4701d0f827fd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Interval Matching<ul id="0671df01-ed2a-4915-b522-a9fabec4f59f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">범위 연산자를 활용해, 단순히 값을 매칭하는 것을 넘어 다양한 패턴을 통해 매칭</li></ul></li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="bcd74463-9b05-4df0-a5f5-e55ed6989269" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func interSwitch(count:Int)
+{
+    let countedThings = &quot;moons orbiting Saturn&quot;
+    let naturalCount: String
+    
+    switch count
+    {
+    case 0:
+        naturalCount = &quot;no&quot;
+    case 1..&lt;5:
+        
+        naturalCount = &quot;a few&quot;
+    case 5..&lt;12:
+        
+        naturalCount = &quot;several&quot;
+    case 12..&lt;100:
+        
+        naturalCount = &quot;dozens of&quot;
+    case 100..&lt;1000:
+        
+        naturalCount = &quot;hundreds of&quot;
+    default:
+        naturalCount = &quot;many&quot;
+    }
+    
+    print(&quot;There are \(naturalCount) \(countedThings).&quot;)
+}</code></pre><ul id="84cf7941-dc6e-45be-890d-fbbd2de758c9" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>where</code>키워드를 사용하여 <code>case</code>의 조건을 확장할 수 있음<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="8286fb13-b425-499f-95f0-bfd09d96313b" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let IceCream: String = &quot;비비빅&quot;
+let price: Int = 400
+let isDelicious: Bool = false
+
+switch IceCream {
+case &quot;비비빅&quot; where isDelicious == true:
+    print(&quot;아주 맛있다!&quot;)
+case &quot;비비빅&quot; where price &lt; 1000 &amp;&amp; isDelicious == false:
+    print(&quot;\(IceCream)...? 제가 별로 싫어하는것을 사오셨네요..&quot;)
+case &quot;비비빅&quot; where price &gt; 200:
+    print(&quot;와 엄청 싸다!&quot;)
+case &quot;메로나&quot;:
+    print(&quot;메로나&quot;)
+default:
+    print(&quot;맛이 없네요...&quot;)
+}
+
+// 비비빅...? 제가 별로 싫어하는것을 사오셨네요..</code></pre></li></ul><ul id="82426953-aec5-4130-af83-4733eaf7f331" class="bulleted-list" dir="auto"><li style="list-style-type:disc">열거형에 <code>case</code>가 추가될 가능성이 있다면 <code>unknown</code>이라는 속성을 사용하여 대처할 수 있음<ul id="ec213974-f288-42ac-8ca2-f72448585c6a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">열거형에 정의한 모든 <code>case</code>를 처리해주면 정상적으로 컴파일되겠지만, 나중에 열거형에 <code>case</code>를 추가한다면 기존의 switch문은 컴파일 오류가 발생 → switch문이 모든 <code>case</code>에 대해 대비하지 못하기 때문</li></ul></li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="012521c8-6fab-40bb-9672-3628ddf007f0" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">enum Menu {
+    case Pizza
+    case Chicken
+}
+
+let lunchMenu: Menu = .Pizza
+
+switch lunchMenu {
+case .Chicken:
+  print(&quot;양념치킨&quot;)
+case .Pizza:
+print(&quot;도미노피자!&quot;)
+case _:  // default와 같은 표현
+print(&quot;치킨소스 추가해주세요&quot;)
+
+}
+
+//도미노피자!</code></pre><p id="81eacf75-5775-490b-ae2d-83f8078375a1" class="" dir="auto">
+</p><h3 id="84af2590-b6de-4ebd-9f64-3d3dc48c279a" class="" dir="auto">switch ↔ if</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="ab3b70f8-7736-4208-af27-2a450f942b0a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let chr = &quot;a&quot;
+
+if chr == &quot;a&quot; {
+    print(&quot;캐릭터는 a 입니다.&quot;)
+}
+else if chr == &quot;b&quot; {
+    print(&quot;캐릭터는 b 입니다.&quot;)
+}
+//캐릭터는 a 입니다.</code></pre><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="e3ed390d-a4cd-49b0-a57d-80d70ff1fac3" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let chr = &quot;a&quot;   //&quot;b&quot; 로 바꾸면 결과값은 &quot;이것은 b 입니다.&quot;로 바뀜
+
+switch chr {
+case &quot;a&quot; :
+    print(&quot;이것은 a 입니다.&quot;)
+case &quot;b&quot; :
+    print(&quot;이것은 b 입니다.&quot;)
+default:
+    print(&quot;아무것도 선택되지 않았습니다.&quot;)
+}
+//이것은 a 입니다.</code></pre><p id="691584a9-031c-4650-9e51-a5a1b17a78f4" class="" dir="auto">
+</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="d0e94403-bcc8-461c-9851-83fc7bd12381" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func loveCalculator() {
+    let loveScore = Int.random(in: 0...100)
+    
+    if loveScore &gt; 80 {
+        print(&quot;당신은 서로 많이 사랑합니다.&quot;)
+    } if loveScore &gt; 40 &amp;&amp; loveScore &lt;= 80  {
+        print(&quot;당신은 썸을 타고 있습니다.&quot;)
+    } else {
+        print(&quot;당신은 평생 혼자입니다..&quot;)
+    }
+}
+loveCalculator()</code></pre><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="4ec25674-8bfc-49d2-a192-2c3cf26ea656" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func loveCalculator() {
+    let loveScore = Int.random(in: 0...100)
+    
+    switch loveScore {
+    case 81..100:
+      print(&quot;당신은 서로 많이 사랑합니다.&quot;)
+    case 41..&lt;81:
+      print(&quot;당신은 썸을 타고 있습니다.&quot;)
+    case ...40:
+      print(&quot;당신은 평생 혼자입니다..&quot;)
+    default:
+      print(&quot;다시 실행해주세요&quot;)</code></pre><p id="880f1b55-e56e-447b-a555-a96d007f5750" class="" dir="auto">
+</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="cedd85e6-4a93-4af2-aefd-14c6f2120c07" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><strong>언제 if 대신 switch를 사용할까?<br/></strong><ul id="3b46afc0-3140-43f1-9a25-1974b35d558e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">switch문은 변수를 입력받아 미리 정해놓은 여러 값들과의 일치 여부를 판단하여 switch문 내의 <code>control flow</code>를 결정</li></ul><ul id="0f054247-a065-40f8-95cc-288a8f46df23" class="bulleted-list" dir="auto"><li style="list-style-type:disc">if문은 불리언의 결과 값을 내놓는 조건문에 따라 <code>true</code>, <code>false</code>에 해당하는 각각 두 개의 흐름으로 갈라짐 <ul id="eee0959c-de85-44b7-8e4a-34a29e4855c8" class="bulleted-list" dir="auto"><li style="list-style-type:circle">if문을 중첩되게 배치하면, 두 개의 흐름뿐만 아니라 세 개, 네 개 등등.. 그 이상의 control flow을 가질 수 있게 됨.(<code>if</code> / <code>else if</code> / <code>else</code>와 같은 방식)</li></ul></li></ul><ul id="c5b7009c-2806-48f9-8de9-5361ce96928b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">if문을 쓸 수 있는 모든 상황에 switch문을 쓸 수 있는 건 아니지만, 반대로 모든  switch문은 if문으로 대체될 수 있음</li></ul><p id="8dc06fd7-e1be-4de5-8ab5-680220f81895" class="" dir="auto">⇒ 하나의 변수를 입력받아 그 변수의 값에 따라 다른 흐름으로 이동할 수 있는 코드를 짜야할 때에 switch문과 if문이 둘 다 사용될 수 있음</p><p id="9ce0cc61-f125-43f6-bce2-b2a86a26793a" class="" dir="auto">⇒ switch문을 사용하는 것이 좋음</p></div></aside><p id="71de4a3f-34fb-457c-a703-39a0f54bc02a" class="" dir="auto">
+</p><h1 id="5277d13e-618c-4769-bd80-394d115b1794" class="" dir="auto">2. 반복문</h1><hr id="97c060e8-e785-41a8-8ece-b6b6e320f2f9" dir="auto"/><h3 id="1998c86a-4b25-49b8-a43f-d09dd850f4fc" class="" dir="auto">반복문의 개념</h3><p id="6f028e52-55cc-4aba-9a80-6691bac60b81" class="" dir="auto">: 반복문이란 특정 조건에 따라 코드 블록을 반복적으로 실행할 수 있도록 하는 제어 구조</p><p id="9d52c231-2380-4165-9971-6bb4874ade2d" class="" dir="auto">
+</p><h3 id="0c48011e-962b-4448-a1e9-3ed41d14f184" class="" dir="auto">for 반복문</h3><ul id="27cd4d33-3702-4c35-b897-ed570c080f61" class="bulleted-list" dir="auto"><li style="list-style-type:disc">For 반복문은 특정한 횟수만큼 코드 블록을 실행하고자 할 때 사용</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="2d5b6b34-5171-463e-bbca-f54dfe646625" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">for index in 1...5 {
+		print(index)
+}
+
+// 1
+// 2
+// 3
+// 4
+// 5</code></pre><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="49227b0f-b9d5-44e7-8fc4-f1b930cfe577" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let array = [1, 2, 3, 4, 5]
+
+for element in array {
+		print(element)
+}
+
+// 1
+// 2
+// 3
+// 4
+// 5</code></pre><ul id="3458d751-c238-4fd5-8273-24ebfef409e2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">언제 사용하나요?<ul id="a144d8c5-ebc5-413f-b8a1-47f25137270e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">보통 어느 횟수만큼 반복문을 실행하고 싶은지 아는 경우</li></ul><ul id="804c09ca-5333-487e-9b9d-3a1e793640b9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">배열이나 딕셔너리와 같은 컬렉션에 대해 반복해야 하는 경우</li></ul><ul id="62d0e7b6-823f-4289-83f3-b5da8150981c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">컬렉션의 각 요소에 대해 특정 작업을 수행해야 하는 경우</li></ul></li></ul><ul id="621b9291-5e14-47ae-ad19-012f001bf3fc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">장점<ul id="4f075a2e-05a7-43db-acdc-30f3e1dbbd8e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">특정 횟수 동안 혹은 컬렉션의 각 요소에 대해 코드 블록을 실행할 수 있는 편리한 방법 제공</li></ul><ul id="f1891567-5a1b-4cee-810d-4ea4c6d1f36a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">컬렉션 반복과 관련하여 반복되는 코드를 작성하는 것을 방지할 수 있음</li></ul><p id="aa6ecc44-b351-456f-8282-6bdbf8c36153" class="" dir="auto">
+</p></li></ul><h3 id="7bbb273a-9ded-4466-b104-b51ed27af4fd" class="" dir="auto">While 반복문</h3><ul id="6205b13c-5148-47e1-8fef-5b1f333cd8e1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">While 반복문은 특정 조건이 참일 때까지 코드 블록을 실행하고자 할 때 사용</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="b79d7759-ad15-4366-86ae-f65b9358eaf2" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var count = 0
+while count &lt; 5 {
+		print(count)
+		count += 1
+}
+// 0
+// 1
+// 2
+// 3
+// 4</code></pre><ul id="da2578c1-2a29-4de7-8a58-beb99d781295" class="bulleted-list" dir="auto"><li style="list-style-type:disc">언제 사용하나요?<ul id="67f0f3bd-2d8e-4c03-b4fa-5d259f3dd07b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">보통 어느 횟수만큼 반복문을 실행하고 싶은지 모르는 경우</li></ul><ul id="6d8abfcd-58a8-4818-bf8e-7a2a4e4b0852" class="bulleted-list" dir="auto"><li style="list-style-type:circle">특정 조건이 충족될 때까지 특정 작업을 수행해야 하는 경우</li></ul></li></ul><ul id="5aadac73-cb9b-4bf3-b969-fcf5c7088294" class="bulleted-list" dir="auto"><li style="list-style-type:disc">장점<ul id="1f034fd8-7451-4464-9e7b-c5b395457ddc" class="bulleted-list" dir="auto"><li style="list-style-type:circle">반복을 몇 번 실행해야 하는지 모를 때 유용함</li></ul><ul id="da17b065-e852-4c5f-b9df-97adb55d7abc" class="bulleted-list" dir="auto"><li style="list-style-type:circle">모든 요소에 대해 반복할 필요가 없는 경우 코드를 작성하지 않고 컬렉션을 반복할 수 있음</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><figure id="e60c90ae-04fe-4963-9b19-3726d11ba962" data-notion-code-syntax="swift"><pre class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let numbers = [1, 3, 6, 7, 9, 10, 12]
+
+var index = 0
+var firstEvenNumber: Int?
+
+while index &lt; numbers.count &amp;&amp; firstEvenNumber == nil {
+    let number = numbers[index]
+    if number % 2 == 0 {
+        firstEvenNumber = number
+    }
+    index += 1
+}
+
+if let evenNumber = firstEvenNumber {
+    print(&quot;The first even number in the array is \(evenNumber).&quot;)
+} else {
+    print(&quot;There are no even numbers in the array.&quot;)
+}</code></pre><figcaption>This is more efficient than using a for loop to iterate over every element in the array, especially if the first even number appears early in the array.</figcaption></figure><p id="1bc499ac-982b-4175-bf86-bde7e35f6fc5" class="" dir="auto">
+</p></li></ul><h3 id="7a5d618f-c000-4d16-9853-822e5aaee5ae" class="" dir="auto">Repeat-While 반복문</h3><ul id="42fc5ab4-21b6-4e6d-a91e-11470482ba0a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Repeat-While 반복문은 While 반복문과 유사하지만, 조건을 확인하기 전에 적어도 한 번은 코드 블록을 실행</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="6951680f-2063-42e5-acbe-c749774f9d95" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var count = 0
+repeat {
+		print(count)
+		count += 1
+} while count &lt; 5
+
+// 0
+// 1
+// 2
+// 3
+// 4</code></pre><ul id="1a792f81-d224-4194-8136-f4e2f5701d4b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">언제 사용하나요?<ul id="fd31757c-9fd5-41c1-9f3e-2c0189f66156" class="bulleted-list" dir="auto"><li style="list-style-type:circle">조건을 확인하기 전에 코드 블록을 한 번 이상 실행해야 하는 경우</li></ul><ul id="140f9444-8afb-4b14-83f3-15193b7a80a9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">특정 조건이 충족될 때까지 특정 작업을 수행해야 하는 경우</li></ul></li></ul><ul id="61dfdbea-c754-4b10-917c-1792eb100c41" class="bulleted-list" dir="auto"><li style="list-style-type:disc">장점<ul id="c0cdac60-2a86-4df5-92d7-f97d72680f84" class="bulleted-list" dir="auto"><li style="list-style-type:circle">반복문 내부의 코드 블록이 조건에 관계없이 적어도 한 번은 실행되는 것을 보장함</li></ul><p id="cec89423-ea79-4526-bc21-afcca58ecb82" class="" dir="auto">
+</p></li></ul><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="edf3490a-e4e8-48dd-8222-eeeba88f1787" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><strong>반복문 정리</strong><br/><br/>[For 반복문]<ul id="525e84cf-4752-4291-82b7-ed05eb4b0ffe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">반복문을 실행하기 전 반복 횟수를 알 수 있음</li></ul><ul id="7c6b5e67-61f6-43da-9970-583486c12fb9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">범위 혹은 배열과 같은 시퀀스를 통해 반복</li></ul><ul id="aa78e1f6-3c1d-4cce-9657-53749f52e6e0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">반복할 때마다 루프 변수가 자동으로 증가/감소</li></ul><ul id="9a6373ea-97ad-4da7-912f-f131a6de9740" class="bulleted-list" dir="auto"><li style="list-style-type:disc">시퀀스가 비어있다면 반복문이 전혀 실행되지 않을 수 있음<br/></li></ul><p id="74032785-958b-4f0b-a785-5aac006acf4a" class="" dir="auto">[While 반복문]</p><ul id="b629ca77-090f-4fb2-ad90-4d6295728aae" class="bulleted-list" dir="auto"><li style="list-style-type:disc">반복문을 실행하기 전 반복 횟수를 알 수 없음</li></ul><ul id="0b83ab29-0526-4072-a638-72743720e6fe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">조건이 참인 동안 반복문 실행</li></ul><ul id="d614c3d6-0d39-4fc6-ac7a-0f2e02980e68" class="bulleted-list" dir="auto"><li style="list-style-type:disc">조건은 각 반복의 시작 부분에서 평가됨</li></ul><ul id="c87aa456-fcc3-4b20-9847-18f4af2b7d0d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">무한 루프를 방지하려면 루프 변수를 반복문 내부에서 수동으로 업데이트해야 함</li></ul><p id="4f0c93fb-5c8c-4413-8a68-f2923384c03f" class="" dir="auto">
+</p><p id="c892ee91-5e74-44ab-9d25-c6ab7dc59ac0" class="" dir="auto">[Repeat-While 반복문]</p><ul id="45c6f560-3503-4227-bf8f-6ec356c41a5f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">While 루프와 유사하지만 각 반복의 끝 부분에서 조건이 평가됨</li></ul><ul id="f86081c4-f771-4365-8501-c89b4d7f698b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">반복문은 조건을 확인하기 전에 항상 한 번 이상 실행</li></ul></div></aside><p id="46743671-de35-485f-b33b-143d81c856e5" class="" dir="auto">
+</p><h1 id="e12375c8-526b-4b21-8742-d8b7ebeb4049" class="" dir="auto">3. 예외 처리</h1><hr id="732e543f-57aa-418d-a865-819d79d8aa8f" dir="auto"/><h3 id="2d40d064-67cf-4a65-ad3c-2a4138e86f1d" class="" dir="auto">오류 처리의 개념</h3><ul id="238d3195-c6c6-4b72-b67e-ef069f35407c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">프로그램에 에러가 발생했을 때, 이를 감지하고 복구하는 프로세스</li></ul><ul id="96888c94-d00a-4cf1-ad29-0a8ea5d07bf8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">모든 프로그램이 항상 원하는대로 정확히 동작한다는 보장이 없기 때문에 오류가 발생할 수 있음을 항상 고려해야 함</li></ul><p id="278ccd9f-ec78-4edb-8245-f225ef9f770c" class="" dir="auto">
+</p><h3 id="0797431c-90d7-4ede-8bc9-1e6de250469a" class="" dir="auto">guard</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="dd54ce5a-fc04-4467-993f-36a2347d1731" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">guard 조건 else {조건이 거짓일 때 실행될 구문}
+
+// someValue 가 0이 아닐 경우에만 출력
+guard someValue != 0 else { return }
+print(someValue)</code></pre><ul id="6a98b01b-1416-4274-ab9b-720ab1dbeeba" class="bulleted-list" dir="auto"><li style="list-style-type:disc">조건들을 걸러낼 때 사용</li></ul><ul id="20f0f6f1-381e-40b9-8980-232c849f96b9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">가독성을 위해 사용<ul id="e8d87c8f-0090-4c95-9bc6-b82e0fedcf94" class="bulleted-list" dir="auto"><li style="list-style-type:circle">조건식에 이 함수가 수행하는데 필요한 조건을 그대로 적는다는 점에서 <code>guard</code> 구문이 코드를 분석할 때 가독성이 좋아짐</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="b8fc3c82-2c3e-45ba-b5e0-e6e6fcbeea51" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func printMessage(_ message: String?) {
+	if message == nil { return }
+    print(message!) // 이미 nil 검사를 했음!
+}
+printMessage(string)
+
+func printMessage(_ message: String?) {
+	guard message != nil else { return }
+    print(message!)
+}
+printMessage(string)</code></pre></li></ul><ul id="3df685f1-b6b0-4ec6-b232-b6654e0ac986" class="bulleted-list" dir="auto"><li style="list-style-type:disc">옵셔널 바인딩<ul id="2b6b5416-1759-4ef0-b2fa-5af27675cdcb" class="bulleted-list" dir="auto"><li style="list-style-type:circle"><code>guard</code>를 사용하면 <code>if</code> 로 옵셔널 바인딩했을 때와 달리 { } 괄호 밖에서도 사용 가능</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="a796b60e-f1e3-4313-8e94-ab2562c89025" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var string:String? = &quot;hello&quot;
+
+func printMessage(_ message: String?) {
+    guard let letMessage = message else { return }
+    print(letMessage)
+}
+printMessage(string)
+
+func printMessage(_ message: String?) {
+    if let letMessage = message{
+        print(letMessage)
+    } else { return }
+}
+printMessage(string)
+</code></pre></li></ul><p id="db45418d-6768-439f-ab5e-14bc89984077" class="" dir="auto">
+</p><h3 id="84ce14a5-452f-45a7-a78d-5c3150111f04" class="" dir="auto">do-catch</h3><ul id="6d9e91a6-d5dc-4389-864f-dfaafa9c7a0a" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>throw</code><ul id="82b41d12-ff51-48b4-a204-91f2bd23faeb" class="bulleted-list" dir="auto"><li style="list-style-type:circle">오류 던지기(오류를 던진다 = 오류를 처리해주는 곳으로 전달해준다)<ol type="1" id="258c447d-5baf-4dc6-add2-c44b3ce7f199" class="numbered-list" start="1" dir="auto"><li><code>throws</code>는 오류가 발생할 가능성이 있는 메소드 제목 옆에 작성</li></ol><ol type="1" id="a5e04299-ad0e-4adb-81b4-e5fd2ca4ae92" class="numbered-list" start="2" dir="auto"><li><code>throw</code> ( ‘s’ 없음)은 오류가 발생할 구간에 작성</li></ol></li></ul></li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="426be513-8a9f-45ab-819f-59fa36b36581" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func printNumber(_ number: Int)throws -&gt; Int {
+// 1   
+var text = &quot;&quot;
+   guard number &gt; 0 else {
+throw TestError.outOfRange 
+// 2   
+}    
+return text
+}</code></pre><ul id="57a207d6-872c-4f83-b488-ac1e0a32c93c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>try</code><ul id="a86a7831-99e2-47b5-a34e-1f2de385e3d8" class="bulleted-list" dir="auto"><li style="list-style-type:circle">‘이 함수가 오류가 발생할 수도 있는데, 한번 시도해볼게요.’</li></ul></li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="e2a3eefa-460b-4b69-bc53-29daa2ab12de" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let resultNumber = try object.printNumber(-20)</code></pre><ul id="29a614b0-fe44-41ad-8180-f94800dbe376" class="bulleted-list" dir="auto"><li style="list-style-type:disc">do-catch</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="da91e8ee-478c-44bf-b403-5153d393b8e2" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">do {  
+   let resultNumber = try object.printNumber(-20)
+// 위의 함수가 오류이 함수가 오류가 발생할 수도 있는데, 한번 시도해볼게요.
+
+} catch {
+   print(error)
+// 오류를 잡으면 error를 프린트합니다.
+}</code></pre><p id="2098e72c-da9b-46d6-b655-e6a55739098b" class="" dir="auto">
+</p><h1 id="acda6760-8813-4b67-ae13-7e5d186bc04d" class="" dir="auto">4. 함수</h1><hr id="12a9b2c6-3f75-49ad-b8e7-9fc371439d5b" dir="auto"/><h3 id="c3cede9a-24ee-4feb-b44f-6382f987700a" class="" dir="auto">함수의 정의</h3><ul id="6a529dfa-868d-467d-a27b-2a0e11df0cdd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">함수는 특정 작업을 수행하기 위해 함께 구성된 일련의 명령문</li></ul><ul id="b426529b-fefc-40d0-a73c-95a9fd8a5dbc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">함수를 선언할 때는 <code>func</code> 키워드 사용</li></ul><ul id="6b52ba3b-1f75-4484-be8a-0bc457440452" class="bulleted-list" dir="auto"><li style="list-style-type:disc">(n: Int) → Int 와 같은 형식으로 파라미터와 반환형을 정의</li></ul><ul id="5bdd8cf7-3754-4f7a-af2b-f8490b50a4a3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">파라미터와 반환 값은 모든 타입으로 선언 가능(Int, String, Bool, Array, optional…)</li></ul><ul id="65502444-e324-4fc7-af9f-89da0e8bc789" class="bulleted-list" dir="auto"><li style="list-style-type:disc">파라미터는 let으로 변경 불가</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="ab805e1b-7f44-433e-a326-75cb4fa577e0" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">/*
+func 함수명 (파라미터: 데이터 타입) -&gt; 반환타입 {
+	return
+}
+*/
+
+func add(n: Int) -&gt; Int {
+	return n+2
+}
+
+let result = add(n: 2)
+print(result) //4</code></pre><p id="507481be-bd1f-41bf-ad25-a2e12040878f" class="" dir="auto">
+</p><h3 id="547b4c6c-3296-4295-b820-783b27ad6e2f" class="" dir="auto">함수의 필요성</h3><ol type="1" id="5e041886-39fa-47b0-b0cc-04036333f1f4" class="numbered-list" start="1" dir="auto"><li>재사용성<ul id="493fe285-012b-4993-aac9-ae66e39784b7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">함수를 사용하면 동일한 코드를 반복해서 다시 작성하지 않고도 여러 번 재사용할 수 있는 코드를 작성할 수 있음 </li></ul><ul id="7200009c-0814-4669-bb88-6347ce4bc4af" class="bulleted-list" dir="auto"><li style="list-style-type:disc">복잡하거나 반복적인 작업을 처리할 때 많은 시간과 노력을 절약할 수 있음</li></ul></li></ol><ol type="1" id="5340c3ae-0689-4592-ad5c-9d337eec3c6d" class="numbered-list" start="2" dir="auto"><li>모듈성<ul id="676a34d3-64c6-4e21-a8a3-584fa29362bf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">함수는 복잡한 작업을 더 작고 관리하기 쉬운 코드 조각으로 분해하여 이해하고 유지 관리하기 쉬움</li></ul><ul id="5bfcd4d0-28f7-496d-9115-3d9ac5c4517f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"> 코드를 모듈화하여 독립적으로 테스트하고 디버깅할 수 있는 별도의 구성 요소로 나눌 수 있음을 의미</li></ul></li></ol><ol type="1" id="27cf61c9-9931-49d3-8113-798ead4fb01a" class="numbered-list" start="3" dir="auto"><li>추상화<ul id="0523ee57-19a6-44bb-8276-2a51a5bb43ae" class="bulleted-list" dir="auto"><li style="list-style-type:disc">함수를 사용하면 작업의 구현 세부 사항을 추상화하고 작업을 수행하기 위한 고급 인터페이스를 제공할 수 있음</li></ul><ul id="a9298ff4-20c6-4547-893d-3438cb2e4674" class="bulleted-list" dir="auto"><li style="list-style-type:disc">구현 세부 사항에 익숙하지 않은 다른 개발자를 위해 코드를 더 읽기 쉽고 사용하기 쉽게 만듭니다.</li></ul></li></ol><ol type="1" id="dd8c64aa-68fb-4071-a0ae-249e4a96eff0" class="numbered-list" start="4" dir="auto"><li>캡슐화: <ul id="9da85d1c-523c-4373-b4d9-b7c6a338152c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">함수는 코드와 데이터를 캡슐화하는 데 도움이 됨</li></ul><ul id="4cb57d5a-c640-42dd-9022-98c9dd8b2148" class="bulleted-list" dir="auto"><li style="list-style-type:disc">즉, 작업의 구현 세부 정보를 숨길 수 있고 코드와 상호 작용하기 위한 공용 인터페이스만 노출할 수 있음</li></ul><ul id="2f26a01d-228e-4f65-adba-ff0849a67f08" class="bulleted-list" dir="auto"><li style="list-style-type:disc">의도하지 않은 부작용이나 코드의 다른 부분과의 상호 작용을 방지할 수 있음</li></ul></li></ol><ol type="1" id="55c8fa21-ab9f-4a4c-80ae-7fcb06ccd310" class="numbered-list" start="5" dir="auto"><li>코드 구성<ul id="28c7e970-9271-4121-80bf-1a0d569c31f2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">함수는 코드를 논리적 그룹으로 구성하여 코드를 더 쉽게 탐색하고 이해할 수 있도록 도와줌</li></ul><ul id="ce5dab2a-3b8d-47ca-8521-c4761d63926a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">코드 중복을 방지하고 코드베이스의 전반적인 복잡성을 줄이는 데 도움이 될 수 있음</li></ul><p id="0dce3900-b4e8-4dad-b825-ffb27a17805c" class="" dir="auto">
+</p></li></ol><h3 id="4347095a-d506-49b7-b98b-484083e8a974" class="" dir="auto">파라미터(Parameters)와 반환 값</h3><ul id="15a1a2c7-8bd1-43c5-b1f0-532aac0378b8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">파라미터가 없는 함수<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="92e649e7-ccc5-4777-9e2d-d12aec00e1e1" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func sayHelloWorld() -&gt; String {
+ return &quot;hello, world&quot;
+}
+print(sayHelloWorld()) // hello, world</code></pre></li></ul><ul id="a287d322-9243-4db1-85be-1c80771da412" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여러개의 파라미터를 사용하는 함수<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="065f871f-5b52-4fdd-9138-7cdf11968a8d" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func add(a: Int, b: Int) -&gt; Int {
+ return a+b
+}
+print(add(a: 3, b: 4)) // 7</code></pre></li></ul><ul id="4a68c05e-c8dd-49c0-855a-f41adafdb8fa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">반환 값이 없는 함수<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="32bdd583-49c8-4a7c-b1cb-0973eeb19889" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func add(a: Int, b: Int){
+ print(a+b) // 7
+}
+add(a: 3, b: 4)</code></pre></li></ul><ul id="2913147b-d585-4d58-8276-15640a6215a8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여러개의 값을 반환하는 함수 (튜플로 반환)<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="5b7e1fbe-8a48-4251-8932-48446723b847" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func calculator(a: Int, b: Int) -&gt; (sum: Int, sub: Int) {
+ return (a+b, a-b)
+}
+
+let result = calculator(a: 3, b: 4)
+print(result.sum, result.sub) // (7, -1)</code></pre><p id="215d5cb5-c53f-4592-bb47-530465c4beab" class="" dir="auto">
+</p></li></ul><h3 id="91636959-0de4-4ccd-89b2-2def27b9baf6" class="" dir="auto">함수 인자 라벨과 파라미터 이름</h3><ul id="432202d6-0cee-432d-a82d-bf4da24192ef" class="bulleted-list" dir="auto"><li style="list-style-type:disc">인자 라벨 지정: 함수 호출 시 사용할 파라미터 이름 지정<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="89223ae9-9cbd-4997-9cb0-70d6f7785901" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func printName(insertName name: String){
+    print( &quot;my Name is &quot; + name + &quot;.&quot;)  //my Name is hyebin.
+}
+ 
+printName(insertName: &quot;hyebin&quot;)</code></pre></li></ul><ul id="4d5e60be-7180-4ec2-8bd7-201e166c9fd6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">인자 생략: 파라미터 앞에 “_”를 붙여 함수 호출 시 파라미터 이름 생략<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="af121192-17c0-46cb-8396-fc132b407fb0" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func printName(_ name: String, _ age: Int){
+    print( name, age)  //hyebin 14
+}
+ 
+printName(&quot;hyebin&quot; , 14)</code></pre></li></ul><ul id="26bac15d-cd42-497e-8363-d975083bbd2b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">기본 파라미터 값<ul id="b640c4d6-c5e0-4032-88e0-b1fd17a13b20" class="bulleted-list" dir="auto"><li style="list-style-type:circle">함수의 파라미터에 기본 값을 설정</li></ul><ul id="1c3255b9-4a59-424b-b1f6-ce02c7f5a463" class="bulleted-list" dir="auto"><li style="list-style-type:circle">기본값이 설정된 파라미터는 함수 호출 시 생략 가능</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="b1372782-88f5-4439-a85d-3931f072c52a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func printName(name: String, age: Int = 24){
+    print( name, age)  //hyebin 24
+}
+ 
+printName(name: &quot;hyebin&quot;)  //hyebin 24
+printName(name: &quot;yyy&quot;, age: 90)  //yyy 90</code></pre></li></ul><ul id="97841afe-3288-45ec-bdb3-eeceec6c28d1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">가변 파라미터<ul id="ebf849f7-91a0-445d-8007-741838ffbc4d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">파라미터 데이터 타입 뒤에 <code>...</code> 키워드 사용</li></ul><ul id="2b66317e-cbd2-482a-90bd-fa607faf6a8a" class="bulleted-list" dir="auto"><li style="list-style-type:circle"><mark class="highlight-pink" data-notion-highlight="pink">가변 파라미터 뒤에 있는 파라미터는 인자 생략 불가</mark></li></ul><ul id="baff20dd-399a-4044-8cf7-4a4e29f808ee" class="bulleted-list" dir="auto"><li style="list-style-type:circle">기본값을 가질 수 없으며, 하나의 파라미터에서만 사용 가능</li></ul><ul id="5dab41e4-8c51-4687-8252-5c53d9504817" class="bulleted-list" dir="auto"><li style="list-style-type:circle">입력 값의 수가 사전에 알려지지 않고 런타임 시 달라질 수 있는 경우에 유용</li></ul><ul id="815bb963-0d4d-403c-9013-779aa1d42511" class="bulleted-list" dir="auto"><li style="list-style-type:circle">가변 파라미터로 전달된 값은 함수 내부의 배열로 수집</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="8f6a4817-3b30-4cc1-9050-64a7560aaf8c" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func avg(_ numbers: Double...) -&gt; Double {
+    var total: Double = 0
+    for number in numbers {
+        total += number
+    }
+    return total / Double(numbers.count)
+}
+print(avg(1, 2, 3, 4, 5))  // 3.0
+print(avg(3, 8.25, 18.75)) //10.0</code></pre></li></ul><ul id="a17b3c30-8a28-4fde-8cc2-e91820852b02" class="bulleted-list" dir="auto"><li style="list-style-type:disc">인-아웃 파라미터<ul id="5097e9c5-9444-4e97-a00d-585dcf4416eb" class="bulleted-list" dir="auto"><li style="list-style-type:circle">함수에서 직접 파라미터 값에 접근할 수 있도록 하는 파라미터 (파라미터를 var로 사용)</li></ul><ul id="44d8af1d-0e6d-4579-81e0-6d42dbe0f654" class="bulleted-list" dir="auto"><li style="list-style-type:circle">함수의 인자에 변수를 넣을 때 <mark class="highlight-pink" data-notion-highlight="pink">&amp;</mark> 키워드 사용</li></ul><ul id="e3a1bac4-82ff-4cf4-bf65-fd9967da2f4a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">함수 내부의 변수 값을 수정해야 하고 해당 변경 사항을 함수 외부에도 반영하고자 할 때 유용</li></ul><ul id="fd7fcd23-ccf5-41a2-8d93-d014ba51aec1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">in-out 매개변수는 변수에만 사용할 수 있음</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="f155e24b-22bb-4a90-988c-10d7b9184e5e" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func swapTwoInts(_ a: inout Int, _ b: inout Int) {
+    let temporaryA = a
+    a = b
+    b = temporaryA
+}
+ 
+var someInt = 3
+var anotherInt = 107
+swapTwoInts(&amp;someInt, &amp;anotherInt)
+print(&quot;someInt is now \(someInt), and anotherInt is now \(anotherInt)&quot;)
+// someInt is now 107, and anotherInt is now 3</code></pre><p id="5543dfae-eec4-46d6-9689-0d4d45e2897f" class="" dir="auto">
+</p></li></ul><h3 id="8a6207b7-daaa-4a21-a8d6-b092306585f4" class="" dir="auto">함수 타입</h3><ul id="92a35193-e0f5-4f4e-9b1b-dc1bce9e59e6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">모든 함수는 파라미터 형과(parameter types) 반환 형(return type)으로 구성된 특정한 함수 타입을 가짐</li></ul><ul id="e71ea988-4a4f-4813-8b08-68c3b9a2125f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">변수 형으로<ul id="a0ad32bb-9ab5-462d-a916-27fcfbc14788" class="bulleted-list" dir="auto"><li style="list-style-type:circle">변수 또는 상수 유형으로 사용 가능</li></ul><ul id="b5e52e7f-7c80-4409-8e52-d7dce42df9e9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">함수를 값으로 저장하고 나중에 호출 가능</li></ul><ul id="b3ac6ae7-3c2f-4713-8789-fdb4f9d98bb9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">변수나 상수에 함수를 할당할 때 함수 형을 선언하지 않아도 타입 추론해 자동으로 함수 할당 가능</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="a9936625-2299-4909-93c9-307affecfdc5" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func addTwoInts(_ a: Int, _ b: Int) -&gt; Int {
+  return a + b
+}
+ 
+var mathFunction: (Int, Int) -&gt; Int = addTwoInts
+//var mathFunction = addTwoInts
+ 
+print(mathFunction(2,3))//5</code></pre></li></ul><ul id="3aadff4f-932a-4c93-8321-96923121b285" class="bulleted-list" dir="auto"><li style="list-style-type:disc">파라미터 형으로<ul id="a3584659-af11-4036-b291-9c3f1fd41e14" class="bulleted-list" dir="auto"><li style="list-style-type:circle">함수에 대한 파라미터의 타입으로 사용 가능</li></ul><ul id="25aced6a-2539-4f29-9e5c-04af4efb2c0b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">함수를 다른 함수의 인수로 전달할 수 있으며 전달된 함수를 호출 가능</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="ef839116-d0ca-4305-b586-21e04fdff297" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func addTwoInts(_ a: Int, _ b: Int) -&gt; Int {
+  return a + b
+}
+ 
+func printMathResult(_ mathFunction: (Int, Int) -&gt; Int, _ a: Int, _ b: Int) {
+    print(&quot;Result: \(mathFunction(a, b))&quot;)
+}
+printMathResult(addTwoInts, 3, 5) //&quot;Result: 8&quot;</code></pre></li></ul><ul id="8f28f3f0-437a-4abe-8ce1-6886ea47f061" class="bulleted-list" dir="auto"><li style="list-style-type:disc">반환형으로<ul id="86af3d59-29e8-486a-a0b3-5610aaec2f68" class="bulleted-list" dir="auto"><li style="list-style-type:circle">함수의 반환 타입으로도 사용 가능</li></ul><ul id="2e4f69bc-bf07-4953-8c3d-ad101fe3c434" class="bulleted-list" dir="auto"><li style="list-style-type:circle">함수에서 함수를 반환 가능</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="77e9cdc3-83ac-4e9b-a963-6c4a52714f4a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func stepForward(_ input: Int) -&gt; Int {
+    return input + 1
+}
+func stepBackward(_ input: Int) -&gt; Int {
+    return input - 1
+}
+func chooseStepFunction(backward: Bool) -&gt; (Int) -&gt; Int {
+    return backward ? stepBackward : stepForward
+}
+var currentValue = 3
+let moveNearerToZero = chooseStepFunction(backward: currentValue &gt; 0)
+ 
+while currentValue != 0 {
+    print(&quot;\(currentValue)... &quot;)
+    currentValue = moveNearerToZero(currentValue)
+}
+print(&quot;zero!&quot;)
+
+/*
+3... 
+2... 
+1... 
+zero!
+*/</code></pre></li></ul><p id="62b059f5-cf83-4fd5-8140-99c3606b9881" class="" dir="auto">
+</p><h3 id="16a8105a-7b32-47b9-98fc-657d7a7482f9" class="" dir="auto">중첩함수</h3><ul id="80404bbf-ff38-4a35-aab5-838da1440c4a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">중첩 함수는 내부 함수를 호출하여 외부 함수를 호출하는 기능을 제공</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="bc9bd1a6-6d59-40be-a6ee-d069e863d0b5" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func calcDecrement(forDecrement total: Int) -&gt; () -&gt; Int {
+    var overallDecrement = 0
+    
+    func decrementer() -&gt; Int {
+        overallDecrement -= total
+        return overallDecrement
+     }
+    
+    return decrementer
+}
+
+let decrem = calcDecrement(forDecrement: 30)
+print(decrem()) // -30</code></pre><ul id="349a26e6-b112-410f-9993-f356f9e87580" class="bulleted-list" dir="auto"><li style="list-style-type:disc">함수의 오버로딩(Overloading)<ul id="d5a02228-ac35-4d11-b44d-33001adf4549" class="bulleted-list" dir="auto"><li style="list-style-type:circle">함수 이름은 같지만 파라미터, 리턴타입 등을 다르게 하여 함수를 중복으로 선언</li></ul><ul id="3c4d6063-6da8-4ec6-8b66-8ddbbaa06a58" class="bulleted-list" dir="auto"><li style="list-style-type:circle">같은 이름의 함수를 선언하면 오류 발생</li></ul><ul id="cbf37646-dbd5-4ccb-960d-fc660f32ae21" class="bulleted-list" dir="auto"><li style="list-style-type:circle">파라미터와 리턴타입을 다르게 하면 오류가 발생하지 않음</li></ul><ul id="c44dc638-2418-4241-8d3e-e49b0e73a5c6" class="bulleted-list" dir="auto"><li style="list-style-type:circle">같은 동작을 하지만 파라미터 타입, 리턴 타입이 다른 함수를 같은 이름으로 선언하여 코드를 직관적으로 작성 가능</li></ul></li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="0a9adafb-4c43-424e-bcba-fcf2a748789f" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func sum() { }
+func sum() { }      // Invalid redeclaration of &#x27;sum()&#x27;</code></pre><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="a44e695a-1104-4792-902d-227b6a638e44" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func sum() { }
+func sum(n: Int) { }
+func sum() -&gt; Int { return 0 }</code></pre><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="15d16a80-d5d3-4129-bef0-35a3c5c3c3db" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 모두 두 수를 더하는 동작을 하지만 타입에 따라 이름이 달라짐
+func sumInt(_ a: Int, _ b: Int) -&gt; Int {
+    return a + b
+}
+ 
+func sumDouble(_ a: Double, _ b: Double) -&gt; Double {
+    return a + b
+}
+ 
+func sumString(_ a: String, _ b: String) -&gt; String {
+    return a + b
+}
+
+// sum으로 함수의 이름을 동일하게 하고, 파라미터와 리턴 값의 타입만 변경
+func sum(_ a: Int, _ b: Int) -&gt; Int {
+    return a + b
+}
+ 
+func sum(_ a: Double, _ b: Double) -&gt; Double {
+    return a + b
+}
+ 
+func sum(_ a: String, _ b: String) -&gt; String {
+    return a + b
+}</code></pre><p id="439c64ea-ef1a-41e4-941f-9f9c835b2af7" class="" dir="auto">
+</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="6f247f36-087c-4739-a61d-1497ee7a6762" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><strong>함수와 메서드의 차이<br/></strong><br/>메서드: 함수를 호출하는 객체가 있는 경우 → <code>a.remove()</code><br/>함수: 함수를 호출하는 객체가 없는 경우 → <code>func remvoe()</code>, <code>remove()</code></div></aside><p id="e9a2ae07-18ad-4e4b-ba60-f5f3c5823bd5" class="" dir="auto">
+</p></div></article></body></html>

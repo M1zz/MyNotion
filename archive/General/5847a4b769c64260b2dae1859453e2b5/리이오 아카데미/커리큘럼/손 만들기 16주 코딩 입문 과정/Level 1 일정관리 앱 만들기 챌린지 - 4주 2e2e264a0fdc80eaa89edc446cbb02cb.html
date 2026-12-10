@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Level 1: 일정관리 앱 만들기 챌린지 - 4주</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="2e2e264a-0fdc-80ea-a89e-dc446cbb02cb" class="page sans"><header><h1 class="page-title" dir="auto">Level 1: 일정관리 앱 만들기 챌린지 - 4주</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><figure id="2e9e264a-0fdc-80e4-b121-cec35f0e5844" class="link-to-page"><a href="Level%201%20%EC%9D%BC%EC%A0%95%EA%B4%80%EB%A6%AC%20%EC%95%B1%20%EB%A7%8C%EB%93%A4%EA%B8%B0%20%EC%B1%8C%EB%A6%B0%EC%A7%80%20-%204%EC%A3%BC/%EA%B0%84%EB%9E%B5%ED%95%9C%20%EC%86%8C%EA%B0%9C%202e9e264a0fdc80e4b121cec35f0e5844.html" data-notion-page-id="2e9e264a-0fdc-80e4-b121-cec35f0e5844" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">간략한 소개</a></figure><figure id="2fde264a-0fdc-805b-99dc-efc464e830f7" class="link-to-page"><a href="Level%201%20%EC%9D%BC%EC%A0%95%EA%B4%80%EB%A6%AC%20%EC%95%B1%20%EB%A7%8C%EB%93%A4%EA%B8%B0%20%EC%B1%8C%EB%A6%B0%EC%A7%80%20-%204%EC%A3%BC/%EC%A0%84%EC%B2%B4%EA%B5%90%EC%95%88_%EA%B5%AC%EB%B2%84%EC%A0%84%202fde264a0fdc805b99dcefc464e830f7.html" data-notion-page-id="2fde264a-0fdc-805b-99dc-efc464e830f7" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">전체교안_구버전</a></figure><figure id="301e264a-0fdc-8094-8982-e23a5532db05" class="link-to-page"><a href="Level%201%20%EC%9D%BC%EC%A0%95%EA%B4%80%EB%A6%AC%20%EC%95%B1%20%EB%A7%8C%EB%93%A4%EA%B8%B0%20%EC%B1%8C%EB%A6%B0%EC%A7%80%20-%204%EC%A3%BC/1,2%20%EC%A3%BC%EC%B0%A8%20%EA%B5%90%EC%95%88%20301e264a0fdc80948982e23a5532db05.html" data-notion-page-id="301e264a-0fdc-8094-8982-e23a5532db05" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1"><span class="icon" data-emoji="🎳"></span>1,2 주차 교안</a></figure><figure id="301e264a-0fdc-809a-bb68-cdbae5e0cd23" class="link-to-page"><a href="Level%201%20%EC%9D%BC%EC%A0%95%EA%B4%80%EB%A6%AC%20%EC%95%B1%20%EB%A7%8C%EB%93%A4%EA%B8%B0%20%EC%B1%8C%EB%A6%B0%EC%A7%80%20-%204%EC%A3%BC/3,4%20%EC%A3%BC%EC%B0%A8%20%EA%B5%90%EC%95%88%20301e264a0fdc809abb68cdbae5e0cd23.html" data-notion-page-id="301e264a-0fdc-809a-bb68-cdbae5e0cd23" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1"><span class="icon" data-emoji="🖇️"></span>3,4 주차 교안</a></figure><figure id="302e264a-0fdc-808a-abe6-fb0765b5d8cf" class="link-to-page"><a href="Level%201%20%EC%9D%BC%EC%A0%95%EA%B4%80%EB%A6%AC%20%EC%95%B1%20%EB%A7%8C%EB%93%A4%EA%B8%B0%20%EC%B1%8C%EB%A6%B0%EC%A7%80%20-%204%EC%A3%BC/%EA%B5%90%EC%95%88%20pptx%20302e264a0fdc808aabe6fb0765b5d8cf.html" data-notion-page-id="302e264a-0fdc-808a-abe6-fb0765b5d8cf" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">교안 pptx</a></figure><p id="302e264a-0fdc-806d-97d0-f2552557efc8" class="" dir="auto">
+</p><p id="2f1e264a-0fdc-800b-8027-d60b34fc5880" class="" dir="auto">
+</p><figure id="2f1e264a-0fdc-8081-80fd-c64306271cf4" class="link-to-page"><a href="Level%201%20%EC%9D%BC%EC%A0%95%EA%B4%80%EB%A6%AC%20%EC%95%B1%20%EB%A7%8C%EB%93%A4%EA%B8%B0%20%EC%B1%8C%EB%A6%B0%EC%A7%80%20-%204%EC%A3%BC/%EC%9D%BC%EC%A0%95%EA%B4%80%EB%A6%AC%20%EC%95%B1%20%EB%A7%8C%EB%93%A4%EA%B8%B0%20%EC%B1%8C%EB%A6%B0%EC%A7%80%20%EC%9A%94%EA%B5%AC%EC%82%AC%ED%95%AD%20%EB%AA%A9%EB%A1%9D%202f1e264a0fdc808180fdc64306271cf4.html" data-notion-page-id="2f1e264a-0fdc-8081-80fd-c64306271cf4" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">일정관리 앱 만들기 챌린지 요구사항 목록</a></figure><figure id="2f1e264a-0fdc-8044-b811-d8a357332ec5" class="link-to-page"><a href="Level%201%20%EC%9D%BC%EC%A0%95%EA%B4%80%EB%A6%AC%20%EC%95%B1%20%EB%A7%8C%EB%93%A4%EA%B8%B0%20%EC%B1%8C%EB%A6%B0%EC%A7%80%20-%204%EC%A3%BC/%EC%9D%BC%EC%A0%95%EA%B4%80%EB%A6%AC%20%EC%95%B1%20%EB%A7%8C%EB%93%A4%EA%B8%B0%20-%20%EC%9A%94%EA%B5%AC%EC%82%AC%ED%95%AD%EB%B3%84%20%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%202f1e264a0fdc8044b811d8a357332ec5.html" data-notion-page-id="2f1e264a-0fdc-8044-b811-d8a357332ec5" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">일정관리 앱 만들기 - 요구사항별 프롬프트</a></figure><figure id="2f3e264a-0fdc-808f-9a0d-ef3de8b5b85d" class="link-to-page"><a href="Level%201%20%EC%9D%BC%EC%A0%95%EA%B4%80%EB%A6%AC%20%EC%95%B1%20%EB%A7%8C%EB%93%A4%EA%B8%B0%20%EC%B1%8C%EB%A6%B0%EC%A7%80%20-%204%EC%A3%BC/%EB%A0%88%EA%B1%B0%EC%8B%9C_%EC%A7%84%ED%96%89%EA%B5%90%EC%95%88%202f3e264a0fdc808f9a0def3de8b5b85d.html" data-notion-page-id="2f3e264a-0fdc-808f-9a0d-ef3de8b5b85d" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">레거시_진행교안</a></figure><p id="2fde264a-0fdc-808a-9ebb-e9d2478bbbe2" class="" dir="auto">
+</p><p id="2fde264a-0fdc-80d6-9c62-fcb97efd87cd" class="" dir="auto">App Store 출시 체크리스트+2만원</p><p id="2fde264a-0fdc-80ca-82f9-cc973acc3b1a" class="" dir="auto">앱 아이콘/스크린샷 만들기 가이드+1만원</p><p id="2fde264a-0fdc-8092-b31c-f65c318a5cdd" class="" dir="auto">프롬프트 템플릿 50개+2만원</p><p id="2fde264a-0fdc-801c-aa48-dd5ad2670b4e" class="" dir="auto">수료생 전용 커뮤니티 영구 접근+3만원</p><p id="2fee264a-0fdc-8069-9f19-c61cfc16d681" class="" dir="auto">
+</p><p id="2fee264a-0fdc-804c-9ed7-f32bf8634648" class="" dir="auto">I built a keyboard app for people tired of retyping the same texts.</p><p id="2fee264a-0fdc-80c2-87d4-e90b2afb6820" class="" dir="auto">Save your frequent phrases as buttons.<br/>One tap. Done.</p><p id="2fee264a-0fdc-8033-8cf3-c3ecce1ffccf" class="" dir="auto">No abbreviations. No subscriptions. Just $3.99 once.</p><p id="2fee264a-0fdc-8093-9e65-cdeb35d21bbf" class="" dir="auto">50 free promo codes - reply &quot;CODE&quot; and I&#x27;ll DM you one.</p><p id="2fee264a-0fdc-800d-a08f-dc76dc63d29d" class="" dir="auto">App Store:  <a href="https://apps.apple.com/us/app/clip-keyboard-quick-phrases/id1543660502">https://apps.apple.com/us/app/clip-keyboard-quick-phrases/id1543660502</a></p><p id="2fee264a-0fdc-80bb-93ce-fcdbff6a05df" class="" dir="auto">#indiedev #iosdev #productivity #buildinpublic</p><p id="301e264a-0fdc-800c-96f2-d6e9daa8be53" class="" dir="auto">
+</p><details id="2fee264a-0fdc-800f-b084-c834c3c41e28" open="" class="toggle" dir="auto"><summary>더비</summary><div class="indented"><h1 id="2fee264a-0fdc-800c-b5de-d9da7570733e" class="" dir="auto">🌍 ClipKeyboard 글로벌 커뮤니티 홍보 전략</h1><blockquote id="2fee264a-0fdc-8021-8838-c40ae6d13db7" class="" dir="auto">Reddit 외에 전 세계 다양한 플랫폼에서 ClipKeyboard를 홍보할 수 있는 커뮤니티 리스트 + 바로 사용 가능한 포스팅 초안</blockquote><hr id="2fee264a-0fdc-8032-948f-ca668fb4113c" dir="auto"/><h2 id="2fee264a-0fdc-8086-a189-d0c294767954" class="" dir="auto">📋 전체 요약</h2><table id="2fee264a-0fdc-8006-b93c-ca4bb0e4ae0a" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2fee264a-0fdc-80ae-b755-c6e6c9e48216" dir="ltr"><th id="s;f:" class="simple-table-header-color simple-table-header">카테고리</th><th id="?eiX" class="simple-table-header-color simple-table-header">플랫폼 수</th><th id="dgnG" class="simple-table-header-color simple-table-header">난이도</th><th id="uBcU" class="simple-table-header-color simple-table-header">예상 효과</th></tr></thead><tbody><tr id="2fee264a-0fdc-8002-97ea-f9624c0f16e2" dir="ltr"><td id="s;f:" class="">🚀 런칭/인디 전용 플랫폼</td><td id="?eiX" class="">8개</td><td id="dgnG" class="">⭐ 낮음</td><td id="uBcU" class="">초기 트래픽 + 백링크</td></tr><tr id="2fee264a-0fdc-80b0-83ef-e6988cb36a5c" dir="ltr"><td id="s;f:" class="">💬 글로벌 커뮤니티 (영어)</td><td id="?eiX" class="">6개</td><td id="dgnG" class="">⭐⭐ 중간</td><td id="uBcU" class="">지속적 유입</td></tr><tr id="2fee264a-0fdc-80e0-9017-e47f6813152d" dir="ltr"><td id="s;f:" class="">🇯🇵 일본 커뮤니티</td><td id="?eiX" class="">3개</td><td id="dgnG" class="">⭐⭐⭐ 높음</td><td id="uBcU" class="">일본 시장 진입</td></tr><tr id="2fee264a-0fdc-8055-a540-ee380700b443" dir="ltr"><td id="s;f:" class="">🇨🇳 중국/아시아 커뮤니티</td><td id="?eiX" class="">3개</td><td id="dgnG" class="">⭐⭐⭐ 높음</td><td id="uBcU" class="">아시아 시장 확대</td></tr><tr id="2fee264a-0fdc-809f-8df3-c029b3bb63a0" dir="ltr"><td id="s;f:" class="">🇩🇪🇫🇷🇪🇸 유럽 커뮤니티</td><td id="?eiX" class="">4개</td><td id="dgnG" class="">⭐⭐ 중간</td><td id="uBcU" class="">유럽 시장 진입</td></tr><tr id="2fee264a-0fdc-80f8-b08d-c9bd3034c43d" dir="ltr"><td id="s;f:" class="">🇧🇷🇲🇽 남미 커뮤니티</td><td id="?eiX" class="">2개</td><td id="dgnG" class="">⭐⭐ 중간</td><td id="uBcU" class="">남미 시장 진입</td></tr><tr id="2fee264a-0fdc-80ea-a923-c4bc58fae5b4" dir="ltr"><td id="s;f:" class="">🇮🇳 인도 커뮤니티</td><td id="?eiX" class="">2개</td><td id="dgnG" class="">⭐ 낮음</td><td id="uBcU" class="">인도 시장 진입</td></tr><tr id="2fee264a-0fdc-80a7-bbeb-f9ac9f4e947e" dir="ltr"><td id="s;f:" class="">📱 앱 디렉토리/리스트 사이트</td><td id="?eiX" class="">10개</td><td id="dgnG" class="">⭐ 낮음</td><td id="uBcU" class="">SEO + 백링크</td></tr></tbody></table><hr id="2fee264a-0fdc-802c-8d18-e7cc5790c7a2" dir="auto"/><h2 id="2fee264a-0fdc-801d-b476-c083dc188f69" class="" dir="auto">🚀 1. 런칭/인디 전용 플랫폼 (가장 먼저 공략)</h2><h3 id="2fee264a-0fdc-8055-bc2d-c2cff6bb4a76" class="" dir="auto">1-1. Product Hunt</h3><ul id="2fee264a-0fdc-80e3-a671-de2538562868" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://www.producthunt.com</li></ul><ul id="2fee264a-0fdc-8016-88f7-da57c857660f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 글로벌 #1 앱 런칭 플랫폼, 월간 방문자 300만+</li></ul><ul id="2fee264a-0fdc-8026-8e36-d92003c238bc" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: 화~목 오전에 런칭, 태그라인 + GIF 필수</li></ul><ul id="2fee264a-0fdc-80cf-8535-d7b5a9f74952" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>비용</strong>: 무료</li></ul><p id="2fee264a-0fdc-80a2-84ca-eaf3fa6bdaae" class="" dir="auto"><strong>포스팅 내용:</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2fee264a-0fdc-805b-9d23-cafcab07bfb7" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Clip Keyboard — Save phrases, tap to type. No shortcuts to memorize.
+
+🎹 Custom keyboard with saved phrases as buttons
+🧠 Auto-categorizes clipboard (email, phone, URL, etc.)
+🔄 Combo mode for auto-filling forms
+🔒 Face ID protection + iCloud sync
+
+Stop typing the same messages over and over.
+One tap. Done.
+</code></pre><hr id="2fee264a-0fdc-8098-923c-dbc49ebb44c9" dir="auto"/><h3 id="2fee264a-0fdc-80d0-87f7-de57c2e34c48" class="" dir="auto">1-2. Hacker News (Show HN)</h3><ul id="2fee264a-0fdc-8079-b498-d0969aa61a52" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://news.ycombinator.com</li></ul><ul id="2fee264a-0fdc-8083-996c-f3722b046a54" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: Y Combinator 운영, 기술 중심 커뮤니티, 매우 높은 퀄리티 트래픽</li></ul><ul id="2fee264a-0fdc-802b-9654-e475a2d25fbd" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: &quot;Show HN:&quot; 접두사로 포스팅, 기술적 스토리 중심</li></ul><ul id="2fee264a-0fdc-80eb-876e-cb813acf22df" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>비용</strong>: 무료</li></ul><p id="2fee264a-0fdc-805e-9828-d4939492819f" class="" dir="auto"><strong>포스팅 내용:</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2fee264a-0fdc-8076-87e0-c762fa52112d" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Show HN: Clip Keyboard – I built a keyboard app after typing my address 10,000 times
+
+After 10 years as an iOS developer running 20+ apps, I noticed I was typing
+the same things every single day — email, address, phone number, bank account.
+
+So I built Clip Keyboard:
+- Saves any text as a one-tap keyboard button
+- Auto-categorizes copied content into 15 types
+- Combo mode chains multiple inputs for form filling
+- No subscription, no cloud dependency (optional iCloud sync)
+
+Built with Swift/SwiftUI, runs as a keyboard extension.
+Curious about the technical decisions — happy to discuss.
+
+App Store: [link]
+</code></pre><hr id="2fee264a-0fdc-8076-b92c-c6cb8e2dae26" dir="auto"/><h3 id="2fee264a-0fdc-807e-9bef-debc1b24a23b" class="" dir="auto">1-3. Indie Hackers</h3><ul id="2fee264a-0fdc-80f8-be96-cdd23b7a3692" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://www.indiehackers.com</li></ul><ul id="2fee264a-0fdc-8031-87b9-c057737321eb" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 인디 개발자 커뮤니티, 수익/성장 공유 문화</li></ul><ul id="2fee264a-0fdc-80b4-8ae3-d50b5897bd4b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: 빌딩 스토리 공유, 수치 공개하면 반응 좋음</li></ul><p id="2fee264a-0fdc-80b9-8e1c-e5a64997dc35" class="" dir="auto"><strong>포스팅 내용:</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2fee264a-0fdc-80f8-b77e-d492b76efc0e" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Title: From 20+ failed apps to my first useful one — how a clipboard keyboard
+is saving me 15 min/day
+
+I&#x27;ve been a solo iOS developer for 10 years. I&#x27;ve launched 20+ apps,
+most of which nobody uses.
+
+But Clip Keyboard is different. I built it to solve MY problem first:
+- I type my email ~20 times a day
+- I copy-paste my address into every delivery form
+- I send the same customer service replies over and over
+
+Revenue: $3.99 one-time purchase (no subscription)
+Downloads: [honest number]
+Tech stack: Swift, SwiftUI, CloudKit
+
+What I learned: Build for yourself first, monetize later.
+
+Would love feedback from other indie hackers.
+What repetitive text do YOU type every day?
+</code></pre><hr id="2fee264a-0fdc-8000-bbc4-d004559fbf03" dir="auto"/><h3 id="2fee264a-0fdc-8026-96b1-e2e05c9e092c" class="" dir="auto">1-4. OpenHunts</h3><ul id="2fee264a-0fdc-80bb-9cda-d2e8f59786eb" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://openhunts.com</li></ul><ul id="2fee264a-0fdc-8025-aa51-db7e28ad6d73" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: Product Hunt 대안, 인디 메이커 친화적, 무료 런칭</li></ul><ul id="2fee264a-0fdc-803a-b941-e0e7a351b2fd" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: 등록 후 바로 런칭 가능</li></ul><h3 id="2fee264a-0fdc-80d7-8438-d9367892143c" class="" dir="auto">1-5. BetaList</h3><ul id="2fee264a-0fdc-808f-9b4c-e612a1a1e631" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://betalist.com</li></ul><ul id="2fee264a-0fdc-80ca-881e-d4881f2283aa" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 새 앱/스타트업 소개 전문, 얼리어답터 유입에 최적</li></ul><h3 id="2fee264a-0fdc-8019-88bb-e6c98cb4ac17" class="" dir="auto">1-6. Launching Next</h3><ul id="2fee264a-0fdc-8052-8057-fef8e7e7dcfc" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://www.launchingnext.com</li></ul><ul id="2fee264a-0fdc-8001-8d1f-e399d9179f72" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 스타트업 디렉토리, 무료 제출</li></ul><h3 id="2fee264a-0fdc-8017-ba4f-f8a2b5af2052" class="" dir="auto">1-7. AlternativeTo</h3><ul id="2fee264a-0fdc-80c4-9e7c-d97f80384a05" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://alternativeto.net</li></ul><ul id="2fee264a-0fdc-8093-929e-f7527f3387f6" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: &quot;~의 대안&quot; 검색 사이트, TextExpander/Paste 대안으로 등록</li></ul><ul id="2fee264a-0fdc-808a-b708-fcd269e3fb00" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: ClipKeyboard를 TextExpander, Paste, Copied 의 대안으로 등록</li></ul><p id="2fee264a-0fdc-8096-b068-feec35c3914f" class="" dir="auto"><strong>등록 시 설명:</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2fee264a-0fdc-8028-aa50-c084c6666cf2" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Clip Keyboard is a lightweight alternative to TextExpander for iOS.
+Instead of memorizing text shortcuts, you simply tap saved phrases
+from a custom keyboard. Features auto-categorization of clipboard content,
+combo mode for sequential inputs, and Face ID protection.
+One-time purchase, no subscription.
+</code></pre><h3 id="2fee264a-0fdc-80b5-aa7e-fb6f72b3f95c" class="" dir="auto">1-8. Slant</h3><ul id="2fee264a-0fdc-80cf-af8c-ccd2c6526030" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://www.slant.co</li></ul><ul id="2fee264a-0fdc-809b-a443-f13c32a25d40" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: &quot;What&#x27;s the best ~?&quot; 형식의 추천 사이트</li></ul><hr id="2fee264a-0fdc-80ba-a3c9-d1930b991c16" dir="auto"/><h2 id="2fee264a-0fdc-80ed-bbff-e0039f1e643f" class="" dir="auto">💬 2. 글로벌 커뮤니티 (영어권)</h2><h3 id="2fee264a-0fdc-80e4-b5c6-fdfbd6a34bf0" class="" dir="auto">2-1. Quora</h3><ul id="2fee264a-0fdc-80f3-bb0f-d389d90646a9" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://www.quora.com</li></ul><ul id="2fee264a-0fdc-8067-b4b1-e647b1a3e44c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: Q&amp;A 플랫폼, 월간 4억 사용자, SEO 효과 높음</li></ul><ul id="2fee264a-0fdc-80ec-971a-c5b162ef9840" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: 관련 질문에 답변하면서 자연스럽게 앱 언급</li></ul><ul id="2fee264a-0fdc-80ac-bf0f-f93e3727f4ee" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>타겟 질문</strong>: &quot;best clipboard manager iOS&quot;, &quot;how to stop typing same thing&quot;, &quot;best keyboard app iPhone&quot;</li></ul><p id="2fee264a-0fdc-804b-8645-fdeb763c885e" class="" dir="auto"><strong>답변 예시:</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2fee264a-0fdc-80bc-898a-d48c9a780a11" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Q: What&#x27;s the best clipboard manager for iPhone?
+
+I&#x27;ve tried several clipboard managers on iOS and the one that stuck
+for me is Clip Keyboard.
+
+What makes it different from others is that it works as a keyboard extension —
+so you can access your saved texts from ANY app without switching.
+Most clipboard managers require you to open the app, copy, then go back.
+With Clip Keyboard, you just switch to it like you&#x27;d switch to emoji keyboard.
+
+It also auto-categorizes what you copy — emails, phone numbers, URLs,
+addresses — which is surprisingly useful when you&#x27;re looking for
+something you copied 3 days ago.
+
+$3.99 one-time, no subscription. Been using it daily for months.
+</code></pre><hr id="2fee264a-0fdc-8042-aa34-e02b93d42848" dir="auto"/><h3 id="2fee264a-0fdc-8091-b92a-c258ed68fc7a" class="" dir="auto">2-2. X (Twitter)</h3><ul id="2fee264a-0fdc-800c-91b0-ce5fce303e53" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://x.com</li></ul><ul id="2fee264a-0fdc-809b-8938-cbc9b03f2eaf" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 인디해커/개발자 커뮤니티 활발, #buildinpublic 해시태그</li></ul><ul id="2fee264a-0fdc-80e5-9857-f27ef787031e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: 개발 과정 공유, 스레드 형태로 스토리텔링</li></ul><p id="2fee264a-0fdc-802b-a8b7-e17fef19b2d5" class="" dir="auto"><strong>트윗 스레드:</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2fee264a-0fdc-80f7-8d04-cfcaa7db3b1a" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">🧵 I&#x27;m a solo iOS developer with 20+ apps on the App Store.
+
+Most of them failed. But here&#x27;s the one that actually works:
+
+Clip Keyboard — a keyboard that saves your frequently typed texts
+as one-tap buttons.
+
+Here&#x27;s the story 👇
+
+1/ The problem: I type my email address ~20 times a day.
+My home address. My phone number. Same customer replies.
+
+Text replacement exists, but I can never remember the shortcuts.
+&quot;omw&quot; → &quot;On my way!&quot; is fine. But try remembering 50 of them.
+
+2/ The solution: What if your keyboard had buttons
+for every phrase you commonly type?
+
+No shortcuts. No abbreviations. Just tap.
+
+That&#x27;s Clip Keyboard.
+
+3/ The surprise feature: Auto-categorization.
+Copy anything and it detects: email, phone, URL, address,
+credit card, bank account, date, price... 15 types total.
+
+Your clipboard becomes organized automatically.
+
+4/ It&#x27;s $3.99. One-time. No subscription.
+
+Built by a solo dev in Korea 🇰🇷
+
+If you type the same things every day, try it:
+[App Store link]
+
+#buildinpublic #indiedev #iOS #productivity
+</code></pre><hr id="2fee264a-0fdc-8053-8cc4-ea3a08908b0d" dir="auto"/><h3 id="2fee264a-0fdc-8084-a968-ec36ad687b04" class="" dir="auto">2-3. DEV Community (dev.to)</h3><ul id="2fee264a-0fdc-8040-b308-e454796ee7a7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://dev.to</li></ul><ul id="2fee264a-0fdc-8047-b0a4-ee3b8246d815" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 개발자 블로그 플랫폼, 기술 글 + 앱 소개 가능</li></ul><p id="2fee264a-0fdc-80d9-8e12-f15c55b4f231" class="" dir="auto"><strong>포스팅 내용:</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2fee264a-0fdc-8062-a93e-c47119eac5aa" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Title: I built a custom keyboard iOS app — here&#x27;s what I learned
+about keyboard extensions
+
+Tags: #ios #swift #productivity #showdev
+
+As a solo iOS developer, I wanted to share some technical insights
+from building Clip Keyboard — a custom keyboard extension for iOS.
+
+## The Challenge
+iOS keyboard extensions are sandwiled. They have limited memory,
+restricted API access, and users are naturally suspicious of
+third-party keyboards (rightfully so).
+
+## Key Technical Decisions
+1. **No Full Access required** for core features
+2. **CloudKit** for sync instead of custom backend
+3. **Auto-categorization** using regex + NLP patterns for 15 content types
+4. **Combo Mode** — sequential text injection with configurable delays
+
+## What I&#x27;d Do Differently
+- Start with fewer categories (15 was ambitious)
+- Add onboarding sooner (users didn&#x27;t discover keyboard setup)
+- Focus on one killer use case for marketing
+
+If you&#x27;re building keyboard extensions, happy to answer questions.
+
+🔗 [App Store](link) | Built with Swift &amp; SwiftUI
+</code></pre><hr id="2fee264a-0fdc-80f0-a60c-fb9c46d4bed1" dir="auto"/><h3 id="2fee264a-0fdc-80bb-b14f-f7a10a9c3364" class="" dir="auto">2-4. Medium</h3><ul id="2fee264a-0fdc-8078-949c-e5222d26b657" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://medium.com</li></ul><ul id="2fee264a-0fdc-80eb-bba9-c73ec3b889ad" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 블로그 플랫폼, SEO 효과, 퍼블리케이션 제출 가능</li></ul><ul id="2fee264a-0fdc-8041-9a3e-dc6ba2865000" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>타겟 퍼블리케이션</strong>: &quot;Better Programming&quot;, &quot;The Startup&quot;, &quot;Mac O&#x27;Clock&quot;</li></ul><h3 id="2fee264a-0fdc-802a-926e-d71c46cd2e3e" class="" dir="auto">2-5. Discord (생산성 서버들)</h3><ul id="2fee264a-0fdc-8091-9868-ebeb680f8ffe" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://discord.com</li></ul><ul id="2fee264a-0fdc-80e1-b2c7-e9d987404837" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 실시간 커뮤니티, 인디해커/생산성 서버 다수</li></ul><ul id="2fee264a-0fdc-80fd-8bad-d752bfdb3d51" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>타겟 서버</strong>:<ul id="2fee264a-0fdc-801e-9b3f-cf503fd9fe7d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Indie Hackers Discord</li></ul><ul id="2fee264a-0fdc-800f-9734-cbb727fd3ab3" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Buildspace</li></ul><ul id="2fee264a-0fdc-80b3-874f-daf97a1db626" class="bulleted-list" dir="auto"><li style="list-style-type:circle">WIP (Work in Progress)</li></ul><ul id="2fee264a-0fdc-808d-a232-df7eed13a8f7" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Makerlog</li></ul><ul id="2fee264a-0fdc-80ea-b342-da8e0cee7d33" class="bulleted-list" dir="auto"><li style="list-style-type:circle">iOS Developers (Swift 커뮤니티)</li></ul></li></ul><h3 id="2fee264a-0fdc-80b1-9da3-e40de3a1dc0d" class="" dir="auto">2-6. Facebook Groups</h3><ul id="2fee264a-0fdc-80dd-b7ed-d19a492f9c10" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://facebook.com/groups</li></ul><ul id="2fee264a-0fdc-80ce-8d85-e628941986af" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>타겟 그룹</strong>:<ul id="2fee264a-0fdc-80cd-9c93-ffff095ce7cc" class="bulleted-list" dir="auto"><li style="list-style-type:circle">&quot;iPhone Tips and Tricks&quot; (2M+ members)</li></ul><ul id="2fee264a-0fdc-804a-aeee-ec35f1a90e09" class="bulleted-list" dir="auto"><li style="list-style-type:circle">&quot;iOS App Developers&quot; (100K+)</li></ul><ul id="2fee264a-0fdc-80ab-ab6f-e8ac59b3bea9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">&quot;Productivity Hacks&quot; (500K+)</li></ul><ul id="2fee264a-0fdc-80b1-ba5f-e7fe6ee101d5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">&quot;Digital Nomads Around the World&quot; (800K+)</li></ul><ul id="2fee264a-0fdc-8079-8b47-d5739a9e6f28" class="bulleted-list" dir="auto"><li style="list-style-type:circle">&quot;Indie Hackers&quot; (50K+)</li></ul></li></ul><hr id="2fee264a-0fdc-8037-b0bb-d7f1dab3f5bf" dir="auto"/><h2 id="2fee264a-0fdc-8094-ad24-e92ea8c341b9" class="" dir="auto">🇯🇵 3. 일본 커뮤니티</h2><h3 id="2fee264a-0fdc-8063-8294-d32b1305da31" class="" dir="auto">3-1. はてなブックマーク (Hatena Bookmark)</h3><ul id="2fee264a-0fdc-8007-96f8-d5b48842e2c7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://b.hatena.ne.jp</li></ul><ul id="2fee264a-0fdc-80cb-8878-cc470dad0312" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 일본 최대 소셜 북마크 서비스, 테크 콘텐츠 인기</li></ul><ul id="2fee264a-0fdc-8073-b9b2-e52053f1b080" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: 일본어 블로그 글 작성 후 제출</li></ul><p id="2fee264a-0fdc-80fb-8b7e-e0d8f5d1972a" class="" dir="auto"><strong>포스팅 내용 (일본어):</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2fee264a-0fdc-80f6-bbea-d8172f351a30" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">タイトル: 毎日同じ文章を入力するのに疲れた iOS開発者が作った
+キーボードアプリ「Clip Keyboard」
+
+10年間iOSアプリを開発してきたソロ開発者です。
+20以上のアプリをリリースしましたが、
+自分が一番使っているのがこの「Clip Keyboard」です。
+
+✨ 主な機能：
+・よく使うフレーズをキーボードのボタンとして保存
+・コピーした内容を15種類に自動分類（メール、電話番号、URLなど）
+・コンボモードでフォーム入力を自動化
+・Face ID対応 &amp; iCloud同期
+
+💰 ¥600の買い切り（サブスクなし）
+
+App Store: [リンク]
+
+#iPhone #生産性 #アプリ #インディー開発
+</code></pre><hr id="2fee264a-0fdc-80e9-8000-fa6d9eec61d1" dir="auto"/><h3 id="2fee264a-0fdc-8096-8b00-ddb71461aa82" class="" dir="auto">3-2. Qiita</h3><ul id="2fee264a-0fdc-8018-932c-c1a306ab5ec6" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://qiita.com</li></ul><ul id="2fee264a-0fdc-8024-87ea-c1eeaa0de643" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 일본 개발자 커뮤니티 #1, 기술 아티클 공유</li></ul><ul id="2fee264a-0fdc-8038-a15f-e413d3f091aa" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: 키보드 익스텐션 개발기를 기술적으로 작성</li></ul><h3 id="2fee264a-0fdc-80ad-9704-c5c0bc2699b4" class="" dir="auto">3-3. note.com</h3><ul id="2fee264a-0fdc-8056-a8c9-ed31717fa84a" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://note.com</li></ul><ul id="2fee264a-0fdc-8089-a98c-e16a903f78e6" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 일본판 Medium, 인디 개발자 스토리 공유에 적합</li></ul><hr id="2fee264a-0fdc-80b7-8f5f-c3276e6bb2cd" dir="auto"/><h2 id="2fee264a-0fdc-80dc-9a88-e8bbc6929762" class="" dir="auto">🇨🇳 4. 중국/아시아 커뮤니티</h2><h3 id="2fee264a-0fdc-80a3-a113-f1a2f9176c66" class="" dir="auto">4-1. 小红书 (Xiaohongshu / RED / 샤오홍슈)</h3><ul id="2fee264a-0fdc-80af-b36a-d24934b3ca0c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://www.xiaohongshu.com</li></ul><ul id="2fee264a-0fdc-8029-a359-de013f7fe924" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 월간 3억 사용자, 라이프스타일+앱 리뷰 활발</li></ul><ul id="2fee264a-0fdc-8090-9c9b-c459d11d36bb" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: 비주얼 중심, iPhone 생산성 팁 형태로 포스팅</li></ul><p id="2fee264a-0fdc-80d8-9970-d075826f4901" class="" dir="auto"><strong>포스팅 내용 (중국어):</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2fee264a-0fdc-800c-87a7-df53b7dcdb56" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">📱 iPhone隐藏生产力神器！告别重复打字
+
+你是不是每天都在重复输入：
+❌ 邮箱地址
+❌ 家庭住址
+❌ 银行账号
+❌ 客服回复模板
+
+Clip Keyboard 一键解决！
+
+✅ 把常用短语存成键盘按钮，一按即输
+✅ 复制内容自动分类（15种类型）
+✅ 连续输入模式，自动填表
+✅ Face ID加密保护
+
+💰 一次购买，永久使用（无订阅）
+
+#iPhone技巧 #效率工具 #App推荐 #生产力
+</code></pre><hr id="2fee264a-0fdc-80fd-8f81-c182c052a10f" dir="auto"/><h3 id="2fee264a-0fdc-80bc-8486-f97fc9298e8b" class="" dir="auto">4-2. V2EX</h3><ul id="2fee264a-0fdc-8056-8aff-e57f9531e6d9" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://www.v2ex.com</li></ul><ul id="2fee264a-0fdc-80eb-959f-e64003952280" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 중국 개발자/테크 포럼 #1, 영어 + 중국어 혼용</li></ul><ul id="2fee264a-0fdc-80be-a318-c9005eeef06a" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: /t/apple 또는 /t/create 노드에 포스팅</li></ul><h3 id="2fee264a-0fdc-80cd-a6b2-da7020241ffb" class="" dir="auto">4-3. 少数派 (SSPAI)</h3><ul id="2fee264a-0fdc-807e-ac38-de791422558b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://sspai.com</li></ul><ul id="2fee264a-0fdc-80c6-92cb-c589c9f7a1d7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 중국 #1 생산성 앱 리뷰 사이트, 고퀄리티 리뷰어 다수</li></ul><ul id="2fee264a-0fdc-8036-9cb4-d5ea98603b47" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: 앱 제출하면 리뷰어가 리뷰해줌</li></ul><hr id="2fee264a-0fdc-80b6-8631-d408eeabec93" dir="auto"/><h2 id="2fee264a-0fdc-8024-ad78-cd8b1e3faba0" class="" dir="auto">🇩🇪🇫🇷🇪🇸 5. 유럽 커뮤니티</h2><h3 id="2fee264a-0fdc-805c-8e44-fa22bde29bb2" class="" dir="auto">5-1. 🇩🇪 ComputerBase (독일)</h3><ul id="2fee264a-0fdc-805a-9619-fd78659112d0" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://www.computerbase.de/forum</li></ul><ul id="2fee264a-0fdc-80cf-adcd-cca10a320171" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 독일 최대 테크 포럼 (450만+ 회원)</li></ul><ul id="2fee264a-0fdc-8056-a857-ce9834969c2d" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: Apps &amp; Software 섹션에 포스팅</li></ul><p id="2fee264a-0fdc-808a-8800-ff548804dd8e" class="" dir="auto"><strong>포스팅 내용 (독일어):</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2fee264a-0fdc-8019-a892-da784bd5d249" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Titel: Clip Keyboard – Schluss mit wiederholtem Tippen auf dem iPhone
+
+Ich bin ein unabhängiger iOS-Entwickler und habe eine App entwickelt,
+die das wiederholte Eintippen von Texten überflüssig macht.
+
+Clip Keyboard speichert häufig verwendete Phrasen als Tasten
+in einer benutzerdefinierten Tastatur.
+
+Hauptfunktionen:
+• Gespeicherte Phrasen mit einem Tipp eingeben
+• Automatische Kategorisierung der Zwischenablage (15 Typen)
+• Combo-Modus für automatisches Ausfüllen von Formularen
+• Face ID &amp; iCloud-Synchronisierung
+
+Einmaliger Kauf: 3,99€ (kein Abo)
+
+App Store: [Link]
+
+Feedback willkommen!
+</code></pre><hr id="2fee264a-0fdc-803d-ae81-ce5a37c865b7" dir="auto"/><h3 id="2fee264a-0fdc-8049-a10d-dcb96ee0e057" class="" dir="auto">5-2. 🇫🇷 Journal du Hacker (프랑스)</h3><ul id="2fee264a-0fdc-800a-997b-f1a5d037f49e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://www.journalduhacker.net</li></ul><ul id="2fee264a-0fdc-80cb-9cc5-c183a182e833" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 프랑스판 Hacker News, 테크 링크 공유</li></ul><ul id="2fee264a-0fdc-80f4-ba3c-f6578a7231bc" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: Show 형태로 앱 소개</li></ul><p id="2fee264a-0fdc-8016-9a94-fa57767fac80" class="" dir="auto"><strong>포스팅 내용 (프랑스어):</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2fee264a-0fdc-806b-9c18-d54d6086a56f" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Titre: Clip Keyboard – Un clavier iOS pour ne plus jamais
+retaper les mêmes phrases
+
+En tant que développeur iOS indépendant, j&#x27;ai créé une application
+de clavier qui sauvegarde vos phrases fréquentes sous forme de boutons.
+
+Fonctionnalités principales :
+• Phrases sauvegardées accessibles d&#x27;un seul tap
+• Classification automatique du presse-papiers (15 types)
+• Mode combo pour le remplissage automatique
+• Protection Face ID &amp; synchronisation iCloud
+
+Prix : 3,99€ (achat unique, sans abonnement)
+
+App Store : [lien]
+</code></pre><hr id="2fee264a-0fdc-80cb-8e29-f85062cce82a" dir="auto"/><h3 id="2fee264a-0fdc-80b4-a678-fb57134af7ef" class="" dir="auto">5-3. 🇪🇸 ForoCoches (스페인)</h3><ul id="2fee264a-0fdc-8015-aadd-da269554a6cd" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://www.forocoches.com</li></ul><ul id="2fee264a-0fdc-803d-9f80-c0f27e87f0b6" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 스페인 최대 포럼 (200만+ 회원), 범용 토픽</li></ul><ul id="2fee264a-0fdc-802d-bb0c-eec966f65418" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: Informática 섹션 활용</li></ul><p id="2fee264a-0fdc-8042-8bff-ce9387c9a86c" class="" dir="auto"><strong>포스팅 내용 (스페인어):</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2fee264a-0fdc-8002-ad2e-cbf357a78f77" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Título: He creado una app de teclado para iPhone que ahorra
+15 minutos al día
+
+Soy desarrollador independiente de iOS y he creado Clip Keyboard,
+una app que guarda frases frecuentes como botones en el teclado.
+
+Características:
+• Tus frases guardadas a un solo toque
+• Clasificación automática del portapapeles (15 tipos)
+• Modo combo para rellenar formularios automáticamente
+• Protección con Face ID y sincronización con iCloud
+
+Precio: 3,99€ (compra única, sin suscripción)
+
+App Store: [enlace]
+
+¿Qué textos repetitivos escribís todos los días?
+</code></pre><hr id="2fee264a-0fdc-807c-ba59-c47490534831" dir="auto"/><h3 id="2fee264a-0fdc-80c1-bfc0-eb18f349ea2e" class="" dir="auto">5-4. 🇮🇹 Hardware Upgrade Forum (이탈리아)</h3><ul id="2fee264a-0fdc-8075-aba7-d6661cf2dd62" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://www.hwupgrade.it/forum</li></ul><ul id="2fee264a-0fdc-8043-9df7-d9da792e0126" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 이탈리아 최대 테크 포럼</li></ul><ul id="2fee264a-0fdc-80a8-8d21-cfcfb22c3159" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: Apple/iOS 섹션 활용</li></ul><hr id="2fee264a-0fdc-8085-bba7-df86e509b7d8" dir="auto"/><h2 id="2fee264a-0fdc-80b5-92f4-cdaa9f92921a" class="" dir="auto">🇧🇷🇲🇽 6. 남미 커뮤니티</h2><h3 id="2fee264a-0fdc-805e-a52f-f1848ab98044" class="" dir="auto">6-1. 🇧🇷 Adrenaline (브라질)</h3><ul id="2fee264a-0fdc-8002-a23f-f2bb2fc78e71" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://adrenaline.com.br/forum</li></ul><ul id="2fee264a-0fdc-80ed-9ce2-e4f0f9ee0ff5" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 브라질 최대 테크 포럼</li></ul><ul id="2fee264a-0fdc-8046-a588-e9e3b4e73b33" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>접근법</strong>: Celulares e Tablets 섹션 활용</li></ul><p id="2fee264a-0fdc-80bc-b01b-e203be221275" class="" dir="auto"><strong>포스팅 내용 (포르투갈어):</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2fee264a-0fdc-8097-b5b3-e18e652701a7" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Título: Criei um app de teclado para iPhone que salva
+15 minutos por dia
+
+Sou desenvolvedor iOS independente e criei o Clip Keyboard,
+um app que salva suas frases frequentes como botões no teclado.
+
+Recursos:
+• Frases salvas com um toque
+• Classificação automática da área de transferência (15 tipos)
+• Modo combo para preenchimento automático de formulários
+• Proteção Face ID e sincronização iCloud
+
+Preço: R$19,90 (compra única, sem assinatura)
+
+App Store: [link]
+
+Que textos repetitivos vocês digitam todo dia?
+</code></pre><hr id="2fee264a-0fdc-80af-95a0-e4be24eafe3a" dir="auto"/><h3 id="2fee264a-0fdc-80e9-8c9b-dc85ac24a635" class="" dir="auto">6-2. 🇲🇽 Taringa! (아르헨티나/남미 전체)</h3><ul id="2fee264a-0fdc-8051-b617-e7ae1e388b51" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://www.taringa.net</li></ul><ul id="2fee264a-0fdc-80f9-bd0d-d06b934f2138" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 남미 최대 소셜 커뮤니티, 스페인어권 전체 커버</li></ul><hr id="2fee264a-0fdc-8062-9a34-d01f2b6c95c0" dir="auto"/><h2 id="2fee264a-0fdc-80cf-8762-fd228e0b9d6d" class="" dir="auto">🇮🇳 7. 인도 커뮤니티</h2><h3 id="2fee264a-0fdc-8080-9393-edbb3eb043c8" class="" dir="auto">7-1. OnlyTech Forum</h3><ul id="2fee264a-0fdc-8071-b61a-e8af5396c334" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://onlytech.com/community</li></ul><ul id="2fee264a-0fdc-80f3-8c66-e62e40473cc7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 인도 테크/텔레콤 포럼</li></ul><h3 id="2fee264a-0fdc-8031-9bb5-c08effa5aa04" class="" dir="auto">7-2. Team-BHP (범용 인도 포럼)</h3><ul id="2fee264a-0fdc-801b-bd80-e98f0d85f0b2" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>URL</strong>: https://www.team-bhp.com</li></ul><ul id="2fee264a-0fdc-80e3-b2a2-d8225446589d" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>특징</strong>: 인도 최대 커뮤니티 포럼 중 하나, Off-Topic 섹션에 테크 글 가능</li></ul><p id="2fee264a-0fdc-806b-852d-d0c6012472b3" class="" dir="auto"><strong>포스팅 내용 (영어, 인도 타겟):</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2fee264a-0fdc-80ff-8cca-d795f0e2f74f" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Title: Built a keyboard app that saves you from typing
+the same texts every day
+
+Hey everyone! Solo iOS developer here.
+
+I built Clip Keyboard because I was tired of typing my email,
+UPI ID, and address multiple times daily.
+
+Key features:
+• Save any phrase as a keyboard button — tap to type
+• Auto-categorizes clipboard (email, phone, URL, etc.)
+• Combo mode for filling forms automatically
+• Face ID lock for sensitive data
+• iCloud sync across devices
+
+₹449 one-time purchase (no subscription!)
+
+Would love feedback from fellow iPhone users.
+What texts do you type repeatedly every day?
+
+App Store: [link]
+</code></pre><hr id="2fee264a-0fdc-801d-a97f-cb329bc12250" dir="auto"/><h2 id="2fee264a-0fdc-802d-b592-e4c53e7e7477" class="" dir="auto">📱 8. 앱 디렉토리/리스트 사이트 (SEO + 백링크)</h2><p id="2fee264a-0fdc-80c1-986f-e05381e93269" class="" dir="auto">이 사이트들은 앱을 등록만 하면 됩니다. 별도 포스팅 불필요.</p><table id="2fee264a-0fdc-8091-bffb-f2058f9b05cd" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2fee264a-0fdc-80bc-bc0f-f9ca4eecfb6e" dir="ltr"><th id="qzN~" class="simple-table-header-color simple-table-header">#</th><th id="WF\h" class="simple-table-header-color simple-table-header">사이트</th><th id="{oGk" class="simple-table-header-color simple-table-header">URL</th><th id="bqW|" class="simple-table-header-color simple-table-header">설명</th></tr></thead><tbody><tr id="2fee264a-0fdc-800b-8973-f11bf73d3c49" dir="ltr"><td id="qzN~" class="">1</td><td id="WF\h" class="">AlternativeTo</td><td id="{oGk" class="">alternativeto.net</td><td id="bqW|" class="">TextExpander 대안으로 등록</td></tr><tr id="2fee264a-0fdc-80e7-a95d-cfb2262e0a3e" dir="ltr"><td id="qzN~" class="">2</td><td id="WF\h" class="">G2</td><td id="{oGk" class="">g2.com</td><td id="bqW|" class="">B2B 소프트웨어 리뷰</td></tr><tr id="2fee264a-0fdc-80bf-a216-c498c79a78ea" dir="ltr"><td id="qzN~" class="">3</td><td id="WF\h" class="">Capterra</td><td id="{oGk" class="">capterra.com</td><td id="bqW|" class="">비즈니스 소프트웨어 디렉토리</td></tr><tr id="2fee264a-0fdc-801e-bb3d-d818fa824a66" dir="ltr"><td id="qzN~" class="">4</td><td id="WF\h" class="">Slant</td><td id="{oGk" class="">slant.co</td><td id="bqW|" class="">&quot;Best ~ app&quot; 추천 사이트</td></tr><tr id="2fee264a-0fdc-8058-968a-ea0f0e12a676" dir="ltr"><td id="qzN~" class="">5</td><td id="WF\h" class="">SaaSHub</td><td id="{oGk" class="">saashub.com</td><td id="bqW|" class="">SaaS 대안 검색</td></tr><tr id="2fee264a-0fdc-8052-a309-eb60b5deb8c5" dir="ltr"><td id="qzN~" class="">6</td><td id="WF\h" class="">AppSumo Marketplace</td><td id="{oGk" class="">appsumo.com</td><td id="bqW|" class="">프로모션 딜 제출 가능</td></tr><tr id="2fee264a-0fdc-80f2-82ae-dc91d2d98c06" dir="ltr"><td id="qzN~" class="">7</td><td id="WF\h" class="">Launching Next</td><td id="{oGk" class="">launchingnext.com</td><td id="bqW|" class="">스타트업 디렉토리</td></tr><tr id="2fee264a-0fdc-80e4-8031-f3f752bd2eef" dir="ltr"><td id="qzN~" class="">8</td><td id="WF\h" class="">ToolPilot.ai</td><td id="{oGk" class="">toolpilot.ai</td><td id="bqW|" class="">AI/생산성 툴 디렉토리</td></tr><tr id="2fee264a-0fdc-80da-83bf-d815e77c955f" dir="ltr"><td id="qzN~" class="">9</td><td id="WF\h" class="">There&#x27;s An AI For That</td><td id="{oGk" class="">theresanaiforthat.com</td><td id="bqW|" class="">AI 툴 디렉토리</td></tr><tr id="2fee264a-0fdc-8006-acdf-dfb60362c300" dir="ltr"><td id="qzN~" class="">10</td><td id="WF\h" class="">PreApps</td><td id="{oGk" class="">preapps.com</td><td id="bqW|" class="">앱 리뷰/프로모션</td></tr></tbody></table><hr id="2fee264a-0fdc-8019-8eea-e6044d057d6a" dir="auto"/><h2 id="2fee264a-0fdc-80cb-92a8-f967db5eefe7" class="" dir="auto">📅 실행 우선순위</h2><h3 id="2fee264a-0fdc-8066-b667-cc7b23649345" class="" dir="auto">Week 1 (즉시 실행)</h3><ol type="1" id="2fee264a-0fdc-80cf-8cc0-f55339695cc5" class="numbered-list" start="1" dir="auto"><li>✅ AlternativeTo 등록 (TextExpander/Paste 대안)</li></ol><ol type="1" id="2fee264a-0fdc-8010-b60c-d933b6c1eb51" class="numbered-list" start="2" dir="auto"><li>✅ Product Hunt 런칭 예약</li></ol><ol type="1" id="2fee264a-0fdc-80c3-8bb0-e6748292fc10" class="numbered-list" start="3" dir="auto"><li>✅ Indie Hackers 포스팅</li></ol><ol type="1" id="2fee264a-0fdc-8014-9d8d-d0118de13865" class="numbered-list" start="4" dir="auto"><li>✅ 앱 디렉토리 10곳 일괄 등록</li></ol><h3 id="2fee264a-0fdc-80f0-b027-cdaf199292ca" class="" dir="auto">Week 2</h3><ol type="1" id="2fee264a-0fdc-8056-9fa3-f79031bdb241" class="numbered-list" start="1" dir="auto"><li>✅ Hacker News &quot;Show HN&quot; 포스팅</li></ol><ol type="1" id="2fee264a-0fdc-8030-90c2-deb992174267" class="numbered-list" start="2" dir="auto"><li>✅ DEV.to 기술 아티클 발행</li></ol><ol type="1" id="2fee264a-0fdc-80d4-9f98-f97c06a32673" class="numbered-list" start="3" dir="auto"><li>✅ X (Twitter) #buildinpublic 스레드</li></ol><ol type="1" id="2fee264a-0fdc-80a3-844c-d178ed371c33" class="numbered-list" start="4" dir="auto"><li>✅ Quora 관련 질문 5개 답변</li></ol><h3 id="2fee264a-0fdc-80e3-b6ca-c6effbe23d90" class="" dir="auto">Week 3</h3><ol type="1" id="2fee264a-0fdc-80a7-a66e-cafa7b9aa3b1" class="numbered-list" start="1" dir="auto"><li>✅ Facebook Groups 3~5개 포스팅</li></ol><ol type="1" id="2fee264a-0fdc-8047-b4ea-d0088c0c417d" class="numbered-list" start="2" dir="auto"><li>✅ Discord 생산성 서버 참여 + 공유</li></ol><ol type="1" id="2fee264a-0fdc-8051-841e-c40e8847aadd" class="numbered-list" start="3" dir="auto"><li>✅ Medium 아티클 발행</li></ol><h3 id="2fee264a-0fdc-8029-b119-e1d2004a365d" class="" dir="auto">Week 4 (국가별 확장)</h3><ol type="1" id="2fee264a-0fdc-8066-bc95-de24757ed0ba" class="numbered-list" start="1" dir="auto"><li>✅ 독일: ComputerBase 포스팅</li></ol><ol type="1" id="2fee264a-0fdc-80ed-af4b-f8ed7d656a77" class="numbered-list" start="2" dir="auto"><li>✅ 프랑스: Journal du Hacker 포스팅</li></ol><ol type="1" id="2fee264a-0fdc-80fb-bbbc-f1d77d9b6bcd" class="numbered-list" start="3" dir="auto"><li>✅ 스페인: ForoCoches 포스팅</li></ol><ol type="1" id="2fee264a-0fdc-80ff-bcf7-eaf498bb45b9" class="numbered-list" start="4" dir="auto"><li>✅ 브라질: Adrenaline 포스팅</li></ol><ol type="1" id="2fee264a-0fdc-80c3-97fc-d50fddf61352" class="numbered-list" start="5" dir="auto"><li>✅ 일본: Hatena + Qiita 포스팅</li></ol><ol type="1" id="2fee264a-0fdc-8045-8402-d92143cb2d70" class="numbered-list" start="6" dir="auto"><li>✅ 중국: V2EX + 小红书 포스팅</li></ol><ol type="1" id="2fee264a-0fdc-808b-a5d3-ea70a6a9e7dc" class="numbered-list" start="7" dir="auto"><li>✅ 인도: OnlyTech 포스팅</li></ol><hr id="2fee264a-0fdc-8089-a8d4-fbd021ba6503" dir="auto"/><h2 id="2fee264a-0fdc-8046-b730-f5d1a679da77" class="" dir="auto">💡 핵심 팁</h2><ol type="1" id="2fee264a-0fdc-8009-964d-edc9d82fe2fd" class="numbered-list" start="1" dir="auto"><li><strong>9:1 법칙</strong>: 홍보 1회당 유용한 콘텐츠/댓글 9회 작성</li></ol><ol type="1" id="2fee264a-0fdc-8075-8672-e17df91b8d91" class="numbered-list" start="2" dir="auto"><li><strong>각 커뮤니티 톤 맞추기</strong>: 같은 내용 복붙 절대 금지</li></ol><ol type="1" id="2fee264a-0fdc-800b-b3c6-cad2c58d5c67" class="numbered-list" start="3" dir="auto"><li><strong>스토리텔링</strong>: &quot;나의 문제를 해결하기 위해 만들었다&quot;가 가장 효과적</li></ol><ol type="1" id="2fee264a-0fdc-80fa-9cb2-cb3db14800fd" class="numbered-list" start="4" dir="auto"><li><strong>프로모 코드</strong>: 각 커뮤니티별 전용 코드 배포하면 추적 + 호감도 UP</li></ol><ol type="1" id="2fee264a-0fdc-80bb-9d2b-d3149097a1d5" class="numbered-list" start="5" dir="auto"><li><strong>현지 언어</strong>: 각 나라 커뮤니티에는 반드시 현지어로 작성</li></ol><ol type="1" id="2fee264a-0fdc-80fd-bc65-e70abca68ce9" class="numbered-list" start="6" dir="auto"><li><strong>시간대 고려</strong>: 각 나라 평일 오전~점심에 포스팅</li></ol><ol type="1" id="2fee264a-0fdc-80d0-958b-f13734d48580" class="numbered-list" start="7" dir="auto"><li><strong>댓글 응답</strong>: 포스팅 후 24시간 내 모든 댓글에 적극 응답</li></ol><hr id="2fee264a-0fdc-80db-80ea-f57192c9e6d7" dir="auto"/><h2 id="2fee264a-0fdc-8056-9f5d-c6e9552b4cd9" class="" dir="auto">🔗 유용한 참고 링크</h2><ul id="2fee264a-0fdc-80b5-b0ae-cc2109e9bfec" class="bulleted-list" dir="auto"><li style="list-style-type:disc">100+ 앱 프로모션 사이트 리스트: https://appsamurai.com/blog/100-websites-to-promote-your-mobile-app/</li></ul><ul id="2fee264a-0fdc-8041-9a71-ef47d8c15c22" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Product Hunt 런칭 가이드: https://openhunts.com/blog/product-hunt-alternatives-2025</li></ul><ul id="2fee264a-0fdc-8070-9e7a-f9e99c6b24d0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">인디해커 커뮤니티: https://www.indiehackers.com</li></ul><p id="301e264a-0fdc-8063-ba24-e48f80aa5463" class="" dir="auto">
+</p><p id="301e264a-0fdc-8048-8d8e-dce7b448e189" class="" dir="auto">
+</p></div></details></div></article></body></html>

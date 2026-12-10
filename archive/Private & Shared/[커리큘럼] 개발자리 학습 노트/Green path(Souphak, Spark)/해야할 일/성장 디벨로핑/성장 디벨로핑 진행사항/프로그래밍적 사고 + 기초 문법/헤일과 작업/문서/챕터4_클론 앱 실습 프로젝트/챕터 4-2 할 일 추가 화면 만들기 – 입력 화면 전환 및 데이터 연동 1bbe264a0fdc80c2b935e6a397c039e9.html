@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>챕터 4-2: 할 일 추가 화면 만들기 – 입력 화면 전환 및 데이터 연동</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="1bbe264a-0fdc-80c2-b935-e6a397c039e9" class="page sans" data-notion-page-icon="📕"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="📕"></span></div><h1 class="page-title" dir="auto">챕터 4-2: <strong>할 일 추가 화면 만들기</strong> – 입력 화면 전환 및 데이터 연동</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-806f-a3a8-cfab53b5b70e" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/94dbaed9-349c-449d-bc43-25de3ae5a780/SpartaIconScale9.png"/></div><div style="width:100%"><strong>수업 목표</strong><ul id="1c6e264a-0fdc-808c-94fe-c472316f0592" class="bulleted-list" dir="auto"><li style="list-style-type:disc">버튼을 누르면 새 할 일을 입력할 수 있는 화면으로 전환합니다.</li></ul><ul id="1c6e264a-0fdc-80a0-a1cd-f372dacd9368" class="bulleted-list" dir="auto"><li style="list-style-type:disc">입력한 데이터를 메인 화면의 리스트에 반영합니다.</li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80f2-8dcf-ee5594d98909" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/393cd135-1603-4797-8fa6-42abcfedd782/SpartaIconS24.png"/></div><div style="width:100%"><strong>목차</strong><nav id="1c6e264a-0fdc-80d6-9c71-ef657511d848" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c6e264a-0fdc-80c8-8e73-c76a925a309e">완성 흐름</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c6e264a-0fdc-80f0-93a0-ec5bbf0a2ac3">1단계. AddTodoViewController 생성</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c6e264a-0fdc-8022-9ffa-d7a4c9c2d2ee">2단계. 입력 화면 UI 구성</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c6e264a-0fdc-8037-8b6f-da7c1af5cc10">3단계. 화면 전환 구현 (Modal 방식)</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c6e264a-0fdc-8080-b46a-c4e863b5f3c0">4단계. 입력 화면에서 데이터 전달하기 (Delegate 패턴)</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c6e264a-0fdc-806e-b0da-ebb76703519d">5단계. 메인 화면에서 delegate 구현</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c6e264a-0fdc-80de-a37d-fbf40b0d9e5a">실행 흐름 요약</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c6e264a-0fdc-8046-9713-f4a5a0a851f0">도움 창고</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c6e264a-0fdc-808e-8c99-c3d7531876a6">다음 장 예고 (3장)</a></div></nav></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="/icons/code_red.svg" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80a3-8081-ce4d23e301d0" dir="ltr"><div style="font-size:1.5em"><img class="icon notion-static-icon" src="https://app.notion.com/icons/code_red.svg"/></div><div style="width:100%">모든 토글을 열고 닫는 단축키<br/>Windows : <code>Ctrl</code> + <code>alt</code> + <code>t</code> <br/>Mac : <code>⌘</code> + <code>⌥</code> + <code>t</code> </div></aside><p id="1c6e264a-0fdc-8029-b87c-c7f3ed2dbc7a" class="" dir="auto">
+</p><hr id="1c6e264a-0fdc-8054-9517-c0ddaff45dd0" dir="auto"/><h2 id="1c6e264a-0fdc-80c8-8e73-c76a925a309e" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">완성 흐름</h2><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-806e-94b1-e5e313e915bf" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><ul id="1c6e264a-0fdc-80cd-a455-f369914968cb" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>메인 화면에서 &quot;새 할 일 추가&quot; 버튼을 누르면</strong></li></ul><ul id="1c6e264a-0fdc-8061-b165-f70e7b4c8720" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>새로운 화면으로 전환되고</strong></li></ul><ul id="1c6e264a-0fdc-8036-9e26-fe41338c031c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>텍스트필드에 입력한 할 일 내용을 &quot;저장&quot; 버튼을 통해 전달해서</strong></li></ul><ul id="1c6e264a-0fdc-806b-856b-f28e2e461772" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>메인 리스트에 새로운 할 일을 추가해요.</strong></li></ul></div></aside><p id="1c6e264a-0fdc-80fc-8ee9-ef12dc740b55" class="" dir="auto">
+</p><hr id="1c6e264a-0fdc-801d-aae8-c7bb13cf590a" dir="auto"/><h2 id="1c6e264a-0fdc-80f0-93a0-ec5bbf0a2ac3" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">1단계. AddTodoViewController 생성</h2><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-804d-abe7-f039aac7841a" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8035-bad3-c29b0e5b30ff" class="" dir="auto"><code><strong>File &gt; New &gt; File &gt; Cocoa Touch Class</strong></code> 선택</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8016-b43f-e63b0f40e9ea" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8059-94f7-f81adf621d29" class="" dir="auto"><strong>클래스 이름: </strong><code><strong>AddTodoViewController</strong></code></p><ul id="1c6e264a-0fdc-802b-87d9-c68bc9ae7742" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Subclass of: <code>UIViewController</code></li></ul><ul id="1c6e264a-0fdc-8029-9d7f-c8e14f30fbf0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스토리보드는 사용하므로 <code>XIB</code> 체크는 하지 않아요.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-806c-ad0d-da7afd83e997" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8048-9ab8-c96f68399b83" class="" dir="auto"><strong>Main.storyboard에 새 ViewController를 하나 추가해요.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="4️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-807b-91e8-f84579c3eefc" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="4️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8043-b98b-cbb234396fbc" class="" dir="auto"><strong>해당 ViewController의 클래스 설정을 </strong><code><strong>AddTodoViewController</strong></code><strong>로 지정해요.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="5️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80f8-b0d8-d47137f5df1b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="5️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-804c-9b5b-efe3fdedb17f" class="" dir="auto"><strong>ViewController 간 이동을 위한 Storyboard ID를 설정해요.</strong></p><ul id="1c6e264a-0fdc-8077-988c-e2e7bab328be" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>Identity Inspector &gt; Storyboard ID</code>: <code>&quot;AddTodoViewController&quot;</code></li></ul></div></aside><p id="1c6e264a-0fdc-8061-8ba1-eee2b99acb9a" class="" dir="auto">
+</p><hr id="1c6e264a-0fdc-8072-a78f-fa9f535ec3d6" dir="auto"/><h2 id="1c6e264a-0fdc-8022-9ffa-d7a4c9c2d2ee" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">2단계. 입력 화면 UI 구성</h2><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-801a-a984-eea1b699aead" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-80c5-8ae6-fe4bdc25e75d" class="" dir="auto"><strong>스토리보드에서 추가</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80ac-a73c-ef4598100f9e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-80f1-9184-e65aeceddc14" class="" dir="auto"><strong>TextField (사용자가 입력할 입력창)</strong></p><ul id="1c6e264a-0fdc-8068-9e81-ea6b630bb03d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Placeholder: &quot;할 일을 입력하세요&quot;</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80bd-b5e9-e6fcd46e3a50" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-80fd-be07-f633230d17df" class="" dir="auto"><strong>Button (저장 버튼)</strong></p><ul id="1c6e264a-0fdc-802d-8547-fcc3c571041d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Title: &quot;저장&quot;</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8026-aacf-d4e7f844f132" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-80a3-a128-f6979e609c91" class="" dir="auto"><strong>Auto Layout 제약 조건은 다음과 같이 설정해요.</strong></p><ul id="1c6e264a-0fdc-8013-9cc4-e302de59a157" class="bulleted-list" dir="auto"><li style="list-style-type:disc">TextField: Safe Area 상단에서 100pt, 좌우 마진 20pt</li></ul><ul id="1c6e264a-0fdc-80c6-add9-d8d95068dae6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Button: TextField 아래 20pt, CenterX 정렬</li></ul></div></aside></div></aside><p id="1c6e264a-0fdc-80ab-9f43-cf0cafa59582" class="" dir="auto">
+</p><hr id="1c6e264a-0fdc-80ff-9de4-ecfe43fc4927" dir="auto"/><h2 id="1c6e264a-0fdc-8037-8b6f-da7c1af5cc10" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">3단계. 화면 전환 구현 (Modal 방식)</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8061-ac9d-c68f3baaccdb" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c6e264a-0fdc-804e-9ccd-cdaf6bc7a324" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] ViewController.swift에서 버튼과 연결</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-80b3-9d6e-e01930a791d3" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">@IBAction func didTapAddTodo(_ sender: UIButton) {
+    let storyboard = UIStoryboard(name: &quot;Main&quot;, bundle: nil)
+    let addVC = storyboard.instantiateViewController(withIdentifier: &quot;AddTodoViewController&quot;) as! AddTodoViewController
+    addVC.delegate = self
+    present(addVC, animated: true, completion: nil)
+}</code></pre></div></details></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80b8-ac03-da55c899640e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-800a-9367-e21ae48fb175" class="" dir="auto"><strong>ViewController.swift에서 버튼과 연결</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80f1-8e3a-c81e8ed98afc" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8040-afac-c5da53090c54" class="" dir="auto"><code><strong>&quot;새 할 일 추가&quot;</strong></code><strong> 버튼에 </strong><code><strong>IBAction</strong></code><strong> 연결</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-803f-9d0a-c9daf9074475" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">@IBAction func didTapAddTodo(_ sender: UIButton) {
+    let storyboard = UIStoryboard(name: &quot;Main&quot;, bundle: nil)
+    let addVC = storyboard.instantiateViewController(withIdentifier: &quot;AddTodoViewController&quot;) as! AddTodoViewController
+    addVC.delegate = self
+    present(addVC, animated: true, completion: nil)
+}</code></pre><details id="1c6e264a-0fdc-8087-9444-e54be6778ca7" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] ViewController.swift에서 버튼과 연결</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-809c-ad46-f3fe1fd115f6" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">@IBAction func didTapAddTodo(_ sender: UIButton) {
+    let storyboard = UIStoryboard(name: &quot;Main&quot;, bundle: nil)
+    let addVC = storyboard.instantiateViewController(withIdentifier: &quot;AddTodoViewController&quot;) as! AddTodoViewController
+    addVC.delegate = self
+    present(addVC, animated: true, completion: nil)
+}</code></pre></div></details></div></aside></div></aside><p id="1c6e264a-0fdc-8074-b6cb-f0996c121287" class="" dir="auto">
+</p><hr id="1c6e264a-0fdc-80ac-997b-d02b66fe9728" dir="auto"/><h2 id="1c6e264a-0fdc-8080-b46a-c4e863b5f3c0" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">4단계. 입력 화면에서 데이터 전달하기 (Delegate 패턴)</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8004-8520-d06144acea6b" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c6e264a-0fdc-8094-bd3c-e06abf9133c8" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] AddTodoViewController.swift - 텍스트필드 및 버튼 연결</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-80ca-b25e-dc249430926a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">@IBOutlet weak var textField: UITextField!</code></pre></div></details><details id="1c6e264a-0fdc-8043-99be-c91abb18a1a0" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] AddTodoViewController.swift - 프로토콜 정의 및 delegate 선언</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8089-8391-de30da27efc6" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">protocol AddTodoDelegate: AnyObject {
+    func didAddNewTodo(_ todo: String)
+}
+
+weak var delegate: AddTodoDelegate?</code></pre></div></details><details id="1c6e264a-0fdc-8084-9b51-c53050f3b0be" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] AddTodoViewController.swift - 저장 버튼에서 입력값 전달</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8094-9b71-e42b8ba03c4a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">@IBAction func didTapSave(_ sender: UIButton) {
+    guard let text = textField.text, !text.isEmpty else { return }
+    delegate?.didAddNewTodo(text)
+    dismiss(animated: true, completion: nil)
+}</code></pre></div></details></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-808e-97fc-d4b5dd14d5d4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8052-9dd3-f586ec76348e" class="" dir="auto"><strong>AddTodoViewController.swift</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8009-bd4c-cb0cc11b4b18" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-80b3-a1f4-e7b034735927" class="" dir="auto"><strong>텍스트필드 및 버튼 연결</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8024-8f5f-f51a1fc3a55c" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">@IBOutlet weak var textField: UITextField!</code></pre><details id="1c6e264a-0fdc-806a-9460-ef06f3d4b7a7" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] AddTodoViewController.swift - 텍스트필드 및 버튼 연결</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-801f-8c5e-ee0bd1fde5df" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">@IBOutlet weak var textField: UITextField!</code></pre></div></details></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80e4-befc-f648674ee545" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8048-98bb-f62968c01ea8" class="" dir="auto"><strong>프로토콜 정의 및 delegate 선언</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8098-a6d9-f57c8cb97acc" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">protocol AddTodoDelegate: AnyObject {
+    func didAddNewTodo(_ todo: String)
+}
+
+weak var delegate: AddTodoDelegate?</code></pre><details id="1c6e264a-0fdc-8075-9254-d1faa55fa7cc" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] AddTodoViewController.swift - 프로토콜 정의 및 delegate 선언</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8099-ab61-e00c14e407dd" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">protocol AddTodoDelegate: AnyObject {
+    func didAddNewTodo(_ todo: String)
+}
+
+weak var delegate: AddTodoDelegate?</code></pre></div></details></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-808c-b782-c620fa2afc1a" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8015-a570-c16fcc98cd9f" class="" dir="auto"><strong>저장 버튼에서 입력값 전달</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-80b1-a681-c35f74bd0c63" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">@IBAction func didTapSave(_ sender: UIButton) {
+    guard let text = textField.text, !text.isEmpty else { return }
+    delegate?.didAddNewTodo(text)
+    dismiss(animated: true, completion: nil)
+}</code></pre><details id="1c6e264a-0fdc-8013-9274-c68a7ba12938" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] AddTodoViewController.swift - 저장 버튼에서 입력값 전달</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8013-b6ff-d27ae2c5d210" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">@IBAction func didTapSave(_ sender: UIButton) {
+    guard let text = textField.text, !text.isEmpty else { return }
+    delegate?.didAddNewTodo(text)
+    dismiss(animated: true, completion: nil)
+}</code></pre></div></details></div></aside></div></aside><p id="1c6e264a-0fdc-8076-a1a5-d2b1fa6949af" class="" dir="auto">
+</p><hr id="1c6e264a-0fdc-802f-b50c-cc95817f5ebd" dir="auto"/><h2 id="1c6e264a-0fdc-806e-b0da-ebb76703519d" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">5단계. 메인 화면에서 delegate 구현</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8003-87d1-d3a255b5a1f2" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c6e264a-0fdc-8066-a355-cf0970f3b388" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>ViewController.swift - 클래스 선언 확장</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-80d5-8300-f258a33942ec" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class ViewController: UIViewController, UITableViewDataSource, AddTodoDelegate {</code></pre></div></details><details id="1c6e264a-0fdc-80c5-98a6-f1cd72c0b460" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>ViewController.swift - 프로토콜 메서드 구현</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-80e8-a5e1-cfe7a64e0263" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func didAddNewTodo(_ todo: String) {
+    todos.append(todo)
+    tableView.reloadData()
+}</code></pre></div></details><details id="1c6e264a-0fdc-8037-b06f-fa53a92fc7a5" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] 전체 코드 – ViewController.swift</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8032-b136-c53a3b876f9d" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import UIKit
+
+class ViewController: UIViewController, UITableViewDataSource, AddTodoDelegate {
+
+    @IBOutlet weak var tableView: UITableView!
+
+    var todos = [&quot;운동하기&quot;, &quot;책 읽기&quot;, &quot;영화 보기&quot;]
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        tableView.dataSource = self
+    }
+
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -&gt; Int {
+        return todos.count
+    }
+
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: &quot;TodoCell&quot;, for: indexPath)
+        cell.textLabel?.text = todos[indexPath.row]
+        return cell
+    }
+
+    @IBAction func didTapAddTodo(_ sender: UIButton) {
+        let storyboard = UIStoryboard(name: &quot;Main&quot;, bundle: nil)
+        let addVC = storyboard.instantiateViewController(withIdentifier: &quot;AddTodoViewController&quot;) as! AddTodoViewController
+        addVC.delegate = self
+        present(addVC, animated: true, completion: nil)
+    }
+
+    func didAddNewTodo(_ todo: String) {
+        todos.append(todo)
+        tableView.reloadData()
+    }
+}</code></pre></div></details><details id="1c6e264a-0fdc-80b2-b7d5-d34dbe16ab73" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] 전체 코드 – AddTodoViewController.swift</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-80ec-bb71-fa28c54bd070" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import UIKit
+
+protocol AddTodoDelegate: AnyObject {
+    func didAddNewTodo(_ todo: String)
+}
+
+class AddTodoViewController: UIViewController {
+
+    @IBOutlet weak var textField: UITextField!
+
+    weak var delegate: AddTodoDelegate?
+
+    @IBAction func didTapSave(_ sender: UIButton) {
+        guard let text = textField.text, !text.isEmpty else { return }
+        delegate?.didAddNewTodo(text)
+        dismiss(animated: true, completion: nil)
+    }
+}</code></pre></div></details></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80bf-be83-e10fa7249715" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-800e-b1bd-c18282e2a4b8" class="" dir="auto"><strong>ViewController.swift</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8074-864e-c010eb0c3abc" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-809d-9c83-ec2dce5bd6b0" class="" dir="auto"><strong>클래스 선언 확장</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-809f-808a-e15f8a8705b3" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class ViewController: UIViewController, UITableViewDataSource, AddTodoDelegate {</code></pre><details id="1c6e264a-0fdc-8076-b73b-c829005fc53c" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>ViewController.swift - 클래스 선언 확장</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8012-8d48-f78eb1ddbf22" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class ViewController: UIViewController, UITableViewDataSource, AddTodoDelegate {</code></pre></div></details></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8014-9126-dd45555e1670" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-80c8-afb2-f72f1697ec5e" class="" dir="auto"><strong>프로토콜 메서드 구현</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-808b-bc91-ef101fb4b8a1" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func didAddNewTodo(_ todo: String) {
+    todos.append(todo)
+    tableView.reloadData()
+}</code></pre><details id="1c6e264a-0fdc-8040-93aa-cc69f06718d0" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>ViewController.swift - 프로토콜 메서드 구현</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8079-813e-d2a0c2e78ed8" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func didAddNewTodo(_ todo: String) {
+    todos.append(todo)
+    tableView.reloadData()
+}</code></pre></div></details></div></aside></div></aside><p id="1c6e264a-0fdc-80c9-aef1-e9fd241801c9" class="" dir="auto">
+</p><h3 id="1c6e264a-0fdc-80de-a37d-fbf40b0d9e5a" class="" dir="auto">실행 흐름 요약</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8031-a5d4-ddff715b8b0b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8068-a2ab-e79c8c61b04e" class="" dir="auto"><strong>메인 화면에서 버튼 클릭 → 입력 화면 전환</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8016-8424-f4a2134de425" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-80b2-a26f-d5415dfdce18" class="" dir="auto"><strong>입력하고 저장 누르면 → delegate 통해 메인으로 데이터 전달</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80a5-987a-df10cd874b5c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-809d-a5ae-f4c12dd3a630" class="" dir="auto"><strong>전달받은 할 일을 리스트에 추가 후 테이블뷰 갱신</strong></p></div></aside><details id="1c6e264a-0fdc-80b6-b700-fc9dfd1a968c" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] 전체 코드 – ViewController.swift</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-80c4-946e-f71dab36e59a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import UIKit
+
+class ViewController: UIViewController, UITableViewDataSource, AddTodoDelegate {
+
+    @IBOutlet weak var tableView: UITableView!
+
+    var todos = [&quot;운동하기&quot;, &quot;책 읽기&quot;, &quot;영화 보기&quot;]
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        tableView.dataSource = self
+    }
+
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -&gt; Int {
+        return todos.count
+    }
+
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: &quot;TodoCell&quot;, for: indexPath)
+        cell.textLabel?.text = todos[indexPath.row]
+        return cell
+    }
+
+    @IBAction func didTapAddTodo(_ sender: UIButton) {
+        let storyboard = UIStoryboard(name: &quot;Main&quot;, bundle: nil)
+        let addVC = storyboard.instantiateViewController(withIdentifier: &quot;AddTodoViewController&quot;) as! AddTodoViewController
+        addVC.delegate = self
+        present(addVC, animated: true, completion: nil)
+    }
+
+    func didAddNewTodo(_ todo: String) {
+        todos.append(todo)
+        tableView.reloadData()
+    }
+}</code></pre></div></details><details id="1c6e264a-0fdc-807d-9313-f6c4a70da9a6" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] 전체 코드 – AddTodoViewController.swift</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8065-aa83-f1310f3b3fc7" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import UIKit
+
+protocol AddTodoDelegate: AnyObject {
+    func didAddNewTodo(_ todo: String)
+}
+
+class AddTodoViewController: UIViewController {
+
+    @IBOutlet weak var textField: UITextField!
+
+    weak var delegate: AddTodoDelegate?
+
+    @IBAction func didTapSave(_ sender: UIButton) {
+        guard let text = textField.text, !text.isEmpty else { return }
+        delegate?.didAddNewTodo(text)
+        dismiss(animated: true, completion: nil)
+    }
+}</code></pre></div></details><p id="1c6e264a-0fdc-802d-8084-e298f494b239" class="" dir="auto">
+</p><h3 id="1c6e264a-0fdc-8046-9713-f4a5a0a851f0" class="" dir="auto">도움 창고</h3><table id="1c6e264a-0fdc-8070-97b5-d0f998a0cf80" class="simple-table" dir="ltr"><tbody><tr id="1c6e264a-0fdc-8021-8419-f70754770d75" dir="ltr"><td id=":Oyw" class="">개념</td><td id="?y?N" class="">설명</td></tr><tr id="1c6e264a-0fdc-80dc-b480-c64a2b5560e0" dir="ltr"><td id=":Oyw" class="">화면 전환 (Modal)</td><td id="?y?N" class="">새로운 화면을 덮어씌우듯이 표시하는 방식</td></tr><tr id="1c6e264a-0fdc-805e-8422-ea783262a100" dir="ltr"><td id=":Oyw" class="">Delegate 패턴</td><td id="?y?N" class="">화면 간 데이터 전달에 자주 사용되는 패턴</td></tr><tr id="1c6e264a-0fdc-8078-8076-d97dc16a9ed9" dir="ltr"><td id=":Oyw" class="">Protocol</td><td id="?y?N" class="">특정 역할을 정의하는 인터페이스 (delegate 구현에 필요)</td></tr><tr id="1c6e264a-0fdc-8073-b2aa-ff8f07970490" dir="ltr"><td id=":Oyw" class="">Model</td><td id="?y?N" class="">데이터를 구조화해서 관리하는 구조체 또는 클래스</td></tr><tr id="1c6e264a-0fdc-8067-bdb9-f286d0efa375" dir="ltr"><td id=":Oyw" class="">IBAction</td><td id="?y?N" class="">버튼 등의 UI 요소에 동작(이벤트)을 연결할 때 사용</td></tr></tbody></table><p id="1c6e264a-0fdc-808d-83a2-f6084c696a3a" class="" dir="auto">
+</p><hr id="1c6e264a-0fdc-80a6-bcb9-e8149caa6c04" dir="auto"/><h2 id="1c6e264a-0fdc-808e-8c99-c3d7531876a6" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">다음 장 예고 (3장)</h2><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8026-b462-f3a62e967a0d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-800e-9d04-ebb8c4ee2d6a" class="" dir="auto">리스트에서 할 일을 삭제하는 기능을 만들어요.</p><p id="1c6e264a-0fdc-803b-bee5-fc83dffea652" class="" dir="auto">셀을 왼쪽으로 밀면 삭제 버튼이 나타나는 Swipe to Delete 기능을 구현할 거예요.</p></div></aside><p id="1c6e264a-0fdc-803c-bfc8-d651cd8fd5cc" class="" dir="auto">
+</p><p id="1c6e264a-0fdc-80a7-b5ed-e0e25c43601c" class="" dir="auto">
+</p><hr id="1c6e264a-0fdc-8049-b6a5-d191124cf2f0" dir="auto"/><p id="1c6e264a-0fdc-80f3-862d-d233868068df" class="" dir="auto"><mark class="highlight-gray" data-notion-highlight="gray">Copyright ⓒ TeamSparta All rights reserved.</mark></p></div></article></body></html>

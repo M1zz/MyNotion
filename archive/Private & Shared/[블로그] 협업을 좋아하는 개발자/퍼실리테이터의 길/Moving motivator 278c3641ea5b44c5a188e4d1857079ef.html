@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Moving motivator</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="278c3641-ea5b-44c5-a188-e4d1857079ef" class="page sans"><header><h1 class="page-title" dir="auto">Moving motivator</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><p id="2387f92e-1c3a-463f-a965-2027a612b799" class="" dir="auto">
+</p><h1 id="2197413a-1a7a-4af5-8df0-ae3c7281a6fc" class="" dir="auto">진행하기</h1><h2 id="d51fd419-452d-4f00-a74d-560697c24b70" class="" dir="auto">1. 줄 세우기</h2><p id="40194672-9b28-48ec-9814-ff180c9eb3bf" class="" dir="auto">이 활동의 주요 요점은 사람들이 동기를 다르게 정의하는 방법입니다. 예를 들어, 명예의 의미는 살아온 배경과 문화에 따라 다릅니다. 사람들이 만든 한 줄은 그 사람들이 일반적으로 행동을 선택하는 근본적인 이유에 대한 대화를 만들어 낼 것 입니다.</p><p id="87c940d5-b347-4723-8ef7-7e0640972240" class="" dir="auto">어떤 사람들은 권력이나 자유를 중요하지 않게 여기는 것이 가능하다는 사실을 전혀 몰랐습니다. 그러나 일부 사람들이 자신의 관점을 설명한 후, 이는 가능할 뿐만 아니라 실제로 다른 동기부여 요인들보다 권력과 자유를 덜 중요하게 여기는 것이 꽤 괜찮다는 것이 분명해졌습니다.</p><p id="42b76679-2179-4233-b587-8dc2d49a4b4c" class="" dir="auto">
+</p><h2 id="9768a656-cb4d-4cbe-bcb9-30c568e0e99b" class="" dir="auto">2. 변화 만들기</h2><p id="2363fa31-d3da-4c88-bbcb-74016f790924" class="" dir="auto">이 단계에서는 그룹에게 다양한 변화 시나리오를 제시합니다. 각 멤버는 이에 따라 자신의 동기 부여 요소를 위아래로 조정합니다. 그런 다음, 세 명씩 그룹을 지어 각자의 동기 부여 요소가 어떻게 영향을 받았는지에 대해 대화를 나누어봅니다.</p><p id="9b7e8313-a7a6-4478-980f-2a5b52571bff" class="" dir="auto">천천히, 변화의 예시들을 그들의 일상 업무와 점점 더 가깝게 조정해 나갔습니다. 그룹에게 물어볼 수 있는 질문의 예시는 다음과 같습니다</p><ul id="79e9032d-f467-44c6-8875-38ebd42fefd9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">가장 큰 고객이 여러분의 동료 컨설턴트를 더 많이 고용하기로 결정한다면, 여러분의 동기 부여 요소는 어떻게 변할까요?</li></ul><ul id="bb40be2c-a0b0-49fb-9658-f86d677785aa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 컨설팅 회사가 더 큰 컨설팅 회사에 인수된다면, 여러분의 동기 부여 요소는 어떻게 변할까요?</li></ul><ul id="ec26cf13-2230-4cd1-98ad-227b346f839b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여러 동료들이 프로젝트를 잃었지만 여러분은 유지하게 된다면, 여러분의 동기 부여 요소는 어떻게 변할까요?</li></ul><p id="aa6a32bc-51ad-4ee1-8ca4-059ae18f1975" class="" dir="auto">
+</p><p id="4e594d70-2c47-49c3-b31e-9485bbe7aad9" class="" dir="auto">이 단계에서도 그룹 내에서 매우 흥미로운 대화가 이루어지며, 서로의 동기 부여 요소를 더 잘 이해할 수 있습니다.</p><p id="de49a7a8-d822-4c18-9eea-056a17903c32" class="" dir="auto">
+</p><details id="65a3a3be-c5ac-40fc-a2d0-fe5228bc5a74" open="" class="toggle" dir="auto"><summary>이 게임에서 주로 제시하는 시나리오는 다음과 같습니다</summary><div class="indented"><ol type="1" id="395c1921-16f0-436f-a63d-676b5f803295" class="numbered-list" start="1" dir="auto"><li><strong>가장 큰 고객이 여러분의 동료 컨설턴트를 더 많이 고용하기로 결정한다면</strong></li></ol><ol type="1" id="af784544-d2ce-4d3e-af82-30c400c1ce38" class="numbered-list" start="2" dir="auto"><li><strong>이 컨설팅 회사가 더 큰 컨설팅 회사에 인수된다면</strong></li></ol><ol type="1" id="35c21e44-ee15-4727-aa63-3410e2826834" class="numbered-list" start="3" dir="auto"><li><strong>여러 동료들이 프로젝트를 잃었지만 여러분은 유지하게 된다면</strong></li></ol><ol type="1" id="52ec5085-1868-421a-9a9d-17905c678f05" class="numbered-list" start="4" dir="auto"><li><strong>새로운 기술 도입으로 인해 업무 방식이 크게 변화한다면</strong></li></ol><ol type="1" id="6d60e4ad-0c6f-4cdc-bd32-ac6ab11910e0" class="numbered-list" start="5" dir="auto"><li><strong>프로젝트 리더가 교체되어 새로운 리더가 부임한다면</strong></li></ol><ol type="1" id="c17b74a3-c8df-4441-a956-02b18db42869" class="numbered-list" start="6" dir="auto"><li><strong>급여 구조나 보너스 체계가 변경된다면</strong></li></ol><ol type="1" id="af63886e-e666-41f7-9303-6d65cdf9bd72" class="numbered-list" start="7" dir="auto"><li><strong>팀이 재편성되어 새로운 팀원들과 함께 일하게 된다면</strong></li></ol><ol type="1" id="cd527471-ed5d-47ad-b11b-fe288054435b" class="numbered-list" start="8" dir="auto"><li><strong>회사 내에서 승진 기회가 더 많이 주어진다면</strong></li></ol><ol type="1" id="4f7a9dd5-21d1-45b4-b49e-ca800e6ecbf2" class="numbered-list" start="9" dir="auto"><li><strong>재택근무와 같은 유연 근무제가 도입된다면</strong></li></ol><ol type="1" id="f8a91f11-9789-4735-99d1-94c6040e7f92" class="numbered-list numbered-list-digits-2" start="10" dir="auto"><li><strong>회사 내에서의 교육 및 개발 기회가 늘어난다면</strong></li></ol><ol type="1" id="c3805831-2a30-4dd8-9391-aede832f9ebd" class="numbered-list numbered-list-digits-2" start="11" dir="auto"><li><strong>업무 시간이나 근무 시간이 조정된다면</strong></li></ol><ol type="1" id="fb9885f6-f08d-4c24-95e2-d9862d9cf52b" class="numbered-list numbered-list-digits-2" start="12" dir="auto"><li><strong>회사 문화가 변화하여 더 혁신적인 환경이 조성된다면</strong></li></ol><ol type="1" id="d4f30141-8e59-4cb2-ba00-53b889119b14" class="numbered-list numbered-list-digits-2" start="13" dir="auto"><li><strong>직속 상사가 바뀌어 새로운 상사와 함께 일해야 한다면</strong></li></ol><ol type="1" id="f050a3f4-15cc-4ee7-8ac7-e6de64880a9a" class="numbered-list numbered-list-digits-2" start="14" dir="auto"><li><strong>주요 프로젝트가 취소되거나 연기된다면</strong></li></ol><ol type="1" id="a497b0fb-52b8-4938-b19b-0e7896f67f98" class="numbered-list numbered-list-digits-2" start="15" dir="auto"><li><strong>새로운 큰 프로젝트가 시작되어 추가 업무가 주어진다면</strong></li></ol></div></details><h2 id="69d9394a-8ff8-40a2-a70d-1a905c74550b" class="" dir="auto">3. 그룹 동기 부여 요소</h2><p id="4855907c-83b6-42cd-8496-525a4da15bdb" class="" dir="auto">이 단계에서는 그룹에서 팀을 구성합니다. 먼저, 그룹에게 동기 부여 요소 카드를 모아 하나의 덱을 만들도록 합니다.</p><p id="dec170ec-77b4-4e36-bd84-a4954d7cb8e0" class="" dir="auto">그 다음, 그룹에게 최선을 다해 팀 전체를 동기 부여하는 요소들을 정렬하도록 합니다. 이는 팀 내 다양한 성격의 구성원들 간에 동료 의식을 형성하는 것이 목적입니다. 예상할 수 있듯이, 사람들이 카드를 움직이고 최종 결과에 합의하는 데에는 시간이 걸립니다.</p><p id="2f432204-9c99-4f7b-90f7-1db09d1d029a" class="" dir="auto">이 단계는 거의 보드 게임과 같습니다. 지시한 게임에는 모든 사람이 자신의 의견을 표현할 수 있도록 몇 가지 규칙이 있습니다.</p><p id="e5d87559-cf5b-4808-9163-9417f9e7b2e0" class="" dir="auto">처음에는 카드를 무작위로 정렬했습니다. 플레이어들은 차례대로 움직였습니다.</p><h3 id="96aa35d1-63e3-4c1c-9210-c387414a75fe" class="" dir="auto">게임의 규칙</h3><p id="f56e1245-e31f-4b9e-90af-51ff7169c73f" class="" dir="auto">게임에서 자신의 차례가 된 사람은 다음 규칙을 따릅니다:</p><ol type="1" id="c68171ea-4ee0-4ebb-9caa-e6b25b7b7dfe" class="numbered-list" start="1" dir="auto"><li>최대 세 장의 카드를 만지고 그 위치를 이동할 수 있습니다.</li></ol><ol type="1" id="5c8fb3bb-9513-43ab-8336-debf9a7d8e5e" class="numbered-list" start="2" dir="auto"><li>카드를 라인의 맨 끝(양쪽 방향 모두)으로 이동하는 것도 괜찮습니다.</li></ol><ol type="1" id="bb66c972-5c5b-4278-87c7-82f254add885" class="numbered-list" start="3" dir="auto"><li>라인업이 만족스러우면 “패스”라고 말하고 다음 사람이 자신의 차례를 진행하도록 할 수 있습니다.</li></ol><ol type="1" id="cae0bb13-3ac8-41ff-bdd6-1a616970ee05" class="numbered-list" start="4" dir="auto"><li>연속 두 번 &quot;패스&quot;라고 말하면 두 라운드 동안 게임에서 빠져야 하며, 그 후에 다시 게임에 참여할 수 있습니다.</li></ol><p id="7f761b86-86b7-46d6-97a3-be93096f99ce" class="" dir="auto">팀원들은 합의에 도달하고 팀의 가치에 대해 모두 만족할 수 있습니다.</p><p id="5216110a-c1f5-4419-bf69-72a1c7bb2c55" class="" dir="auto">이것은 처음으로 그들이 단순한 그룹이 아닌 팀 구성원으로 서로를 바라본 순간이 될 것 입니다. 이 연습은 팀이 시각화를 만들고, 지식을 공유하며, 서로의 과제를 돕는 활동을 가능하게 하는 길을 열어줍니다. 결국 이 팀은 매우 높은 성과를 이루어 고객들이 개별 &quot;자원&quot;을 요청하는 대신 팀 전체의 역량을 활용하기 위해 접근할 정도가 될 것 입니다.</p><p id="a77748e4-bcc3-4d99-b5e4-a01d27ca3de9" class="" dir="auto">
+</p><h1 id="ba9ab568-f606-45e7-8db6-be704b092a29" class="" dir="auto">주요내용</h1><h2 id="59cd58aa-7aec-4883-8eef-becc812c5840" class="" dir="auto">카드확인</h2><p id="cbdac0f5-4d3f-4e83-9f55-54d0f46fa420" class="" dir="auto"><strong>호기심</strong>: 나는 조사하고 생각할 것이 많다.</p><p id="d2ed6d14-6493-4db6-9fc5-1c595d404570" class="" dir="auto"><strong>명예</strong>: 저는 제 개인적인 가치가 제가 일하는 방식에 반영되어 있다는 것이 자랑스럽습니다.</p><p id="90048c4a-9562-4389-867a-9d061d56c69c" class="" dir="auto"><strong>수용</strong>: 내 주변 사람들은 내가 하는 일과 내가 누구인지를 인정한다.</p><p id="3f044fee-caeb-47aa-b625-16b8d9dc6c9f" class="" dir="auto"><strong>숙달</strong>: 내 일은 내 능력에 도전하지만 여전히 내 능력 안에 있다.</p><p id="20fc2bca-64b1-446d-bc43-2609c0407b9c" class="" dir="auto"><strong>힘</strong>: 내 주변에서 일어나는 일에 영향을 미칠 수 있는 충분한 공간이 있다.</p><p id="3f7a6360-eca2-420a-8a20-608dba848a08" class="" dir="auto"><strong>자유</strong>: 나는 내 일과 책임으로 다른 사람들로부터 독립적이다.</p><p id="6da422f8-7050-4375-8ce0-ed9b445c29c5" class="" dir="auto"><strong>관련성</strong>: 나는 내 직장에서 사람들과 좋은 사회적 접촉을 가지고 있다.</p><p id="d00d1bb0-f8b2-40ff-a64c-63ee43cc584e" class="" dir="auto"><strong>순서</strong>: 안정적인 환경을 위한 충분한 규칙과 정책이 있다.</p><p id="cc3758e1-976d-45e6-8eb5-3b2e5e2e9bb7" class="" dir="auto"><strong>목표</strong>: 내 삶의 목적은 내가 하는 일에 반영된다.</p><p id="a463d482-e56c-4016-b6c6-7f368e864525" class="" dir="auto"><strong>상태</strong>: 내 위치는 좋고, 나와 함께 일하는 사람들에게 인정받고 있다.</p><figure id="a1a8adfd-4979-4dc8-8b8b-381b5f429fab" class="image" data-notion-image="../../../attachments/bb47a209-3051-42d6-b009-15c5e2143453/Untitled.png" dir="ltr"><a href="../../../attachments/bb47a209-3051-42d6-b009-15c5e2143453/Untitled.png"><img style="width:708px" src="../../../attachments/bb47a209-3051-42d6-b009-15c5e2143453/Untitled.png"/></a></figure><p id="14db120c-19aa-4e41-b7f3-df637394939e" class="" dir="auto">
+</p><h2 id="27e7e152-bab0-45e7-b8c9-9a798bdb1e0c" class="" dir="auto">나의 동기확인</h2><h3 id="d3fa675d-b0ba-4cac-adf6-6fe43a4f4df1" class="" dir="auto">Curiosity (호기심)</h3><ul id="3cb5786a-b50b-4113-86da-bf7a2d7f4d18" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나는 새로운 것을 배우고 탐구하는 것을 얼마나 좋아하는가?</li></ul><ul id="5b0e2b62-6039-4e6c-b131-54be9db901e8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">새로운 지식이나 기술을 습득할 때 얼마나 만족감을 느끼는가?</li></ul><h3 id="2ece2bb9-43d0-4a39-b11f-737ce53b72ec" class="" dir="auto">Honor (명예)</h3><ul id="92def585-23df-4d45-a56c-d720b037cd13" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나는 나의 도덕적 가치와 원칙을 지키는 것이 얼마나 중요한가?</li></ul><ul id="f535834b-25c0-460d-bad9-1dcc8dee8fd9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내가 옳다고 믿는 것에 대해 타협하지 않는 것이 얼마나 중요한가?</li></ul><h3 id="1bd191ad-01f4-423c-9995-45ff17c26870" class="" dir="auto">Acceptance (수용)</h3><ul id="d25ba72d-c4d1-4678-ab8d-72836e151187" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나는 팀이나 그룹의 일원으로 인정받는 것을 얼마나 중요하게 생각하는가?</li></ul><ul id="c9aa38ff-3d7e-42d5-9302-e62ed500924d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">동료들로부터 긍정적인 피드백을 받을 때 얼마나 만족감을 느끼는가?</li></ul><h3 id="b1a474f8-7a98-4ec1-946e-070408eeaefd" class="" dir="auto">Mastery (숙달)</h3><ul id="e8663f5f-4271-40f1-a9af-0e01b92b9eef" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나는 나의 능력을 향상시키고, 일에서 전문가가 되는 것을 얼마나 중요하게 생각하는가?</li></ul><ul id="dbd19f15-6fdf-4d02-a1c8-f7811bde31cd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나의 업무나 관심 분야에서 최고가 되기 위해 얼마나 노력하는가?</li></ul><h3 id="1673e3ee-5d92-4986-98cc-4f8a3cb24d9a" class="" dir="auto">Power (권력)</h3><ul id="4174a61a-8f00-4275-97c8-bca796f3f182" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나는 다른 사람들에게 영향력을 행사하는 것을 얼마나 중요하게 생각하는가?</li></ul><ul id="e4cfeb65-5042-4021-b036-6a308cf44505" class="bulleted-list" dir="auto"><li style="list-style-type:disc">결정권을 갖고, 중요한 결정을 내리는 역할을 할 때 얼마나 만족감을 느끼는가?</li></ul><h3 id="c6d1b153-5c26-41ee-ba21-03c70686f1ca" class="" dir="auto">Freedom (자유)</h3><ul id="a96ab52e-af17-4ce6-aecc-362ca7c85152" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나는 독립적으로 행동하고, 스스로 결정을 내리는 것을 얼마나 중요하게 생각하는가?</li></ul><ul id="02a97ba5-0092-4db6-819a-16b701521d4a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나의 업무나 생활에서 자율성을 얼마나 중요하게 생각하는가?</li></ul><h3 id="9cfa3a2a-8894-4bb8-bc74-bc5ed0831338" class="" dir="auto">Relatedness (관계)</h3><ul id="7ee703ce-e54d-4722-bed9-51ba91a22910" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나는 다른 사람들과의 긍정적인 관계를 얼마나 중요하게 생각하는가?</li></ul><ul id="408b975f-a2dc-44ae-b272-9eca90454028" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사회적 유대감과 소속감을 느낄 때 얼마나 만족감을 느끼는가?</li></ul><h3 id="9a0f7d1a-0530-410d-aa6a-0d8a097ace5c" class="" dir="auto">Order (질서)</h3><ul id="4ef5b880-9794-4a38-8986-5c216da643c6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나는 구조와 예측 가능성이 있는 환경을 얼마나 중요하게 생각하는가?</li></ul><ul id="b39ed734-152e-4a68-b15c-66e33e0fc029" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나의 일과 생활에서 체계적이고 조직적인 접근을 얼마나 중요하게 생각하는가?</li></ul><h3 id="ed2dff37-5e89-46f4-b82d-9b54752f6a0d" class="" dir="auto">Goal (목표)</h3><ul id="265373e8-0419-439d-9922-e9bf7ef6a586" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나는 구체적인 목표를 설정하고 달성하는 것을 얼마나 중요하게 생각하는가?</li></ul><ul id="e5fcdb77-8118-4afd-af8e-30818642f864" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나의 목표를 달성했을 때 얼마나 큰 만족감을 느끼는가?</li></ul><h3 id="ddafbe84-46d4-4d4b-8ba0-1a7bae04e834" class="" dir="auto">Status (지위)</h3><ul id="73353592-c4da-4ea4-a7b0-16eea731aa2a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나는 다른 사람들로부터 인정받고 높이 평가받는 것을 얼마나 중요하게 생각하는가?</li></ul><ul id="bccfb23d-335f-4049-89c9-b2ad0e043040" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사회적 지위나 직위가 나에게 얼마나 중요한가?</li></ul><p id="0440646b-474c-413a-81fd-b208952bbfa5" class="" dir="auto">
+</p><h2 id="cc17efe2-87fd-4fc7-9944-3495a5fe0bf0" class="" dir="auto">사건을 통한 동기확인</h2><h3 id="374a27b5-68a0-4beb-94d1-24c4d7c91a6a" class="" dir="auto">Curiosity (호기심)</h3><ul id="7b65cd67-b0e4-459c-9891-10ec7d8553cb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건이 나에게 새로운 지식이나 기술을 배울 기회를 제공했는가?</li></ul><ul id="8f7af642-cf9b-4e4e-8de7-cd69af7912f9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건을 통해 더 많은 정보를 탐구하고 싶어졌는가?</li></ul><h3 id="6d8bce16-5762-4b6c-8800-46373e042b13" class="" dir="auto">Honor (명예)</h3><ul id="d29c61c9-e505-4c2b-b579-051a69ec9dd6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건에서 나는 나의 도덕적 원칙을 지킬 수 있었는가?</li></ul><ul id="2a230c9a-8e55-43fe-8b90-56f866d123e1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건이 나의 윤리적 가치에 부합했는가?</li></ul><h3 id="a52c2040-3d56-49fc-9f49-30a3d0e60561" class="" dir="auto">Acceptance (수용)</h3><ul id="670c051a-c3f0-4848-948c-7f0a4d3b8bb5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건에서 나는 팀이나 그룹의 일원으로 인정받았는가?</li></ul><ul id="06053a23-c750-4249-b9b5-44258ba60521" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건이 나의 소속감에 어떤 영향을 미쳤는가?</li></ul><h3 id="25116f4a-805a-412d-89b0-a1387ca7fc3c" class="" dir="auto">Mastery (숙달)</h3><ul id="98f707c0-dde5-48c1-8a4c-7ee1ee8c9534" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건을 통해 나의 능력을 향상시킬 수 있었는가?</li></ul><ul id="6a0571b3-e640-43c3-9b41-458587c28ad2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건에서 나는 전문가로서의 자질을 발휘했는가?</li></ul><h3 id="cbeb95df-ca4b-49f0-ab08-6b3e13ec0294" class="" dir="auto">Power (권력)</h3><ul id="9d945128-1384-4e46-b8fb-8ce9d36ce194" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건에서 나는 다른 사람들에게 영향력을 행사할 수 있었는가?</li></ul><ul id="46ee04c6-e8dd-44b5-8ea2-36efd08d93db" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건이 나의 결정권에 어떤 영향을 미쳤는가?</li></ul><h3 id="60437d33-1b77-4647-a819-0e377a02df8c" class="" dir="auto">Freedom (자유)</h3><ul id="8294092e-0b77-4fcc-a562-c28e84125185" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건에서 나는 독립적으로 행동할 수 있었는가?</li></ul><ul id="e4c1f38f-6255-420d-bd09-a33e51d19300" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건이 나의 자율성을 존중했는가?</li></ul><h3 id="609212b7-84ac-466e-bf88-862925630c6b" class="" dir="auto">Relatedness (관계)</h3><ul id="794e5a6f-d2f7-4c5f-85ed-d8c7d5610158" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건이 나의 사회적 유대감이나 관계에 어떤 영향을 미쳤는가?</li></ul><ul id="a58d43c2-47ed-4f4b-9700-dedbb95b5039" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건에서 나는 다른 사람들과 긍정적인 상호작용을 할 수 있었는가?</li></ul><h3 id="337d9900-16e1-4378-a78d-c8993e7766f6" class="" dir="auto">Order (질서)</h3><ul id="17f63d78-6218-443f-8e57-e767f03abd44" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건에서 나는 체계적이고 예측 가능한 환경을 경험했는가?</li></ul><ul id="1230641d-5c74-4df2-b79a-f2380acbfd00" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건이 나의 일상이나 업무의 질서를 유지하는 데 도움이 되었는가?</li></ul><h3 id="cf18c57f-4ef6-4295-861e-1a0b75211685" class="" dir="auto">Goal (목표)</h3><ul id="af509eb9-0bfd-4784-9b95-60381ff2b7e8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건이 나의 구체적인 목표 달성에 어떤 영향을 미쳤는가?</li></ul><ul id="9c9964e2-4b45-4929-b8d2-53b250de2d04" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건을 통해 나의 목표 설정이 더 명확해졌는가?</li></ul><h3 id="b83f0f7d-f6be-42a3-bf64-66ca7ab2bba2" class="" dir="auto">Status (지위)</h3><ul id="60429640-b3c0-4960-9440-d7ba7604a079" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건이 나의 사회적 지위나 직위에 어떤 영향을 미쳤는가?</li></ul><ul id="3d66fb05-a930-4cca-ba2b-573a4723573b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 사건에서 나는 인정받고 높이 평가받았는가?</li></ul><p id="a6aa5fb4-3c58-4d8a-a496-d5307d1ecdae" class="" dir="auto">
+</p><p id="d2e73ba8-b766-41e1-929d-b27431a115e9" class="" dir="auto">
+</p><h1 id="c7745524-7eaa-4168-93df-2407ee1135cd" class="" dir="auto">회고하기</h1><h3 id="190a1eb0-d67e-46f3-ab8b-05aadc1a3013" class="" dir="auto">개인 회고 질문</h3><ol type="1" id="1cd9a4c2-b0c8-4be8-97e4-babe96b8e58c" class="numbered-list" start="1" dir="auto"><li>각 동기부여 요인을 순서대로 정리하는 과정에서 어떤 점이 가장 어려웠나요?</li></ol><ol type="1" id="3fbb76a7-33dc-4136-aa37-cf6e103c0a84" class="numbered-list" start="2" dir="auto"><li>가장 중요한 동기부여 요인으로 선택한 것이 무엇이며, 그 이유는 무엇인가요?</li></ol><ol type="1" id="c929f201-9b69-4ca4-a3d3-dac85be0104a" class="numbered-list" start="3" dir="auto"><li>가장 덜 중요한 동기부여 요인으로 선택한 것이 무엇이며, 그 이유는 무엇인가요?</li></ol><ol type="1" id="4a3f847f-e892-4b9f-ad41-d8404cb836af" class="numbered-list" start="4" dir="auto"><li>동기부여 요인 순위가 예상했던 것과 일치했나요? 그렇지 않았다면, 어떤 점이 달랐나요?</li></ol><ol type="1" id="991a7857-92d1-4c9c-8c22-48dc9d1de10f" class="numbered-list" start="5" dir="auto"><li>이 게임을 통해 자신의 동기부여 요인에 대해 새롭게 알게 된 점이 있나요?</li></ol><h3 id="66590a71-d132-4df3-99cd-aa666da46ccf" class="" dir="auto">팀 회고 질문</h3><ol type="1" id="0cbd4c8b-c6ef-48df-a4ab-5b0cdcb90117" class="numbered-list" start="1" dir="auto"><li>팀원들의 동기부여 요인에 대해 알게 된 것 중 가장 놀라운 점은 무엇인가요?</li></ol><ol type="1" id="4aa8ab55-1d92-4f0d-af03-ca4492bd18b2" class="numbered-list" start="2" dir="auto"><li>팀원들 간의 공통적인 동기부여 요인이 있었나요? 있다면, 그것은 무엇인가요?</li></ol><ol type="1" id="e5adbc81-9a38-4f15-9c0c-113c8468f9b0" class="numbered-list" start="3" dir="auto"><li>팀원들 간의 차이점은 무엇이었나요? 이 차이점이 팀에 어떤 영향을 미칠 수 있을까요?</li></ol><ol type="1" id="d767f6f4-474f-4a6e-bdcf-0626a3276a5b" class="numbered-list" start="4" dir="auto"><li>팀의 목표와 동기부여 전략을 조정해야 할 필요성을 느끼셨나요? 그렇다면 어떤 변화가 필요할까요?</li></ol><ol type="1" id="128aad3c-e303-4be4-9171-6e929fc1484b" class="numbered-list" start="5" dir="auto"><li>이 게임을 통해 팀워크를 향상시키기 위해 어떤 점을 개선할 수 있을까요?</li></ol><h3 id="6bd382bd-7564-4d7a-9d5b-b81c71105997" class="" dir="auto">행동 계획 질문</h3><ol type="1" id="c9424839-1cf6-4628-b7ee-b70e6d2ec060" class="numbered-list" start="1" dir="auto"><li>각자의 중요한 동기부여 요인을 팀의 목표와 업무에 어떻게 반영할 수 있을까요?</li></ol><ol type="1" id="27b1f150-8fba-4b53-a714-5dfa62df9e23" class="numbered-list" start="2" dir="auto"><li>동기부여 요인을 기반으로 팀의 협업 방식을 어떻게 개선할 수 있을까요?</li></ol><ol type="1" id="c36dd77c-66c9-45f0-8e47-d58447e52545" class="numbered-list" start="3" dir="auto"><li>앞으로 동기부여 상태를 정기적으로 점검하기 위해 어떤 방법을 사용할 수 있을까요?</li></ol><ol type="1" id="c7e7a65c-04d6-4874-bb4a-77f3b4cf0983" class="numbered-list" start="4" dir="auto"><li>팀원들의 동기부여를 유지하기 위해 어떤 구체적인 행동을 취할 수 있을까요?</li></ol><ol type="1" id="55eb8774-8112-4596-bb52-fa63a2f50a8b" class="numbered-list" start="5" dir="auto"><li>개인적인 동기부여 요인을 충족시키기 위해 스스로 어떤 행동을 취할 계획인가요?</li></ol><p id="158e264a-0fdc-80ec-9621-f78f7cc9930f" class="" dir="auto">
+</p><p id="158e264a-0fdc-8097-9788-c03bc9a3bc36" class="" dir="auto">
+</p><p id="158e264a-0fdc-805c-8be6-eb179ab67801" class="" dir="auto">
+</p><p id="158e264a-0fdc-80d0-8ded-c02950f17d49" class="" dir="auto">
+</p><details id="158e264a-0fdc-80f5-b90f-c54f4613dfca" open="" class="toggle" dir="auto"><summary>항아리</summary><div class="indented"><table id="158e264a-0fdc-806c-a0bf-e3c7a252801a" class="simple-table" dir="ltr"><tbody><tr id="158e264a-0fdc-801d-94e6-e0cc81978d10" dir="ltr"><td id="Y[Vf" class=""><strong>Who Am I? 16 Basic Desires That Motivate Our Actions Define Our Personalities - 스티븐 레이스</strong></td><td id="oiyR" class=""></td><td id="Xlad" class=""></td></tr><tr id="158e264a-0fdc-8052-9bf3-f1bef9d9f233" dir="ltr"><td id="Y[Vf" class=""><strong>Moving Motivator - 위르헌 아펠러</strong></td><td id="oiyR" class=""></td><td id="Xlad" class=""></td></tr><tr id="158e264a-0fdc-801f-bcae-d288fff3ba9e" dir="ltr"><td id="Y[Vf" class=""></td><td id="oiyR" class=""></td><td id="Xlad" class=""></td></tr><tr id="158e264a-0fdc-806f-9398-def7c387bb01" dir="ltr"><td id="Y[Vf" class=""><strong>인간의 기본 욕구16 Basic Desires</strong></td><td id="oiyR" class=""><strong>일과 관련된 욕구CHAMPFROGS</strong></td><td id="Xlad" class=""><strong>일반설명</strong></td></tr><tr id="158e264a-0fdc-8059-b622-c295f7b6d5c8" dir="ltr"><td id="Y[Vf" class="">Curiosity</td><td id="oiyR" class=""><strong>Curiosity (호기심)</strong></td><td id="Xlad" class="">나는 살펴보고 싶거나, 생각해 보고 싶은 것이 많습니다.</td></tr><tr id="158e264a-0fdc-80a0-b317-d17396906850" dir="ltr"><td id="Y[Vf" class="">Honor</td><td id="oiyR" class=""><strong>Honor (명예 - 자신과의 약속)</strong></td><td id="Xlad" class="">내가 추구하는 가치가 내가 일하는 방식에 적용되고 있다는 것이 자랑스럽습니다.</td></tr><tr id="158e264a-0fdc-8063-a818-f34e5e2001ec" dir="ltr"><td id="Y[Vf" class="">Acceptance</td><td id="oiyR" class=""><strong>Acceptance (인정 - 지지,칭찬)</strong></td><td id="Xlad" class="">주변 사람들이 내가 하는 일과 나를 우호적으로 받아들이길 바랍니다.</td></tr><tr id="158e264a-0fdc-8059-98da-c6fdaef259db" dir="ltr"><td id="Y[Vf" class=""></td><td id="oiyR" class=""><strong>Mastery (전문성 - 경쟁력, 도전정신)</strong></td><td id="Xlad" class="">내 업무가 도전적이기는 하지만 여전히 내 능력범위 안에서 해결이 가능하길 바랍니다.</td></tr><tr id="158e264a-0fdc-80f9-ab73-ef17756e83a3" dir="ltr"><td id="Y[Vf" class="">Power</td><td id="oiyR" class=""><strong>Power (힘 - 영향력) / Influence</strong></td><td id="Xlad" class="">나는 주변에서 일어나는 일에 필요한 만큼 영향을 미칠 수 있기를 바랍니다.</td></tr><tr id="158e264a-0fdc-807d-8a2c-c05a22f0ef1f" dir="ltr"><td id="Y[Vf" class="">Independence</td><td id="oiyR" class=""><strong>Freedom(자유 - 자주,자율)</strong></td><td id="Xlad" class="">나는 업무와 책임에 대해 다른 사람으로부터 독립적이길 원합니다.</td></tr><tr id="158e264a-0fdc-8052-bfe9-cff3086f7f68" dir="ltr"><td id="Y[Vf" class="">Social Contact</td><td id="oiyR" class=""><strong>Relatedness (관계 - 사회적 접촉, 동지애)</strong></td><td id="Xlad" class="">나는 함께 일하는 사람들과 좋은 관계를 맺기를 바랍니다.</td></tr><tr id="158e264a-0fdc-8039-a12e-f5ba197d8a0e" dir="ltr"><td id="Y[Vf" class="">Order</td><td id="oiyR" class=""><strong>Order (질서 - 조직의 짜임새)</strong></td><td id="Xlad" class="">충분한 규칙과 정책이 있어서 주변 환경이 안정적이길 바랍니다.</td></tr><tr id="158e264a-0fdc-8035-a04e-c8696035a772" dir="ltr"><td id="Y[Vf" class="">Idealism</td><td id="oiyR" class=""><strong>Goal (목표 - 이상, 기여)</strong></td><td id="Xlad" class="">내 인생의 목적이 내가 하는 일에 반영되기를 바랍니다.</td></tr><tr id="158e264a-0fdc-80cf-a84e-dc08909d025c" dir="ltr"><td id="Y[Vf" class="">Status</td><td id="oiyR" class=""><strong>Status (지위 - 사회적 지위)</strong></td><td id="Xlad" class="">내 위치가 만족스럽고 함께 일하는 사람들이 그 지위를 인정하길 바랍니다.</td></tr><tr id="158e264a-0fdc-809f-8045-ff1f8412953d" dir="ltr"><td id="Y[Vf" class="">Eating</td><td id="oiyR" class=""></td><td id="Xlad" class=""></td></tr><tr id="158e264a-0fdc-804b-b77d-f6407f5c5d62" dir="ltr"><td id="Y[Vf" class="">Romance</td><td id="oiyR" class=""></td><td id="Xlad" class=""></td></tr><tr id="158e264a-0fdc-80dd-af4f-e5fd8b61542c" dir="ltr"><td id="Y[Vf" class="">Physical Activity</td><td id="oiyR" class=""></td><td id="Xlad" class=""></td></tr><tr id="158e264a-0fdc-8081-8323-dd30bcbaba8d" dir="ltr"><td id="Y[Vf" class="">Family</td><td id="oiyR" class=""></td><td id="Xlad" class=""></td></tr><tr id="158e264a-0fdc-8037-bb7c-c7055281a554" dir="ltr"><td id="Y[Vf" class="">Saving</td><td id="oiyR" class=""></td><td id="Xlad" class=""></td></tr><tr id="158e264a-0fdc-80e5-abea-f14fec246750" dir="ltr"><td id="Y[Vf" class="">Tranqulity (평온,차분,평정)</td><td id="oiyR" class=""></td><td id="Xlad" class=""></td></tr><tr id="158e264a-0fdc-80ff-b26d-dc55d753c328" dir="ltr"><td id="Y[Vf" class="">Vengeance (복수)</td><td id="oiyR" class=""></td><td id="Xlad" class=""></td></tr></tbody></table></div></details><details id="480b2d02-b009-4c74-949b-31e31b2a32d3" open="" class="toggle" dir="auto"><summary>긍정 부정</summary><div class="indented"><table id="158e264a-0fdc-8015-8164-fd1f3149fe6a" class="simple-table" dir="ltr"><tbody><tr id="158e264a-0fdc-80b2-9cb6-fcc5bac96de5" dir="ltr"><td id="gTbe" class=""></td><td id="&gt;YGg" class=""><strong>긍정/부정 경험으로 욕구 알아보기</strong></td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-8059-8dc9-d2915250c1f4" dir="ltr"><td id="gTbe" class=""></td><td id="&gt;YGg" class=""></td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-809d-86bc-fbf34b341c6e" dir="ltr"><td id="gTbe" class=""></td><td id="&gt;YGg" class=""></td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-80c7-8427-fab7f99950b9" dir="ltr"><td id="gTbe" class=""></td><td id="&gt;YGg" class=""></td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-801d-966e-fb3c81848a0d" dir="ltr"><td id="gTbe" class=""></td><td id="&gt;YGg" class=""><strong>긍정 서술 ( 잘 된 프로젝트를 생각할 때 )</strong></td><td id="n^es" class=""><strong>얼마나 중요했나요( 0 ~ 1000 까지 절대지표 )</strong></td></tr><tr id="158e264a-0fdc-80a2-b21d-decec3cc4bed" dir="ltr"><td id="gTbe" class="">호기심</td><td id="&gt;YGg" class="">이 일을 하는 동안 나는 새로운 것에 대한 호기심을 해소할 수 있었다.</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-803d-a75b-c7f19fc71ddd" dir="ltr"><td id="gTbe" class="">명예</td><td id="&gt;YGg" class="">이 일을 하는 동안 나 스스로 약속한 규범과 원칙을 명예롭게 지켜냈다.</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-8093-9f55-ecdfbcfb9301" dir="ltr"><td id="gTbe" class="">인정</td><td id="&gt;YGg" class="">이 일을 하는 동안 나의 성과에 대해서 리더와 동료들에게서 인정을 받았다.</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-8015-bb1e-c8f554e89bc7" dir="ltr"><td id="gTbe" class="">전문성</td><td id="&gt;YGg" class="">이번 일이 조금 도전적이긴 했지만 일을 잘마치고 유능하다는 느낌을 받았다.</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-800d-be74-e7e27c2f6bc1" dir="ltr"><td id="gTbe" class="">파워</td><td id="&gt;YGg" class="">이 일을 하는 동안 나는 다른 사람이 자기 일을 잘 해내도록 지시하거나 도울 수 있었다.</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-801d-8314-fb2c37194db8" dir="ltr"><td id="gTbe" class="">자유</td><td id="&gt;YGg" class="">이 일을 하는 동안 나는 스스로의 의지로 내 재능을 독립적으로 발휘했다.</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-80d1-84f7-fc78dda8e2a4" dir="ltr"><td id="gTbe" class="">관계</td><td id="&gt;YGg" class="">이 일을 하는 동안 우리 팀 분위기는 참 좋았다.</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-80fb-971e-edb66f5e6936" dir="ltr"><td id="gTbe" class="">질서</td><td id="&gt;YGg" class="">이 일을 하는 동안 조직의 시스템과 프로세스가 믿음직스러웠다.</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-80fe-b53b-f7a058d67e91" dir="ltr"><td id="gTbe" class="">이상, 기여</td><td id="&gt;YGg" class="">이번 일은 내 인생에 의미가 있는 일이었고, 세상에 조금이나마 도움이 된 것 같았다.</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-80c7-bbb0-cc5141549c0e" dir="ltr"><td id="gTbe" class="">지위</td><td id="&gt;YGg" class="">이 일을 하는 동안 나는 팀에서 중요한 위치에서 일하고 있었다.</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-8096-843c-c916a95bbcde" dir="ltr"><td id="gTbe" class=""></td><td id="&gt;YGg" class=""></td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-80df-a852-de4a9b3c2d13" dir="ltr"><td id="gTbe" class=""></td><td id="&gt;YGg" class=""></td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-8050-8559-d6e608634b84" dir="ltr"><td id="gTbe" class=""></td><td id="&gt;YGg" class=""><strong>부정 서술 ( 뭔가 잘 안 풀리는 프로젝트를 생각할 때 )</strong></td><td id="n^es" class=""><strong>얼마나 중요했나요( 0 ~ 1000 까지 절대지표 )</strong></td></tr><tr id="158e264a-0fdc-804f-a776-dc1bdfca4a97" dir="ltr"><td id="gTbe" class="">호기심</td><td id="&gt;YGg" class="">지루했어요 .. 새로운 것도 없었구요</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-8030-bcf3-c15eb6442bd0" dir="ltr"><td id="gTbe" class="">명예</td><td id="&gt;YGg" class="">나 스스로 약속하고 다짐한 것들을 지킬 수 없었어요. 제 의지가 부족했어요.</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-80a0-9607-ed6fbcf05098" dir="ltr"><td id="gTbe" class="">인정</td><td id="&gt;YGg" class="">일을 해도 인정도 못받고 .. 고마워 하는 사람도 없고</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-80ca-8777-cc0aae91e5e2" dir="ltr"><td id="gTbe" class="">전문성</td><td id="&gt;YGg" class="">돌파했어야 하는데 .. 저의 도전정신도 부족하고 전문성도 부족했던 거 같아요</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-8053-a5b0-d320f1490856" dir="ltr"><td id="gTbe" class="">파워</td><td id="&gt;YGg" class="">이렇게 저렇게 하자는 지시도 제안도 안 통하고, 돕겠다는 제안도 거절 당했어요</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-80e0-8efb-c8b02f00f91b" dir="ltr"><td id="gTbe" class="">자유</td><td id="&gt;YGg" class="">놔두면 더 잘했을텐데 일일이 간섭을 받았어요. 하나하나 다 보고하라고 하고</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-8096-ae95-c51815926c85" dir="ltr"><td id="gTbe" class="">관계</td><td id="&gt;YGg" class="">좀 으쌰으쌰하면서, 같이 하는 사람들과 사이좋게 즐겁게 했으면 좋았을텐데</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-80ef-b803-dfd6fd91d813" dir="ltr"><td id="gTbe" class="">질서</td><td id="&gt;YGg" class="">프로세스도 엉망이고, 팀 규칙도 없고 개인기로만 일들을 하고</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-80ab-bd9b-e4f075956c4d" dir="ltr"><td id="gTbe" class="">이상, 기여</td><td id="&gt;YGg" class="">열심히 하긴 했는데, 의미를 모르겠어요 .. 돈 벌기 위한 거 말곤 없었죠</td><td id="n^es" class=""></td></tr><tr id="158e264a-0fdc-80f2-bc7d-f4343b58f0a3" dir="ltr"><td id="gTbe" class="">지위</td><td id="&gt;YGg" class="">제가 조직의 리더도 아니고, 책임있는 자리에 있다는 생각도 안들어요</td><td id="n^es" class=""></td></tr></tbody></table></div></details><details id="158e264a-0fdc-80e9-9e9d-d37a39a796a2" open="" class="toggle" dir="auto"><summary>피드백 연습</summary><div class="indented"><table id="158e264a-0fdc-808e-8f2e-c14855085383" class="simple-table" dir="ltr"><tbody><tr id="158e264a-0fdc-800a-972f-c580d7701531" dir="ltr"><td id="rb_U" class=""><strong>욕구기반 피드백 실습</strong></td><td id="yaJV" class=""></td><td id="`q&lt;G" class=""></td></tr><tr id="158e264a-0fdc-80e8-9d88-fe94b4d9f60e" dir="ltr"><td id="rb_U" class=""></td><td id="yaJV" class=""></td><td id="`q&lt;G" class=""></td></tr><tr id="158e264a-0fdc-80f3-829d-e4efe059e7ad" dir="ltr"><td id="rb_U" class=""></td><td id="yaJV" class=""></td><td id="`q&lt;G" class=""></td></tr><tr id="158e264a-0fdc-80f8-9605-c7098bc78d2b" dir="ltr"><td id="rb_U" class=""></td><td id="yaJV" class=""></td><td id="`q&lt;G" class=""></td></tr><tr id="158e264a-0fdc-80e2-b50d-cd78dd9370f6" dir="ltr"><td id="rb_U" class="">욕구</td><td id="yaJV" class="">구체적인 Positive Feedback ( 긍정 피드백 )</td><td id="`q&lt;G" class=""></td></tr><tr id="158e264a-0fdc-8009-9384-fe52723be29c" dir="ltr"><td id="rb_U" class=""><strong>Curiosity (호기심)</strong></td><td id="yaJV" class="">덕분에 매우 흥미로운 프로젝트였죠. 어떠셨어요.</td><td id="`q&lt;G" class="">OO님 덕분에 너무 재미있게 했어요</td></tr><tr id="158e264a-0fdc-801a-9585-d54e1408331f" dir="ltr"><td id="rb_U" class=""><strong>Honor (자신과의 약속)</strong></td><td id="yaJV" class="">책임감 있는 모습 보여주셔서 고맙습니다</td><td id="`q&lt;G" class="">책임감 엄청나요. 하드캐리! 너무 고마워요</td></tr><tr id="158e264a-0fdc-80c3-b3f7-c6f4ce154665" dir="ltr"><td id="rb_U" class=""><strong>Acceptance (인정과 지지,칭찬)</strong></td><td id="yaJV" class="">믿음직스럽게 잘 해주셨습니다. 큰 기여를 하셨어요.</td><td id="`q&lt;G" class="">늘 OO님은 믿음직스럽게 마무리해주세요</td></tr><tr id="158e264a-0fdc-804a-bfd1-fac654cfb299" dir="ltr"><td id="rb_U" class=""><strong>Mastery (전문성, 경쟁력, 도전정신)</strong></td><td id="yaJV" class="">A 씨가 그 분야에 대해서 많이 알고 있어서 큰 도움이 되었어요</td><td id="`q&lt;G" class="">역시 이 산업은 OO님이 이 분야를 제일 잘알고 있자나</td></tr><tr id="158e264a-0fdc-80e7-8da1-e404b825616f" dir="ltr"><td id="rb_U" class=""><strong>Power (영향력)</strong></td><td id="yaJV" class="">먼저 적극적으로 도와주셔서 고맙습니다</td><td id="`q&lt;G" class="">어려움을 겪고 있을때 OO님이 먼저 봐주시고 먼저 도와주셔서 감사합니다.</td></tr><tr id="158e264a-0fdc-802b-a4db-f886c12a2258" dir="ltr"><td id="rb_U" class=""><strong>Freedom(자주,자율)</strong></td><td id="yaJV" class="">뭐 일일이 지시하지 않아도 알아서 잘 하는구먼</td><td id="`q&lt;G" class="">일일이 지시하지 않아도 OO님은 잘하는 사람이야. 좋아요.고마워요</td></tr><tr id="158e264a-0fdc-806a-8322-c69ecc0cadb5" dir="ltr"><td id="rb_U" class=""><strong>Relatedness (사회적 접촉, 동지애)</strong></td><td id="yaJV" class="">역시 우리 같이 으쌰으쌰 하니까 훨신 잘되는거 같아</td><td id="`q&lt;G" class="">OO이랑 프로젝트를 하면 으쌰으쌰 완전 좋은 것 같아요.짱짱</td></tr><tr id="158e264a-0fdc-80a0-a243-e513670e6f6a" dir="ltr"><td id="rb_U" class=""><strong>Order (조직의 짜임새)</strong></td><td id="yaJV" class="">덕분에 체계적으로 일할 수 있었어요</td><td id="`q&lt;G" class="">완전히 체계적으로 변모를 했어요. OO덕에짜임새 있게 일할 수 있었어요</td></tr><tr id="158e264a-0fdc-8022-81ae-df467ca25970" dir="ltr"><td id="rb_U" class=""><strong>Goal (이상, 기여)</strong></td><td id="yaJV" class="">의미있는 일을 함께 할 수 있어서 좋았어요</td><td id="`q&lt;G" class="">어떤 의미나 가치를 생각하게 되요. OO과 같이 일하면 마음이 좋아요</td></tr><tr id="158e264a-0fdc-8076-b9a0-df28695ed9c2" dir="ltr"><td id="rb_U" class=""><strong>Status (사회적 지위)</strong></td><td id="yaJV" class="">주도적으로 일처리를 해주셔서 잘 된 거 같아요</td><td id="`q&lt;G" class="">OO께서 항상 주도적으로 해주시고 주도적으로 리딩해주셔서 너무 잘됐어요.</td></tr><tr id="158e264a-0fdc-8067-9ee3-ca1b80cc29f4" dir="ltr"><td id="rb_U" class=""></td><td id="yaJV" class=""></td><td id="`q&lt;G" class=""></td></tr><tr id="158e264a-0fdc-80c9-9442-fd41d2a9f99c" dir="ltr"><td id="rb_U" class=""></td><td id="yaJV" class=""></td><td id="`q&lt;G" class=""></td></tr><tr id="158e264a-0fdc-80bb-bf8c-f83c003ed856" dir="ltr"><td id="rb_U" class=""><strong>내가 전문적인 영역을 만들어놓고 이걸 돌려야 함</strong></td><td id="yaJV" class=""></td><td id="`q&lt;G" class=""></td></tr><tr id="158e264a-0fdc-80d3-acba-fd283b3cf21f" dir="ltr"><td id="rb_U" class="">Tips</td><td id="yaJV" class=""></td><td id="`q&lt;G" class=""></td></tr><tr id="158e264a-0fdc-809a-ba4f-cb17a61a5aa8" dir="ltr"><td id="rb_U" class="">가장 자존감이 높은 것을 중심으로 짜서, 그게 무너지더라도 행복감을 느낄 수 있도록 해야함</td><td id="yaJV" class=""></td><td id="`q&lt;G" class=""></td></tr><tr id="158e264a-0fdc-808d-9257-ee187dd13a23" dir="ltr"><td id="rb_U" class="">사람들과 뭔가 할때 행복한데, 그게 엉망이 되도 호기심이 만족되면 무너지지 않을 수 있다</td><td id="yaJV" class=""></td><td id="`q&lt;G" class=""></td></tr><tr id="158e264a-0fdc-80f9-8614-d9213be18f98" dir="ltr"><td id="rb_U" class=""></td><td id="yaJV" class=""></td><td id="`q&lt;G" class=""></td></tr><tr id="158e264a-0fdc-8003-9198-f253d8ac67c7" dir="ltr"><td id="rb_U" class=""></td><td id="yaJV" class=""></td><td id="`q&lt;G" class=""></td></tr><tr id="158e264a-0fdc-80d6-a164-cd954d6e832d" dir="ltr"><td id="rb_U" class="">Action Item</td><td id="yaJV" class=""></td><td id="`q&lt;G" class=""></td></tr><tr id="158e264a-0fdc-8016-9f09-ea29ac1c1165" dir="ltr"><td id="rb_U" class="">- 지금 하고 있는 일을 위 욕구를 고려해 행복한 방식으로 짜서 가져오기</td><td id="yaJV" class=""></td><td id="`q&lt;G" class=""></td></tr><tr id="158e264a-0fdc-807f-a90e-fb50df7fb69b" dir="ltr"><td id="rb_U" class="">- 한발 떨어져서 사람들을 관찰해보는것도 좋다</td><td id="yaJV" class=""></td><td id="`q&lt;G" class=""></td></tr></tbody></table></div></details><h1 id="688defe0-1537-4f1a-88ae-60a11e896174" class="" dir="auto">참고링크</h1><p id="08692ba0-58d2-473b-93be-772fe272d1c2" class="" dir="auto"><a href="https://management30.com/practice/moving-motivators/">https://management30.com/practice/moving-motivators/</a></p><p id="677a7921-d407-4a60-bca7-a9e4244d58bb" class="" dir="auto"><a href="https://medium.com/@lallia/moving-motivators-how-to-better-understand-your-team-and-yourself-4da74d9dae75">https://medium.com/@lallia/moving-motivators-how-to-better-understand-your-team-and-yourself-4da74d9dae75</a></p><p id="3f4a3047-f303-4f53-8d8d-5a94e02dfa96" class="" dir="auto"><a href="https://remoteforever.com/moving-motivators-consultant-teams/">https://remoteforever.com/moving-motivators-consultant-teams/</a></p><p id="f6ff8747-ceaf-4165-b5dc-f787cfb50508" class="" dir="auto">
+</p></div></article></body></html>

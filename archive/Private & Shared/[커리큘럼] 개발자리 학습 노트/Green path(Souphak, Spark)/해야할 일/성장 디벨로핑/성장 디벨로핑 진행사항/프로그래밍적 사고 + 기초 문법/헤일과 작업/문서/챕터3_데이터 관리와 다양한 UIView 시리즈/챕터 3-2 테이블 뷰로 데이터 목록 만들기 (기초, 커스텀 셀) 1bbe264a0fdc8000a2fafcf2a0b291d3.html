@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>챕터 3-2: 테이블 뷰로 데이터 목록 만들기 (기초, 커스텀 셀)</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="1bbe264a-0fdc-8000-a2fa-fcf2a0b291d3" class="page sans" data-notion-page-icon="📕"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="📕"></span></div><h1 class="page-title" dir="auto"><strong>챕터 3-2: 테이블 뷰로 데이터 목록 만들기 </strong>(기초, 커스텀 셀)</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8010-be98-ca3c18b3fc77" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/94dbaed9-349c-449d-bc43-25de3ae5a780/SpartaIconScale9.png"/></div><div style="width:100%"><strong>수업 목표</strong><ul id="1c4e264a-0fdc-8067-8316-c89787be8f4b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">테이블뷰를 이해합니다.</li></ul><ul id="1c5e264a-0fdc-8011-ac67-f80773ee47e8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">기본적인 테이블뷰를 구현합니다.</li></ul><ul id="1c5e264a-0fdc-8000-b540-f87282a0c0ff" class="bulleted-list" dir="auto"><li style="list-style-type:disc">테이블에 커스텀 셀을 만들어봅니다.</li></ul><ul id="1c5e264a-0fdc-803f-be35-c6b273076db2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">테이블뷰의 동적업데이트를 이해합니다.</li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8049-a472-e842f71aff88" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/393cd135-1603-4797-8fa6-42abcfedd782/SpartaIconS24.png"/></div><div style="width:100%"><strong>목차</strong><nav id="1c4e264a-0fdc-80b2-a8a1-f8ff59c83704" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c4e264a-0fdc-8094-a49a-da4247ae15dd"><strong>테이블 뷰의 개념과 동작 원리</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c4e264a-0fdc-80f5-9692-f2964b324f44">UITableView란?</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c4e264a-0fdc-807d-9490-e83ed5300e9e">테이블 뷰의 구성 요소 (셀, 데이터 소스, 델리게이트)</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c4e264a-0fdc-80cd-a3d1-df4cfe5521dd"><strong>기본적인 테이블 뷰 구현</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c4e264a-0fdc-80e0-9172-f67bb6da0bab">UITableViewController를 활용한 간단한 목록 만들기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c4e264a-0fdc-809a-a15b-c1018e4e153f">데이터 배열을 활용하여 동적인 목록 표시</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c4e264a-0fdc-80e3-9e71-c8deae992e54"><strong>커스텀 셀 만들기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c4e264a-0fdc-8060-91fb-c6ff467a4648">기본 셀 스타일과 커스텀 셀 차이</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c4e264a-0fdc-80ef-8093-c3204402a5f1">커스텀 셀을 만들고 UI 요소 추가하기 (Label, ImageView 등)</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c4e264a-0fdc-80ae-9810-ef9f2e65af16"><strong>테이블 뷰 데이터 동적 업데이트</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c4e264a-0fdc-8020-b5a6-c5bf7eb75297">데이터를 추가, 삭제, 수정하는 방법</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c4e264a-0fdc-80d7-9e23-d746cce4092c">정리</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c4e264a-0fdc-806b-88c6-f53aa7611bba">테이블 뷰 리로드 (reloadData)</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c4e264a-0fdc-80d2-bba6-f1b5dab71810">가능한 대안</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c4e264a-0fdc-805f-ad4c-d0bbbf4c5d95">주의할 점</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c4e264a-0fdc-8065-aebb-ec88f6323225">정리</a></div></nav></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="/icons/code_red.svg" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8071-b80d-c24407c43fa4" dir="ltr"><div style="font-size:1.5em"><img class="icon notion-static-icon" src="https://app.notion.com/icons/code_red.svg"/></div><div style="width:100%">모든 토글을 열고 닫는 단축키<br/>Windows : <code>Ctrl</code> + <code>alt</code> + <code>t</code> <br/>Mac : <code>⌘</code> + <code>⌥</code> + <code>t</code> </div></aside><p id="1c4e264a-0fdc-8015-80c8-fcd62d47300c" class="" dir="auto">
+</p><hr id="1c4e264a-0fdc-808e-8bdf-d7f87709fd85" dir="auto"/><h2 id="1c4e264a-0fdc-8094-a49a-da4247ae15dd" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>테이블 뷰의 개념과 동작 원리</strong></h2><h3 id="1c4e264a-0fdc-80f5-9692-f2964b324f44" class="" dir="auto">UITableView란?</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80db-a6ef-d51bd834acec" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80e9-92a1-d2fc8fe49484" class="" dir="auto"><strong>UITableView의 기본 구조</strong></p><p id="1c4e264a-0fdc-801e-9efe-c3b7ceccce38" class="" dir="auto"><code>UITableView</code>는 <strong>셀이 여러 개로 구성된 표 형태</strong>의 뷰입니다. 기본적인 구조는 다음과 같습니다</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8094-b437-fcfbfd1bfaec" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8054-9ad8-d3dfab91f2eb" class="" dir="auto"><strong>테이블 뷰 (UITableView)</strong></p><p id="1c4e264a-0fdc-80f6-9380-cfceb3349198" class="" dir="auto">데이터를 표시하는 전체 컨테이너입니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8046-b022-da598dc3097b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8055-8237-df84ad718f3f" class="" dir="auto"><strong>섹션 (Section)</strong></p><p id="1c4e264a-0fdc-80c2-92d1-d7c1f35959d0" class="" dir="auto">데이터를 구분하는 논리적인 그룹입니다. 여러 섹션을 사용할 수 있습니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-809d-a3c2-e875ab422bd1" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80b7-8153-d93a218baee7" class="" dir="auto"><strong>행 (Row)</strong></p><p id="1c4e264a-0fdc-801c-a5aa-e30955e204ca" class="" dir="auto">각 섹션에 포함된 개별 항목을 의미합니다. 각 행은 하나의 셀로 표현됩니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8063-aad3-c0f93e2c45f9" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80ec-ae18-c012c51d5a43" class="" dir="auto"><strong>셀 (Cell)</strong></p><p id="1c4e264a-0fdc-80d2-bb58-df1238b0f9e5" class="" dir="auto">각 행에 표시되는 항목으로, 보통 사용자에게 보여지는 정보를 포함합니다.</p></div></aside></div></aside><p id="1c4e264a-0fdc-80ec-a0b6-ff8c4a573514" class="" dir="auto">
+</p><h3 id="1c4e264a-0fdc-807d-9490-e83ed5300e9e" class="" dir="auto">테이블 뷰의 구성 요소 (셀, 데이터 소스, 델리게이트)</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8076-997a-c3f78d0793d0" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8082-b94b-e0be183c0cc0" class="" dir="auto"><strong>UITableView의 주요 구성 요소</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80c0-b2c2-d518cdf80ce6" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80d3-a9d0-ebcdd0d78910" class="" dir="auto"><strong>UITableViewCell</strong></p><p id="1c4e264a-0fdc-80c3-bbb9-e8bd9d97993c" class="" dir="auto">테이블 뷰에서 개별 항목을 표시하는 기본 단위입니다.</p><p id="1c4e264a-0fdc-80a9-9719-e5fa981de83e" class="" dir="auto">셀에는 기본 스타일이 제공되지만, <code>UITableViewCell</code>을 커스텀하여 다양한 디자인을 적용할 수도 있습니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8005-9d0d-d048825653da" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-809b-8b1d-f60aeec6875d" class="" dir="auto"><strong>UITableViewDataSource</strong></p><p id="1c4e264a-0fdc-8025-ac9a-e29bdae56683" class="" dir="auto">테이블 뷰에 표시할 데이터를 제공하는 프로토콜입니다.</p><p id="1c4e264a-0fdc-80a6-a489-e7b8dd50c6ca" class="" dir="auto"><code>UITableViewDataSource</code>는 테이블 뷰의 데이터와 셀을 관리하는 역할을 합니다.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8052-8c0c-ec1b51725f65" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-806d-a0cf-e32bb0853ecb" class="" dir="auto"><strong>UITableViewDelegate</strong></p><p id="1c4e264a-0fdc-803f-8d79-e6f225d30828" class="" dir="auto">테이블 뷰에서 발생하는 사용자 상호작용(선택, 스와이프 등)을 처리하는 프로토콜입니다.</p><p id="1c4e264a-0fdc-8035-b204-c755f04eb592" class="" dir="auto">이를 통해 셀을 선택하거나, 셀의 높이를 조정하는 등의 작업을 할 수 있습니다.</p></div></aside></div></aside><p id="1c4e264a-0fdc-807c-b243-cb7f671bb4cf" class="" dir="auto">
+</p><hr id="1c4e264a-0fdc-8044-a361-ef3ea84a334f" dir="auto"/><h2 id="1c4e264a-0fdc-80cd-a3d1-df4cfe5521dd" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>기본적인 테이블 뷰 구현</strong></h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80c7-88ea-ce8bf11ccc07" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c4e264a-0fdc-8016-a238-d96b3150f793" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] UITableViewController 기본적인 사용 방법</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-80a1-942a-c81f7b3c7d42" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class FruitListViewController: UITableViewController {
+
+    let fruits = [&quot;사과&quot;, &quot;바나나&quot;, &quot;딸기&quot;, &quot;오렌지&quot;, &quot;포도&quot;]
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        self.title = &quot;과일 목록&quot;
+    }
+
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -&gt; Int {
+        return fruits.count
+    }
+
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: &quot;Cell&quot;) ?? UITableViewCell(style: .default, reuseIdentifier: &quot;Cell&quot;)
+        cell.textLabel?.text = fruits[indexPath.row]
+        return cell
+    }
+}</code></pre></div></details><details id="1c4e264a-0fdc-802c-adcf-f8acbf830fb7" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] 배열을 활용한 목록의 기본 구조</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8020-81a2-e9a314e61223" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class DynamicListViewController: UITableViewController {
+
+    var items = [&quot;아이템 1&quot;, &quot;아이템 2&quot;, &quot;아이템 3&quot;]
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        self.title = &quot;동적 목록&quot;
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: &quot;추가&quot;, style: .plain, target: self, action: #selector(addItem))
+    }
+
+    @objc func addItem() {
+        let newItem = &quot;아이템 \(items.count + 1)&quot;
+        items.append(newItem)
+        tableView.reloadData()
+    }
+
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -&gt; Int {
+        return items.count
+    }
+
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: &quot;Cell&quot;) ?? UITableViewCell(style: .default, reuseIdentifier: &quot;Cell&quot;)
+        cell.textLabel?.text = items[indexPath.row]
+        return cell
+    }
+}</code></pre></div></details></div></aside><h3 id="1c4e264a-0fdc-80e0-9172-f67bb6da0bab" class="" dir="auto">UITableViewController를 활용한 간단한 목록 만들기</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-803b-999f-dc84c6a8012e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-804d-bdec-ce33f3c85e64" class="" dir="auto">iOS에서 목록을 구현할 때 가장 기본적으로 사용하는 것이 <code>UITableView</code>이고,<br/>이를 좀 더 간편하게 다룰 수 있도록 Apple에서는 <code>UITableViewController</code>라는 클래스를 제공해요.<br/>이 클래스는 테이블 뷰와 관련된 기본 기능들이 미리 구현되어 있어서,<br/>간단한 목록을 빠르게 만들 수 있어요.</p></div></aside><aside class="block-color-orange_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="orange_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8017-8449-c70a13eb9a12" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8017-93a8-fb7937023aa7" class="" dir="auto"><strong>UITableViewController란 무엇인가요?</strong></p></div></aside><aside class="block-color-teal_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="teal_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8009-be89-f2fd270ea593" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80da-922b-c21eb12327b3" class="" dir="auto"><code>UITableViewController</code>는 테이블 뷰를 중심으로 구성된 뷰 컨트롤러예요.</p><p id="1c4e264a-0fdc-809c-8946-fa2f4614c1b0" class="" dir="auto">이 컨트롤러는 테이블 뷰와 데이터를 연결하고,<br/>셀을 생성하며, 사용자의 선택에 반응하는 기능까지 기본적으로 포함하고 있어요.</p><p id="1c4e264a-0fdc-80ba-ba96-e251be755fa6" class="" dir="auto">별도로 테이블 뷰를 추가하지 않아도 되기 때문에 코드가 간결해져요.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-808c-adb5-f139228c9bd4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8049-b2d8-f3e9edbc66b0" class="" dir="auto"><strong>기본적인 사용 방법</strong></p><p id="1c4e264a-0fdc-80d7-8a66-d8ef92c33d1b" class="" dir="auto">먼저, <code>UITableViewController</code>를 상속한 새로운 클래스를 만들어요.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8075-b67e-ca99997e1327" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class FruitListViewController: UITableViewController {
+
+    let fruits = [&quot;사과&quot;, &quot;바나나&quot;, &quot;딸기&quot;, &quot;오렌지&quot;, &quot;포도&quot;]
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        self.title = &quot;과일 목록&quot;
+    }
+
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -&gt; Int {
+        return fruits.count
+    }
+
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: &quot;Cell&quot;) ?? UITableViewCell(style: .default, reuseIdentifier: &quot;Cell&quot;)
+        cell.textLabel?.text = fruits[indexPath.row]
+        return cell
+    }
+}</code></pre><details id="1c4e264a-0fdc-80c6-9428-db469eb6a29b" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] UITableViewController 기본적인 사용 방법</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-808e-b6f7-cb252842b01d" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class FruitListViewController: UITableViewController {
+
+    let fruits = [&quot;사과&quot;, &quot;바나나&quot;, &quot;딸기&quot;, &quot;오렌지&quot;, &quot;포도&quot;]
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        self.title = &quot;과일 목록&quot;
+    }
+
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -&gt; Int {
+        return fruits.count
+    }
+
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: &quot;Cell&quot;) ?? UITableViewCell(style: .default, reuseIdentifier: &quot;Cell&quot;)
+        cell.textLabel?.text = fruits[indexPath.row]
+        return cell
+    }
+}</code></pre></div></details></div></aside><aside class="block-color-orange_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="orange_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8004-bc4d-effbd1fc98ed" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8044-a21c-c452b5938510" class="" dir="auto"><strong>이 코드에서 중요한 부분은 무엇인가요?</strong></p></div></aside><aside class="block-color-teal_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="teal_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80c4-a5b8-cd67ec4c9cf9" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><ul id="1c4e264a-0fdc-8081-b962-cb100aa80c20" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>fruits</code> 배열은 목록에 보여줄 데이터를 담고 있어요.</li></ul><ul id="1c4e264a-0fdc-80d2-9e24-d32d72a33e9d" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>numberOfRowsInSection</code>은 배열의 개수만큼 셀을 만들 수 있도록 해줘요.</li></ul><ul id="1c4e264a-0fdc-8071-8858-ebe6b62af586" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>cellForRowAt</code>에서는 각 셀에 어떤 데이터를 넣을지를 정해줘요.</li></ul><ul id="1c4e264a-0fdc-80e2-8f7c-f8df7f4aca2e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>dequeueReusableCell</code>은 셀을 재사용해서 성능을 높이는 방식이에요.</li></ul></div></aside><aside class="block-color-orange_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="orange_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8096-93e7-f320127d3129" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80fa-8199-edf65dbc4c79" class="" dir="auto"><strong>화면에 표시하려면 어떻게 하나요?</strong></p></div></aside><aside class="block-color-teal_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="teal_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-809e-aa3e-fc75a31e1765" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8039-baf8-e1b9e95e24a7" class="" dir="auto"><code>UITableViewController</code>는 다른 뷰 컨트롤러와 마찬가지로 화면에 표시해줘야 해요.</p><p id="1c4e264a-0fdc-80ae-ad0a-d69073d74a98" class="" dir="auto">일반적으로는 <code>UINavigationController</code>에 넣어서 사용해요.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-80c0-abf7-ff62d9abe22d" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">window?.rootViewController = UINavigationController(rootViewController: FruitListViewController())
+window?.makeKeyAndVisible()</code></pre></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="☝" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-808d-8b6b-f7afd3688a7c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="☝"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-801f-b48c-f9eded158b9a" class="" dir="auto">이렇게 하면 기본적인 테이블 뷰 형태의 목록을 아주 간단하게 만들 수 있어요. 이후에는 셀을 꾸미거나, 섹션을 추가하거나, 셀 선택 시 다른 화면으로 이동하는 기능 등을 추가하면서 점점 확장할 수 있어요.</p></div></aside><p id="1c4e264a-0fdc-804a-b7a5-e6fcb86e8d37" class="" dir="auto">
+</p><h3 id="1c4e264a-0fdc-809a-a15b-c1018e4e153f" class="" dir="auto">데이터 배열을 활용하여 동적인 목록 표시</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8063-85c9-e4b38201a95a" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-805a-96d8-cc3bed4d7554" class="" dir="auto">iOS에서 테이블 뷰를 사용할 때, 정적인 데이터보다는 동적으로 변화하는 데이터를 표시하는 경우가 더 많아요.</p><p id="1c4e264a-0fdc-80db-9b16-dd71cb55420e" class="" dir="auto">예를 들어, 네트워크에서 받아온 정보나 사용자가 추가한 데이터를 목록으로 보여주려면 배열과 같은 데이터 구조를 활용해서 동적으로 처리해야 해요.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80ac-bae5-dd4444d70e7d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-801d-807f-d097b8fc9763" class="" dir="auto"><strong>배열을 활용한 목록의 기본 구조</strong></p><p id="1c4e264a-0fdc-80ef-801d-ff62ffee8efc" class="" dir="auto"><code>UITableViewController</code> 안에서 배열을 만들고, 이 배열의 내용을 기반으로 테이블 뷰를 구성할 수 있어요.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8069-b4cb-d717e30cffcc" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class DynamicListViewController: UITableViewController {
+
+    var items = [&quot;아이템 1&quot;, &quot;아이템 2&quot;, &quot;아이템 3&quot;]
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        self.title = &quot;동적 목록&quot;
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: &quot;추가&quot;, style: .plain, target: self, action: #selector(addItem))
+    }
+
+    @objc func addItem() {
+        let newItem = &quot;아이템 \(items.count + 1)&quot;
+        items.append(newItem)
+        tableView.reloadData()
+    }
+
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -&gt; Int {
+        return items.count
+    }
+
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: &quot;Cell&quot;) ?? UITableViewCell(style: .default, reuseIdentifier: &quot;Cell&quot;)
+        cell.textLabel?.text = items[indexPath.row]
+        return cell
+    }
+}</code></pre><details id="1c4e264a-0fdc-8051-ab10-ebc22fcf6bf8" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] 배열을 활용한 목록의 기본 구조</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-80ea-8030-d490cc44280a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class DynamicListViewController: UITableViewController {
+
+    var items = [&quot;아이템 1&quot;, &quot;아이템 2&quot;, &quot;아이템 3&quot;]
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        self.title = &quot;동적 목록&quot;
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: &quot;추가&quot;, style: .plain, target: self, action: #selector(addItem))
+    }
+
+    @objc func addItem() {
+        let newItem = &quot;아이템 \(items.count + 1)&quot;
+        items.append(newItem)
+        tableView.reloadData()
+    }
+
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -&gt; Int {
+        return items.count
+    }
+
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: &quot;Cell&quot;) ?? UITableViewCell(style: .default, reuseIdentifier: &quot;Cell&quot;)
+        cell.textLabel?.text = items[indexPath.row]
+        return cell
+    }
+}</code></pre></div></details></div></aside><aside class="block-color-orange_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="orange_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8066-be7e-cc4b1768799c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80d4-8393-d23865cf062f" class="" dir="auto"><strong>어떤 부분이 &quot;동적&quot;인가요?</strong></p></div></aside><aside class="block-color-teal_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="teal_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80d5-aee9-dbc5d944c38d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><ul id="1c4e264a-0fdc-800f-8289-d51a1c41be66" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>items</code> 배열은 클래스 안에서 선언된 변수로, 실행 중에 자유롭게 내용을 추가하거나 삭제할 수 있어요.</li></ul><ul id="1c4e264a-0fdc-806e-976b-c832495bc26f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>addItem()</code> 메서드는 새로운 데이터를 배열에 추가하고, <code>tableView.reloadData()</code>를 호출해서 화면에 즉시 반영되도록 해요.</li></ul><ul id="1c4e264a-0fdc-80a5-9a14-d94e8543c507" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이렇게 하면 사용자의 입력이나 외부 이벤트에 따라 목록이 실시간으로 바뀌게 돼요.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80e5-bd85-e4b2bafdda3d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80b2-a242-d43d65180bbc" class="" dir="auto"><strong>reloadData()의 역할</strong></p><p id="1c4e264a-0fdc-80e4-bdf9-d543e8753d48" class="" dir="auto"><code>reloadData()</code>는 테이블 뷰에게 &quot;데이터가 바뀌었으니 다시 화면을 그려달라&quot;는 신호를 보내는 함수예요. 배열의 값이 바뀌었더라도 <code>reloadData()</code>를 호출하지 않으면 화면에는 아무런 변화가 보이지 않아요.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8054-94fe-c331fcfc4163" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-805e-9a60-edb71ce5873c" class="" dir="auto"><strong>배열 데이터를 기반으로 목록을 구성하는 이유</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8095-a373-f842f9b23497" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80d3-bd69-fd78d50dcbbc" class="" dir="auto"><strong>유지 보수가 쉬워요. 데이터의 변화만 관리하면 되기 때문이에요.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8059-b1cc-cd84a1764627" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8095-82d3-ca73307cd12f" class="" dir="auto"><strong>유연성이 높아요. 배열을 정렬하거나 필터링하는 것도 간단하게 할 수 있어요.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8040-926b-c6761c7c7626" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8009-a01c-c4f88cdc11e1" class="" dir="auto"><strong>사용자 인터랙션이나 외부 데이터를 쉽게 반영할 수 있어요.</strong></p></div></aside></div></aside><p id="1c4e264a-0fdc-8094-8730-eb702f729a7a" class="" dir="auto">
+</p><hr id="1c4e264a-0fdc-8068-be7c-e792853ad922" dir="auto"/><h2 id="1c4e264a-0fdc-80e3-9e71-c8deae992e54" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>커스텀 셀 만들기</strong></h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80fa-99b1-f99b1c3a66a8" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c4e264a-0fdc-80c9-843d-fc668671e248" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>기본 셀 스타일 예시 코드</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8027-937e-feaa5250cb7a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let cell = UITableViewCell(style: .subtitle, reuseIdentifier: &quot;Cell&quot;)
+cell.textLabel?.text = &quot;제목&quot;
+cell.detailTextLabel?.text = &quot;부제목&quot;</code></pre></div></details><details id="1c4e264a-0fdc-803f-b665-cbfe1dead49c" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] 커스텀 셀 사용 방법 예시</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8012-bb0d-c49a5820188a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">tableView.register(CustomTableViewCell.self, forCellReuseIdentifier: &quot;CustomCell&quot;)</code></pre></div></details><details id="1c4e264a-0fdc-8035-8d38-fc333a1a504b" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] 새로운 커스텀 셀 클래스 만들기</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-808e-b1d5-c7fb34b59983" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import UIKit
+
+class CustomTableViewCell: UITableViewCell {
+
+    let titleLabel = UILabel()
+    let subtitleLabel = UILabel()
+    let iconImageView = UIImageView()
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+
+        setupUI()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+
+        setupUI()
+    }
+
+    private func setupUI() {
+        // 이미지 뷰 설정
+        iconImageView.translatesAutoresizingMaskIntoConstraints = false
+        iconImageView.contentMode = .scaleAspectFit
+        contentView.addSubview(iconImageView)
+
+        // 제목 라벨 설정
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.font = UIFont.boldSystemFont(ofSize: 16)
+        contentView.addSubview(titleLabel)
+
+        // 부제목 라벨 설정
+        subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
+        subtitleLabel.font = UIFont.systemFont(ofSize: 13)
+        subtitleLabel.textColor = .gray
+        contentView.addSubview(subtitleLabel)
+
+        // 오토레이아웃 설정
+        NSLayoutConstraint.activate([
+            iconImageView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 15),
+            iconImageView.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+            iconImageView.widthAnchor.constraint(equalToConstant: 40),
+            iconImageView.heightAnchor.constraint(equalToConstant: 40),
+
+            titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 15),
+            titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10),
+            titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -15),
+
+            subtitleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 15),
+            subtitleLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 4),
+            subtitleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -15),
+            subtitleLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10)
+        ])
+    }
+}</code></pre></div></details><details id="1c4e264a-0fdc-806f-bb05-ce80e9fb9648" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>테이블 뷰에서 커스텀 셀 사용하기 (1)</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-809d-913f-e138739cb864" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">override func viewDidLoad() {
+    super.viewDidLoad()
+    tableView.register(CustomTableViewCell.self, forCellReuseIdentifier: &quot;CustomCell&quot;)
+}</code></pre></div></details><details id="1c4e264a-0fdc-809d-a78d-c9b866d93834" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>테이블 뷰에서 커스텀 셀 사용하기 (2)</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8097-8d76-f009300550c4" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+    guard let cell = tableView.dequeueReusableCell(withIdentifier: &quot;CustomCell&quot;, for: indexPath) as? CustomTableViewCell else {
+        return UITableViewCell()
+    }
+
+    cell.titleLabel.text = &quot;타이틀 \(indexPath.row + 1)&quot;
+    cell.subtitleLabel.text = &quot;부제목 설명입니다&quot;
+    cell.iconImageView.image = UIImage(systemName: &quot;star&quot;)
+
+    return cell
+}</code></pre></div></details></div></aside><h3 id="1c4e264a-0fdc-8060-91fb-c6ff467a4648" class="" dir="auto">기본 셀 스타일과 커스텀 셀 차이</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80d7-92df-c16ce977b07e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-803f-85f2-c0d984412750" class="" dir="auto"><strong>기본 셀 스타일이란?</strong></p><p id="1c4e264a-0fdc-80cd-bf93-e81dbcc5887b" class="" dir="auto"><code>UITableViewCell</code>에는 미리 정의된 네 가지 기본 스타일이 있어요. 이 스타일들은 간단한 정보를 표시할 때 사용하기 좋아요.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8072-92bc-cb790a6d06c5" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8080-8e11-cfbb1758a334" class="" dir="auto"><code><strong>.default</strong></code></p><p id="1c4e264a-0fdc-80a4-8caa-f971af0b7376" class="" dir="auto">텍스트만 한 줄 표시돼요.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80e8-bac0-cd90d67095e9" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8084-8ca3-f35e213259e7" class="" dir="auto"><code><strong>.subtitle</strong></code></p><p id="1c4e264a-0fdc-80aa-8b69-d7b320243daa" class="" dir="auto">위에는 큰 제목, 아래에는 작은 부제목이 있어요.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8032-b5d6-e4643667a805" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80ef-bbfb-ef08a8181bb3" class="" dir="auto"><code><strong>.value1</strong></code></p><p id="1c4e264a-0fdc-80d6-8674-fbd2feba3d08" class="" dir="auto">왼쪽에는 제목, 오른쪽에는 값이 표시돼요.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8010-b46f-fb03358add1f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-808b-aec6-d2ac4136628b" class="" dir="auto"><code><strong>.value2</strong></code></p><p id="1c4e264a-0fdc-807e-abdd-e6e64de116d9" class="" dir="auto">왼쪽에는 얇은 회색 글씨로 제목, 오른쪽에는 굵은 글씨로 값이 있어요.</p></div></aside><p id="1c4e264a-0fdc-8080-9576-fc1065871804" class="" dir="auto">
+</p><p id="1c4e264a-0fdc-8022-9354-c9c42319195b" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">예시 코드</span></strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-805f-9d40-d7d7776fecbe" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let cell = UITableViewCell(style: .subtitle, reuseIdentifier: &quot;Cell&quot;)
+cell.textLabel?.text = &quot;제목&quot;
+cell.detailTextLabel?.text = &quot;부제목&quot;</code></pre><details id="1c4e264a-0fdc-8032-849a-f571b098b32a" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>기본 셀 스타일 예시 코드</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-80f0-8ce7-c6e57cc241d1" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let cell = UITableViewCell(style: .subtitle, reuseIdentifier: &quot;Cell&quot;)
+cell.textLabel?.text = &quot;제목&quot;
+cell.detailTextLabel?.text = &quot;부제목&quot;</code></pre></div></details><p id="1c4e264a-0fdc-8070-a54d-e29f9741dcbd" class="" dir="auto">
+</p><p id="1c4e264a-0fdc-80f8-862f-ee680a218846" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">특징</span></strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80b9-8705-f24496227356" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8008-ac96-f7913a3ac6bf" class="" dir="auto"><strong>간단한 정보 표시용으로 적합해요.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80a4-a8d5-d12574e61e3b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8064-985d-cd99d7eaa138" class="" dir="auto"><strong>코드만으로 빠르게 셀을 만들 수 있어요.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8082-9f44-d0805dfd1f64" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80d4-b123-fb1ed21130b4" class="" dir="auto"><strong>디자인이 제한적이에요 (색상이나 위치를 자유롭게 바꾸기 어려워요).</strong></p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80bb-8ce9-cbbac2812747" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8026-a78a-c53ade163118" class="" dir="auto"><strong>커스텀 셀이란?</strong></p><p id="1c4e264a-0fdc-802c-acb6-c41e3fff5534" class="" dir="auto">커스텀 셀은 <code>UITableViewCell</code>을 상속받거나, 스토리보드 또는 XIB 파일을 사용해서 셀 내부 레이아웃을 직접 만드는 방식이에요. 복잡한 UI가 필요한 경우에 사용해요.</p><p id="1c4e264a-0fdc-8032-81ae-dd80c891bd00" class="" dir="auto">
+</p><p id="1c4e264a-0fdc-802a-b1eb-d4d15d3a129b" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">사용 방법 예시</span></strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80e4-81cd-cbb3511113ee" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-808e-bd02-f3c966e5d391" class="" dir="auto"><strong>새로운 Swift 파일로 </strong><code><strong>CustomTableViewCell</strong></code><strong> 클래스를 만들어요.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8033-96b8-ccaf3f205d08" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80f9-8a87-f714f2124b0e" class="" dir="auto"><strong>원하는 UI 요소(예: 이미지, 여러 개의 라벨 등)를 추가해요.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8065-a51f-e803d0c55645" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8071-90fe-fcf0aed83e6b" class="" dir="auto"><strong>테이블 뷰에서 이 셀을 등록하고 사용하는 코드를 작성해요.</strong></p></div></aside><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-80c2-86c1-f5eaf96b8c89" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">tableView.register(CustomTableViewCell.self, forCellReuseIdentifier: &quot;CustomCell&quot;)</code></pre><details id="1c4e264a-0fdc-80b6-b8de-c344560d45f0" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] 커스텀 셀 사용 방법 예시</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-809c-ba36-df8b05e63e15" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">tableView.register(CustomTableViewCell.self, forCellReuseIdentifier: &quot;CustomCell&quot;)</code></pre></div></details><p id="1c4e264a-0fdc-8082-baff-c4c78356eaf5" class="" dir="auto">
+</p><p id="1c4e264a-0fdc-809b-9cf4-cbdb6814d59b" class="" dir="auto"><strong>특징</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-800c-9cad-dcb4b6777ce1" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80b1-ab7b-d17033f8d012" class="" dir="auto"><strong>자유롭게 디자인할 수 있어요.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80b3-b73a-fdaaa0956d76" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-802e-99a3-d3e3e5f5bc13" class="" dir="auto"><strong>이미지, 버튼, 여러 라벨 등 다양한 요소를 조합할 수 있어요.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8081-9019-e8e2507e7273" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-803f-a78a-c56bc308a147" class="" dir="auto"><strong>구현은 조금 더 복잡하지만 확장성과 표현력이 높아요.</strong></p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-800b-979d-e69873d1aea4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80a0-8377-d2582af1935e" class="" dir="auto"><strong>두 방식의 주요 차이점</strong></p><table id="1c4e264a-0fdc-80a9-89ee-e614dd88fe16" class="simple-table" dir="ltr"><tbody><tr id="1c4e264a-0fdc-80e2-ab3e-d964f53e2cdc" dir="ltr"><td id="iu[L" class="">항목</td><td id="ubep" class="">기본 셀 스타일</td><td id="yBAe" class="">커스텀 셀</td></tr><tr id="1c4e264a-0fdc-805e-aebf-f3024695d507" dir="ltr"><td id="iu[L" class="">구현 난이도</td><td id="ubep" class="">간단해요</td><td id="yBAe" class="">조금 복잡해요</td></tr><tr id="1c4e264a-0fdc-8070-9a6b-d84e2b06788a" dir="ltr"><td id="iu[L" class="">디자인 자유도</td><td id="ubep" class="">낮아요</td><td id="yBAe" class="">아주 높아요</td></tr><tr id="1c4e264a-0fdc-80e9-bf4d-e78e8ba1dd5a" dir="ltr"><td id="iu[L" class="">사용 용도</td><td id="ubep" class="">단순 텍스트 목록</td><td id="yBAe" class="">이미지, 버튼 등 포함된 UI</td></tr><tr id="1c4e264a-0fdc-802e-ac2e-f8716fcd34a7" dir="ltr"><td id="iu[L" class="">성능</td><td id="ubep" class="">가벼워요</td><td id="yBAe" class="">구성 요소에 따라 무거울 수 있어요</td></tr></tbody></table></div></aside><aside class="block-color-orange_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="orange_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80a1-95ed-fb9920193e71" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80d2-95ce-ce8d13b0ceb5" class="" dir="auto"><strong>어떤 상황에서 어떤 셀을 써야 하나요?</strong></p></div></aside><aside class="block-color-teal_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="teal_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8056-8174-d901a2c918f8" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><ul id="1c4e264a-0fdc-80c8-a7cb-e44d0ebebb44" class="bulleted-list" dir="auto"><li style="list-style-type:disc">간단한 리스트(예: 연락처 목록, 설정 화면 등) → <strong>기본 셀 스타일</strong> 사용</li></ul><ul id="1c4e264a-0fdc-80e3-b783-f8dff2073461" class="bulleted-list" dir="auto"><li style="list-style-type:disc">복잡한 UI가 필요한 경우(예: 쇼핑 아이템 리스트, 뉴스 카드 등) → <strong>커스텀 셀</strong> 사용</li></ul></div></aside><p id="1c4e264a-0fdc-809b-8c00-d9e9df5e3db9" class="" dir="auto">
+</p><h3 id="1c4e264a-0fdc-80ef-8093-c3204402a5f1" class="" dir="auto">커스텀 셀을 만들고 UI 요소 추가하기 (Label, ImageView 등)</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8027-addd-c8daa3036ac4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8000-a75a-cedbf90c6d2c" class="" dir="auto">커스텀 셀은 기본 셀로 표현하기 어려운 복잡한 디자인을 구현할 수 있도록 도와줘요. 예를 들어, 이미지와 여러 개의 텍스트가 들어간 뉴스 카드, 쇼핑 항목 등을 표현할 때 사용해요. 커스텀 셀은 보통 <code>UITableViewCell</code>을 상속받아 만들어요.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8077-acfd-cfa1b4689a9b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80bc-8f1e-e436ad84819e" class="" dir="auto"><strong>새로운 커스텀 셀 클래스 만들기</strong></p><p id="1c4e264a-0fdc-8064-b8a1-f7e2602e0dbc" class="" dir="auto">먼저 Swift 파일을 하나 만들고 <code>UITableViewCell</code>을 상속받는 클래스를 정의해요.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8079-ad00-c8dcf14f4c42" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import UIKit
+
+class CustomTableViewCell: UITableViewCell {
+
+    let titleLabel = UILabel()
+    let subtitleLabel = UILabel()
+    let iconImageView = UIImageView()
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+
+        setupUI()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+
+        setupUI()
+    }
+
+    private func setupUI() {
+        // 이미지 뷰 설정
+        iconImageView.translatesAutoresizingMaskIntoConstraints = false
+        iconImageView.contentMode = .scaleAspectFit
+        contentView.addSubview(iconImageView)
+
+        // 제목 라벨 설정
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.font = UIFont.boldSystemFont(ofSize: 16)
+        contentView.addSubview(titleLabel)
+
+        // 부제목 라벨 설정
+        subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
+        subtitleLabel.font = UIFont.systemFont(ofSize: 13)
+        subtitleLabel.textColor = .gray
+        contentView.addSubview(subtitleLabel)
+
+        // 오토레이아웃 설정
+        NSLayoutConstraint.activate([
+            iconImageView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 15),
+            iconImageView.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+            iconImageView.widthAnchor.constraint(equalToConstant: 40),
+            iconImageView.heightAnchor.constraint(equalToConstant: 40),
+
+            titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 15),
+            titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10),
+            titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -15),
+
+            subtitleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 15),
+            subtitleLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 4),
+            subtitleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -15),
+            subtitleLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10)
+        ])
+    }
+}</code></pre><details id="1c4e264a-0fdc-80ea-a072-d47d49f219ba" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] 새로운 커스텀 셀 클래스 만들기</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8020-8a24-dcff8bf596ec" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import UIKit
+
+class CustomTableViewCell: UITableViewCell {
+
+    let titleLabel = UILabel()
+    let subtitleLabel = UILabel()
+    let iconImageView = UIImageView()
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+
+        setupUI()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+
+        setupUI()
+    }
+
+    private func setupUI() {
+        // 이미지 뷰 설정
+        iconImageView.translatesAutoresizingMaskIntoConstraints = false
+        iconImageView.contentMode = .scaleAspectFit
+        contentView.addSubview(iconImageView)
+
+        // 제목 라벨 설정
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.font = UIFont.boldSystemFont(ofSize: 16)
+        contentView.addSubview(titleLabel)
+
+        // 부제목 라벨 설정
+        subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
+        subtitleLabel.font = UIFont.systemFont(ofSize: 13)
+        subtitleLabel.textColor = .gray
+        contentView.addSubview(subtitleLabel)
+
+        // 오토레이아웃 설정
+        NSLayoutConstraint.activate([
+            iconImageView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 15),
+            iconImageView.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+            iconImageView.widthAnchor.constraint(equalToConstant: 40),
+            iconImageView.heightAnchor.constraint(equalToConstant: 40),
+
+            titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 15),
+            titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10),
+            titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -15),
+
+            subtitleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 15),
+            subtitleLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 4),
+            subtitleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -15),
+            subtitleLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10)
+        ])
+    }
+}</code></pre></div></details></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-805d-80cd-fe805921383b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80b1-9709-e8b06b8bf746" class="" dir="auto"><strong>테이블 뷰에서 커스텀 셀 사용하기</strong></p><p id="1c4e264a-0fdc-80c3-8e99-d6b9374e86cb" class="" dir="auto">테이블 뷰 컨트롤러나 뷰 컨트롤러에서 셀을 등록하고 사용하는 코드예요.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-808c-a64e-eb30248005b5" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">override func viewDidLoad() {
+    super.viewDidLoad()
+    tableView.register(CustomTableViewCell.self, forCellReuseIdentifier: &quot;CustomCell&quot;)
+}</code></pre><details id="1c4e264a-0fdc-802c-915b-f40c1225814a" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>테이블 뷰에서 커스텀 셀 사용하기 (1)</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8097-87a2-d071cda69e04" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">override func viewDidLoad() {
+    super.viewDidLoad()
+    tableView.register(CustomTableViewCell.self, forCellReuseIdentifier: &quot;CustomCell&quot;)
+}</code></pre></div></details><p id="1c4e264a-0fdc-8090-9c93-d01a8d7340ef" class="" dir="auto">
+</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8003-a56e-d654819a2e65" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+    guard let cell = tableView.dequeueReusableCell(withIdentifier: &quot;CustomCell&quot;, for: indexPath) as? CustomTableViewCell else {
+        return UITableViewCell()
+    }
+
+    cell.titleLabel.text = &quot;타이틀 \(indexPath.row + 1)&quot;
+    cell.subtitleLabel.text = &quot;부제목 설명입니다&quot;
+    cell.iconImageView.image = UIImage(systemName: &quot;star&quot;)
+
+    return cell
+}</code></pre><details id="1c4e264a-0fdc-8032-a956-f4c462a76e14" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] </strong></mark></mark><mark class="highlight-red" data-notion-highlight="red"><strong>테이블 뷰에서 커스텀 셀 사용하기 (2)</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-80a5-a4c2-f1e8413beca3" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+    guard let cell = tableView.dequeueReusableCell(withIdentifier: &quot;CustomCell&quot;, for: indexPath) as? CustomTableViewCell else {
+        return UITableViewCell()
+    }
+
+    cell.titleLabel.text = &quot;타이틀 \(indexPath.row + 1)&quot;
+    cell.subtitleLabel.text = &quot;부제목 설명입니다&quot;
+    cell.iconImageView.image = UIImage(systemName: &quot;star&quot;)
+
+    return cell
+}</code></pre></div></details></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-803f-afcf-e972507a50d4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8079-ae92-c270d3f3fca0" class="" dir="auto"><strong>커스텀 셀을 만들 때 주의할 점</strong></p><ul id="1c4e264a-0fdc-80c7-b349-e18d90b22e1e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>translatesAutoresizingMaskIntoConstraints = false</code>를 꼭 설정해야 오토레이아웃이 정상 작동해요.</li></ul><ul id="1c4e264a-0fdc-80f1-bf16-d56464498abe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">커스텀 셀은 가능한 <code>contentView</code>에만 서브뷰를 추가하는 것이 좋아요.</li></ul><ul id="1c4e264a-0fdc-8028-88b6-cb92ab3f53b8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">성능 최적화를 위해 재사용 식별자(reuseIdentifier)를 반드시 활용해야 해요.</li></ul></div></aside><aside class="block-color-orange_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="orange_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80e3-9c64-c1b7d57d46ee" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80c8-974c-c6c47da7e507" class="" dir="auto"><strong>스토리보드나 XIB로도 만들 수 있나요?</strong></p></div></aside><aside class="block-color-teal_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="teal_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8028-b7dd-dc4229876985" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-800e-815a-cbedb97ae595" class="" dir="auto">네, 가능해요. 스토리보드나 XIB 파일을 사용해서 커스텀 셀을 디자인하고, <code>IBOutlet</code>으로 연결한 뒤 <code>UITableViewCell</code>에 연결하면 돼요. 하지만 코드로 만들면 재사용성이 좋고, 다른 프로젝트에도 쉽게 옮겨 쓸 수 있다는 장점이 있어요.</p></div></aside><p id="1c4e264a-0fdc-8034-af89-fa5ba31e6ae5" class="" dir="auto">
+</p><hr id="1c4e264a-0fdc-80db-a04d-ddf037c819e7" dir="auto"/><h2 id="1c4e264a-0fdc-80ae-9810-ef9f2e65af16" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>테이블 뷰 데이터 동적 업데이트</strong></h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8001-b791-fa818ed76bee" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c4e264a-0fdc-8062-89b4-fa7ed81c8008" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] 데이터 배열 준비</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-805a-becd-d5a467f1bf49" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var items = [&quot;사과&quot;, &quot;바나나&quot;, &quot;오렌지&quot;]</code></pre></div></details><details id="1c4e264a-0fdc-80cc-b310-edc704dd9d75" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] 데이터 추가하기</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-80b4-bf5f-e4fe8c0d306e" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">@objc func addItem() {
+    let newItem = &quot;새 항목 \(items.count + 1)&quot;
+    items.append(newItem)
+
+    let newIndexPath = IndexPath(row: items.count - 1, section: 0)
+    tableView.insertRows(at: [newIndexPath], with: .automatic)
+}</code></pre></div></details><details id="1c4e264a-0fdc-80ee-b897-d7803e4eecd8" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] 데이터 삭제하기</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-80a0-b6b3-d7e651e64ef7" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">override func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
+    if editingStyle == .delete {
+        items.remove(at: indexPath.row)
+        tableView.deleteRows(at: [indexPath], with: .automatic)
+    }
+}</code></pre></div></details><details id="1c4e264a-0fdc-80c9-8a4e-ce2702f32a14" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] 데이터 수정하기</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-80e0-aac9-dc71ae1d83d3" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func updateItem(at index: Int, with newValue: String) {
+    items[index] = newValue
+    let indexPath = IndexPath(row: index, section: 0)
+    tableView.reloadRows(at: [indexPath], with: .automatic)
+}</code></pre></div></details><details id="1c4e264a-0fdc-8056-9b7a-cea89b9763f7" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] 전체 갱신이 필요한 경우</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-80c7-b9b5-e09d5115c6a6" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">tableView.reloadData()</code></pre></div></details></div></aside><h3 id="1c4e264a-0fdc-8020-b5a6-c5bf7eb75297" class="" dir="auto">데이터를 추가, 삭제, 수정하는 방법</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8038-ad65-ea684f6ea478" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8029-ad4e-c88802152719" class="" dir="auto">테이블 뷰에서 목록 데이터를 자유롭게 조작하려면 배열을 기반으로 데이터를 추가하거나 삭제하고, 그에 맞게 테이블 뷰를 업데이트해야 해요.</p><p id="1c4e264a-0fdc-8010-bf20-d034c50680f9" class="" dir="auto">여기에서는 배열을 사용해 데이터를 관리하면서 테이블 뷰를 동적으로 갱신하는 방법을 단계별로 설명할게요.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80a3-a84f-cac82426a202" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80a3-90e3-f394ac3d1294" class="" dir="auto"><strong>데이터 배열 준비</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8022-b469-f43c803d071c" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var items = [&quot;사과&quot;, &quot;바나나&quot;, &quot;오렌지&quot;]</code></pre><p id="1c4e264a-0fdc-80aa-adbf-fe9fd3b6c44e" class="" dir="auto">이 배열이 테이블 뷰에 표시되는 데이터의 원천이에요.</p><details id="1c4e264a-0fdc-80a7-aa31-ced2c7e3eab3" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] 데이터 배열 준비</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-80ae-b759-de88d10cf3f0" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var items = [&quot;사과&quot;, &quot;바나나&quot;, &quot;오렌지&quot;]</code></pre></div></details></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8097-8d83-c8d86b43fd8d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80aa-b946-f9c999f2fabf" class="" dir="auto"><strong>데이터 추가하기</strong></p><p id="1c4e264a-0fdc-800f-95e8-c4a33947be97" class="" dir="auto">사용자가 버튼을 눌렀을 때 새로운 항목을 추가하고, 테이블 뷰에 반영하는 방식이에요.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-804f-840c-e42d82331027" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">@objc func addItem() {
+    let newItem = &quot;새 항목 \(items.count + 1)&quot;
+    items.append(newItem)
+
+    let newIndexPath = IndexPath(row: items.count - 1, section: 0)
+    tableView.insertRows(at: [newIndexPath], with: .automatic)
+}</code></pre><details id="1c4e264a-0fdc-8058-83a4-e98c4cf2cb5d" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] 데이터 추가하기</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-804a-b24c-f5ca8bb767f8" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">@objc func addItem() {
+    let newItem = &quot;새 항목 \(items.count + 1)&quot;
+    items.append(newItem)
+
+    let newIndexPath = IndexPath(row: items.count - 1, section: 0)
+    tableView.insertRows(at: [newIndexPath], with: .automatic)
+}</code></pre></div></details><p id="1c4e264a-0fdc-8089-b559-e080b0ec0c4f" class="" dir="auto">
+</p><p id="1c4e264a-0fdc-80aa-89f3-dd87de8d61f3" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">설명</span></strong></p><ul id="1c4e264a-0fdc-809b-a1b7-f38f67aee356" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배열에 새 데이터를 <code>append()</code>로 추가해요.</li></ul><ul id="1c4e264a-0fdc-8043-86cc-faa4a638d40d" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>insertRows(at:with:)</code>를 사용하면 해당 위치에 애니메이션과 함께 셀이 추가돼요.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8049-b9ef-dde67034a324" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80ae-9312-d0751e8d7587" class="" dir="auto"><strong>데이터 삭제하기 (스와이프 삭제)</strong></p><p id="1c4e264a-0fdc-803d-ad2c-eb07948b3588" class="" dir="auto">테이블 뷰에서 기본 제공하는 스와이프 삭제 기능을 활성화할 수 있어요.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-803a-ae53-c3ec8374b3fd" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">override func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
+    if editingStyle == .delete {
+        items.remove(at: indexPath.row)
+        tableView.deleteRows(at: [indexPath], with: .automatic)
+    }
+}</code></pre><details id="1c4e264a-0fdc-80ef-a7d7-d21c4dffb96f" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] 데이터 삭제하기</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8082-b8b0-c3224aed5b09" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">override func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
+    if editingStyle == .delete {
+        items.remove(at: indexPath.row)
+        tableView.deleteRows(at: [indexPath], with: .automatic)
+    }
+}</code></pre></div></details><p id="1c4e264a-0fdc-803c-afb2-d2916c4f2a72" class="" dir="auto">
+</p><p id="1c4e264a-0fdc-803e-ac99-e8ac5b3df122" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">설명</span></strong></p><ul id="1c4e264a-0fdc-80ea-80d0-d831d3fef85a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사용자가 셀을 왼쪽으로 밀면 삭제 버튼이 나타나요.</li></ul><ul id="1c4e264a-0fdc-80ed-b015-d7d1b9364128" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>remove(at:)</code>로 배열에서 해당 데이터를 삭제하고,</li></ul><ul id="1c4e264a-0fdc-800b-8ffa-ecc2cb3ae590" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>deleteRows(at:with:)</code>로 테이블 뷰에서도 셀을 제거해요.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="4️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8000-8e10-f616e9f4d6ea" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="4️⃣"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8061-80d7-c14a2042ef39" class="" dir="auto"><strong>데이터 수정하기</strong></p><p id="1c4e264a-0fdc-801e-b0fc-cd2891e42a70" class="" dir="auto">수정을 위해 선택된 셀의 데이터를 바꿔주고, 해당 셀을 다시 로딩하거나 전체를 갱신해요.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8061-aa95-fa097cb2708a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func updateItem(at index: Int, with newValue: String) {
+    items[index] = newValue
+    let indexPath = IndexPath(row: index, section: 0)
+    tableView.reloadRows(at: [indexPath], with: .automatic)
+}</code></pre><details id="1c4e264a-0fdc-808a-89d2-ddda9a3ea8ca" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] 데이터 수정하기</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-809e-a550-c66c3d81f640" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func updateItem(at index: Int, with newValue: String) {
+    items[index] = newValue
+    let indexPath = IndexPath(row: index, section: 0)
+    tableView.reloadRows(at: [indexPath], with: .automatic)
+}</code></pre></div></details><p id="1c4e264a-0fdc-8069-9eda-f2769e93a1fe" class="" dir="auto">
+</p><p id="1c4e264a-0fdc-80c6-8c66-f1d3197b4782" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">설명</span></strong></p><ul id="1c4e264a-0fdc-80e4-8719-c46faf69bd48" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배열에서 값을 교체한 후,</li></ul><ul id="1c4e264a-0fdc-806a-a0f7-c110419f3d19" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>reloadRows(at:with:)</code>를 호출하면 해당 셀만 다시 그려져요.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="5️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-809e-8042-fbae847c30b7" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="5️⃣"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8017-916a-fe356c984c5c" class="" dir="auto"><strong>전체 갱신이 필요한 경우</strong></p><p id="1c4e264a-0fdc-80c4-8415-d70c1df27679" class="" dir="auto">데이터 구조가 많이 변경되거나 복잡할 경우엔 전체를 갱신하는 것도 방법이에요.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8034-b1f0-e6fdc7af5181" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">tableView.reloadData()</code></pre><details id="1c4e264a-0fdc-8029-839f-e56182cca581" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>[코드스니펫] 전체 갱신이 필요한 경우</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-803a-91c1-c421ec43d687" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">tableView.reloadData()</code></pre></div></details><p id="1c4e264a-0fdc-8074-9b45-e0c163c430bc" class="" dir="auto">
+</p><p id="1c4e264a-0fdc-80ec-bda8-cd5bfff6af14" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">주의할 점</span></strong></p><ul id="1c4e264a-0fdc-801a-9464-ee70c924af3f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">전체 갱신은 편하긴 하지만 성능이 떨어질 수 있어서, 가능한 한 부분 갱신 (<code>insert</code>, <code>delete</code>, <code>reloadRows</code>)을 사용하는 게 좋아요.</li></ul></div></aside><p id="1c4e264a-0fdc-8051-9918-ed8b6b6010e4" class="" dir="auto">
+</p><h3 id="1c4e264a-0fdc-80d7-9e23-d746cce4092c" class="" dir="auto">정리</h3><table id="1c4e264a-0fdc-80d1-a7b9-ecd9002777b1" class="simple-table" dir="ltr"><tbody><tr id="1c4e264a-0fdc-80d4-a504-d46f04b34f41" dir="ltr"><td id="HpL`" class="">작업</td><td id="Y`dg" class="">배열 작업</td><td id="np[?" class="">테이블 뷰 작업</td></tr><tr id="1c4e264a-0fdc-80c4-8a3e-f117269c5808" dir="ltr"><td id="HpL`" class="">추가</td><td id="Y`dg" class=""><code>append()</code></td><td id="np[?" class=""><code>insertRows(at:)</code></td></tr><tr id="1c4e264a-0fdc-80b3-be9f-dc9766a47746" dir="ltr"><td id="HpL`" class="">삭제</td><td id="Y`dg" class=""><code>remove(at:)</code></td><td id="np[?" class=""><code>deleteRows(at:)</code></td></tr><tr id="1c4e264a-0fdc-80dd-aefe-ca2f03a1fd61" dir="ltr"><td id="HpL`" class="">수정</td><td id="Y`dg" class=""><code>items[index] = 새로운값</code></td><td id="np[?" class=""><code>reloadRows(at:)</code></td></tr><tr id="1c4e264a-0fdc-8095-b8c2-c7fa626f876b" dir="ltr"><td id="HpL`" class="">전체 리로드</td><td id="Y`dg" class="">배열 변경 전체</td><td id="np[?" class=""><code>reloadData()</code></td></tr></tbody></table><p id="1c4e264a-0fdc-80d2-a9dd-ef8892917005" class="" dir="auto">
+</p><hr id="1c4e264a-0fdc-80a9-b944-e67d0a9ea117" dir="auto"/><h2 id="1c4e264a-0fdc-806b-88c6-f53aa7611bba" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">테이블 뷰 리로드 (reloadData)</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80af-a983-eee8ee314b5d" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c4e264a-0fdc-802a-8dfb-ed1f0b7f55ed" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] reloadData 예시 코드</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8052-accc-d58d0854970f" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">items.append(&quot;새 항목&quot;)
+tableView.reloadData()</code></pre></div></details><details id="1c4e264a-0fdc-800d-b5ff-f7c2600a57af" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] reloadRows 예시 코드</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8018-b48a-fefb015ad635" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let indexPath = IndexPath(row: 2, section: 0)
+tableView.reloadRows(at: [indexPath], with: .automatic)</code></pre></div></details></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8055-bd02-dcda2df89ae5" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8057-9c1a-e6dccc36ec71" class="" dir="auto"><code>reloadData()</code>는 테이블 뷰에 표시되는 데이터를 다시 불러오고 화면을 전체적으로 새로 그리는 역할을 해요. 배열이나 데이터가 변경된 후, 그 내용을 테이블 뷰에 반영하려면 이 메서드를 사용해요.</p></div></aside><aside class="block-color-orange_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="orange_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8015-bfa8-ed40598207e5" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-801f-8bc2-d79bd132634a" class="" dir="auto"><strong>언제 </strong><code><strong>reloadData()</strong></code><strong>를 사용하나요?</strong></p></div></aside><aside class="block-color-teal_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="teal_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80ed-8bcf-eff0b1505d28" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><ul id="1c4e264a-0fdc-8008-94c1-c6d787a21c6e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배열의 값이 바뀌었을 때</li></ul><ul id="1c4e264a-0fdc-805c-b591-fd504098a902" class="bulleted-list" dir="auto"><li style="list-style-type:disc">외부에서 데이터를 받아온 후 (예: 서버에서 응답을 받은 후)</li></ul><ul id="1c4e264a-0fdc-8095-8899-e0ba83d9f444" class="bulleted-list" dir="auto"><li style="list-style-type:disc">필터링, 정렬, 전체 재구성이 일어났을 때</li></ul><ul id="1c4e264a-0fdc-80fb-adac-f12916665f53" class="bulleted-list" dir="auto"><li style="list-style-type:disc">셀을 여러 개 한꺼번에 갱신해야 할 때</li></ul><p id="1c4e264a-0fdc-800d-a93f-ed6fbf024f44" class="" dir="auto">예를 들어, 배열을 업데이트하고 <code>reloadData()</code>를 호출하는 방식은 다음과 같아요.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-801b-b0d5-ccd5a6750085" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">items.append(&quot;새 항목&quot;)
+tableView.reloadData()</code></pre><details id="1c4e264a-0fdc-8081-917e-c8324db596fa" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] reloadData 예시 코드</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-80de-b663-f2518a9fbf7e" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">items.append(&quot;새 항목&quot;)
+tableView.reloadData()</code></pre></div></details></div></aside><aside class="block-color-orange_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="orange_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8027-a3fe-f972dbb8c096" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-809b-a017-e5977005cba7" class="" dir="auto"><strong>어떻게 작동하나요?</strong></p></div></aside><aside class="block-color-teal_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="teal_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-80f2-9b63-cc7cc79da550" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80cf-afaa-c716a035cfcd" class="" dir="auto"><code>reloadData()</code>는 다음을 수행해요:</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-804c-b548-f055c55b9d2a" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80ff-b425-cd274b111418" class="" dir="auto"><code><strong>numberOfSections</strong></code><strong>과 </strong><code><strong>numberOfRowsInSection</strong></code><strong> 메서드를 다시 호출해요.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-806a-9cac-e0c0624f887f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-804b-9a90-efc6fd62d696" class="" dir="auto"><strong>각 셀에 대해 </strong><code><strong>cellForRowAt</strong></code><strong>을 다시 호출해서 새로운 셀을 만들거나 갱신해요.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8015-8598-dba3a395a097" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8069-b925-f2556ea1d5f4" class="" dir="auto"><strong>화면을 전체적으로 다시 그려요.</strong></p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8027-99f1-ce2a7c00a545" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-80de-beba-c409e654ca91" class="" dir="auto"><strong>장점과 단점</strong></p><p id="1c4e264a-0fdc-8037-9900-f3b075491db2" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">장점</span></strong></p><ul id="1c4e264a-0fdc-80d6-ab23-cb0d2fd77770" class="bulleted-list" dir="auto"><li style="list-style-type:disc">간단하게 전체 목록을 갱신할 수 있어요.</li></ul><ul id="1c4e264a-0fdc-8008-b51a-f83b555c3d2b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배열 변경 직후 곧바로 화면에 반영할 수 있어서 직관적이에요.</li></ul><p id="1c4e264a-0fdc-8075-9369-e16c8ac07c8d" class="" dir="auto">
+</p><p id="1c4e264a-0fdc-80a7-bc65-d5efb61a6f5a" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">단점</span></strong></p><ul id="1c4e264a-0fdc-8027-ab98-db08a3463da5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">전체를 다시 그리기 때문에 성능에 부담이 될 수 있어요.</li></ul><ul id="1c4e264a-0fdc-80f2-9d71-f85812951d60" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스크롤 위치나 셀의 애니메이션이 초기화될 수 있어요.</li></ul><ul id="1c4e264a-0fdc-800a-973a-d092069522f2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">셀 하나만 바뀐 경우에도 모든 셀을 다시 로딩해요.</li></ul></div></aside><p id="1c4e264a-0fdc-8021-b216-c38f3c287d2a" class="" dir="auto">
+</p><h3 id="1c4e264a-0fdc-80d2-bba6-f1b5dab71810" class="" dir="auto">가능한 대안</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8024-afe0-e1832d8a8f81" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c4e264a-0fdc-8024-91a5-c7ad38ff696a" class="" dir="auto">부분적으로 갱신이 가능하다면 아래 메서드를 사용하는 것이 더 효율적이에요.</p><ul id="1c4e264a-0fdc-8098-88f6-ebefa4188898" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>insertRows(at:with:)</code>: 항목을 추가할 때</li></ul><ul id="1c4e264a-0fdc-8010-98bc-cc82d3c3f63f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>deleteRows(at:with:)</code>: 항목을 삭제할 때</li></ul><ul id="1c4e264a-0fdc-805c-8ac2-e118743ce7b6" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>reloadRows(at:with:)</code>: 특정 셀만 갱신할 때</li></ul><p id="1c4e264a-0fdc-8014-996f-fad7840e49ef" class="" dir="auto">
+</p><p id="1c4e264a-0fdc-8080-a159-f6789da61d89" class="" dir="auto"><span style="border-bottom:0.05em solid">예시 코드</span></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-8055-9fec-ee93f8c76ec7" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let indexPath = IndexPath(row: 2, section: 0)
+tableView.reloadRows(at: [indexPath], with: .automatic)</code></pre><details id="1c4e264a-0fdc-80ea-b771-d9e883a12439" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] reloadRows 예시 코드</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c4e264a-0fdc-809f-8c58-e484d4bf6c62" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let indexPath = IndexPath(row: 2, section: 0)
+tableView.reloadRows(at: [indexPath], with: .automatic)</code></pre></div></details></div></aside><p id="1c4e264a-0fdc-80a8-8cac-f5b336c52732" class="" dir="auto">
+</p><h3 id="1c4e264a-0fdc-805f-ad4c-d0bbbf4c5d95" class="" dir="auto">주의할 점</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c4e264a-0fdc-8059-a667-ce959a941217" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><ul id="1c4e264a-0fdc-80d8-b06d-ddc845835308" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>reloadData()</code>는 반드시 <strong>데이터 배열을 먼저 변경한 다음</strong> 호출해야 해요.</li></ul><ul id="1c4e264a-0fdc-809c-9213-e75376803f44" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그렇지 않으면 배열과 셀의 내용이 달라질 수 있어요.</li></ul><ul id="1c4e264a-0fdc-80f7-a384-d29ab370c077" class="bulleted-list" dir="auto"><li style="list-style-type:disc">UI를 즉시 반영해야 할 때 유용하지만, 자주 반복해서 호출하면 퍼포먼스에 영향을 줄 수 있어요.</li></ul></div></aside><p id="1c4e264a-0fdc-8049-8801-fd2624a5edd8" class="" dir="auto">
+</p><h3 id="1c4e264a-0fdc-8065-aebb-ec88f6323225" class="" dir="auto">정리</h3><table id="1c4e264a-0fdc-80b9-8793-e3e9400305a8" class="simple-table" dir="ltr"><tbody><tr id="1c4e264a-0fdc-803d-b609-e108b36d01e1" dir="ltr"><td id="vhdX" class="">상황</td><td id="Vn:t" class="">권장 방법</td></tr><tr id="1c4e264a-0fdc-800b-b7e9-c7f0d09aad14" dir="ltr"><td id="vhdX" class="">전체 데이터를 새로 불러올 때</td><td id="Vn:t" class=""><code>reloadData()</code></td></tr><tr id="1c4e264a-0fdc-8051-96e2-e4361b9a7583" dir="ltr"><td id="vhdX" class="">일부 항목만 바뀌었을 때</td><td id="Vn:t" class=""><code>reloadRows</code>, <code>insertRows</code>, <code>deleteRows</code> 등 사용</td></tr><tr id="1c4e264a-0fdc-80bb-9e01-d5392fa6ba12" dir="ltr"><td id="vhdX" class="">성능이 중요한 대형 목록일 때</td><td id="Vn:t" class="">부분 갱신 또는 diff 방식 적용 고려</td></tr></tbody></table><p id="1c4e264a-0fdc-8072-9fa8-ec2cd9eb9316" class="" dir="auto">
+</p><p id="1c4e264a-0fdc-807c-88ca-ef996733fc73" class="" dir="auto">
+</p><hr id="1c4e264a-0fdc-80f2-bfb8-fda1bcf85b75" dir="auto"/><p id="1c4e264a-0fdc-8063-8b4e-d6bdab5d77c8" class="" dir="auto"><mark class="highlight-gray" data-notion-highlight="gray">Copyright ⓒ TeamSparta All rights reserved.</mark></p></div></article></body></html>

@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Level 3: 앱 이해 &amp; AI 협업 챌린지</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="2e2e264a-0fdc-802f-9fe6-d430a5a17ffb" class="page sans"><header><h1 class="page-title" dir="auto">Level 3: 앱 이해 &amp; AI 협업 챌린지</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><h2 id="2e2e264a-0fdc-80b8-97a0-ca9f01f77f7c" class="" dir="auto">&quot;코드 전체가 읽힌다&quot;</h2><hr id="2e2e264a-0fdc-80cb-86f3-d089700158db" dir="auto"/><h2 id="2e2e264a-0fdc-80a2-9da7-ef7b1e81728e" class="" dir="auto">챌린지 개요</h2><table id="2e2e264a-0fdc-80c2-b49f-f8894c2aec13" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-8053-a056-fa31275de469" dir="ltr"><th id="mD`w" class="simple-table-header-color simple-table-header">항목</th><th id="Jtuu" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-80e0-abc3-d344e4ab0c80" dir="ltr"><td id="mD`w" class=""><strong>이름</strong></td><td id="Jtuu" class="">4주 앱 이해 &amp; AI 협업 챌린지</td></tr><tr id="2e2e264a-0fdc-80be-b35c-d4ddde94fef0" dir="ltr"><td id="mD`w" class=""><strong>부제</strong></td><td id="Jtuu" class="">&quot;이제 AI에게 제대로 시킨다&quot;</td></tr><tr id="2e2e264a-0fdc-8031-bc87-e87236bac126" dir="ltr"><td id="mD`w" class=""><strong>기간</strong></td><td id="Jtuu" class="">4주 (주 3회, 총 12회)</td></tr><tr id="2e2e264a-0fdc-8063-9b34-dae29a6d54ae" dir="ltr"><td id="mD`w" class=""><strong>시간</strong></td><td id="Jtuu" class="">회당 40-60분</td></tr><tr id="2e2e264a-0fdc-8073-9562-fa4780a592fc" dir="ltr"><td id="mD`w" class=""><strong>가격</strong></td><td id="Jtuu" class="">18만원 (Level 1 수료자 20% 할인 → 14.4만원)</td></tr><tr id="2e2e264a-0fdc-80d7-beba-e71f8aaf4054" dir="ltr"><td id="mD`w" class=""><strong>정원</strong></td><td id="Jtuu" class="">15-20명</td></tr><tr id="2e2e264a-0fdc-806f-99e9-de00aace127d" dir="ltr"><td id="mD`w" class=""><strong>대상</strong></td><td id="Jtuu" class="">Level 1 수료자 (필수)</td></tr></tbody></table><hr id="2e2e264a-0fdc-8031-a385-c845aa83fc03" dir="auto"/><h2 id="2e2e264a-0fdc-8000-884b-edcb7389b67e" class="" dir="auto">챌린지 목표</h2><h3 id="2e2e264a-0fdc-800e-9ddc-f5d742cc0c96" class="" dir="auto">참가자 목표</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80d4-850c-f25b7d15e86b" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">4주 후:
+
+✅ 조건문(if)을 쓸 수 있다
+✅ 논리 연산(AND, OR, NOT)을 쓸 수 있다
+✅ struct가 뭔지 안다
+✅ @State가 뭔지 안다
+✅ Date Planner 코드 전체가 읽힌다
+✅ AI 없이 간단한 수정을 할 수 있다
+✅ AI에게 정확하게 요청할 수 있다
+✅ AI와 협업해서 새 앱을 만들 수 있다
+
+해결되는 질문:
+✅ if가 뭐지?
+✅ struct가 뭐지?
+✅ @State가 뭐지?
+✅ (모든 질문 해결!)
+</code></pre><h3 id="2e2e264a-0fdc-8031-abb0-c9f89522a55f" class="" dir="auto">운영자 목표</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8005-bdf6-eb25b2e64a91" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">✅ 완주율 85%+
+✅ 만족도 4.7+
+✅ 후기/증언 확보
+✅ 다음 상품 전환 (심화 과정, 멘토링 등)
+</code></pre><hr id="2e2e264a-0fdc-8082-89e9-df92c08a21cf" dir="auto"/><h2 id="2e2e264a-0fdc-8004-9a37-e59f132c0975" class="" dir="auto">참가 조건</h2><h3 id="2e2e264a-0fdc-8070-9031-d3e87a9fc7d7" class="" dir="auto">필수</h3><table id="2e2e264a-0fdc-8049-993c-f2b054f7439a" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-8023-a8ac-cd40fed480fe" dir="ltr"><th id="YiQQ" class="simple-table-header-color simple-table-header">조건</th><th id="bOlP" class="simple-table-header-color simple-table-header">설명</th></tr></thead><tbody><tr id="2e2e264a-0fdc-805b-85c4-d9ed202f8af7" dir="ltr"><td id="YiQQ" class="">Level 1 수료</td><td id="bOlP" class=""><strong>필수</strong> (동등 경험 불가)</td></tr><tr id="2e2e264a-0fdc-8057-97b8-cb324b182847" dir="ltr"><td id="YiQQ" class="">func 이해</td><td id="bOlP" class="">함수를 만들고 쓸 수 있어야 함</td></tr><tr id="2e2e264a-0fdc-80b1-bc0f-d6d67129014d" dir="ltr"><td id="YiQQ" class="">for/while 이해</td><td id="bOlP" class="">반복문을 쓸 수 있어야 함</td></tr><tr id="2e2e264a-0fdc-8058-b877-d69d0dadb85a" dir="ltr"><td id="YiQQ" class="">ForEach 이해</td><td id="bOlP" class="">읽을 수 있어야 함</td></tr></tbody></table><h3 id="2e2e264a-0fdc-80bc-9255-f0f418a6ffe7" class="" dir="auto">선수 지식 체크</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8008-ba90-fc70ea4daa87" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Level 2 시작 전 확인:
+
+☐ func로 함수를 만들 수 있다
+☐ for 루프로 반복할 수 있다
+☐ while 루프로 반복할 수 있다
+☐ ForEach가 뭔지 설명할 수 있다
+☐ Date Planner의 ForEach 부분이 읽힌다
+
+→ 5개 모두 체크 = 준비 완료!
+→ 3개 이하 = Level 1 복습 권장
+</code></pre><hr id="2e2e264a-0fdc-802b-9ab3-d5e23153a7db" dir="auto"/><h2 id="2e2e264a-0fdc-8028-94fe-f311758950a1" class="" dir="auto">4주 구성 한눈에 보기</h2><table id="2e2e264a-0fdc-808d-8c85-f2c0f4eb8862" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-8000-94be-fa858c0d1606" dir="ltr"><th id="wDaH" class="simple-table-header-color simple-table-header">주차</th><th id="`z:K" class="simple-table-header-color simple-table-header">주제</th><th id="mV;;" class="simple-table-header-color simple-table-header">핵심 개념</th><th id="URws" class="simple-table-header-color simple-table-header">회차</th></tr></thead><tbody><tr id="2e2e264a-0fdc-8076-9c17-fe4641d75d9f" dir="ltr"><td id="wDaH" class=""><strong>1주</strong></td><td id="`z:K" class="">조건문</td><td id="mV;;" class="">if, else, Bool</td><td id="URws" class="">1-3</td></tr><tr id="2e2e264a-0fdc-80ee-8855-e74186dc4656" dir="ltr"><td id="wDaH" class=""><strong>2주</strong></td><td id="`z:K" class="">논리와 알고리즘</td><td id="mV;;" class="">AND, OR, NOT, 전략</td><td id="URws" class="">4-6</td></tr><tr id="2e2e264a-0fdc-805d-9735-c8f694667fda" dir="ltr"><td id="wDaH" class=""><strong>3주</strong></td><td id="`z:K" class="">앱 이해하기</td><td id="mV;;" class="">struct, @State, 해석</td><td id="URws" class="">7-9</td></tr><tr id="2e2e264a-0fdc-8051-bb9e-e437909f220d" dir="ltr"><td id="wDaH" class=""><strong>4주</strong></td><td id="`z:K" class="">AI와 협업</td><td id="mV;;" class="">프롬프트, 검증, 새 앱</td><td id="URws" class="">10-12</td></tr></tbody></table><hr id="2e2e264a-0fdc-8069-825b-c9e00e99f0e5" dir="auto"/><h2 id="2e2e264a-0fdc-8025-9415-d0f0a68463eb" class="" dir="auto">주차별/회차별 상세</h2><hr id="2e2e264a-0fdc-8050-961e-eaa48f2c94d7" dir="auto"/><h1 id="2e2e264a-0fdc-804b-95da-cabeb663aae5" class="" dir="auto">Week 1: 조건문</h1><h2 id="2e2e264a-0fdc-8002-b0b5-ea8ba322ae20" class="" dir="auto">&quot;코드가 스스로 판단한다&quot;</h2><hr id="2e2e264a-0fdc-80c3-af2b-e60319cbfd3c" dir="auto"/><h3 id="2e2e264a-0fdc-80f4-9254-c7aeaa4102b4" class="" dir="auto">Week 1 개요</h3><table id="2e2e264a-0fdc-8067-8cf2-ffc4ddb66bf3" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-80ce-9f00-c9f60fc0e702" dir="ltr"><th id="&gt;o=K" class="simple-table-header-color simple-table-header">항목</th><th id="DWhz" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-8098-aaf7-def223beff73" dir="ltr"><td id="&gt;o=K" class="">주제</td><td id="DWhz" class="">조건문 (if)</td></tr><tr id="2e2e264a-0fdc-8043-92c4-e11e3ea34c14" dir="ltr"><td id="&gt;o=K" class="">목표</td><td id="DWhz" class="">상황에 따라 다르게 실행</td></tr><tr id="2e2e264a-0fdc-8095-aca0-d74265913b42" dir="ltr"><td id="&gt;o=K" class="">회차</td><td id="DWhz" class="">3회 (1-3)</td></tr><tr id="2e2e264a-0fdc-8007-b0de-d21fa1bafa5f" dir="ltr"><td id="&gt;o=K" class="">질문 해결</td><td id="DWhz" class="">✅ if가 뭐지?</td></tr></tbody></table><hr id="2e2e264a-0fdc-8085-97a5-ff101d8dec51" dir="auto"/><h3 id="2e2e264a-0fdc-80f1-bbea-da46b075003d" class="" dir="auto">1회차: 만약 ~라면</h3><table id="2e2e264a-0fdc-807b-aad1-fca3d993aee1" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-8086-8bca-d0a0f094ab87" dir="ltr"><th id="&gt;LBh" class="simple-table-header-color simple-table-header">항목</th><th id="wPZ~" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-8039-b3cd-ffbb5c12ceb3" dir="ltr"><td id="&gt;LBh" class="">주제</td><td id="wPZ~" class="">if문 기초</td></tr><tr id="2e2e264a-0fdc-809b-ac1b-eb587eabd23e" dir="ltr"><td id="&gt;LBh" class="">목표</td><td id="wPZ~" class="">조건 확인하고 실행</td></tr><tr id="2e2e264a-0fdc-80fd-a417-e646e401909a" dir="ltr"><td id="&gt;LBh" class="">시간</td><td id="wPZ~" class="">40분</td></tr><tr id="2e2e264a-0fdc-80fc-8062-f6610ddb0824" dir="ltr"><td id="&gt;LBh" class="">난이도</td><td id="wPZ~" class="">⭐⭐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-8021-85e8-eae3e9f9918e" class="" dir="auto">📚 학습 (15분)</h3><p id="2e2e264a-0fdc-8097-b6bc-c9738e85ea53" class="" dir="auto"><strong>내용</strong>:</p><ul id="2e2e264a-0fdc-80c1-bfe6-e23306596e48" class="bulleted-list" dir="auto"><li style="list-style-type:disc">조건이 필요한 상황</li></ul><ul id="2e2e264a-0fdc-80ac-8d2c-ed7a48480e13" class="bulleted-list" dir="auto"><li style="list-style-type:disc">if 조건 { } 구조</li></ul><ul id="2e2e264a-0fdc-8056-9c85-e38ebfb41126" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Bool 타입: true / false</li></ul><ul id="2e2e264a-0fdc-8078-9d5b-d17d4786ea7d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">조건 예시: isOnGem, isBlocked</li></ul><h3 id="2e2e264a-0fdc-80dd-b47b-f438c4bb4d27" class="" dir="auto">✏️ 실습 (20분)</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="2e2e264a-0fdc-80d7-9377-c632efc55ad1" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 보석 위에 있을 때만 줍기
+if isOnGem {
+    collectGem()
+}
+
+// 앞이 막혀있지 않으면 전진
+if !isBlocked {
+    moveForward()
+}
+</code></pre><p id="2e2e264a-0fdc-80e3-abd2-f4c665f130b8" class="" dir="auto"><strong>Swift Playgrounds &quot;코드 배우기 1&quot; → 조건 코드 챕터</strong></p><h3 id="2e2e264a-0fdc-8009-861a-cdd0fabdb79c" class="" dir="auto">📝 미션</h3><table id="2e2e264a-0fdc-80ed-8c66-c778bd585df2" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-802a-aec6-e9a8aa7f5ef8" dir="ltr"><th id="^?x{" class="simple-table-header-color simple-table-header">#</th><th id="@U}c" class="simple-table-header-color simple-table-header">미션</th><th id="GsQJ" class="simple-table-header-color simple-table-header">체크</th></tr></thead><tbody><tr id="2e2e264a-0fdc-80ae-909d-ef25a2b52851" dir="ltr"><td id="^?x{" class="">1</td><td id="@U}c" class="">if문으로 보석 줍기</td><td id="GsQJ" class="">☐</td></tr><tr id="2e2e264a-0fdc-801d-9555-c5eb4daca002" dir="ltr"><td id="^?x{" class="">2</td><td id="@U}c" class="">if문으로 스위치 토글</td><td id="GsQJ" class="">☐</td></tr><tr id="2e2e264a-0fdc-809a-a3e9-e2671504a1ea" dir="ltr"><td id="^?x{" class="">3</td><td id="@U}c" class="">조건 2개 이상 사용</td><td id="GsQJ" class="">☐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-80f7-86ab-edd1145069bd" class="" dir="auto">📸 인증</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80eb-84f4-c60e1b9d2759" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">📸 if문 사용한 코드 스크린샷
+
+✍️ 사용한 조건:
+- isOnGem: 보석 위에 있으면
+- isBlocked: 앞이 막혀있으면
+</code></pre><h3 id="2e2e264a-0fdc-8017-ae9d-f38959ee71f4" class="" dir="auto">💡 핵심 멘트</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80c3-a148-ffc71ecdc647" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;if는 &#x27;만약&#x27;이에요.
+&#x27;만약 보석이 있으면, 주워라.&#x27;
+
+조건을 확인하고,
+맞으면 실행하고,
+아니면 넘어가요.&quot;
+</code></pre><hr id="2e2e264a-0fdc-806f-bb99-cdd4ff9eeb36" dir="auto"/><h3 id="2e2e264a-0fdc-807c-a398-f3337699605d" class="" dir="auto">2회차: 아니면 (if-else)</h3><table id="2e2e264a-0fdc-80c5-9f88-ec2d93b1b0c7" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-80fb-9b9e-ff768182bebe" dir="ltr"><th id=":_LD" class="simple-table-header-color simple-table-header">항목</th><th id="BoT:" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-80d0-8c8d-ea042122e50a" dir="ltr"><td id=":_LD" class="">주제</td><td id="BoT:" class="">if-else</td></tr><tr id="2e2e264a-0fdc-807f-bed2-d4be4cd46330" dir="ltr"><td id=":_LD" class="">목표</td><td id="BoT:" class="">두 갈래 분기</td></tr><tr id="2e2e264a-0fdc-8041-a5ab-d22ad4929471" dir="ltr"><td id=":_LD" class="">시간</td><td id="BoT:" class="">45분</td></tr><tr id="2e2e264a-0fdc-80f0-8b1b-fbcf3854e3fe" dir="ltr"><td id=":_LD" class="">난이도</td><td id="BoT:" class="">⭐⭐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-800e-973d-c34e8654b844" class="" dir="auto">📚 학습 (15분)</h3><p id="2e2e264a-0fdc-80f1-bc7b-ef199460a7e1" class="" dir="auto"><strong>내용</strong>:</p><ul id="2e2e264a-0fdc-808d-b205-cb9a9b0bafb0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">else가 필요한 상황</li></ul><ul id="2e2e264a-0fdc-807f-8115-f8b29409ab2a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">if-else 구조</li></ul><ul id="2e2e264a-0fdc-8042-9752-d216a21ec039" class="bulleted-list" dir="auto"><li style="list-style-type:disc">둘 중 하나만 실행</li></ul><ul id="2e2e264a-0fdc-8089-8f81-e1980b3301ca" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Date Planner if-else 찾기</li></ul><h3 id="2e2e264a-0fdc-80b3-a801-fa0379bd2635" class="" dir="auto">✏️ 실습 (25분)</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="2e2e264a-0fdc-805a-8ff2-e52565137dcc" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 보석 있으면 줍고, 없으면 전진
+if isOnGem {
+    collectGem()
+} else {
+    moveForward()
+}
+
+// 반복문과 조합
+for i in 1...10 {
+    if isOnGem {
+        collectGem()
+    } else {
+        moveForward()
+    }
+}
+</code></pre><p id="2e2e264a-0fdc-8001-9224-f86a9dcb5770" class="" dir="auto"><strong>Date Planner 연결</strong>:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="2e2e264a-0fdc-809f-9c48-ced6fe706871" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 이런 패턴 찾아보기
+if event.isComplete {
+    Image(systemName: &quot;checkmark.circle.fill&quot;)
+} else {
+    Image(systemName: &quot;circle&quot;)
+}
+</code></pre><h3 id="2e2e264a-0fdc-80a1-a1de-c24c5a21ea8a" class="" dir="auto">📝 미션</h3><table id="2e2e264a-0fdc-8090-9288-d438f8185fbc" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-808e-8448-fb6caf3c3b60" dir="ltr"><th id="jrl:" class="simple-table-header-color simple-table-header">#</th><th id="[I?]" class="simple-table-header-color simple-table-header">미션</th><th id="BrW&gt;" class="simple-table-header-color simple-table-header">체크</th></tr></thead><tbody><tr id="2e2e264a-0fdc-8057-95c4-dc90a6f11d30" dir="ltr"><td id="jrl:" class="">1</td><td id="[I?]" class="">if-else 사용</td><td id="BrW&gt;" class="">☐</td></tr><tr id="2e2e264a-0fdc-8016-a75d-e61d12286581" dir="ltr"><td id="jrl:" class="">2</td><td id="[I?]" class="">반복문 + if-else 조합</td><td id="BrW&gt;" class="">☐</td></tr><tr id="2e2e264a-0fdc-804d-933d-fac6372cb1c4" dir="ltr"><td id="jrl:" class="">3</td><td id="[I?]" class="">Date Planner에서 if 찾기</td><td id="BrW&gt;" class="">☐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-80d8-b0fc-e86e9a864961" class="" dir="auto">📸 인증</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8013-8492-df876f611593" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">📸 if-else 코드 + Date Planner if 스크린샷
+
+✍️ Date Planner if 해석:
+&quot;event.isComplete가 true면 체크 아이콘,
+아니면 빈 원 아이콘&quot;
+</code></pre><h3 id="2e2e264a-0fdc-808f-b30c-d4969b1524c9" class="" dir="auto">💡 핵심 멘트</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8060-af3a-e74fe0139277" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;if-else는 갈림길이에요.
+조건이 참이면 왼쪽 길,
+거짓이면 오른쪽 길.
+
+Date Planner에서 체크 아이콘이
+완료 여부에 따라 바뀌는 이유가
+바로 이 if-else 때문이에요.&quot;
+</code></pre><h3 id="2e2e264a-0fdc-80a0-8fd8-cfd21cc354d2" class="" dir="auto">✅ 질문 해결!</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8057-ae60-e7aa83056e79" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Q: if가 뭐지?
+A: 조건에 따라 다르게 실행하는 것!
+   조건이 참이면 실행, 거짓이면 else 실행
+</code></pre><hr id="2e2e264a-0fdc-80d4-89e3-c038eed9bdf1" dir="auto"/><h3 id="2e2e264a-0fdc-80f6-ab84-eb08389b30b7" class="" dir="auto">3회차: 여러 갈래 (else if)</h3><table id="2e2e264a-0fdc-804a-96e4-c74f00b6ffde" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-8099-a736-f7808d0f9f7f" dir="ltr"><th id="Y&gt;MV" class="simple-table-header-color simple-table-header">항목</th><th id="=:k@" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-80be-a18a-de8941870338" dir="ltr"><td id="Y&gt;MV" class="">주제</td><td id="=:k@" class="">else if</td></tr><tr id="2e2e264a-0fdc-80cc-92f6-ddfae0374334" dir="ltr"><td id="Y&gt;MV" class="">목표</td><td id="=:k@" class="">세 가지 이상 분기</td></tr><tr id="2e2e264a-0fdc-8090-a181-e9bed873bc9c" dir="ltr"><td id="Y&gt;MV" class="">시간</td><td id="=:k@" class="">45분</td></tr><tr id="2e2e264a-0fdc-8048-9a14-c0c40e844791" dir="ltr"><td id="Y&gt;MV" class="">난이도</td><td id="=:k@" class="">⭐⭐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-80ee-8bef-c0b7f4cd47d1" class="" dir="auto">📚 학습 (15분)</h3><p id="2e2e264a-0fdc-80fb-9487-d6e17f53a87a" class="" dir="auto"><strong>내용</strong>:</p><ul id="2e2e264a-0fdc-80e3-b629-f91104c3b7ed" class="bulleted-list" dir="auto"><li style="list-style-type:disc">두 가지가 아닐 때</li></ul><ul id="2e2e264a-0fdc-8068-af77-f15c4b28073b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">else if 구조</li></ul><ul id="2e2e264a-0fdc-8090-b059-c7fe1a687bc7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">순서의 중요성</li></ul><ul id="2e2e264a-0fdc-8010-8cfa-c9392e68f699" class="bulleted-list" dir="auto"><li style="list-style-type:disc">처음 맞는 것만 실행</li></ul><h3 id="2e2e264a-0fdc-8034-ba09-dc72c54590bc" class="" dir="auto">✏️ 실습 (25분)</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="2e2e264a-0fdc-8055-aa86-efcfd98e3a1e" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 세 가지 경우
+if isOnGem {
+    collectGem()
+} else if isOnClosedSwitch {
+    toggleSwitch()
+} else {
+    moveForward()
+}
+
+// 복잡한 스테이지 도전
+for i in 1...15 {
+    if isOnGem {
+        collectGem()
+    } else if isOnClosedSwitch {
+        toggleSwitch()
+    } else if isBlocked {
+        turnLeft()
+    } else {
+        moveForward()
+    }
+}
+</code></pre><h3 id="2e2e264a-0fdc-8038-b2b4-f0e225eb1ca6" class="" dir="auto">📝 미션</h3><table id="2e2e264a-0fdc-80ff-a91a-c81dde8066b5" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-80cf-aad5-dbab1d216946" dir="ltr"><th id="JQeJ" class="simple-table-header-color simple-table-header">#</th><th id="&gt;~g[" class="simple-table-header-color simple-table-header">미션</th><th id="eBFK" class="simple-table-header-color simple-table-header">체크</th></tr></thead><tbody><tr id="2e2e264a-0fdc-807b-9082-c545762de932" dir="ltr"><td id="JQeJ" class="">1</td><td id="&gt;~g[" class="">else if 사용 (3갈래 이상)</td><td id="eBFK" class="">☐</td></tr><tr id="2e2e264a-0fdc-80df-a121-ffe4cb2c3afd" dir="ltr"><td id="JQeJ" class="">2</td><td id="&gt;~g[" class="">복잡한 스테이지 클리어</td><td id="eBFK" class="">☐</td></tr><tr id="2e2e264a-0fdc-806e-993e-cd73a912cabc" dir="ltr"><td id="JQeJ" class="">3</td><td id="&gt;~g[" class="">Week 1 회고 작성</td><td id="eBFK" class="">☐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-80f1-ae86-fdf175dfc214" class="" dir="auto">📸 인증</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-806f-ba31-d5b6edb63dee" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">📸 else if 사용한 코드
+
+✍️ 몇 갈래로 분기했는지:
+&quot;3갈래: 보석이면 줍고, 스위치면 토글, 아니면 전진&quot;
+</code></pre><h3 id="2e2e264a-0fdc-80be-8b40-edf799dea060" class="" dir="auto">💡 핵심 멘트</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80d4-953d-f019e83bf5db" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;코드가 스스로 판단해요.
+보석이 있나? 스위치가 있나? 막혔나?
+
+상황을 확인하고 다르게 행동해요.
+이게 프로그래밍의 진짜 힘이에요.&quot;
+</code></pre><hr id="2e2e264a-0fdc-800b-9ded-f6b0a34643e0" dir="auto"/><h3 id="2e2e264a-0fdc-8021-af85-f609d935282d" class="" dir="auto">Week 1 완료 체크</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80f3-9fe2-c3578332a30e" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Week 1 완료 조건:
+
+☐ 1회차 인증
+☐ 2회차 인증
+☐ 3회차 인증
+☐ if, if-else, else if 모두 사용
+☐ Date Planner if 찾기
+☐ ✅ if 질문 해결!
+</code></pre><hr id="2e2e264a-0fdc-8048-9521-dc2f39781854" dir="auto"/><h1 id="2e2e264a-0fdc-8035-b582-d3bffcfc41eb" class="" dir="auto">Week 2: 논리와 알고리즘</h1><h2 id="2e2e264a-0fdc-80a6-b8a0-fd09fa66715a" class="" dir="auto">&quot;생각이 먼저, 코드는 나중&quot;</h2><hr id="2e2e264a-0fdc-8001-8d8c-eba2e54d222b" dir="auto"/><h3 id="2e2e264a-0fdc-80e6-81bf-fa390c43b149" class="" dir="auto">Week 2 개요</h3><table id="2e2e264a-0fdc-8082-bfe8-d59b70614b79" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-80bb-bab3-d8f2f07ff588" dir="ltr"><th id="drMM" class="simple-table-header-color simple-table-header">항목</th><th id="h}&gt;D" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-808b-b39b-dc905cb6cd23" dir="ltr"><td id="drMM" class="">주제</td><td id="h}&gt;D" class="">논리 연산 + 전략적 사고</td></tr><tr id="2e2e264a-0fdc-808e-b407-fb40e7e7b433" dir="ltr"><td id="drMM" class="">목표</td><td id="h}&gt;D" class="">복잡한 조건 + 알고리즘 사고</td></tr><tr id="2e2e264a-0fdc-80c0-9128-c7616d40d8fe" dir="ltr"><td id="drMM" class="">회차</td><td id="h}&gt;D" class="">3회 (4-6)</td></tr></tbody></table><hr id="2e2e264a-0fdc-8066-859d-d063b223072e" dir="auto"/><h3 id="2e2e264a-0fdc-8068-aa61-c85d84882c4d" class="" dir="auto">4회차: AND, OR, NOT</h3><table id="2e2e264a-0fdc-807c-8ebd-c508ebaf9fda" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-800f-9c5b-e877c348096c" dir="ltr"><th id="HBCB" class="simple-table-header-color simple-table-header">항목</th><th id="D;=r" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-80ff-924a-f1d6919fc49d" dir="ltr"><td id="HBCB" class="">주제</td><td id="D;=r" class="">논리 연산자</td></tr><tr id="2e2e264a-0fdc-8041-824a-df11a1358322" dir="ltr"><td id="HBCB" class="">목표</td><td id="D;=r" class="">조건 조합하기</td></tr><tr id="2e2e264a-0fdc-8010-a0ac-f815e7350fb8" dir="ltr"><td id="HBCB" class="">시간</td><td id="D;=r" class="">45분</td></tr><tr id="2e2e264a-0fdc-80f7-bee4-e9d8b523ad22" dir="ltr"><td id="HBCB" class="">난이도</td><td id="D;=r" class="">⭐⭐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-80fb-bbbc-fff7d70d61b1" class="" dir="auto">📚 학습 (15분)</h3><p id="2e2e264a-0fdc-80df-acf2-c5d7a182395e" class="" dir="auto"><strong>내용</strong>:</p><ul id="2e2e264a-0fdc-8079-ae32-e674bb8b9bc7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">AND (&amp;&amp;): 둘 다 참이면</li></ul><ul id="2e2e264a-0fdc-8074-81e4-e2092b2880c8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">OR (||): 하나라도 참이면</li></ul><ul id="2e2e264a-0fdc-800c-85eb-efb26c3a7df8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">NOT (!): 반대로</li></ul><ul id="2e2e264a-0fdc-801d-8ee4-cbdd4b2acf19" class="bulleted-list" dir="auto"><li style="list-style-type:disc">일상 예시</li></ul><h3 id="2e2e264a-0fdc-8014-b569-f5775cda78c9" class="" dir="auto">✏️ 실습 (25분)</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="2e2e264a-0fdc-80d6-a06f-e2ed100bf5ae" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// AND: 둘 다 참이면
+if isOnGem &amp;&amp; !isBlocked {
+    collectGem()
+    moveForward()
+}
+
+// OR: 하나라도 참이면
+if isOnGem || isOnClosedSwitch {
+    // 뭔가 할 게 있다!
+}
+
+// NOT: 반대로
+if !isBlocked {
+    moveForward()
+}
+
+// 조합
+while !isBlocked &amp;&amp; !isOnGem {
+    moveForward()
+}
+</code></pre><h3 id="2e2e264a-0fdc-80e8-bb60-cdeae517f39e" class="" dir="auto">📝 미션</h3><table id="2e2e264a-0fdc-807e-8e3a-d5b2e310a501" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-80c7-aff7-c9753f4120bd" dir="ltr"><th id="xgDY" class="simple-table-header-color simple-table-header">#</th><th id="msi]" class="simple-table-header-color simple-table-header">미션</th><th id="Gi@Y" class="simple-table-header-color simple-table-header">체크</th></tr></thead><tbody><tr id="2e2e264a-0fdc-8090-9a1d-c6c9b5d9afaf" dir="ltr"><td id="xgDY" class="">1</td><td id="msi]" class="">AND (&amp;&amp;) 사용</td><td id="Gi@Y" class="">☐</td></tr><tr id="2e2e264a-0fdc-8005-b9d3-c27d88991128" dir="ltr"><td id="xgDY" class="">2</td><td id="msi]" class="">OR (||) 사용</td><td id="Gi@Y" class="">☐</td></tr><tr id="2e2e264a-0fdc-8089-ad5c-ff0185d2b6ef" dir="ltr"><td id="xgDY" class="">3</td><td id="msi]" class="">NOT (!) 사용</td><td id="Gi@Y" class="">☐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-8076-b724-c6f10d9d73b3" class="" dir="auto">📸 인증</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80a8-aa8b-c49576a28197" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">✍️ 논리 연산자 정리:
+
+&amp;&amp;: 둘 다 참이면 참
+   예: &quot;보석 위 AND 안 막힘&quot;
+
+||: 하나만 참이어도 참
+   예: &quot;보석 OR 스위치&quot;
+
+!: 반대로
+   예: &quot;막히지 않으면&quot; = !isBlocked
+</code></pre><h3 id="2e2e264a-0fdc-800c-b663-e22b21bc68e8" class="" dir="auto">💡 핵심 멘트</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80bb-89bb-d97384babd30" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;AND는 &#x27;그리고&#x27;, OR는 &#x27;또는&#x27;, NOT은 &#x27;아닌&#x27;.
+
+복잡한 상황도
+이 세 가지 조합으로 표현할 수 있어요.&quot;
+</code></pre><hr id="2e2e264a-0fdc-809b-aacb-caa07cc6b8ef" dir="auto"/><h3 id="2e2e264a-0fdc-804b-bb54-c11d84961557" class="" dir="auto">5회차: 복잡한 조건</h3><table id="2e2e264a-0fdc-80eb-8c0f-df23516d1f4f" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-804a-b4c1-c3a8757267b7" dir="ltr"><th id="eBww" class="simple-table-header-color simple-table-header">항목</th><th id="K}Zh" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-80fd-9217-d90a4468d3bd" dir="ltr"><td id="eBww" class="">주제</td><td id="K}Zh" class="">조건 조합</td></tr><tr id="2e2e264a-0fdc-80e5-91fc-dd2d400fb854" dir="ltr"><td id="eBww" class="">목표</td><td id="K}Zh" class="">괄호와 우선순위</td></tr><tr id="2e2e264a-0fdc-8075-a564-d5ed3dcba3cd" dir="ltr"><td id="eBww" class="">시간</td><td id="K}Zh" class="">45분</td></tr><tr id="2e2e264a-0fdc-80b0-90dc-e1ce52ba7af7" dir="ltr"><td id="eBww" class="">난이도</td><td id="K}Zh" class="">⭐⭐⭐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-8067-b05c-fec9754c8d57" class="" dir="auto">📚 학습 (15분)</h3><p id="2e2e264a-0fdc-80a6-89a1-d1654985b9b5" class="" dir="auto"><strong>내용</strong>:</p><ul id="2e2e264a-0fdc-8066-8c17-fc1d6e95723d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여러 연산자 조합</li></ul><ul id="2e2e264a-0fdc-80a2-bb82-d6253078f7a9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">괄호의 중요성</li></ul><ul id="2e2e264a-0fdc-80c1-8e49-e371bc58934d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">우선순위</li></ul><ul id="2e2e264a-0fdc-807c-88dd-cddb15051fe0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Date Planner 복합 조건</li></ul><h3 id="2e2e264a-0fdc-808f-9e8f-ced4ebe95674" class="" dir="auto">✏️ 실습 (25분)</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="2e2e264a-0fdc-8060-8c2b-ebd53504e4bb" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 복잡한 조건
+if (isOnGem &amp;&amp; !isBlocked) || isOnClosedSwitch {
+    // 처리
+}
+
+// 괄호 위치에 따라 결과 다름
+// A: (A &amp;&amp; B) || C
+// B: A &amp;&amp; (B || C)
+</code></pre><p id="2e2e264a-0fdc-8060-a5ea-cfedab6f0a56" class="" dir="auto"><strong>Date Planner 연결</strong>:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="2e2e264a-0fdc-8077-9353-ef883f064d01" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 이런 패턴 찾아보기
+if event.isComplete &amp;&amp; event.date &lt; Date() {
+    // 완료 AND 지난 날짜
+}
+
+if tasks.isEmpty || allTasksComplete {
+    // 할 일 없음 OR 다 완료
+}
+</code></pre><h3 id="2e2e264a-0fdc-8093-9963-f2ad7f6687bf" class="" dir="auto">📝 미션</h3><table id="2e2e264a-0fdc-80b3-9dee-fd219bed1035" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-80c0-a813-ca71ceb13a80" dir="ltr"><th id="rVvW" class="simple-table-header-color simple-table-header">#</th><th id="Inq`" class="simple-table-header-color simple-table-header">미션</th><th id="ByUN" class="simple-table-header-color simple-table-header">체크</th></tr></thead><tbody><tr id="2e2e264a-0fdc-8038-b958-d42d2aa0052d" dir="ltr"><td id="rVvW" class="">1</td><td id="Inq`" class="">복합 조건 사용</td><td id="ByUN" class="">☐</td></tr><tr id="2e2e264a-0fdc-8025-bcb1-d9063aeb13da" dir="ltr"><td id="rVvW" class="">2</td><td id="Inq`" class="">괄호로 우선순위 지정</td><td id="ByUN" class="">☐</td></tr><tr id="2e2e264a-0fdc-8053-a0c9-dc6db8839f62" dir="ltr"><td id="rVvW" class="">3</td><td id="Inq`" class="">Date Planner 복합 조건 찾기</td><td id="ByUN" class="">☐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-8059-9f9d-f51c0de67524" class="" dir="auto">📸 인증</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80ee-9c33-ffa6b663a631" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">📸 복합 조건 코드
+
+✍️ 조건 해석:
+&quot;(보석 위 AND 안 막힘) OR 스위치 위&quot;
+</code></pre><h3 id="2e2e264a-0fdc-8083-a6db-f2d388f633d7" class="" dir="auto">💡 핵심 멘트</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80df-a7ab-f346e05b7d7a" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;괄호로 순서를 명확하게 하면
+실수를 줄일 수 있어요.
+
+헷갈리면 괄호!&quot;
+</code></pre><hr id="2e2e264a-0fdc-8032-8041-e927fe322f1f" dir="auto"/><h3 id="2e2e264a-0fdc-80e9-bd46-f8eb72c207a9" class="" dir="auto">6회차: 전략적 사고</h3><table id="2e2e264a-0fdc-80df-b32d-ea5e6eecb97b" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-803d-bb20-e5ba3cc66061" dir="ltr"><th id="lubi" class="simple-table-header-color simple-table-header">항목</th><th id="&gt;a&gt;d" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-8085-898c-dafa7361b388" dir="ltr"><td id="lubi" class="">주제</td><td id="&gt;a&gt;d" class="">알고리즘</td></tr><tr id="2e2e264a-0fdc-80fc-a6c0-fb6a4117b5ec" dir="ltr"><td id="lubi" class="">목표</td><td id="&gt;a&gt;d" class="">생각 먼저, 코드 나중</td></tr><tr id="2e2e264a-0fdc-8078-ab4a-f4f74a131ec4" dir="ltr"><td id="lubi" class="">시간</td><td id="&gt;a&gt;d" class="">50분</td></tr><tr id="2e2e264a-0fdc-809f-b7fe-ea7099468afa" dir="ltr"><td id="lubi" class="">난이도</td><td id="&gt;a&gt;d" class="">⭐⭐⭐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-80c6-b551-d58cc59a6559" class="" dir="auto">📚 학습 (15분)</h3><p id="2e2e264a-0fdc-80b5-8961-f3959930b288" class="" dir="auto"><strong>내용</strong>:</p><ul id="2e2e264a-0fdc-801a-806d-c35352dce536" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제 해결 4단계<ol type="1" id="2e2e264a-0fdc-80ef-9bb3-cc08ce7e54cd" class="numbered-list" start="1" dir="auto"><li>목표가 뭐지?</li></ol><ol type="1" id="2e2e264a-0fdc-807c-88a1-fdf71f77241e" class="numbered-list" start="2" dir="auto"><li>지금 뭐가 있지?</li></ol><ol type="1" id="2e2e264a-0fdc-80ab-b4a9-dbb75e6d3935" class="numbered-list" start="3" dir="auto"><li>어떤 도구가 있지?</li></ol><ol type="1" id="2e2e264a-0fdc-80be-a0ed-c554b26a0518" class="numbered-list" start="4" dir="auto"><li>어떤 순서로?</li></ol></li></ul><ul id="2e2e264a-0fdc-807f-b335-c9a426d17e3e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">전략 → 코드 순서</li></ul><h3 id="2e2e264a-0fdc-804d-a376-fc1e70ca1869" class="" dir="auto">✏️ 실습 (30분)</h3><p id="2e2e264a-0fdc-802d-b79b-e19202048f66" class="" dir="auto"><strong>Part 1: 전략 세우기 (10분)</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80ba-8e2e-d5775bf1731a" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">가장 어려운 스테이지 선택
+
+종이에 작성:
+1. 목표: ___
+2. 시작 상태: ___
+3. 사용할 도구: ___
+4. 전략: ___
+</code></pre><p id="2e2e264a-0fdc-807c-8acf-d8c430c0490f" class="" dir="auto"><strong>Part 2: 코드 작성 (15분)</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8022-bbe7-caf7e45ceb60" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">전략대로 코드 작성
+</code></pre><p id="2e2e264a-0fdc-8023-a736-ca78d8f88f10" class="" dir="auto"><strong>Part 3: 비교 (5분)</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80bc-a602-fa278e9e1329" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">전략 없이 바로 코드 vs 전략 세우고 코드
+어떤 게 더 빨랐나?
+</code></pre><h3 id="2e2e264a-0fdc-804c-97bd-e00c1d4cb773" class="" dir="auto">📝 미션</h3><table id="2e2e264a-0fdc-808c-b4b5-c8ca209f0705" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-8010-9eac-c36875e913ba" dir="ltr"><th id="Gg`[" class="simple-table-header-color simple-table-header">#</th><th id="tRQi" class="simple-table-header-color simple-table-header">미션</th><th id="TR|P" class="simple-table-header-color simple-table-header">체크</th></tr></thead><tbody><tr id="2e2e264a-0fdc-80e5-af29-c4184bb27a35" dir="ltr"><td id="Gg`[" class="">1</td><td id="tRQi" class="">전략 문서 작성</td><td id="TR|P" class="">☐</td></tr><tr id="2e2e264a-0fdc-8009-9fab-eb936baa71c8" dir="ltr"><td id="Gg`[" class="">2</td><td id="tRQi" class="">전략대로 스테이지 클리어</td><td id="TR|P" class="">☐</td></tr><tr id="2e2e264a-0fdc-80af-b554-eace0267a80b" dir="ltr"><td id="Gg`[" class="">3</td><td id="tRQi" class="">Week 2 회고 작성</td><td id="TR|P" class="">☐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-8004-8f64-cd62e24d9657" class="" dir="auto">📸 인증</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8039-b92d-ed7b3f3bab3b" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">✍️ 내 전략:
+
+1. 목표: 모든 보석 수집
+2. 시작: 좌측 하단
+3. 도구: for, while, if, func
+4. 전략:
+   - 먼저 첫 줄 처리
+   - 돌아서 두 번째 줄
+   - 반복
+</code></pre><h3 id="2e2e264a-0fdc-80c7-b49c-da3b0dd732c6" class="" dir="auto">💡 핵심 멘트</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8026-954f-f445bdb0c926" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;프로그래밍은 코드 쓰기가 아니에요.
+생각하기가 90%, 코드 쓰기가 10%.
+
+전략을 먼저 세우면
+코드가 단순해지고, 버그가 줄어요.
+
+좋은 프로그래머는 타자가 빠른 사람이 아니라
+생각을 잘 하는 사람이에요.&quot;
+</code></pre><hr id="2e2e264a-0fdc-80b8-b139-ed1c86a011d4" dir="auto"/><h3 id="2e2e264a-0fdc-804c-b217-df8ff7e430f2" class="" dir="auto">Week 2 완료 체크</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-804a-9195-c2fe4b9a7dd7" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Week 2 완료 조건:
+
+☐ 4회차 인증
+☐ 5회차 인증
+☐ 6회차 인증
+☐ AND, OR, NOT 사용
+☐ 복합 조건 사용
+☐ 전략 문서 작성
+</code></pre><hr id="2e2e264a-0fdc-80bf-8aa1-ce40ab7067fa" dir="auto"/><h1 id="2e2e264a-0fdc-8062-9b1f-d672cbb23e28" class="" dir="auto">Week 3: 앱 이해하기</h1><h2 id="2e2e264a-0fdc-80d6-a874-f64157251381" class="" dir="auto">&quot;드디어, 전부 읽힌다&quot;</h2><hr id="2e2e264a-0fdc-809b-aac2-e735e29b71d7" dir="auto"/><h3 id="2e2e264a-0fdc-802e-a1d0-eeb549512629" class="" dir="auto">Week 3 개요</h3><table id="2e2e264a-0fdc-80fe-8dd6-db4448b37fcf" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-8006-8b3e-ff33ac4ece51" dir="ltr"><th id="nxwT" class="simple-table-header-color simple-table-header">항목</th><th id="AZKl" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-800a-8a02-cb8ed36251cc" dir="ltr"><td id="nxwT" class="">주제</td><td id="AZKl" class="">앱 코드 완전 해석</td></tr><tr id="2e2e264a-0fdc-80d7-9a58-db316f430ba1" dir="ltr"><td id="nxwT" class="">목표</td><td id="AZKl" class="">Date Planner 전체 이해</td></tr><tr id="2e2e264a-0fdc-806e-a57a-ce9c09533dd6" dir="ltr"><td id="nxwT" class="">회차</td><td id="AZKl" class="">3회 (7-9)</td></tr><tr id="2e2e264a-0fdc-8054-af09-cf74c0df55d5" dir="ltr"><td id="nxwT" class="">질문 해결</td><td id="AZKl" class="">✅ struct, var, @State</td></tr></tbody></table><hr id="2e2e264a-0fdc-800e-8d83-ef7f828a5107" dir="auto"/><h3 id="2e2e264a-0fdc-8087-be32-d68ae206d3f4" class="" dir="auto">7회차: struct 이해하기</h3><table id="2e2e264a-0fdc-80ed-bd0d-dc9248688719" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-80c6-953d-c66f454b60bf" dir="ltr"><th id="jmvS" class="simple-table-header-color simple-table-header">항목</th><th id="J&lt;yv" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-8078-9ca1-c138075fd670" dir="ltr"><td id="jmvS" class="">주제</td><td id="J&lt;yv" class="">struct</td></tr><tr id="2e2e264a-0fdc-806d-8bea-cec15f9b4035" dir="ltr"><td id="jmvS" class="">목표</td><td id="J&lt;yv" class="">데이터 구조 이해</td></tr><tr id="2e2e264a-0fdc-80d3-b9c6-ce01eac7c1ef" dir="ltr"><td id="jmvS" class="">시간</td><td id="J&lt;yv" class="">50분</td></tr><tr id="2e2e264a-0fdc-80e5-89df-fc1d46ab9a34" dir="ltr"><td id="jmvS" class="">난이도</td><td id="J&lt;yv" class="">⭐⭐⭐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-8037-83b3-e90f1a9260ab" class="" dir="auto">📚 학습 (20분)</h3><p id="2e2e264a-0fdc-8068-a3d0-c6bbf0de1c6a" class="" dir="auto"><strong>내용</strong>:</p><ul id="2e2e264a-0fdc-802b-8854-e8c198468949" class="bulleted-list" dir="auto"><li style="list-style-type:disc">struct = 데이터 묶음</li></ul><ul id="2e2e264a-0fdc-8092-bd8b-ec32e74746a4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">관련된 것들을 하나로</li></ul><ul id="2e2e264a-0fdc-801d-8bf4-c4003c9c8463" class="bulleted-list" dir="auto"><li style="list-style-type:disc">예: 이벤트 = 제목 + 날짜 + 메모</li></ul><ul id="2e2e264a-0fdc-80c0-a79c-f758fe0951fc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">var vs let</li></ul><h3 id="2e2e264a-0fdc-8042-aa22-e40cdd107928" class="" dir="auto">✏️ 실습 (25분)</h3><p id="2e2e264a-0fdc-807d-ac34-d36cfae1da27" class="" dir="auto"><strong>Date Planner 코드 해석</strong>:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="2e2e264a-0fdc-8088-8405-ea459218e2a3" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">struct Event: Identifiable {
+    let id = UUID()        // 고유 ID
+    var title: String      // 제목 (문자열)
+    var date: Date         // 날짜
+    var memo: String       // 메모 (문자열)
+    var isComplete: Bool   // 완료 여부 (true/false)
+}
+</code></pre><p id="2e2e264a-0fdc-8020-bae2-ceef360a555c" class="" dir="auto"><strong>한 줄씩 해석</strong>:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80f8-972e-c74ef397c6e9" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">struct Event         → &quot;Event라는 데이터 묶음을 정의&quot;
+: Identifiable       → &quot;각각 구분 가능하게&quot;
+let id = UUID()      → &quot;고유 ID 자동 생성&quot;
+var title: String    → &quot;제목은 문자열, 변경 가능&quot;
+var date: Date       → &quot;날짜&quot;
+var memo: String     → &quot;메모는 문자열&quot;
+var isComplete: Bool → &quot;완료 여부는 참/거짓&quot;
+</code></pre><h3 id="2e2e264a-0fdc-80af-a804-c8c6924343e1" class="" dir="auto">📝 미션</h3><table id="2e2e264a-0fdc-800f-a9d8-e7c8eddf3495" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-80e0-b6b4-d724dd525f26" dir="ltr"><th id="EOCb" class="simple-table-header-color simple-table-header">#</th><th id="J:?N" class="simple-table-header-color simple-table-header">미션</th><th id="V=vG" class="simple-table-header-color simple-table-header">체크</th></tr></thead><tbody><tr id="2e2e264a-0fdc-80d8-b0e6-e8e7ee66f47c" dir="ltr"><td id="EOCb" class="">1</td><td id="J:?N" class="">Event struct 해석 완료</td><td id="V=vG" class="">☐</td></tr><tr id="2e2e264a-0fdc-8051-adbf-ebbf45fff1d7" dir="ltr"><td id="EOCb" class="">2</td><td id="J:?N" class="">각 필드 역할 설명</td><td id="V=vG" class="">☐</td></tr><tr id="2e2e264a-0fdc-804e-83e7-c1e4cafcb9fb" dir="ltr"><td id="EOCb" class="">3</td><td id="J:?N" class="">var vs let 차이 이해</td><td id="V=vG" class="">☐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-80d5-96a3-ca1879c60e8b" class="" dir="auto">📸 인증</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80cd-9afb-ef2f60cfd667" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">✍️ struct Event 해석:
+
+struct Event = &quot;이벤트 데이터 묶음&quot;
+
+필드들:
+- id: 고유 식별자
+- title: 제목
+- date: 날짜
+- memo: 메모
+- isComplete: 완료 여부
+
+var: 바꿀 수 있음
+let: 못 바꿈
+</code></pre><h3 id="2e2e264a-0fdc-80dc-82b9-e239b0c1abd7" class="" dir="auto">💡 핵심 멘트 + 질문 해결</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8053-9308-e12ac0d17f18" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;struct는 관련 데이터를 묶은 거예요.
+이벤트에는 제목, 날짜, 메모가 필요하니까
+하나로 묶어서 Event라고 이름 붙인 거예요.
+
+✅ 질문 해결!
+Q: struct가 뭐지?
+A: 관련 데이터를 묶어서 이름 붙인 것!
+
+Q: var가 뭐지?
+A: 변할 수 있는 값 (변수)!
+&quot;
+</code></pre><hr id="2e2e264a-0fdc-80b1-9352-c51f64926802" dir="auto"/><h3 id="2e2e264a-0fdc-806d-ac48-f8dc1738045c" class="" dir="auto">8회차: @State와 화면</h3><table id="2e2e264a-0fdc-80ab-97d8-f463a213978c" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-8042-8f7f-eb36164c3786" dir="ltr"><th id="wXxY" class="simple-table-header-color simple-table-header">항목</th><th id="@c:e" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-802c-991c-cdb963d67ca7" dir="ltr"><td id="wXxY" class="">주제</td><td id="@c:e" class="">@State, View</td></tr><tr id="2e2e264a-0fdc-8029-9448-ef474c5989f1" dir="ltr"><td id="wXxY" class="">목표</td><td id="@c:e" class="">화면 구조 이해</td></tr><tr id="2e2e264a-0fdc-808c-9a18-d691f73c25d0" dir="ltr"><td id="wXxY" class="">시간</td><td id="@c:e" class="">55분</td></tr><tr id="2e2e264a-0fdc-8017-8b3b-f598067374d0" dir="ltr"><td id="wXxY" class="">난이도</td><td id="@c:e" class="">⭐⭐⭐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-80bd-9171-c8571f4f6380" class="" dir="auto">📚 학습 (20분)</h3><p id="2e2e264a-0fdc-80df-8297-cb4e0e7fb44d" class="" dir="auto"><strong>내용</strong>:</p><ul id="2e2e264a-0fdc-8042-995b-c06df908cb85" class="bulleted-list" dir="auto"><li style="list-style-type:disc">View = 화면</li></ul><ul id="2e2e264a-0fdc-800a-8238-fb20969932fe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">body = 화면에 뭘 보여줄지</li></ul><ul id="2e2e264a-0fdc-8058-91f9-fd6ad872e518" class="bulleted-list" dir="auto"><li style="list-style-type:disc">@State = 바뀌면 화면도 바뀌는 데이터</li></ul><ul id="2e2e264a-0fdc-8090-91bf-ec4b787490fa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">데이터 → 화면 자동 연결</li></ul><h3 id="2e2e264a-0fdc-8027-bb04-c18a9f66e8ba" class="" dir="auto">✏️ 실습 (30분)</h3><p id="2e2e264a-0fdc-8019-8765-d4529736ef56" class="" dir="auto"><strong>Date Planner 코드 해석</strong>:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="2e2e264a-0fdc-804f-ad7a-d52bf0a0652c" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">struct EventListView: View {
+    @State var events: [Event] = sampleEvents
+
+    var body: some View {
+        List {
+            ForEach(events) { event in
+                NavigationLink {
+                    EventDetailView(event: event)
+                } label: {
+                    EventRow(event: event)
+                }
+            }
+        }
+    }
+}
+</code></pre><p id="2e2e264a-0fdc-80c8-ad02-e69698616a78" class="" dir="auto"><strong>한 줄씩 해석</strong>:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80ee-aeb3-d2c0434ad40f" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">struct EventListView: View  → &quot;EventListView 화면 정의&quot;
+@State var events           → &quot;events가 바뀌면 화면도 바뀜&quot;
+[Event]                     → &quot;Event의 배열 (목록)&quot;
+var body: some View         → &quot;화면에 보여줄 내용&quot;
+List { }                    → &quot;목록 형태로&quot;
+ForEach(events)             → &quot;events 각각에 대해&quot;
+NavigationLink              → &quot;탭하면 이동&quot;
+EventDetailView             → &quot;상세 화면으로&quot;
+EventRow                    → &quot;이 모양으로 표시&quot;
+</code></pre><h3 id="2e2e264a-0fdc-80fd-bbe3-ce5bc04cc0b4" class="" dir="auto">📝 미션</h3><table id="2e2e264a-0fdc-8004-b016-d1e2d79ab840" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-8054-a09b-c2794d864812" dir="ltr"><th id="liin" class="simple-table-header-color simple-table-header">#</th><th id="Sv~c" class="simple-table-header-color simple-table-header">미션</th><th id="`VPV" class="simple-table-header-color simple-table-header">체크</th></tr></thead><tbody><tr id="2e2e264a-0fdc-807b-826d-d78b007d6169" dir="ltr"><td id="liin" class="">1</td><td id="Sv~c" class="">EventListView 해석 완료</td><td id="`VPV" class="">☐</td></tr><tr id="2e2e264a-0fdc-80f6-8b37-d09966a9d649" dir="ltr"><td id="liin" class="">2</td><td id="Sv~c" class="">@State 역할 이해</td><td id="`VPV" class="">☐</td></tr><tr id="2e2e264a-0fdc-80fa-842f-de38651b3ca6" dir="ltr"><td id="liin" class="">3</td><td id="Sv~c" class="">전체 흐름 설명 가능</td><td id="`VPV" class="">☐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-807f-9799-c9dc58132d6f" class="" dir="auto">📸 인증</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8034-a16b-ca52b8ea599f" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">✍️ @State 역할:
+
+@State var events = [...]
+
+→ events가 바뀌면 (추가, 삭제, 수정)
+→ 화면도 자동으로 바뀜!
+
+예: 이벤트 추가하면 목록에 바로 나타남
+</code></pre><h3 id="2e2e264a-0fdc-802d-b25d-e51b10c073e4" class="" dir="auto">💡 핵심 멘트 + 질문 해결</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80ec-a155-ed3c5f00bc78" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;@State는 &#x27;이 데이터가 바뀌면 화면도 바꿔줘&#x27;라는 뜻이에요.
+
+events에 이벤트를 추가하면?
+→ 화면에 자동으로 나타남!
+
+events에서 이벤트를 삭제하면?
+→ 화면에서 자동으로 사라짐!
+
+데이터와 화면이 연결되어 있는 거예요.
+
+✅ 질문 해결!
+Q: @State가 뭐지?
+A: 바뀌면 화면도 자동으로 바뀌는 데이터!
+&quot;
+</code></pre><hr id="2e2e264a-0fdc-80dc-af74-ed52c05b69c2" dir="auto"/><h3 id="2e2e264a-0fdc-8003-895f-c7b875c8b637" class="" dir="auto">9회차: 전체 코드 읽기 + 수정</h3><table id="2e2e264a-0fdc-804a-96b0-ee9f11ca9116" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-803e-b684-c1b5bee27261" dir="ltr"><th id="sZC^" class="simple-table-header-color simple-table-header">항목</th><th id="JL=|" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-80a3-afd8-faffd4987a3b" dir="ltr"><td id="sZC^" class="">주제</td><td id="JL=|" class="">완전 해석 + 직접 수정</td></tr><tr id="2e2e264a-0fdc-80b7-ad8f-d322dfe86637" dir="ltr"><td id="sZC^" class="">목표</td><td id="JL=|" class="">코드 읽고 수정하기</td></tr><tr id="2e2e264a-0fdc-809b-a2b0-c9dc397182da" dir="ltr"><td id="sZC^" class="">시간</td><td id="JL=|" class="">60분</td></tr><tr id="2e2e264a-0fdc-805e-91b7-e51df04f3643" dir="ltr"><td id="sZC^" class="">난이도</td><td id="JL=|" class="">⭐⭐⭐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-800b-b381-e0ca1e506151" class="" dir="auto">📚 학습 (10분)</h3><p id="2e2e264a-0fdc-8055-b5e4-de1d845c2630" class="" dir="auto"><strong>내용</strong>:</p><ul id="2e2e264a-0fdc-80b1-99b8-d7235d58a2a4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">전체 흐름 복습</li></ul><ul id="2e2e264a-0fdc-8049-bb9e-c5a2d402913f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">읽을 수 있으면 고칠 수 있다</li></ul><ul id="2e2e264a-0fdc-800a-9a16-ff9ae68b4a97" class="bulleted-list" dir="auto"><li style="list-style-type:disc">AI 없이 수정하기</li></ul><h3 id="2e2e264a-0fdc-8084-851c-c92fabae419e" class="" dir="auto">✏️ 실습 (45분)</h3><p id="2e2e264a-0fdc-80ce-9e40-ecdf5f49c790" class="" dir="auto"><strong>Part 1: 전체 흐름 확인 (10분)</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8036-a920-dd332e112b2f" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">앱 흐름:
+
+[앱 시작]
+    ↓
+[EventListView] — @State events
+    ↓
+[ForEach] — 각 event에 대해
+    ↓
+[EventRow] — 한 줄 표시
+    ↓ (탭)
+[NavigationLink]
+    ↓
+[EventDetailView] — 상세
+</code></pre><p id="2e2e264a-0fdc-80a8-ac33-ce6178e8f4f2" class="" dir="auto"><strong>Part 2: AI 없이 수정하기 (25분)</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-809d-b8b4-e96870d6c79b" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">미션 1: 제목 색상 바꾸기
+Text(event.title)
+    .foregroundColor(.blue)  // 추가!
+
+미션 2: 새 이벤트 추가
+sampleEvents 배열에 추가
+
+미션 3: 아이콘 바꾸기
+Image(systemName: &quot;star&quot;)  // 다른 아이콘으로
+</code></pre><p id="2e2e264a-0fdc-80aa-8cc0-ca8d0baa48c3" class="" dir="auto"><strong>Part 3: 확인 (10분)</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8069-abb5-f1b08430377e" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">1. 수정
+2. 실행
+3. 확인
+4. 성공! 🎉
+</code></pre><h3 id="2e2e264a-0fdc-801d-9c83-e7193fe0c636" class="" dir="auto">📝 미션</h3><table id="2e2e264a-0fdc-807b-9459-c4d2edc71941" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-8044-903c-c04caa3f83e9" dir="ltr"><th id="WPF;" class="simple-table-header-color simple-table-header">#</th><th id="FuI{" class="simple-table-header-color simple-table-header">미션</th><th id="]&gt;F_" class="simple-table-header-color simple-table-header">체크</th></tr></thead><tbody><tr id="2e2e264a-0fdc-80e0-b35a-d07caff6396b" dir="ltr"><td id="WPF;" class="">1</td><td id="FuI{" class="">제목 색상 바꾸기 (AI 없이)</td><td id="]&gt;F_" class="">☐</td></tr><tr id="2e2e264a-0fdc-80f7-b749-d930854c26e3" dir="ltr"><td id="WPF;" class="">2</td><td id="FuI{" class="">새 이벤트 추가 (AI 없이)</td><td id="]&gt;F_" class="">☐</td></tr><tr id="2e2e264a-0fdc-805a-a993-ea18fe9856d6" dir="ltr"><td id="WPF;" class="">3</td><td id="FuI{" class="">아이콘 바꾸기 (AI 없이)</td><td id="]&gt;F_" class="">☐</td></tr><tr id="2e2e264a-0fdc-80bc-829f-d546f7cdeb3b" dir="ltr"><td id="WPF;" class="">4</td><td id="FuI{" class="">Week 3 회고 작성</td><td id="]&gt;F_" class="">☐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-8007-b750-d057ca022b5f" class="" dir="auto">📸 인증</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8093-8396-ebc7b99cae07" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">📸 Before &amp; After 스크린샷
+
+✍️ AI 없이 수정한 것:
+1. 제목 색상: 검정 → 파랑
+2. 이벤트 추가: &quot;___&quot;
+3. 아이콘: ___ → ___
+</code></pre><h3 id="2e2e264a-0fdc-8091-b71c-edd9092baadd" class="" dir="auto">💡 핵심 멘트</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-802c-b0a1-e91c4cb14735" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;1주차엔 AI에게 &#x27;색상 바꿔줘&#x27;라고 부탁했죠.
+이제는 직접 .foregroundColor(.blue)를
+찾아서 바꿀 수 있어요.
+
+코드를 읽을 수 있으니까
+고칠 수도 있는 거예요.
+
+이게 &#x27;이해&#x27;의 힘이에요.&quot;
+</code></pre><hr id="2e2e264a-0fdc-80fa-b179-d28ee8c30a02" dir="auto"/><h3 id="2e2e264a-0fdc-8077-a772-c359888828e5" class="" dir="auto">Week 3 완료 체크</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8043-b087-f606e01f1b6b" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Week 3 완료 조건:
+
+☐ 7회차 인증
+☐ 8회차 인증
+☐ 9회차 인증
+☐ struct 해석 완료
+☐ @State 이해
+☐ AI 없이 수정 3개
+☐ ✅ 모든 질문 해결!
+</code></pre><hr id="2e2e264a-0fdc-80af-a565-fdb5962c08e3" dir="auto"/><h1 id="2e2e264a-0fdc-8001-a32e-d105f29d1544" class="" dir="auto">Week 4: AI와 협업</h1><h2 id="2e2e264a-0fdc-805c-b957-c25e530a6d7d" class="" dir="auto">&quot;이제 제대로 시킨다&quot;</h2><hr id="2e2e264a-0fdc-80db-aab3-f9e1c0fbd375" dir="auto"/><h3 id="2e2e264a-0fdc-8061-8df6-e50cf266da05" class="" dir="auto">Week 4 개요</h3><table id="2e2e264a-0fdc-80eb-90e5-eb53325f2e0d" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-80d8-8525-f22310a4f7e4" dir="ltr"><th id="dX&gt;|" class="simple-table-header-color simple-table-header">항목</th><th id="ze=g" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-80d1-803c-d3adcec64465" dir="ltr"><td id="dX&gt;|" class="">주제</td><td id="ze=g" class="">AI 협업</td></tr><tr id="2e2e264a-0fdc-8094-9021-f86a38cd09f3" dir="ltr"><td id="dX&gt;|" class="">목표</td><td id="ze=g" class="">정확한 요청 + 새 앱</td></tr><tr id="2e2e264a-0fdc-8000-a2de-ef3f86711efb" dir="ltr"><td id="dX&gt;|" class="">회차</td><td id="ze=g" class="">3회 (10-12)</td></tr><tr id="2e2e264a-0fdc-800a-a4d2-e6d7cee29e36" dir="ltr"><td id="dX&gt;|" class="">특별</td><td id="ze=g" class="">수료 + 다음 단계</td></tr></tbody></table><hr id="2e2e264a-0fdc-80e1-91da-f5c3f8c938fe" dir="auto"/><h3 id="2e2e264a-0fdc-8019-aee9-f31c7e889de1" class="" dir="auto">10회차: 정확하게 요청하기</h3><table id="2e2e264a-0fdc-8085-9706-e2d209162c5d" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-8054-86c4-feef658504e6" dir="ltr"><th id="jB@[" class="simple-table-header-color simple-table-header">항목</th><th id="j?Z:" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-8008-99d9-c83557366607" dir="ltr"><td id="jB@[" class="">주제</td><td id="j?Z:" class="">프롬프트</td></tr><tr id="2e2e264a-0fdc-8048-b6b7-f4cc67585f8c" dir="ltr"><td id="jB@[" class="">목표</td><td id="j?Z:" class="">좋은 요청 작성법</td></tr><tr id="2e2e264a-0fdc-80eb-8af1-d584d9a1ae3e" dir="ltr"><td id="jB@[" class="">시간</td><td id="j?Z:" class="">50분</td></tr><tr id="2e2e264a-0fdc-8075-af23-e2ad0287a9af" dir="ltr"><td id="jB@[" class="">난이도</td><td id="j?Z:" class="">⭐⭐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-8038-8103-d6c446830719" class="" dir="auto">📚 학습 (15분)</h3><p id="2e2e264a-0fdc-80e6-a2ef-f0d9242464e7" class="" dir="auto"><strong>내용</strong>:</p><ul id="2e2e264a-0fdc-804b-85b9-e0d19816fa7a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Before (Level 0): &quot;앱 만들어줘&quot;</li></ul><ul id="2e2e264a-0fdc-808d-859d-f9e937be7e0f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">After (Level 2): 정확한 요청</li></ul><ul id="2e2e264a-0fdc-80ba-b913-d0b156a59e25" class="bulleted-list" dir="auto"><li style="list-style-type:disc">좋은 프롬프트 공식</li></ul><ul id="2e2e264a-0fdc-8072-b27f-d422ff49389d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">검증 가능한 요청</li></ul><h3 id="2e2e264a-0fdc-8098-968a-d812e19222de" class="" dir="auto">✏️ 실습 (30분)</h3><p id="2e2e264a-0fdc-805c-8a7e-d6c0d6c8c32b" class="" dir="auto"><strong>Before &amp; After 비교</strong>:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80ed-957d-ec1a65accf88" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">❌ 나쁜 프롬프트:
+&quot;앱 고쳐줘&quot;
+
+✅ 좋은 프롬프트:
+&quot;Event struct에 priority 필드를 추가하고,
+EventRow에서 priority가 high면 빨간 원을 표시해줘.
+if문으로 분기하면 될 것 같아.
+
+현재 코드:
+[코드]&quot;
+</code></pre><p id="2e2e264a-0fdc-8096-900c-f0beae7b7ce8" class="" dir="auto"><strong>좋은 프롬프트 공식</strong>:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80ef-b3d5-ea466b06fcd5" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">1. 뭘 하고 싶은지 (목표)
+2. 어디를 수정할지 (위치)
+3. 어떻게 할지 (방법 — 알면)
+4. 현재 코드 (맥락)
+</code></pre><p id="2e2e264a-0fdc-8096-8229-d016df239d10" class="" dir="auto"><strong>직접 작성해보기</strong>:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80fa-beed-d02e8ef12479" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">과제: &quot;완료된 이벤트에 취소선 추가&quot;
+
+내 프롬프트:
+____________________
+____________________
+____________________
+</code></pre><h3 id="2e2e264a-0fdc-8029-acf7-c87187509531" class="" dir="auto">📝 미션</h3><table id="2e2e264a-0fdc-80b6-8be0-d20f4fb19298" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-80fb-82f8-e6edd98cc7b8" dir="ltr"><th id="lbr&lt;" class="simple-table-header-color simple-table-header">#</th><th id="LQHn" class="simple-table-header-color simple-table-header">미션</th><th id="@}aN" class="simple-table-header-color simple-table-header">체크</th></tr></thead><tbody><tr id="2e2e264a-0fdc-802a-a617-fafb49c322d4" dir="ltr"><td id="lbr&lt;" class="">1</td><td id="LQHn" class="">좋은 프롬프트 공식 이해</td><td id="@}aN" class="">☐</td></tr><tr id="2e2e264a-0fdc-8057-a0b0-ecb51bb01788" dir="ltr"><td id="lbr&lt;" class="">2</td><td id="LQHn" class="">직접 프롬프트 작성</td><td id="@}aN" class="">☐</td></tr><tr id="2e2e264a-0fdc-8024-9a60-ce6bbe6e274d" dir="ltr"><td id="lbr&lt;" class="">3</td><td id="LQHn" class="">AI에게 요청 + 결과 확인</td><td id="@}aN" class="">☐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-803b-a760-da4d556e7b34" class="" dir="auto">📸 인증</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8099-b642-fa7ffbb8d699" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">✍️ 내가 작성한 프롬프트:
+
+목표: ___
+위치: ___
+방법: ___
+
+전체 프롬프트:
+&quot;___________________&quot;
+
+결과: 성공 / 수정 필요
+</code></pre><h3 id="2e2e264a-0fdc-80a2-a66d-e5327cbd5200" class="" dir="auto">💡 핵심 멘트</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80ea-b0f4-da1cf74ea313" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;AI에게 &#x27;앱 만들어줘&#x27;라고 하면
+AI가 알아서 뭔가 만들어줘요.
+
+하지만 &#x27;Event struct의 priority 필드를
+if문으로 분기해서...&#x27;라고 하면
+내가 원하는 대로 만들어줘요.
+
+알아야 제대로 시킬 수 있어요.&quot;
+</code></pre><hr id="2e2e264a-0fdc-806b-8aad-c90bafb853fb" dir="auto"/><h3 id="2e2e264a-0fdc-80c7-bcc1-cb8025dbb7f7" class="" dir="auto">11회차: AI에게 배우기</h3><table id="2e2e264a-0fdc-80be-a966-e96984a86979" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-800d-b055-f5e144747b4b" dir="ltr"><th id="tl~Y" class="simple-table-header-color simple-table-header">항목</th><th id="fuur" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-805f-bfd2-c74dd8440b8b" dir="ltr"><td id="tl~Y" class="">주제</td><td id="fuur" class="">AI 활용법</td></tr><tr id="2e2e264a-0fdc-80c0-87d7-f7edcb05823e" dir="ltr"><td id="tl~Y" class="">목표</td><td id="fuur" class="">AI를 선생님으로</td></tr><tr id="2e2e264a-0fdc-80aa-a31b-fc95b5d08eb8" dir="ltr"><td id="tl~Y" class="">시간</td><td id="fuur" class="">50분</td></tr><tr id="2e2e264a-0fdc-8085-aafd-ea4b37d8a8d3" dir="ltr"><td id="tl~Y" class="">난이도</td><td id="fuur" class="">⭐⭐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-80ed-abf4-e62e477a0ef9" class="" dir="auto">📚 학습 (15분)</h3><p id="2e2e264a-0fdc-803e-9793-c3a8cf40c279" class="" dir="auto"><strong>내용</strong>:</p><ul id="2e2e264a-0fdc-80b2-ae6a-d21ae9630c65" class="bulleted-list" dir="auto"><li style="list-style-type:disc">코드 리뷰 요청</li></ul><ul id="2e2e264a-0fdc-8005-8179-c8dfa47d0d57" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개념 설명 요청</li></ul><ul id="2e2e264a-0fdc-80c6-a6e7-ec42d17cb2f4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">에러 해결 요청</li></ul><ul id="2e2e264a-0fdc-80af-8616-ddacc3407d0f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">좋은 질문법</li></ul><h3 id="2e2e264a-0fdc-80ea-8c4b-d783202bcdff" class="" dir="auto">✏️ 실습 (30분)</h3><p id="2e2e264a-0fdc-802f-8eee-e167a9b9191b" class="" dir="auto"><strong>코드 리뷰 요청</strong>:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8006-ab6a-e48f6a2e14da" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;내가 이렇게 짰는데, 더 좋은 방법 있어?
+
+[코드]
+
+특히 이 부분이 맞는지 모르겠어:
+[특정 부분]&quot;
+</code></pre><p id="2e2e264a-0fdc-80f0-a71a-ee75ab09ac21" class="" dir="auto"><strong>개념 설명 요청</strong>:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8041-af1c-dd2f0e2639cf" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;ObservableObject가 뭐야?
+@State랑 뭐가 달라?
+
+코딩 완전 초보한테 설명하듯이,
+비유를 들어서 쉽게 설명해줘.&quot;
+</code></pre><p id="2e2e264a-0fdc-8082-824b-e1e1da58a71b" class="" dir="auto"><strong>에러 해결 요청</strong>:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8023-a628-d684af170b30" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;이 에러가 나는데 왜 그런 거야?
+
+에러 메시지:
+[에러]
+
+코드:
+[코드]
+
+내 생각엔 여기가 문제인 것 같은데:
+[추측]&quot;
+</code></pre><h3 id="2e2e264a-0fdc-805c-ac30-ce624c3bfcb7" class="" dir="auto">📝 미션</h3><table id="2e2e264a-0fdc-805a-9dd1-efe324e3bf03" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-80da-a67f-f86c8f696572" dir="ltr"><th id="effp" class="simple-table-header-color simple-table-header">#</th><th id="ncKv" class="simple-table-header-color simple-table-header">미션</th><th id="JvEn" class="simple-table-header-color simple-table-header">체크</th></tr></thead><tbody><tr id="2e2e264a-0fdc-8061-a978-c80126103d26" dir="ltr"><td id="effp" class="">1</td><td id="ncKv" class="">코드 리뷰 요청해보기</td><td id="JvEn" class="">☐</td></tr><tr id="2e2e264a-0fdc-808a-9dfa-f03b592a0599" dir="ltr"><td id="effp" class="">2</td><td id="ncKv" class="">개념 설명 요청해보기</td><td id="JvEn" class="">☐</td></tr><tr id="2e2e264a-0fdc-80f1-99d2-dae0d7101712" dir="ltr"><td id="effp" class="">3</td><td id="ncKv" class="">배운 것 정리</td><td id="JvEn" class="">☐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-8090-ba42-fd725723d4da" class="" dir="auto">📸 인증</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80f1-a156-c47f0308ff6b" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">✍️ AI에게 배운 것:
+
+질문: ___
+배운 것: ___
+
+Level 0 때와 달라진 점:
+&quot;뭘 물어야 하는지 안다&quot;
+</code></pre><h3 id="2e2e264a-0fdc-8033-a274-e17af1de9680" class="" dir="auto">💡 핵심 멘트</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80cf-94f5-d153dbcd8145" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;AI는 24시간 선생님이에요.
+하지만 뭘 물어야 하는지 알아야 물어볼 수 있어요.
+
+지난 주까지 배운 것 덕분에
+이제 좋은 질문을 할 수 있게 됐어요.
+
+&#x27;뭘 모르는지 아는 것&#x27;이 진짜 실력이에요.&quot;
+</code></pre><hr id="2e2e264a-0fdc-8028-b780-eb7c609b20f0" dir="auto"/><h3 id="2e2e264a-0fdc-80e2-a80e-dbf80ff9741d" class="" dir="auto">12회차: 새 앱 만들기 + 수료 🎉</h3><table id="2e2e264a-0fdc-800f-be3e-cc7296d75ff5" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-8088-a7e1-d65f13608246" dir="ltr"><th id="xBHT" class="simple-table-header-color simple-table-header">항목</th><th id="o}Qn" class="simple-table-header-color simple-table-header">내용</th></tr></thead><tbody><tr id="2e2e264a-0fdc-8042-9b99-e83c6dbaa598" dir="ltr"><td id="xBHT" class="">주제</td><td id="o}Qn" class="">최종 프로젝트 + 수료</td></tr><tr id="2e2e264a-0fdc-804c-8b52-d37f1ab02154" dir="ltr"><td id="xBHT" class="">목표</td><td id="o}Qn" class="">AI와 협업해서 새 앱</td></tr><tr id="2e2e264a-0fdc-8038-ab6e-ffa1495671a7" dir="ltr"><td id="xBHT" class="">시간</td><td id="o}Qn" class="">70분</td></tr><tr id="2e2e264a-0fdc-803b-a831-fadd0af5898d" dir="ltr"><td id="xBHT" class="">난이도</td><td id="o}Qn" class="">⭐⭐⭐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-803a-9f8b-d8b490f8de1f" class="" dir="auto">📚 학습 (10분)</h3><p id="2e2e264a-0fdc-8011-ac66-cd936d36c598" class="" dir="auto"><strong>내용</strong>:</p><ul id="2e2e264a-0fdc-8010-a585-cb43e82b534b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">10주 전체 복습</li></ul><ul id="2e2e264a-0fdc-8059-b841-cabdbbd137d6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Before &amp; After</li></ul><ul id="2e2e264a-0fdc-8038-89c4-dc2fb5dc3239" class="bulleted-list" dir="auto"><li style="list-style-type:disc">새 앱 만들기 가이드</li></ul><h3 id="2e2e264a-0fdc-8039-a266-c6a00227df27" class="" dir="auto">✏️ 실습 (45분)</h3><p id="2e2e264a-0fdc-80a2-b172-df4e623b641b" class="" dir="auto"><strong>Part 1: 아이디어 선택 (5분)</strong></p><table id="2e2e264a-0fdc-805b-bb3c-ea10bbfd600d" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-808b-aeb3-c3b724202cc1" dir="ltr"><th id="b_;R" class="simple-table-header-color simple-table-header">앱</th><th id="Ng\O" class="simple-table-header-color simple-table-header">구조</th><th id="|@ku" class="simple-table-header-color simple-table-header">난이도</th></tr></thead><tbody><tr id="2e2e264a-0fdc-803b-a3c0-d41409ce5147" dir="ltr"><td id="b_;R" class="">습관 트래커</td><td id="Ng\O" class="">목록 + 체크</td><td id="|@ku" class="">⭐⭐</td></tr><tr id="2e2e264a-0fdc-8068-9606-daa1567eb75d" dir="ltr"><td id="b_;R" class="">독서 기록</td><td id="Ng\O" class="">목록 + 상세</td><td id="|@ku" class="">⭐⭐</td></tr><tr id="2e2e264a-0fdc-8018-a16a-ca3e6b4a2087" dir="ltr"><td id="b_;R" class="">운동 로그</td><td id="Ng\O" class="">목록 + 날짜</td><td id="|@ku" class="">⭐⭐</td></tr><tr id="2e2e264a-0fdc-8093-bdf4-fcd325009277" dir="ltr"><td id="b_;R" class="">감사 일기</td><td id="Ng\O" class="">목록 + 텍스트</td><td id="|@ku" class="">⭐⭐</td></tr><tr id="2e2e264a-0fdc-804a-b575-caee028d73ab" dir="ltr"><td id="b_;R" class="">자유 주제</td><td id="Ng\O" class="">자유</td><td id="|@ku" class="">⭐⭐⭐</td></tr></tbody></table><p id="2e2e264a-0fdc-8058-99b1-d5a3c1091b32" class="" dir="auto"><strong>Part 2: AI와 협업 (30분)</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8083-ad08-ea3c34052e34" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">순서:
+
+1. 아이디어 설명 → AI에게 기본 구조 요청
+   &quot;습관 트래커 앱을 만들어줘.
+    Habit struct: 이름, 완료 여부
+    HabitListView: 습관 목록
+    탭하면 완료 상태 토글
+    Date Planner랑 비슷한 구조로.&quot;
+
+2. 코드 확인 → 읽어보기 (이제 읽힌다!)
+   &quot;struct Habit... 아, 이건 이런 뜻이구나&quot;
+
+3. 수정 요청 → 정확하게
+   &quot;HabitRow에서 완료되면 초록색으로 바꿔줘&quot;
+
+4. 직접 수정 → 간단한 건 직접
+   .foregroundColor(.green)
+
+5. 완성!
+</code></pre><p id="2e2e264a-0fdc-8057-8331-f38dc6c9a563" class="" dir="auto"><strong>Part 3: 10주 전체 회고 (10분)</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80c2-a0b3-feec85250713" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Before (Level 0, Week 1):
+- AI에게 &quot;앱 만들어줘&quot;
+- 코드가 외계어
+- 되는지 안 되는지 모름
+
+After (Level 2, Week 4):
+- AI에게 정확하게 요청
+- 코드가 읽힘
+- 검증 가능, 수정 가능
+</code></pre><h3 id="2e2e264a-0fdc-8023-bf97-c5457bfb44ab" class="" dir="auto">📝 미션 (최종)</h3><table id="2e2e264a-0fdc-80e9-96c3-ecafefe77356" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2e2e264a-0fdc-808f-92ee-f87097a961be" dir="ltr"><th id="usDR" class="simple-table-header-color simple-table-header">#</th><th id="flw{" class="simple-table-header-color simple-table-header">미션</th><th id="nmLi" class="simple-table-header-color simple-table-header">체크</th></tr></thead><tbody><tr id="2e2e264a-0fdc-80cc-88b7-cf7caa13ceb2" dir="ltr"><td id="usDR" class="">1</td><td id="flw{" class="">아이디어 선택</td><td id="nmLi" class="">☐</td></tr><tr id="2e2e264a-0fdc-8047-a4f3-f129c12542c6" dir="ltr"><td id="usDR" class="">2</td><td id="flw{" class="">AI와 협업해서 앱 만들기</td><td id="nmLi" class="">☐</td></tr><tr id="2e2e264a-0fdc-80f7-97dc-f86feedc4b0f" dir="ltr"><td id="usDR" class="">3</td><td id="flw{" class="">코드 읽고 이해하기</td><td id="nmLi" class="">☐</td></tr><tr id="2e2e264a-0fdc-80c6-9e3b-fa843f34d0ca" dir="ltr"><td id="usDR" class="">4</td><td id="flw{" class="">직접 수정 1개 이상</td><td id="nmLi" class="">☐</td></tr><tr id="2e2e264a-0fdc-80e8-be98-c442d0beac72" dir="ltr"><td id="usDR" class="">5</td><td id="flw{" class="">10주 전체 회고</td><td id="nmLi" class="">☐</td></tr></tbody></table><h3 id="2e2e264a-0fdc-80b3-b6b6-e25a2b6ab3d3" class="" dir="auto">📸 인증 (최종)</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8095-8f70-e0f2ff0bb417" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">📸 내가 만든 새 앱 스크린샷
+
+✍️ 10주 전체 회고:
+
+1. 가장 좋았던 것:
+2. 가장 어려웠던 것:
+3. 가장 &quot;아하!&quot; 했던 순간:
+4. 10주를 한 문장으로:
+
+5. 해결된 질문들:
+   ✅ func
+   ✅ ForEach
+   ✅ if
+   ✅ struct
+   ✅ var
+   ✅ @State
+</code></pre><h3 id="2e2e264a-0fdc-807a-8d7d-dbf2ac55c552" class="" dir="auto">💡 핵심 멘트 (최종)</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8074-b441-cc6472becaa2" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;🎉 10주 완주를 축하해요!
+
+10주 전, 코드는 외계어였어요.
+지금, 코드가 읽혀요.
+
+AI가 만들어준 코드를 이해하고,
+검증하고, 수정하고, 요청할 수 있어요.
+
+이게 10주의 변화입니다.
+
+이건 끝이 아니라 시작이에요.
+여기서 어디로 갈지는 당신이 정하는 거예요.
+
+수고하셨습니다!&quot;
+</code></pre><hr id="2e2e264a-0fdc-807c-8067-f61cc61f374f" dir="auto"/><h3 id="2e2e264a-0fdc-803d-82f9-f44d1e1e86a5" class="" dir="auto">Week 4 완료 체크</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80a8-9fc9-dbdf251cff15" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Week 4 완료 조건:
+
+☐ 10회차 인증
+☐ 11회차 인증
+☐ 12회차 인증
+☐ 좋은 프롬프트 작성
+☐ AI에게 배우기 실습
+☐ 새 앱 만들기 완료
+☐ 10주 전체 회고
+</code></pre><hr id="2e2e264a-0fdc-80ce-a594-e8d45530d8bc" dir="auto"/><h2 id="2e2e264a-0fdc-80ea-98c5-e2c42cb1c939" class="" dir="auto">Level 2 수료 기준</h2><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-807a-8b7e-e6c083a1153b" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">수료 조건:
+
+☐ 12회차 중 10회 이상 인증
+☐ AI 없이 수정 3개 이상
+☐ 새 앱 만들기 완료
+☐ 전체 회고 제출
+</code></pre><hr id="2e2e264a-0fdc-8035-9838-e556f88bdba1" dir="auto"/><h2 id="2e2e264a-0fdc-80aa-9fde-e4d76e7e656b" class="" dir="auto">Level 2 수료 = 전체 과정 수료! 🎉</h2><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8038-baa6-cb292e55d8bc" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">🎉 전체 과정 수료 (10주)
+
+Level 0 (2주): 코딩 체험
+Level 1 (4주): 프로그래밍 기초
+Level 2 (4주): 앱 이해 &amp; AI 협업
+
+총 10주, 30회차 완주!
+</code></pre><hr id="2e2e264a-0fdc-8031-a061-e223ad050804" dir="auto"/><h2 id="2e2e264a-0fdc-809c-a8a0-c6e098aa5cef" class="" dir="auto">수료 혜택</h2><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80db-a7fc-e055cbb3ce96" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">🎉 전체 과정 수료 시:
+
+1. 수료 인증서 (전체 과정)
+2. 수료자 전용 커뮤니티 (영구)
+3. 후속 과정 할인 (30%)
+   - 심화 과정
+   - 1:1 멘토링
+   - Xcode 과정
+4. 수료자 네트워킹
+</code></pre><hr id="2e2e264a-0fdc-808a-8b1b-d552d8a4e6d0" dir="auto"/><h2 id="2e2e264a-0fdc-80da-a058-c42280308962" class="" dir="auto">다음 단계 안내</h2><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80dd-9335-e5ea421d0b8c" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">[전체 과정 수료]
+      ↓
+[다음 단계 선택]
+
+├── 🚀 심화 과정
+│   - Xcode로 실제 앱 개발
+│   - 앱스토어 출시
+│   - 4주, 20만원
+│
+├── 👤 1:1 멘토링
+│   - 개인 프로젝트 지원
+│   - 시간당 5만원
+│
+├── 📚 자기주도 학습
+│   - AI와 계속 협업
+│   - 새로운 앱 도전
+│   - 온라인 자료 활용
+│
+└── ⏸️ 잠시 쉬기
+    - 언제든 복귀 가능
+    - 커뮤니티는 유지
+</code></pre><hr id="2e2e264a-0fdc-808a-86f6-e6789f564324" dir="auto"/><h2 id="2e2e264a-0fdc-806c-9737-d29a58cdfcef" class="" dir="auto">커뮤니티 운영</h2><h3 id="2e2e264a-0fdc-805b-9098-c1d7b135eff5" class="" dir="auto">채널 구성</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-8012-ad64-d913fdb0bd70" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">📢 #공지
+💬 #자기소개
+❓ #질문
+
+📸 #week1-인증
+📸 #week2-인증
+📸 #week3-인증
+📸 #week4-인증
+
+🎉 #자유
+📚 #코드공유
+🚀 #완성작
+</code></pre><h3 id="2e2e264a-0fdc-8055-9479-f8b3122d66ae" class="" dir="auto">주간 라이브 (선택)</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-809d-90b4-fcf993f0d3e0" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">매주 토요일 오전 10시 (1시간)
+
+내용:
+- 이번 주 핵심 복습
+- 질문 답변
+- 코드 리뷰
+- 막힌 부분 함께 해결
+</code></pre><hr id="2e2e264a-0fdc-80ea-b593-e2fdb14a4917" dir="auto"/><h2 id="2e2e264a-0fdc-806e-a2c6-cd75b30bda4d" class="" dir="auto">요약</h2><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-80ef-b466-d0bb5fc1a9bc" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">📅 Level 2: 4주 앱 이해 &amp; AI 협업 챌린지
+
+Week 1: 조건문 (3회) → ✅ if 해결
+Week 2: 논리와 알고리즘 (3회)
+Week 3: 앱 이해하기 (3회) → ✅ struct, @State 해결
+Week 4: AI와 협업 (3회) → 🎉 새 앱 + 수료!
+
+💰 18만원 (Level 1 수료자 20% 할인)
+⏰ 주 3회 × 40-60분
+🎯 &quot;코드 전체가 읽힌다 + AI와 협업&quot;
+🎁 전체 과정 수료 인증!
+</code></pre><hr id="2e2e264a-0fdc-80dc-857a-d8dd4def867a" dir="auto"/><h2 id="2e2e264a-0fdc-8034-9fd3-ed55dcc4f354" class="" dir="auto">전체 여정 시각화</h2><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2e2e264a-0fdc-809b-bcf9-e361fa3fb136" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Level 0 (2주)
+████████ 체험
+&quot;앱이 생겼다!&quot;
+
+Level 1 (4주)
+████████████████ 기초
+&quot;func, ForEach 이해!&quot;
+
+Level 2 (4주)
+████████████████ 심화
+&quot;전부 읽힌다! AI와 협업!&quot;
+
+━━━━━━━━━━━━━━━━━━━━━━
+총 10주, 코드가 외계어 → 읽히는 글
+</code></pre><hr id="2e2e264a-0fdc-8013-89a1-e41cb0406afc" dir="auto"/><ul id="2e2e264a-0fdc-80c7-8792-ef207e8658ed" class="bulleted-list" dir="auto"><li style="list-style-type:disc">&quot;AI가 코드 짜주는 시대,</li></ul><p id="2e2e264a-0fdc-8070-8555-d005c7ddc385" class="" dir="auto">코딩을 배우는 이유는</p><p id="2e2e264a-0fdc-8088-b880-f95dbfceaddb" class="" dir="auto">AI를 더 잘 쓰기 위해서입니다.</p><p id="2e2e264a-0fdc-8005-92c0-d7f150d6cc87" class="" dir="auto">이제 여러분은 그걸 할 수 있어요.&quot;*</p><p id="2e2e264a-0fdc-8047-81e2-f189d19538de" class="" dir="auto">🎉 <strong>축하합니다!</strong> 🎉</p></div></article></body></html>

@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>헬리아</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="3c980adb-afa7-42ba-942d-b9eef77b7d6b" class="page sans" data-notion-page-icon="☀️"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="☀️"></span></div><h1 class="page-title" dir="auto">헬리아</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><h3 id="1bb47e71-0d02-423f-b5af-9a21c52ab2cd" class="" dir="auto">타입 프로퍼티 <code>잘 모르겠음… 리이오… 도와줘요…</code></h3><ul id="a70b791c-798c-4c05-9734-1f12316c7e7f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">각각의 인스턴스가 아닌 타입 자체에 속하는 프로퍼티</li></ul><ul id="7bff2cc6-99be-4c0b-bc46-ee0ceab5c0fa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">타입 프로퍼티는 특정 인스턴스에 속한 프로퍼티를 말합니다.</li></ul><ul id="a9b01975-388e-46cd-b140-410e69e543ad" class="bulleted-list" dir="auto"><li style="list-style-type:disc">값 유형에 대한 타입 프로퍼티를 선언하기 위해서는 ‘static’ 키워드를 사용합니다.</li></ul><ul id="d1e110f3-0472-448f-82d4-9c21c4ac7da2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">클래스 유형에 대한 타입 프로퍼티를 선언하기 위해서는 ‘static’와 ‘class’ 키워드를 사용할 수 있습니다.</li></ul><ul id="7e32e3b6-96b0-444f-830a-491a58f30486" class="bulleted-list" dir="auto"><li style="list-style-type:disc">타입 프로퍼티도 ‘.’을 이용해 프로퍼티의 값을 가져오고 할당할 수 있습니다.</li></ul><ul id="c05f58c4-36d8-456e-980e-c98d08241bf8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">타입 자체에 영향을 미치는 프로퍼티</li></ul><ul id="53ce1b6c-0959-45b0-88da-2d2dcba20b96" class="bulleted-list" dir="auto"><li style="list-style-type:disc">저장 타입 프로퍼티<ul id="0f528e98-13f9-4758-ad7d-e9faac16ea6f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">변수 또는 상수로 선언 가능</li></ul><ul id="25865a6e-96ee-4cf3-b34e-be1db8d75e89" class="bulleted-list" dir="auto"><li style="list-style-type:circle">반드시 초기값을 설정</li></ul><ul id="c07dc0ef-2627-4f7f-acd5-15999547bf86" class="bulleted-list" dir="auto"><li style="list-style-type:circle">지연 연산<ul id="e0b2975b-2565-4dd2-9571-8f09b755e6ca" class="bulleted-list" dir="auto"><li style="list-style-type:square">지연 저장 프로퍼티와는 다르게 다중 스레드 환경이라고 하더라도 단 한번만 초기화된다는 보장을 받음</li></ul><ul id="b1e82b29-b7b9-45ef-98a9-a6e603d17e93" class="bulleted-list" dir="auto"><li style="list-style-type:square">lazy 키워드 필요 없음</li></ul></li></ul></li></ul><ul id="a9761081-9c3f-4b5b-afd4-06769c802d4d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">연산 타입 프로퍼티<ul id="1b6457a8-1183-4577-a5bd-7469994f3a6a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">변수로만 선언 가능</li></ul></li></ul><ul id="f5bcfa7e-da1f-4318-9534-2ef5908f4b14" class="bulleted-list" dir="auto"><li style="list-style-type:disc">인스턴스를 생성하지 않고 사용 가능, 타입에 해당하는 값</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1ea858a2-ab93-4b7a-873e-ed548ef6343a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class AClass {
+    // 저장 타입 프로퍼티
+    static var typeProperty: Int = 0
+    
+    //저장 프로퍼티
+    var instanceProperty: Int = 0 {
+        didSet{
+            //소문자 self는 안됨, Self.typeProperty = AClass.typeProperty
+            Self.typeProperty = instanceProperty + 100
+        }
+    }
+   
+    //연산 타입 프로퍼티
+    static var typeCompytedProperty: Int {
+        get {
+            return typeProperty
+        }
+        set {
+            typeProperty = newValue
+        }
+    }
+}
+
+AClass.typeProperty = 123
+print(AClass.typeProperty) //123
+
+let classInstance: AClass = AClass()
+classInstance.instanceProperty = 100
+
+print(AClass.typeProperty) //200
+print(AClass.typeCompytedProperty) //200</code></pre><ul id="a8bc91a0-f47c-4887-8f15-da2f8238a627" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Type Property를 사용하는 이유는 다음과 같습니다.<ol type="1" id="a565f7df-57e6-4dd7-845c-13c2a88fced8" class="numbered-list" start="1" dir="auto"><li><strong>공통 데이터 저장</strong>: Type Property를 사용하면 모든 인스턴스가 공유하는 데이터를 저장할 수 있습니다. 이를 통해 인스턴스 간에 데이터를 공유하고, 이를 이용한 효율적인 메모리 사용이 가능해집니다.</li></ol><ol type="1" id="b7dbbc9a-9c3c-4a28-bdb6-e4ff4945f3c6" class="numbered-list" start="2" dir="auto"><li><strong>상수 값 저장</strong>: Type Property는 클래스나 구조체 내에서 상수 값을 저장하는 용도로도 사용됩니다. 예를 들어, 특정 클래스에서 특정 상수 값이 필요한 경우, 인스턴스를 생성할 때마다 이 값을 저장할 필요 없이 Type Property로 저장해두면 더욱 간편하게 접근할 수 있습니다.</li></ol><ol type="1" id="5c6f102e-29bd-4744-bca1-754e3bbfd263" class="numbered-list" start="3" dir="auto"><li><strong>유일한 값 저장</strong>: Type Property는 클래스나 구조체 내에서 유일한 값을 저장하는 용도로도 사용됩니다. 예를 들어, 식별자나 카운터 값 등을 저장할 때 유용합니다.</li></ol><ol type="1" id="cc353ef9-94fd-4924-a0d1-f1ad5276da98" class="numbered-list" start="4" dir="auto"><li><strong>속성 값 공유</strong>: Type Property는 다른 클래스나 구조체의 속성 값으로도 사용됩니다. 예를 들어, 프로그램 내에서 공통으로 사용되는 상수 값을 다른 클래스나 구조체에서도 사용해야 할 경우, 이 값을 Type Property로 선언하고 다른 클래스나 구조체에서 이 값을 참조하면 됩니다.</li></ol><ul id="fc5578a6-b89d-4e9d-b320-b5be50ff6c2c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">따라서, Type Property는 인스턴스와는 독립적으로 존재하며, 모든 인스턴스에서 공유하는 데이터를 저장하기 위해 사용되며, 또한 클래스나 구조체 내에서 상수 값, 유일한 값, 속성 값 공유 등을 위해 사용됩니다.</li></ul></li></ul><p id="ef1ea5fd-ebad-4c56-a353-d06758b526a2" class="" dir="auto">
+</p><p id="b8795598-c872-4516-9782-917c77ae311f" class="" dir="auto">self vs Self</p><ul id="342958fb-45a1-405b-9286-bdcb4f77dc4d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">self<ul id="f9747626-750f-402f-81c5-9df523554d01" class="bulleted-list" dir="auto"><li style="list-style-type:circle">모든 인스턴스들이 암시적으로 생성하는 프로퍼티</li></ul><ul id="74dcbef8-cf77-4ed2-a48e-37b5d75ccd57" class="bulleted-list" dir="auto"><li style="list-style-type:circle">자기 자신을 가르키는 프로퍼티</li></ul><ul id="8926f60f-b932-44ea-b4e8-12e99a88c68e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">인스턴스 내부에 같은 이름으로 선언된 변수들이 있다면, 좀 더 명확히 명시 가능</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="3577877e-b00c-480d-9656-95f93ae361db" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class PersonA {
+	var name: String
+	init(name: String) {
+		self.name = name
+	}
+}</code></pre><ul id="f634a685-e078-4c21-ba41-e3e30af8988d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">값 타입 인스턴스 자체의 값을 치환하기 위해 사용</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="8a6a78f6-9a99-46d5-ab4f-4cddd17e7b60" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">//mutating: 특정 메소드 내에서 구조체 또는 열거형의 프로퍼티를 수정해야 하는 경우, 해당 메소드의 동작을 변경하도록 하는 것
+struct Calculator {
+    var number: Int = 0
+    
+    mutating func plus(num: Int) {
+        number = number + num
+    }
+    mutating func reset() {
+        self = Calculator()
+    }
+}</code></pre></li></ul><ul id="43ec8458-c4a5-40bb-b482-69daa4d6eb0e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Self<ul id="b0331b7f-6135-4f75-8e78-ed7529ceed76" class="bulleted-list" dir="auto"><li style="list-style-type:circle">타입</li></ul><ul id="a0afb3e2-cf0b-4d36-8b3c-0efd0b49464c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">클래스, 구조체, enum 등에서 Self를 사용하면 그 타입을 가르킨다.</li></ul></li></ul><p id="d9c5920f-e1f7-4bd9-842d-539c055d383e" class="" dir="auto">
+</p><h3 id="d8712c82-23ba-4cb5-a296-9f9c29a6cf9b" class="" dir="auto">Set</h3><ul id="417a8b28-2903-4c91-9d53-fc59de7df91e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">같은 데이터 타입의 값을 순서 없이 저장하는 리스트</li></ul><ul id="82a0ee07-8aa4-4a7e-83f4-af827c9362ae" class="bulleted-list" dir="auto"><li style="list-style-type:disc">중복을 허용하지 않음</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="4f106d42-bc0c-43b9-92a4-bde5bcc9d158" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var setName: Set = Set&lt;Int&gt;()
+
+
+var setA: Set = [1,2,3,4,5]
+var setB: Set = [1,3,5,7,9]
+
+setA.insert(6)
+print(setA) //[6, 1, 2, 3, 4, 5]
+
+setA.remove(6)
+print(setA) //[5, 4, 3, 1, 2]
+
+print(setA.contains(1)) //true
+print(setA.contains(6)) //false
+
+print(setA.intersection(setB)) //[5, 3, 1]
+print(setA.union(setB)) //[3, 1, 5, 7, 2, 4, 9]
+print(setA.symmetricDifference(setB)) //[2, 7, 9, 4]
+print(setA.subtracting(setB)) //[2, 4]</code></pre><table id="8c9c28c1-c084-4696-b7ab-f40cda931a4e" class="simple-table" dir="ltr"><tbody><tr id="c2189454-6e05-4da1-b19d-0fcf72176e56" dir="ltr"><td id="rr&gt;g" class="">count</td><td id="cHWM" class="" style="width:492px">set의 항목의 개수 반환</td></tr><tr id="b7643817-a94e-4c3b-96d0-7b9e8dd87f19" dir="ltr"><td id="rr&gt;g" class="">isEmpty</td><td id="cHWM" class="" style="width:492px">set이 비어있는지 확인</td></tr><tr id="015e574e-b7c2-43f1-8390-36c219fe8f85" dir="ltr"><td id="rr&gt;g" class="">insert(value)</td><td id="cHWM" class="" style="width:492px">set에 값 추가</td></tr><tr id="cb39d032-7264-408a-b354-dc4c77d26b7c" dir="ltr"><td id="rr&gt;g" class="">remove(value)</td><td id="cHWM" class="" style="width:492px">set에서 값 삭제</td></tr><tr id="6e20bd32-d348-4a45-a9ca-ea518abfb10c" dir="ltr"><td id="rr&gt;g" class="">contains(value)</td><td id="cHWM" class="" style="width:492px">set에 값이 존재하는지 확인</td></tr><tr id="252053cd-7a70-4852-acbf-42ead11a0a59" dir="ltr"><td id="rr&gt;g" class="">intersection(b)</td><td id="cHWM" class="" style="width:492px">set b와 같은 요소들만 반환,  교집합</td></tr><tr id="b421fe75-e9e3-45bf-a450-24d73a960a46" dir="ltr"><td id="rr&gt;g" class="">union(b)</td><td id="cHWM" class="" style="width:492px">set b의 요소와 set의 요소 모두 부분 반환, 합집합</td></tr><tr id="f025bfa8-524f-45a6-8a53-961b85641eaf" dir="ltr"><td id="rr&gt;g" class="">symmetricDifference(b)</td><td id="cHWM" class="" style="width:492px">set b의 요소와 set의 요소에서 같은 요소만 빼고 반환</td></tr><tr id="345d18f4-4c33-429b-87e6-eba4e8565caa" dir="ltr"><td id="rr&gt;g" class="">subtracting(b)</td><td id="cHWM" class="" style="width:492px">set의 요소에서 set b와 같은 요소만 빼고 반환</td></tr></tbody></table><figure id="87e0dc14-43ef-4ecf-84b6-5b256452095e" class="image" data-notion-image="../../../../../../attachments/218d53e3-50e0-429a-9820-a52e8964de1c/Untitled.png" dir="ltr"><a href="../../../../../../attachments/218d53e3-50e0-429a-9820-a52e8964de1c/Untitled.png"><img style="width:1082px" src="../../../../../../attachments/218d53e3-50e0-429a-9820-a52e8964de1c/Untitled.png"/></a></figure><p id="ecc177a8-2f4d-4c1b-99d1-f398f8f0932f" class="" dir="auto">
+</p></div></article></body></html>

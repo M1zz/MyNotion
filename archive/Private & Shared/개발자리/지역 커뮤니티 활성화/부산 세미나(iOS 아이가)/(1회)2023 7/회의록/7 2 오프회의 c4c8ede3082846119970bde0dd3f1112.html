@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>7.2 오프회의</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="c4c8ede3-0828-4611-9970-bde0dd3f1112" class="page sans"><header><h1 class="page-title" dir="auto">7.2 오프회의</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-date"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/calendar_gray.svg" style="width:14px;height:14px;display:block"/></span>회의일</th><td><time datetime="2023-07-02">2023/07/02</time></td></tr><tr class="property-row property-row-person"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/friends_gray.svg" style="width:14px;height:14px;display:block"/></span>참여자</th><td><span class="user"><img src="https://lh3.googleusercontent.com/-XosC3E3Bj8M/AAAAAAAAAAI/AAAAAAAAAAA/AMZuucm2IUwpHWX55biIdDgGmLr2cjTHNA/photo.jpg" class="icon user-icon"/>Sujin Jin</span><span class="user"><span class="icon text-icon user-icon"><span class="user-icon-inner">이</span></span>이준원</span><span class="user"><img src="https://lh3.googleusercontent.com/a-/AOh14GjuleWTF0c_zQCeMDINzMOxo78yeVQsYh0DQ_EM=s100" class="icon user-icon"/>추영욱</span></td></tr></tbody></table></header><div class="page-body"><h2 id="8604ebef-be81-47cf-b7f4-42af3bd12cd6" class="" dir="auto">안건</h2><ul id="dedf62ea-d841-4552-a729-ded9ee570a92" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-on" disabled="" checked=""/> <span class="to-do-children-checked"><mark class="highlight-red" data-notion-highlight="red"><strong>목요일 8시 온라인 회의</strong></mark></span><div class="indented"></div></li></ul><ul id="2bb46ca6-496e-4bb3-b3d7-dafaf729e033" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-on" disabled="" checked=""/> <span class="to-do-children-checked">대관비 지급 ⇒ <mark class="highlight-red" data-notion-highlight="red">당일</mark></span><div class="indented"></div></li></ul><ul id="7e425b99-404b-46d6-96ee-bb9e120a4721" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-on" disabled="" checked=""/> <span class="to-do-children-checked">설문지 어떻게 할건가-구글 폼/당일날 종이설문지</span><div class="indented"><p id="3f981f58-2628-4ce4-b47e-9b1feb179ba4" class="" dir="auto">⇒ QR 코드 프린트</p></div></li></ul><ul id="aadcc659-6e74-4054-b6f6-e8db6032b7be" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-on" disabled="" checked=""/> <span class="to-do-children-checked">슬리도 오픈</span><div class="indented"></div></li></ul><ul id="320446c6-7095-43b8-8016-ec5335316bee" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-on" disabled="" checked=""/> <span class="to-do-children-checked">후원받은 물품들의 용도 정하기</span><div class="indented"></div></li></ul><ul id="66349d6f-39b4-4f82-aca5-9c3922ad0996" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-on" disabled="" checked=""/> <span class="to-do-children-checked">쉬는시간에 스크린에 네트워킹 안내 띄우기</span><div class="indented"><ul id="ba5b5bff-af5b-433d-a95f-84b9fdb7a54b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">참여할 사람 받기 &amp; </li></ul><ul id="de080e55-9041-4c7f-b782-cdc936c7fbc3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">카뱅 계좌 만들어 두기</li></ul><ul id="9efa84c1-499d-42f0-a09a-52d019f76ba9" class="bulleted-list" dir="auto"><li style="list-style-type:disc"> 네트워킹 시간에 입금계좌 화면 띄우기</li></ul></div></li></ul><p id="8306153d-b510-4ff1-a986-2e27fae00bf2" class="" dir="auto">
+</p><h3 id="86a55577-f699-4c61-8d04-12c24f5820b0" class="" dir="auto">2회 iOS iGA</h3><ul id="ff075e29-6b05-444c-89ad-1d404cc8f344" class="bulleted-list" dir="auto"><li style="list-style-type:disc">1월</li></ul><p id="0c478fc1-c8f1-45c6-bd99-dfa5360ea38c" class="" dir="auto">
+</p><h3 id="3df25471-0343-45e1-a48e-57ea662fb63d" class="" dir="auto">화면에 띄울 자료</h3><p id="a0729123-e4f5-4f2b-817c-20fcfd4c5963" class="" dir="auto"><strong>홍보</strong></p><ul id="fbd7ef95-2da4-4ee2-8f12-8bf54cc0ec1c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">파이토치</li></ul><p id="f829156a-b5d3-460c-8e8e-b449ec69b7fc" class="" dir="auto">slido- 테크토크 사전질문 QR</p><p id="f32eefe3-f945-4563-8701-ebf9663fa701" class="" dir="auto">설문지 QR</p><p id="8fba6311-90dd-4d26-a457-1ec3d9441b0f" class="" dir="auto">뒷풀이 QR<div class="indented"><ul id="4a195042-7bb2-4c2a-bdb6-c46fc919cc84" class="bulleted-list" dir="auto"><li style="list-style-type:disc">1인당 15,000 </li></ul></div></p><p id="4cba31c8-b630-497c-9877-3cce9240f091" class="" dir="auto">
+</p><h3 id="09d5bd3c-13d7-4166-b522-5e1a8360efef" class="" dir="auto">결제 담당(당일)</h3><ul id="77d881f9-48b2-4047-a6c3-342fa158ccc8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">대관비: rosa</li></ul><ul id="e34591b2-a3f4-4223-932d-47117c409dc7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">케이터링: 쏘낙</li></ul><ul id="71728d9c-c34f-4941-956f-5caf9aff2a8d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">뒷풀이비: 씨플</li></ul><p id="01422406-da50-4c45-a543-281fed3e07d0" class="" dir="auto">
+</p><h3 id="146cb9e4-a143-4d5c-9964-a7971ed733b8" class="" dir="auto">Slido 사전 질문</h3><p id="fc74d3e9-3944-474c-8bdf-c57beb62567c" class="" dir="auto"><a href="https://app.sli.do/event/7SFozahEEmN3VevzHBqoSv">https://app.sli.do/event/7SFozahEEmN3VevzHBqoSv</a></p><ul id="58d4c50e-9f0c-4ba3-ab9f-98557959d692" class="bulleted-list" dir="auto"><li style="list-style-type:disc">요즘 대세는 SwiftUI라고 하던데, 취업을 할 때는 유킷에 대한 공고가 많은데 어떤걸 공부하는 것을 추천하나요?</li></ul><ul id="fe3482bf-152e-455d-8979-a86654785a7f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">swift가 처음이라면 뭐부터 공부해야할까요? 추천하는 웹페이지나 책이 있나요?</li></ul><figure id="8140debc-8fb4-4cfd-8fdc-9aec74364c0c" class="image" data-notion-image="../../../../../../attachments/625164cd-1c69-4d6b-b813-6316517de07c/QR_Code_for_iOS_iGA%28Busan%29_-_2023%2007_Seminar.png" dir="ltr"><a href="../../../../../../attachments/625164cd-1c69-4d6b-b813-6316517de07c/QR_Code_for_iOS_iGA%28Busan%29_-_2023%2007_Seminar.png"><img style="width:256px" src="../../../../../../attachments/625164cd-1c69-4d6b-b813-6316517de07c/QR_Code_for_iOS_iGA%28Busan%29_-_2023%2007_Seminar.png"/></a></figure><h3 id="22494657-860e-41a2-9fbd-b5f2a836e585" class="" dir="auto">후원물품</h3><ul id="23f94dc1-3c1c-4759-a043-15a7234369b4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">파이토치: 스티커, 볼펜 50개</li></ul><ul id="13e6b491-bde6-40cc-a2fb-0babec97f7cb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">애플 후드티</li></ul><ul id="bb6c005a-7fc8-47fd-8b46-ea30bf81b2ff" class="bulleted-list" dir="auto"><li style="list-style-type:disc">책-머신런닝 6권</li></ul><ul id="b90e3107-805d-4454-8c81-d05fe27ad867" class="bulleted-list" dir="auto"><li style="list-style-type:disc">데보션 굿즈(테크 토크 전에 설문 해준사람들 중에 클로징 때 룰렛이나 랜덤 이름 나오게 해서 주기)</li></ul><h3 id="de224e32-9aae-4021-b7ca-b1654eb4d71d" class="" dir="auto">스폰서 자료</h3><blockquote id="59f2bdfc-9177-421f-b6d2-c750472dfddb" class="" dir="auto">쉬는시간에 틀어둘 자료 받기</blockquote><ul id="4b961707-6718-465d-a09b-fe2bb9d934f8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">파이토치 홍보</li></ul><p id="4b015d3a-be2a-4683-8732-f3b25b9a57dd" class="" dir="auto">
+</p><h3 id="20df8c67-dca7-44fb-a8db-62515fcf766f" class="" dir="auto">작은방 용도</h3><ul id="c946c210-c903-4973-8232-0a4fd2b0578c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">2개 다 쉬는 방</li></ul><ul id="0a33ca97-5066-47e2-8aa7-bd09061df6a8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">팻말 붙여놓기</li></ul><p id="cf87229a-1f98-41a6-8d3d-b9e12bc372f3" class="" dir="auto">
+</p><p id="8f0d3fe4-dfe6-48ef-b357-23f315861a38" class="" dir="auto">
+</p><h3 id="19301f3c-c4e1-4624-9a43-a628fc16da29" class="" dir="auto">오거나이저 세션들</h3><ol type="1" id="3a260e9d-0b7d-4c32-949e-2ab039cb62dd" class="numbered-list" start="1" dir="auto"><li><strong>ChatGPT</strong></li></ol><ol type="1" id="860b2c3f-b90c-41ee-9194-150a56c66e25" class="numbered-list" start="2" dir="auto"><li><strong>CNN 발표 - 허깅페이스</strong><p id="d0d57873-71c0-4ac2-b0b4-39eda6cc68cc" class="" dir="auto">발표자?</p><p id="8703576e-f4a4-431f-9c79-d57b732bfbaf" class="" dir="auto">뭐하는 알고리즘인지</p></li></ol><ol type="1" id="e7ad903e-ab23-4fba-ad23-4d8e70825707" class="numbered-list" start="3" dir="auto"><li><strong> ML on iOS </strong><p id="f811d20b-e3ea-420b-82ba-f5b86683aa57" class="" dir="auto">15분동안 알고리즘 설명</p><ul id="cb04b06d-aa97-4967-8015-6bccda2f7cb1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">컨버팅 설명</li></ul><p id="17cb02ea-3898-49c0-a8ab-1163f8e18c17" class="" dir="auto">남은 15분동안 iOS 에서 모델 사용하는 방법 &amp; 코드 안내</p></li></ol><p id="91e22fee-2cb6-4fbe-8b1f-7818cf166a6f" class="" dir="auto">
+</p><hr id="c8268c78-4df0-438b-9b88-3b58e054b9e5" dir="auto"/><p id="45ff3a19-7b5d-4428-a992-d5f4024b8705" class="" dir="auto">
+</p><h2 id="bd112741-3e00-4c45-9cb4-06f272b39547" class="" dir="auto"><strong>클로징</strong></h2><p id="bdce908d-2aff-493c-8196-ffe4b1a23bb4" class="" dir="auto">안녕하세요. 클로징을 맡은 로사 입니다.</p><p id="99bd1917-c868-4e82-8282-f67e27f75947" class="" dir="auto">
+</p><p id="9a383af9-ab2e-4411-804c-064cb9480d75" class="" dir="auto"><strong>오늘 세션 어떠셨나요?</strong></p><p id="7beb1886-a0b1-4af3-9af5-89bf87e1fda4" class="" dir="auto">설문조사 안내 - 상품?</p><p id="74313edc-aa0e-4469-9fc0-8d134c7b9f88" class="" dir="auto">
+</p><p id="7f61c021-746c-4410-a9bc-834a2ec445c8" class="" dir="auto"><strong>다음 행사 주제 안내 </strong></p><p id="40d91eb4-4ddf-47e2-9065-1681307169a7" class="" dir="auto"><strong>UI/UX Design</strong> - <mark class="highlight-red" data-notion-highlight="red">일단 한다 치고!</mark></p><p id="aa9eedbf-2c59-4b68-bb82-5da35e8cc3af" class="" dir="auto">소프트웨어의 목적은 사람을 위함입니다. 사람을 위한 소프트웨어를 만들기 위해서 개발자는 어떤 노력을 하고 있는지-Design 에 관련된 세션들을 준비하려고 합니다.</p><p id="90544b38-dbfb-44eb-a994-bb78948ba6c3" class="" dir="auto">겨울 예정…?</p><p id="db322646-a725-4290-83cc-35105f0abfce" class="" dir="auto">Winter is comming~</p><ul id="49fb7b5b-8edc-433b-b431-6a77d4d1fa39" class="bulleted-list" dir="auto"><li style="list-style-type:disc">A/B test</li></ul><ul id="919b6772-e431-48fa-b14c-044d5d943019" class="bulleted-list" dir="auto"><li style="list-style-type:disc">HIG </li></ul><p id="8508d1de-2465-437b-8434-dafaeef4cff6" class="" dir="auto">Swift coding club</p><p id="c742e894-dce2-4ec4-9004-0851ff3819a2" class="" dir="auto">
+</p><p id="ddff3bc9-593f-4f91-b265-62f1cf90087d" class="" dir="auto"><strong>커뮤니티 안내-디스코드(Swift Coding Club)</strong></p><p id="6800bc8e-f328-46ad-9e51-c92cc795e8a6" class="" dir="auto">커뮤니티를 키워가고자 합니다</p><p id="dfdeded6-e432-4c2f-926f-5927e8ad548b" class="" dir="auto">프로젝트를 통해 얻은 인사이트를 나누거나</p><p id="78cd08f1-43b1-400e-b23b-7d2e819a6041" class="" dir="auto">사이드 프로젝트 팀원을 구하는 분</p><p id="84c8f41a-0570-41d3-8d86-5f85276c0295" class="" dir="auto">함께 공부할 스터디원을 구하는 분들이</p><p id="f962b585-a5fe-42ff-95a9-b5d4043e223d" class="" dir="auto">아이가에서 모여주길 희망합니다</p><p id="61c3ac0e-0f06-43c4-91f7-6d6cc1a2372d" class="" dir="auto">
+</p><p id="c980d903-840c-4002-85b4-d9786052f83a" class="" dir="auto"><strong>문의안내</strong></p><p id="3a3531d9-9f26-46cc-bc63-3e586f821e15" class="" dir="auto">다음 행사에서</p><p id="c6c2f854-a44d-4c75-a8a7-a0866563d946" class="" dir="auto">스피커를 희망하시거나</p><p id="3347ee66-dc50-430f-8006-15f77becb3b0" class="" dir="auto">건의사항이 있으신 분은 메일로 연락 주시길 바랍니다.</p><p id="10009300-0137-4c61-bbe1-99b17df38309" class="" dir="auto">ios-iga@gmail.com</p><p id="fbb28607-3788-47e9-a6d2-75341fe0f3aa" class="" dir="auto">
+</p><p id="c86345f4-ca5b-4f5e-84e5-7922a089c2e6" class="" dir="auto"><strong>마무리 인사</strong></p><p id="aaa464db-82f9-4e41-92f2-1c0bc95f05b3" class="" dir="auto">멀리서 발걸음 해주신 모든분들께 감사합니다. 다음 행사때 만나요~</p><p id="525d7b76-6462-4d4c-93fa-7423c95d74a5" class="" dir="auto">
+</p><p id="f453a435-7b1c-4d99-902a-1b9a5fa5b954" class="" dir="auto"><strong>네트워킹 안내 (GPT 다음으로)</strong></p><p id="88bdf2a8-17f2-44ff-bbe1-3cf1efc0e8bb" class="" dir="auto">세션은 여기까지이며, 잠시 후 네트워킹시간이 준비되어 있습니다. 자율적으로 참여해 주시면 됩니다.</p><ul id="be4368cb-4070-4882-8547-c548b60c0149" class="bulleted-list" dir="auto"><li style="list-style-type:disc">더치페이<ul id="beefbca6-0a61-4c6d-8742-d6c055c00731" class="bulleted-list" dir="auto"><li style="list-style-type:circle">1인당 12,000 안내</li></ul></li></ul><ul id="c3b0cca0-6cad-4766-a115-436ca3c4e01f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">치킨(순살) &amp; 피자 <ul id="f10518e6-a033-4dff-aa37-817ffd318cac" class="bulleted-list" dir="auto"><li style="list-style-type:circle">테이블당 피자1, 치킨1</li></ul><ul id="f26a47b3-2a0b-4412-acc1-1cd62ac790c1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">맥주 4캔 1만원짜리</li></ul></li></ul><p id="c4003ed2-d16e-42d5-adad-3f9fb83fe9fb" class="" dir="auto">
+</p><p id="83d29c2c-32ff-48aa-b2b2-373d2c80881c" class="" dir="auto">
+</p><h3 id="bb804485-c8c0-4498-aba9-dea8b255a28a" class="" dir="auto">CNN: </h3><blockquote id="091337f1-9ca7-4909-b691-d4ef061b4084" class="" dir="auto">이미지 픽셀단위 처리해서 이미지 분류하는 필터를 만든다</blockquote><ul id="15a2e0f0-c52e-4ee0-9b5c-447fad4282bb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">resnet: 이미지. 필터를 몇개를 건너띔⇒ 연산이 빠름.<ul id="5680e79a-712a-4425-af9f-15208910b5f3" class="bulleted-list" dir="auto"><li style="list-style-type:circle">모든 필터를 다 거치면 과적합이 됨. </li></ul><ul id="eb49364b-70bf-482d-8bd4-cf7287e9c1ff" class="bulleted-list" dir="auto"><li style="list-style-type:circle">실제 훈련 데이터와 테스트 하는 데이터가 다를 수 있음 ⇒ 모든 필터를 거치면 훈련한 데이터와 객체&amp;배경이 똑같아야 인식됨</li></ul><ul id="de262734-1c58-477d-88cf-64c43e1223a0" class="bulleted-list" dir="auto"><li style="list-style-type:circle">정적 이미지 사용에 적합</li></ul><ul id="19a006ad-0d60-4cf0-b570-8b05666bd98e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">활용<ul id="36c8d9c5-ff42-4e12-a7d5-658707f43c18" class="bulleted-list" dir="auto"><li style="list-style-type:square">소고기 등급 분류</li></ul></li></ul></li></ul><ul id="255d833f-be75-47db-a8ff-07a51f917d08" class="bulleted-list" dir="auto"><li style="list-style-type:disc">yolo: 실시간 동영상에 적합<ul id="1a12633a-73aa-48ae-969e-046eb2a57730" class="bulleted-list" dir="auto"><li style="list-style-type:circle">랜덤으로 그리드를 만듬. 그리드 안에 어떤 객체가 있을 확률</li></ul><ul id="8784b586-8904-4e78-8010-c5db393e1ec3" class="bulleted-list" dir="auto"><li style="list-style-type:circle">그리드 안에 어떤 객체가 있을 확률</li></ul><ul id="2b648151-3435-4003-9383-5354b9826f8e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">빠르면서 정확도를 올린 알고리즘</li></ul><ul id="b777debd-d8c8-4320-bb4f-6d5d002fbb8a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">객체 인식:<ol type="1" id="11ce66e4-544d-45e9-8167-65ea90388a24" class="numbered-list" start="1" dir="auto"><li>빠르게 인식: YOLO - 모델이 하나(원샷 러닝)</li></ol><ol type="1" id="5aa58dc4-df1e-4271-9c53-d24fb4979153" class="numbered-list" start="2" dir="auto"><li>정확하게 인식: - 모델이 2개 이상이 있음(투샷 러닝)</li></ol></li></ul></li></ul><p id="2bda9f77-5fa9-4588-b47a-77bd71fdaacd" class="" dir="auto">
+</p><p id="5f417b77-9f66-4361-9e98-c2e3e2872e42" class="" dir="auto">
+</p><hr id="dcae0a54-b0b3-4846-9f3c-980d2fcf11c5" dir="auto"/><p id="0cb9cbc2-f0ee-468f-8685-aeb7477d228d" class="" dir="auto">
+</p><p id="3d39a01d-c4d5-4e1a-a8de-38aaa8297593" class="" dir="auto">
+</p><h3 id="a77fe1d1-1a24-4260-9b7f-c5a21780d7e6" class="" dir="auto">ChatGPT 로 simple iOS app 만들기</h3><ul id="51951719-6ff8-4a56-9979-667a6ee4eee0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">ChatGPT의 등장으로 변화한 정보 습득 방식</li></ul><ul id="0d1b04dd-4d40-422a-a465-53934d3e05b3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">ChatGPT에 대한 설명(10분 8분)</li></ul><ul id="16e8221e-b7fd-4e9b-9431-4de0785a9de7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어플리케이션 목표</li></ul><ul id="401c61d1-36b6-4850-97a5-ffd1fed1def5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">ChatGPT를 이용해서 만드는 과정</li></ul><ul id="8ad2cd2e-75ed-4dee-be28-164bda2ec5aa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실패했었던 경험<ul id="539786bd-35e2-44c1-ae9a-fa7a23b0e707" class="bulleted-list" dir="auto"><li style="list-style-type:circle">키워드를 명확히 해야함.</li></ul><ul id="de346b60-b6d1-497e-98e1-758dd73da12e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">기초적인 지식을 바탕으로 물어봤어야함</li></ul></li></ul><ul id="aa9f0c7f-c307-441a-b1b9-57e11761c443" class="bulleted-list" dir="auto"><li style="list-style-type:disc">ChatGPT에 질문을 할때도 사람과 커뮤니케이션을 하는 것처럼 명확히 질문하는 것이 중요함.</li></ul><ul id="69bbec97-e3ea-4428-99c4-bb2cbb346893" class="bulleted-list" dir="auto"><li style="list-style-type:disc">ChatGPT를 너무 맹신하지 않고, 기반 지식을 쌓으려고 노력해야한다.</li></ul><ul id="aadec25f-f565-4fe7-be3a-aa91812c20d6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">잘쓰면 좋은 보조도구가 될 수 있다.</li></ul><p id="5efca81c-78cb-4a3d-9b8a-950b768ba1e8" class="" dir="auto">
+</p><h3 id="59234eb7-19db-4af6-9c54-9404ddea227f" class="" dir="auto">CNN 과 on Device</h3><ul id="06d1a90e-6bda-4621-8e47-8a96301507e0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">대표적인 딥러닝 모델의 분류(RNN, CNN, Transformer base)<ul id="d0d11642-a979-43a3-ba56-711f385f6ba5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">우리는 그중에 이미지 처리에 주로 사용되는 CNN에 대해 이야기 해볼 것이다.</li></ul></li></ul><ul id="f62b9e2a-e537-44b9-b4bd-b7592cace54b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이미지 처리의 종류<ul id="c66a4fcb-c7a5-4432-9724-b7b9e917b50a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Classification</li></ul><ul id="bef80667-9917-4463-a042-3867b6b439dd" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Segmentation</li></ul><ul id="28ef48a2-9dd3-4830-84bb-49a5ae1d689e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Object detection</li></ul></li></ul><ul id="95c2c35e-2265-432c-80c2-5542efb25fa6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Classification(ResNet)</li></ul><ul id="35113477-ae1c-446c-9650-a1fcbc260272" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Object detection(YOLO)</li></ul><ul id="9fc5a22b-5e7e-49c4-81e5-812e0656e0c4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">활용방안<ul id="f0dd1c69-147e-4f9d-9fe5-8a063c0c66c9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">torch hub</li></ul><ul id="12cf8f8d-efeb-46d2-89aa-25f462183149" class="bulleted-list" dir="auto"><li style="list-style-type:circle">huggingface</li></ul><p id="5695548c-4548-4765-83d7-dcf4f5038e3e" class="" dir="auto">
+</p></li></ul><ul id="3039f25f-fe25-483d-878c-72e8bbf5a7ec" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습<ul id="9d8d0859-1c28-41e5-9d81-a9a1a8b9d2aa" class="bulleted-list" dir="auto"><li style="list-style-type:circle">학습 디렉토리 구조 설명과 학습 방법</li></ul><p id="82471466-2ea7-457e-a1b0-7293ffa581f4" class="" dir="auto">변환</p><ul id="6dd7cca8-4b28-4264-9c07-f7c685a1cc22" class="bulleted-list" dir="auto"><li style="list-style-type:circle">coremltools을 이용한 변환</li></ul><ul id="b2d3712b-0a72-40d0-a59b-be93ebd430d0" class="bulleted-list" dir="auto"><li style="list-style-type:circle"></li></ul></li></ul><ul id="a98d1040-7960-4450-a6e6-d17004ddc961" class="bulleted-list" dir="auto"><li style="list-style-type:disc">(<code>Rosa</code>)<strong>ondevice</strong></li></ul><ol type="1" id="63cdd891-8e33-4ef1-a921-b4921b60ad04" class="numbered-list" start="1" dir="auto"><li>만들어진 Resnet, YOLO model 로 프로젝트에 적용하는 방법 설명</li></ol><ol type="1" id="3b41880b-9429-4f2d-be86-b250e3ce72b2" class="numbered-list" start="2" dir="auto"><li>중요한 코드에 대해 설명</li></ol><ol type="1" id="60296fd8-d27f-49a4-8f8c-58c7b68e11e9" class="numbered-list" start="3" dir="auto"><li>같은 model 을 createML 로 만들어보기</li></ol><ol type="1" id="68619044-92ed-40e1-aa24-4544077d5e79" class="numbered-list" start="4" dir="auto"><li>장단점 설명</li></ol><p id="c743fae6-901b-474f-a692-1cf83fe56450" class="" dir="auto">
+</p><h2 id="4ca10fbc-5c4a-4f97-a207-0faa02933d60" class="" dir="auto">Action Items</h2><h3 id="1398443d-0421-474b-9143-35b14939a634" class="" dir="auto"><code>소낙</code></h3><ul id="24fad1c3-d009-4ca0-95a3-cbecced9f14f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">월요일까지 모델 돌리고</li></ul><ul id="3b2c27c7-33e1-4aec-825b-636e3fcae184" class="bulleted-list" dir="auto"><li style="list-style-type:disc">오프닝 완성</li></ul><ul id="b9a69d1e-413c-436b-aec9-9fbce04bc6e2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">chatGPT완성</li></ul><ul id="848fb5d2-ff8c-4e01-a662-be570f5f5444" class="bulleted-list" dir="auto"><li style="list-style-type:disc">화요일날 미팅 후 쉬는 시간 슬라이드 만들기</li></ul><ul id="d9dd2759-10ec-4a74-895e-ba1954228ecc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">모델 적용 후 코드 수정? 찔끔 해보기</li></ul><ul id="0286fadc-a42e-4684-a74d-2744d98cd74f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">slido QR만들기, Swift Coding Club QR 만들기, 설문지 QR만들기<ul id="d674e81d-3ae0-464e-804b-23774ec62b83" class="bulleted-list" dir="auto"><li style="list-style-type:circle">⇒ Rosa 에게 전달 (프린트할것)</li></ul></li></ul><ul id="841c78ab-4dfd-4f3f-b9fe-45504a898c35" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이메일 보내기</li></ul><p id="9a194809-1fff-4d46-8f71-a3083e241034" class="" dir="auto">
+</p><h3 id="9607906d-f0b4-4396-b2a7-9f1c757be4fa" class="" dir="auto"><code>c++</code> </h3><ul id="d29a0cf2-4dc8-4000-a33b-f0577b6ed733" class="bulleted-list" dir="auto"><li style="list-style-type:disc">월욜일까지 모델 확정짓기 - 디폴트모델?</li></ul><ul id="c5e3f21f-008a-4074-8a50-4f08de2c2005" class="bulleted-list" dir="auto"><li style="list-style-type:disc">목요일전까지 CNN, Ondevice AI파트 발표자료 만들기</li></ul><p id="03d9b841-a9d7-4e3f-9224-7d6bf122b4f7" class="" dir="auto">
+</p><p id="7a612424-b100-4d46-b61d-d58ae9846e13" class="" dir="auto"><code><strong>Rosa</strong></code></p><p id="93df50be-d9f4-478f-8181-3ba167e502b8" class="" dir="auto"><strong>준비 물품</strong></p><ul id="a80ede42-e4e2-4aeb-a589-e453a8eb7d4f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이름표 제작</li></ul><ul id="1fff600f-2594-457f-a387-84537e477ea7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">방 네임텍 제작(휴게소 2개)</li></ul><ul id="356bc525-6f9e-4a62-a0a8-e911529a9006" class="bulleted-list" dir="auto"><li style="list-style-type:disc">시간표 A3 2개</li></ul><ul id="433ec1df-c9a7-4b54-a6af-c54fde6951ef" class="bulleted-list" dir="auto"><li style="list-style-type:disc">포스터 A3 2개</li></ul><ul id="90ebea99-64f9-438d-9de3-47ce6f458b97" class="bulleted-list" dir="auto"><li style="list-style-type:disc">설문지 QR 코드 프린트</li></ul><ul id="5a7eb278-3378-4ea2-94e0-4a79cc324840" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사전질문 QR 코드 프린트</li></ul><p id="2738dd1a-aab0-4ec7-98ee-d3b10cfd502b" class="" dir="auto"><strong>세션</strong></p><ul id="1f72307e-6835-4255-b678-a1d77f8c2db3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">발표 준비</li></ul><ul id="ae88da29-099a-43fb-aad3-f8f4c8e7922f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">클로징 준비</li></ul><ul id="0a12f3a2-1cf2-44f0-9215-523d74b7ea61" class="bulleted-list" dir="auto"><li style="list-style-type:disc">쉬는시간에 보여줄 화면 재생 키노트</li></ul><p id="501b47a5-e524-4bea-be87-06d06c9fdb41" class="" dir="auto">
+</p><p id="f45b319d-8e54-4c0d-bff2-11f457aa777a" class="" dir="auto">후원</p><p id="fd42118e-2706-4562-8202-69d2184426bd" class="" dir="auto">다과, 뒷풀이 비용, 장소대여</p><p id="b1e08d4f-1a4e-42a0-b17e-40046155533f" class="" dir="auto">후원이 들어오면 그 행사에 다 써야함(금액이 남으면 탈세)</p></div></article></body></html>

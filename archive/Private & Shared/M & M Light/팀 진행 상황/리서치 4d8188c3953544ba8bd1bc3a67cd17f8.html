@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>리서치</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="4d8188c3-9535-44ba-8bd1-bc3a67cd17f8" class="page sans"><header><h1 class="page-title" dir="auto">리서치</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="status-value select-value-color-blue"><div class="status-dot status-dot-color-blue"></div>In progress</span></td></tr><tr class="property-row property-row-person"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/friends_gray.svg" style="width:14px;height:14px;display:block"/></span>Assign</th><td><span class="user"><img src="https://lh3.googleusercontent.com/a/AATXAJwdlmMNmbguBjmMsqcJcfWcOm8Bofx1ecvs57mL=s100" class="icon user-icon"/>Misung Choi</span></td></tr><tr class="property-row property-row-date"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/calendar_gray.svg" style="width:14px;height:14px;display:block"/></span> Due Date</th><td><time datetime="2023-09-22T15:45">September 22, 2023 3:45 PM → 4:45 PM</time></td></tr></tbody></table></header><div class="page-body"><p id="b7f7e8fe-c2ce-4a33-bca7-532f64956bfa" class="" dir="auto"><strong>BIG IDEA : </strong></p><p id="c06d6f5f-abe0-4a7a-8378-238fe5dfbb09" class="" dir="auto">고양이</p><p id="cc19b6ec-48be-4675-a2ad-9e7f0ee4e971" class="" dir="auto">
+</p><p id="513a194a-d588-49d6-bcc7-0ab7f2dec15c" class="" dir="auto"><strong>Challeng statement : </strong></p><p id="6c21ca4d-416f-4b17-8f54-8dc3ebd38402" class="" dir="auto">랜선 고양이로 셀프케어를 할 수 있게 하자</p><p id="eab11a86-dc7d-4bc3-ad29-478608efd683" class="" dir="auto">
+</p><p id="8635f26f-1e2f-4551-8eb7-ceb1e09ca206" class="" dir="auto"><strong>챌린지 스테이트먼트 도출 과정: </strong></p><ol type="1" id="90805f6d-9f92-4f2e-b868-b822e3fec179" class="numbered-list" start="1" dir="auto"><li>고양이는 만능인가? 만능인지 테스트해보자</li></ol><ol type="1" id="f69c695d-a43f-4292-b6ef-5ca32c57a96c" class="numbered-list" start="2" dir="auto"><li>사람들은 고양이에 열광한다</li></ol><ul id="b1bfd818-488e-4afa-ab43-a2d60bc6324c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">20, 30대 여성</li></ul><ul id="272bfd7a-45af-4406-86fd-cd7687c72fa5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">반려동물을 키우는 사람 1,489명 조사, 고양이를 기르는 사람 중 20, 30대가 42%나 됐다. 여성 중 62%가 고양이</li></ul><figure id="93ebba31-c94c-4d4a-b813-60c59e85c861" dir="ltr"><a href="https://www.hankookilbo.com/News/Read/201309051255177757" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">우리가 고양이에 열광하는 이유</div><div class="bookmark-description">-</div></div><div class="bookmark-href"><img src="https://www.hankookilbo.com/images/favicon.ico" class="icon bookmark-icon"/>https://www.hankookilbo.com/News/Read/201309051255177757</div></div><img src="https://www.hankookilbo.com/images/Default-Image.png?t=20230920151444" class="bookmark-image"/></a></figure><figure id="e7774dd3-1689-4e65-a3c8-28fb6c7313b2" dir="ltr"><a href="https://dbr.donga.com/article/view/1202/article_no/10030/ac/magazine" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">[DBR] “혼자 잘 놀고 때론 무심한 고양이 선호”, MZ세대 집사는 가르치려 말고 유혹하라</div><div class="bookmark-description">Article at a GlanceMZ세대를 중심으로 고양이 선호 현상이 두드러지고 있다. 서로 닮은 사람끼리 끌리듯 MZ세대와 고양이 사이에 많은 공통점이 있기 때문으로 보인다. 고양이 닮은 ‘고양이 집사’를 공략하려면 끈덕진 노력으로 고양이의 ‘인정’을 쟁취해내는 고양이 집사처럼 행동해야 한다. 가르치려 하지  ...</div></div><div class="bookmark-href"><img src="https://dbr.donga.com/images/common/favicon_96.png" class="icon bookmark-icon"/>https://dbr.donga.com/article/view/1202/article_no/10030/ac/magazine</div></div><img src="https://dbr.donga.com/upload_dir/article/2021/05/941704cfa888719dbdf2251395187d9a.jpg" class="bookmark-image"/></a></figure><p id="4bdb78aa-913a-42ee-8b74-5f6255d4a012" class="" dir="auto">
+</p><ol type="1" id="00ad1433-de0b-45d4-b7f6-bfdb0dd320ae" class="numbered-list" start="3" dir="auto"><li>귀여움의 심리</li></ol><ul id="737547b3-9c2e-40f9-b3eb-408cf45a1a89" class="bulleted-list" dir="auto"><li style="list-style-type:disc">우리의 뇌는 귀엽고 작은 것을 보면 사랑에 빠지도록 설계 </li></ul><ul id="ce65b51b-a75e-4925-8939-31708ba09c5a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">작고 귀여운 생명을 보면 사랑스럽고 보호해주고 싶은 감정이 생기고 이는 곧 생명의 생존 보장인 동시에 인간 종족 보존으로 어어짐</li></ul><ul id="f66a7546-28cb-4f05-a0f9-d5887e1309e9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">부모의 역할을 충실하게 해내도록 귀여운 것을 좋아하는 원시적 욕망이 생긴 것</li></ul><figure id="09904cb6-28d6-47b2-8279-f97542439b3c" dir="ltr"><a href="https://myhm.co.kr/one/all/magazine/detail?postId=11981" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">건강지키미</div><div class="bookmark-description">본 서비스는 가입 즉시 서비스가 개시되는 상품으로 청약철회가 불가능합니다.</div></div><div class="bookmark-href"><img src="https://myhm.co.kr/favicon.ico" class="icon bookmark-icon"/>https://myhm.co.kr/one/all/magazine/detail?postId=11981</div></div></a></figure><p id="baac040a-878d-4ca4-a8b2-2fd2a15137f8" class="" dir="auto">
+</p><ol type="1" id="30a3ecd1-cf5e-45b5-bcda-14d65d02ba2f" class="numbered-list" start="4" dir="auto"><li>정작 사람들은 자신은 돌보지 않는다. <ul id="ce38e121-50f0-40ef-935d-3873937110aa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">2021년 3월 한 구직 플랫폼, 미국 근로자 1500명을 조사 → 응답자의 67%가 코로나19 팬데믹 속에서 번아웃이 늘었다고 응답</li></ul><ul id="419a9b43-557f-4088-abd4-b561251e3e37" class="bulleted-list" dir="auto"><li style="list-style-type:disc">2023년 2월 미국 싱크탱크 ‘포처포럼; 전 세계 노동자 1만 243명 설문조사 → 응답자 42%가 번아웃 상태에 있다고 응답</li></ul></li></ol><figure id="de1814a2-982a-4e9f-bb78-8cdf318309e8" dir="ltr"><a href="https://www.bbc.com/korean/features-65004927" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">번아웃을 근절할 수 있을까? - BBC News 코리아</div><div class="bookmark-description">오늘날 노동 현장에서 노동자들의 장시간 근무와 만성 스트레스, 피로가 증가하고 있는 것으로 알려졌다. 어쩌면 지금 우리는 번아웃에 대한 이야기를 새롭게 써야 할지도 모른다.</div></div><div class="bookmark-href"><img src="https://static.files.bbci.co.uk/ws/simorgh-assets/public/korean/images/icons/icon-512x512.png" class="icon bookmark-icon"/>https://www.bbc.com/korean/features-65004927</div></div><img src="https://ichef.bbci.co.uk/news/1024/branded_korean/5C33/production/_129030632_a34556c6-8de5-462e-bdf2-dc390e0795c3.jpg" class="bookmark-image"/></a></figure><p id="9693bceb-df47-42df-b61b-32fe7398da5d" class="" dir="auto">
+</p><ol type="1" id="72099d59-ae8b-41b8-83cc-e2deea8d73ab" class="numbered-list" start="5" dir="auto"><li>고양이와 같은 귀여운 것을 보면 스트레스 해소에 도움이 된다<ul id="45ae46a7-1a07-4370-8152-55aaee50d959" class="bulleted-list" dir="auto"><li style="list-style-type:disc">크리스토프 코쉬(Christof Koch) 교수는 &quot;귀여운 동물 사진만 보고 있어도 행복감을 느끼고 &#x27;힐링&#x27;이 되는 이유&quot;는 바로 피터래빗 셀의 작용 때문</li></ul></li></ol><figure id="7882999b-6bc7-4b5f-9ac6-3e6d9d64ced6" dir="ltr"><a href="https://www.itap365.com/index.php/board/view/3008/65082" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">[포토] 귀여운 아기 동물을 보면 힐링이 되는 이유 - 최신 호주정보뉴스제공 호주 No.1 모바일앱</div><div class="bookmark-description">아기 동물들은 보면 그 작고 사랑스러운 모습 때문에 입가에 절로 미소가 피어 오르는데요~   이렇게 사람들이 아기 동물들의 사랑스러운 모습을 보며 마음이 따뜻해지는데는 사실 그럴만..</div></div><div class="bookmark-href"><img src="https://www.mycity24.com.au/mycityko/img/favicon-192x192.png" class="icon bookmark-icon"/>https://www.itap365.com/index.php/board/view/3008/65082</div></div><img src="https://www.mycity24.com.au/mycityko/pad_img/65082_1.PNG" class="bookmark-image"/></a></figure><p id="a5538d64-96d7-4fac-bf47-91472856a89b" class="" dir="auto">
+</p><p id="e0fe2e3e-2b09-4b6a-9d60-9148372f0904" class="" dir="auto"><strong>문제/기회 : </strong></p><ul id="e64c8d39-9562-4a93-b4c0-0d969b1c995e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">가벼운 위로(스트레스 감정해소형)만으로 문제가 해결된 사례</li></ul><figure id="08ef066d-b8d6-491b-8ca9-c8c10f313161" class="image" data-notion-image="../../../attachments/628bb556-9f3c-4a55-bf70-e0e26315efbb/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-09-20_%EC%98%A4%ED%9B%84_5%2029%2049.png" dir="ltr"><a href="../../../attachments/628bb556-9f3c-4a55-bf70-e0e26315efbb/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-09-20_%EC%98%A4%ED%9B%84_5%2029%2049.png"><img style="width:1406px" src="../../../attachments/628bb556-9f3c-4a55-bf70-e0e26315efbb/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-09-20_%EC%98%A4%ED%9B%84_5%2029%2049.png"/></a></figure><ul id="9e11999b-52ff-4526-a77c-7998539f0b08" class="bulleted-list" dir="auto"><li style="list-style-type:disc">귀여운 동물 사진으로 힐링 효과가 입증된 실험<ul id="f9cc5c1c-faf1-4c27-ba5d-cd4e77d5ed9d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">귀여운 동물 영상을 보면 건강이 좋아질 수 있다는 연구 결과가 나왔다. </li></ul><ul id="b14dbef5-6b6d-4bb2-9411-e537e63db792" class="bulleted-list" dir="auto"><li style="list-style-type:circle">영국 리즈 대학이 웨스턴 오스트레일리아 관광청의 후원으로 진행한 연구에 따르면, 귀여운 동물을 보는 행위가 실제로 스트레스와 불안을 줄일 수 있다는 증거가 발견됐다.</li></ul><ul id="7b6eba03-2ea6-48b4-a678-0368cce7feca" class="bulleted-list" dir="auto"><li style="list-style-type:circle">연구는 참가자들에게 30분 동안 귀여운 동물의 사진과 비디오를 보게 하고, 혈압과 심박수 및 스트레스에 어떤 영향을 미치는지 조사했다. 연구는 학생 15명과 직원 4명을 대상으로 진행했으며, 의대생에게 가장 스트레스가 극심한 겨울 시험 기간을 측정 시기로 정했다.</li></ul><ul id="bef8b3d3-6021-43b4-b424-f120f3ec52f7" class="bulleted-list" dir="auto"><li style="list-style-type:circle">연구를 이끈 리즈 대학 부교수 안드레아 어틀리 박사는 참가자들이 30분 동안 시청할 귀여운 동물 영상을 제작했는데 여기에는 고양이, 강아지, 아기 고릴라, 쿼카 등 다양한 동물이 포함됐다.</li></ul><ul id="8c135591-4cf6-4e7b-b22a-feacda7aa4c2" class="bulleted-list" dir="auto"><li style="list-style-type:circle">30분 동안 영상과 사진을 본 뒤 모든 참가자가 혈압, 심박수가 좋아졌고 불안 지수도 감소했다. 평균 혈압은136/88에서 이상적인 혈압 수치인 115/71로 떨어졌으며 평균 심박 수는 6.5% 감소한 67.4 bpm으로 낮아졌다. 또한 미국 심리학협회가 임상에서 불안 증세를 진단하기 위해 사용하는 상태불안척도(State-Trait Anxiety Inventory)를 측정한 결과 불안 지수가 35% 감소했다.</li></ul><ul id="e333f6e1-22c7-4d53-898a-50d430b134bc" class="bulleted-list" dir="auto"><li style="list-style-type:circle">(그래프만 사용)<figure id="995da317-2eb4-4a18-8ca3-84014fbf3cbe" class="image" data-notion-image="../../../attachments/3ffb6315-4b2a-449a-8b6d-bb0164b54e60/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-09-20_%EC%98%A4%ED%9B%84_5%2039%2047.png" dir="ltr"><a href="../../../attachments/3ffb6315-4b2a-449a-8b6d-bb0164b54e60/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-09-20_%EC%98%A4%ED%9B%84_5%2039%2047.png"><img style="width:1398px" src="../../../attachments/3ffb6315-4b2a-449a-8b6d-bb0164b54e60/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-09-20_%EC%98%A4%ED%9B%84_5%2039%2047.png"/></a></figure></li></ul></li></ul><p id="0e345738-2fe2-493f-9942-3f090465f88e" class="" dir="auto">
+</p><p id="f068789e-f2e5-4f59-bd9e-05fc2b602ba9" class="" dir="auto"><strong>타겟 퍼소나 :</strong> </p><ul id="bb107b1b-cda0-44e4-b863-25c339d24ce8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">고양이, 강아지 영상을 보며 대리 만족을 느끼는 사람들(반려동물을 키우지 않는 사람)</li></ul><figure id="587714d7-2210-4b2d-8020-81c2079caa2a" dir="ltr"><a href="https://www.100ssd.co.kr/news/articleView.html?idxno=69221" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">“유튜브로 개‧고양이 재롱 보다 보면 시간 훌쩍가요”</div><div class="bookmark-description">‘TV 동물농장’의 ‘애니멀봐’ 구독자 300만명 넘기며 해외서도 큰 인기강아지 미용영상 올리는 ‘슈앤트리’도… 혼자 사는 어르신들 대리만족[백세시대=배성호기자] “밀키와 광복이가 재롱떠는 모습 보다 보면 하루가 훌쩍 가요.”세종시에 사는 이영순(63) 씨는 최근 사모예드견(犬) ‘밀키’와 노르웨이숲 고양이 ‘광복이’의 매력에 푹 빠졌다. 체격도 다르고 행동도 다른 개와 고양이가 티격태격하면서 사이좋게 지내는 모습에 홀린 것이다. 최근에는 새끼고양이 ‘탄이’까지 합류하면서 보는 재미가 늘어났다. 하지만 이 씨가 직접 이 동물들을 키</div></div><div class="bookmark-href"><img src="https://www.100ssd.co.kr/image/logo/favicon.png" class="icon bookmark-icon"/>https://www.100ssd.co.kr/news/articleView.html?idxno=69221</div></div><img src="https://www.100ssd.co.kr/news/thumbnail/202006/69221_49264_5032_v150.jpg" class="bookmark-image"/></a></figure><ul id="48fd6d07-a5b8-4c90-b6a2-5395c2af0f42" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스트레스 해소 유형 중, 부정적인 방향으로 해소하는 사람(솔루션 전후 측정 가능) </li></ul><figure id="5684e22f-068b-4b6f-9537-e0e92a400fc5" class="image" data-notion-image="../../../attachments/b68fbae4-905a-4911-84af-9e7a5e95e3a0/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-09-20_%EC%98%A4%ED%9B%84_5%2035%2026.png" dir="ltr"><a href="../../../attachments/b68fbae4-905a-4911-84af-9e7a5e95e3a0/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-09-20_%EC%98%A4%ED%9B%84_5%2035%2026.png"><img style="width:1412px" src="../../../attachments/b68fbae4-905a-4911-84af-9e7a5e95e3a0/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-09-20_%EC%98%A4%ED%9B%84_5%2035%2026.png"/></a></figure><ul id="548cd8b5-dfee-49e1-b5db-a63be90dca4b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스트레스를 받을 수 밖에 없는 상황, 업무에 집중해야하는 사람(주의 환기가 어렵지만 필요한 사람들)</li></ul><ul id="a41cc59e-88d7-423a-98a1-e11febf50f19" class="bulleted-list" dir="auto"><li style="list-style-type:disc">시험을 앞둔 학생 스트레스를 일로 푸는 직장인</li></ul><p id="763965b5-8d84-415e-953b-f8e73069235c" class="" dir="auto">
+</p><p id="fa135dee-fd66-49d2-9690-05ecc87e9555" class="" dir="auto"><strong>솔루션 : </strong></p><p id="0cebcfbb-bdf0-47a2-9437-1f38c25af667" class="" dir="auto">애플워치를 통해 스트레스 지수가 높아지면 고양이 사진을 보내는 앱(사진은 랜덤인지? 고양이의 특성(예측불가능한 존재) 반영해서 랜덤하게)</p><p id="663642fe-8dc2-4618-ab15-f1219f0402c6" class="" dir="auto">
+</p><hr id="5c4d1310-2f42-4b02-9a8d-e452ea88c00e" dir="auto"/><p id="99f2cdc8-f439-43ad-98f4-7126e00f2b7d" class="" dir="auto"><strong>Refine Challenge Statement</strong></p><p id="f994f281-a1a5-45e3-aeb7-d2a2678fafe4" class="" dir="auto">인지하기 어려운 스트레스 상태를 벗어나게 해주자.</p><p id="e1b506f3-581f-4cfe-9334-a84ba655b921" class="" dir="auto">
+</p><details id="f2210607-4b97-42a2-b00a-a061992222dc" open="" class="toggle" dir="auto"><summary><strong>스트레스가 과도한 상태를 스스로 인지하기 어려운 이유</strong></summary><div class="indented"><p id="e5c30957-b103-4a8b-a139-1b5f839c4379" class="" dir="auto">스트레스가 과도한 상태를 스스로 인지하기 어려운 이유는 다양한 이유로 인해 발생할 수 있습니다. 이러한 이유 중 일부는 다음과 같습니다. </p><ol type="1" id="f7fa6cbf-53e2-45f1-987f-a1766ba03620" class="numbered-list" start="1" dir="auto"><li>점진적인 증가: 스트레스는 종종 천천히 증가하며, 이러한 과정이 서서히 진행되기 때문에 스스로 인지하기 어려울 수 있습니다. 예를 들어, 업무 부담이나 일상 생활의 스트레스 요인이 조금씩 늘어나면서 스트레스 수준이 상승할 수 있습니다.</li></ol><ol type="1" id="42588a2e-6d93-47bc-9e8d-947f7b6d5dc5" class="numbered-list" start="2" dir="auto"><li>긴장의 일상화: 스트레스가 일상적인 부분이 되면 사람들은 그것을 더 이상 인지하지 않을 수 있습니다. 긴장이 일상의 일부로 자리잡으면 스트레스를 더 이상 주의하지 않게 될 수 있습니다.</li></ol><ol type="1" id="482e4a5c-6bdc-435d-936a-cbdadac46d5b" class="numbered-list" start="3" dir="auto"><li>스트레스 습관: 스트레스를 관리하지 않고 무시하는 습관을 가질 수 있습니다. 이는 스트레스를 인지하지 않게 만들 수 있으며, 이러한 습관은 스트레스가 더욱 악화되는데 기여할 수 있습니다.</li></ol><ol type="1" id="eff284ab-f4e7-4daa-bc15-46aa21e6ee6f" class="numbered-list" start="4" dir="auto"><li>부정적 감정의 억제: 스트레스 상황에서 부정적인 감정을 억제하려는 경향이 있을 수 있습니다. 이로 인해 스트레스의 징후나 신체 반응을 무시하거나 무시하려고 할 수 있습니다.</li></ol><ol type="1" id="025b7641-b026-4c3c-8944-84dce01ba879" class="numbered-list" start="5" dir="auto"><li>스트레스의 신체적 표현 다양성: 스트레스는 사람마다 다양한 신체적 반응을 일으킬 수 있으며, 이러한 반응이 다른 건강 문제나 일상적인 신체적 불쾌감과 혼동될 수 있습니다. 따라서 스트레스를 식별하기 어려울 수 있습니다.</li></ol><ol type="1" id="7e27e445-ae23-4203-83ce-609cdd0ebdc3" class="numbered-list" start="6" dir="auto"><li>익숙성: 스트레스 상태에 익숙해진 경우, 이를 스스로 인지하기 어려울 수 있습니다. 스트레스 상황에 적응한 사람들은 초기 스트레스 반응이 둔화될 수 있으므로 이를 인식하기 어려울 수 있습니다.</li></ol></div></details><p id="19e9c649-cac6-4dd8-8073-a81d0920f57a" class="" dir="auto">
+</p><ul id="ecff9700-bb24-4103-952f-4d15203d5ccb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스트레스를 지각하는 상황<ul id="a794ac78-1421-415e-bfb3-e66f5daa9427" class="bulleted-list" dir="auto"><li style="list-style-type:circle">생할패턴이 무너져갈 때</li></ul><ul id="a6400252-7d29-4b48-b3ec-4207f66e0853" class="bulleted-list" dir="auto"><li style="list-style-type:circle">식사를 챙기고 싶지 않은 기분이 들때</li></ul><ul id="424c523a-20d7-487a-970e-a0a46b80077c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">침대에서 몸을 일으키키 어려울 때 </li></ul><ul id="1bdbbfc6-04be-4d01-88d1-89f7ba98adaa" class="bulleted-list" dir="auto"><li style="list-style-type:circle">업무로 지침을 느낄 때</li></ul><ul id="78aa2fe6-7cd0-45dc-bdce-0b2fcd342fa6" class="bulleted-list" dir="auto"><li style="list-style-type:circle">회피하려고 할 때</li></ul><ul id="cf84d523-76b6-4b33-a143-beb831b75784" class="bulleted-list" dir="auto"><li style="list-style-type:circle">짜증난다는 감정</li></ul><ul id="325eff23-ac28-4b95-ba38-0d5a1bfd73ae" class="bulleted-list" dir="auto"><li style="list-style-type:circle">부정적 반응, 부정적 생각이 나올때</li></ul></li></ul><p id="6e5f618c-0eee-47af-b72d-b605f1af9da3" class="" dir="auto">
+</p><ul id="2e8a7681-52dd-4b0b-a4e1-a5dce8b10f16" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스트레스에서 벗어나기 위해 무의식적인 행동<ul id="a72f6b88-b66c-4184-aeab-a7fda3205624" class="bulleted-list" dir="auto"><li style="list-style-type:circle">신체운동</li></ul><ul id="171a94f6-b18c-4288-bed2-213ea8f6983d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">손톱물기</li></ul><ul id="cb487bcc-e294-431a-9e3c-c40f09b59f50" class="bulleted-list" dir="auto"><li style="list-style-type:circle">흡연/음주</li></ul><ul id="5341f1f8-ee91-49e6-b15a-3c0948072175" class="bulleted-list" dir="auto"><li style="list-style-type:circle">머리/얼굴 만지기</li></ul><ul id="678f02a9-f5bd-4bf1-a978-ba152dfee5b2" class="bulleted-list" dir="auto"><li style="list-style-type:circle">일상활동 반복(루틴)</li></ul><ul id="615dcffc-8737-448a-981c-c4f921e56f87" class="bulleted-list" dir="auto"><li style="list-style-type:circle">먹는 행동</li></ul><ul id="2440cdc7-4cea-4f31-8b13-df57c9ac655e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">무의식적인 흥분</li></ul><ul id="93aad13c-3881-46e6-b1fa-e8793951673b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">글쓰기, 음악듣기</li></ul><ul id="7be3348b-eba7-4c29-8a78-2fcf96027435" class="bulleted-list" dir="auto"><li style="list-style-type:circle">뭔가를 씹기</li></ul><ul id="a842939e-2b1a-4e26-b75b-68a5c081e92f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">손발의 무의식적인 움직임</li></ul><ul id="5d51aa0c-b6de-45c3-bf35-43395001d551" class="bulleted-list" dir="auto"><li style="list-style-type:circle">시험 공부전 책상 치우기</li></ul></li></ul><p id="568ab071-99fd-49da-a066-0eadc338d1a4" class="" dir="auto">
+</p><p id="e8a7330f-4327-4801-9a43-e3c8ccafd579" class="" dir="auto">
+</p><p id="f7507216-bfe1-4fdd-8883-0b4954141340" class="" dir="auto">
+</p><p id="e581d39e-131c-43ab-a65b-9343ef38d370" class="" dir="auto">
+</p><p id="3be9cccb-d127-41d0-ba3a-37e8970d0e26" class="" dir="auto">
+</p><p id="a68dcfdb-1d9e-4b01-845c-a056d3317651" class="" dir="auto">
+</p><p id="e614e0bf-c258-4c78-ba14-be7eaadbeeff" class="" dir="auto">
+</p><p id="80abb2c5-9a3c-4d25-9016-2213c4daa12a" class="" dir="auto">
+</p></div></article></body></html>

@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Chapter 06 - Multi-Label Image Classification</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="c90caccd-dcaa-4be4-881b-4e16a97754e4" class="page sans"><header><h1 class="page-title" dir="auto">Chapter 06 - <strong>Multi-Label Image Classification</strong></h1><p class="page-description" dir="auto"></p></header><div class="page-body"><figure id="b50f156a-c32b-4d7b-b652-8e90aae3995a" class="image" data-notion-image="../../../attachments/732ec725-cc81-4e70-8357-5b059929083c/Untitled.png" dir="ltr"><a href="../../../attachments/732ec725-cc81-4e70-8357-5b059929083c/Untitled.png"><img style="width:1024px" src="../../../attachments/732ec725-cc81-4e70-8357-5b059929083c/Untitled.png"/></a></figure><p id="6f3ef8f2-57ed-4f21-8886-0d2a17815373" class="" dir="auto">
+</p><h2 id="f005e4f6-b2ce-4715-a9a6-596f71b0b053" class="" dir="auto">여러개의 이미지를 구분하는 방법들</h2><p id="6335f9a6-d2a0-46d5-a514-76b3899e9097" class="" dir="auto">Multi-Label Image Classification은 컴퓨터 비전 분야에서 중요한 작업 중 하나입니다. 이 분야는 이미지에 대해 여러 개의 레이블(태그, 카테고리)을 예측하는 것을 목표로 합니다. 이는 각 이미지가 단일 카테고리에만 속하는 것이 아니라, 여러 개의 속성이나 객체를 동시에 포함할 수 있다는 점에서 단일 레이블 분류(Single-Label Classification)와 구별됩니다.</p><p id="5a9af123-c751-405a-a7a5-e2f2b52d353e" class="" dir="auto">
+</p><h3 id="5a6bbb29-b382-4b4f-bd79-f6c5966c7e12" class="" dir="auto">다중 레이블</h3><p id="63cbf3ab-4695-43d1-9a3d-4fdae6c07452" class="" dir="auto">다중 레이블 이미지 분류(Multi-Label Image Classification)에서 &quot;다중 레이블&quot;이란 하나의 이미지에 여러 개의 레이블이나 태그가 동시에 할당될 수 있다는 의미입니다. 이는 전통적인 이미지 분류 작업과 대비되는 개념으로, 전통적인 방식에서는 각 이미지가 단 하나의 카테고리나 레이블에만 속한다고 가정합니다. 그러나 실제 세계의 이미지는 종종 하나 이상의 객체나 개념을 포함하고 있어, 이를 반영하기 위해 다중 레이블 분류가 필요합니다.</p><p id="341eb98e-9f0d-42d5-8ce2-4f2c721d5d0c" class="" dir="auto">예를 들어, 공원에서 산책하는 사람과 강아지가 함께 있는 사진을 생각해봅시다. 전통적인 단일 레이블 분류에서는 이 이미지를 &#x27;사람&#x27;, &#x27;강아지&#x27;, &#x27;공원&#x27; 중 하나로 분류해야 하지만, 실제로 이 이미지는 이 세 가지 요소를 모두 포함하고 있습니다. 다중 레이블 분류에서는 이러한 사진에 &#x27;사람&#x27;, &#x27;강아지&#x27;, &#x27;공원&#x27;이라는 세 개의 레이블을 모두 할당할 수 있습니다.</p><p id="caef06cc-9a4d-42bb-937b-20b062802858" class="" dir="auto">다중 레이블 분류는 이미지 내에 존재하는 여러 요소를 동시에 인식하고 분류할 수 있어야 합니다. 이는 머신 러닝, 특히 딥 러닝 기술을 사용하여 구현됩니다. 각 이미지에 대해 여러 레이블을 예측하기 위해, 모델은 이미지의 다양한 부분과 특성을 학습하고, 이를 바탕으로 각 레이블의 존재 여부를 독립적으로 예측합니다.</p><p id="efe81e89-a996-4718-9fe2-c0c1bd61e204" class="" dir="auto">다중 레이블 분류는 여러 실제 응용 분야에서 중요합니다. 예를 들어, 소셜 미디어에서 사용자가 업로드한 사진에 자동으로 태그를 붙이거나, 의료 영상에서 다양한 질병의 표시를 동시에 식별하는 데 사용됩니다. 이 기술은 이미지의 복잡성과 다양성을 효과적으로 처리할 수 있으며, 더 풍부하고 상세한 정보를 추출하는 데 도움이 됩니다.</p><p id="0c6db66f-e864-4439-8a0c-3ee1d12b08b1" class="" dir="auto">
+</p><h3 id="e8fd1606-cbbc-461c-9131-467cc8ef8dd5" class="" dir="auto"><strong>레이블 독립성</strong></h3><p id="7983b267-7039-440f-b8ed-3bfd6e66f1bc" class="" dir="auto">다중 레이블 이미지 분류에서 &quot;레이블 독립성&quot;이라는 개념은 각 레이블이 서로 독립적으로 취급된다는 것을 의미합니다. 이는 한 레이블의 존재가 다른 레이블의 존재, 부재, 또는 확률에 영향을 주지 않는다는 것을 나타냅니다. 다시 말해, 이미지 내의 한 객체의 존재가 다른 객체의 존재와 관련이 없다고 가정하는 것입니다.</p><figure id="2c775cd0-f045-4bd8-8f69-33ebdbcb82a1" class="image" data-notion-image="../../../attachments/4f09b608-0515-4008-a783-8c1f2c5a79a6/Untitled.png" dir="ltr"><a href="../../../attachments/4f09b608-0515-4008-a783-8c1f2c5a79a6/Untitled.png"><img style="width:1024px" src="../../../attachments/4f09b608-0515-4008-a783-8c1f2c5a79a6/Untitled.png"/></a></figure><p id="24435e5f-fa64-44a0-8c80-df823b3a720c" class="" dir="auto">예를 들어, 이미지에 &#x27;강아지&#x27;와 &#x27;공원&#x27;이라는 두 개의 레이블이 있다고 가정합시다. 레이블 독립성의 관점에서, &#x27;강아지&#x27;가 존재한다는 사실은 &#x27;공원&#x27;이 존재할 확률에 직접적인 영향을 미치지 않습니다. 마찬가지로, &#x27;공원&#x27; 레이블의 존재는 &#x27;강아지&#x27;가 있을 확률을 결정하지 않습니다. 각 레이블은 이미지 분석 과정에서 독립적인 변수로 취급되며, 다른 레이블의 존재 여부와는 무관하게 개별적으로 예측됩니다.</p><p id="66af28cd-5e24-44d3-b08a-cac894e1f96d" class="" dir="auto">이러한 접근 방식은 모델이 각 레이블을 개별적으로 학습하고 예측하도록 함으로써, 복잡한 다중 레이블 환경에서의 성능을 최적화하는 데 도움이 됩니다. 그러나 실제 세계에서는 레이블 간에 상관관계가 종종 존재할 수 있습니다. 예를 들어, &#x27;비치&#x27; 레이블이 있는 이미지에는 &#x27;해변&#x27;, &#x27;파라솔&#x27;과 같은 레이블이 함께 존재할 확률이 높습니다. 따라서, 실제 응용에서는 이러한 상관관계를 고려하는 것이 때로 중요할 수 있으며, 이는 레이블 독립성 가정의 한계를 나타냅니다.</p><p id="b683ac2e-1699-4acf-ac8a-fee0553c1d40" class="" dir="auto">그럼에도 불구하고, 레이블 독립성은 다중 레이블 분류 문제를 단순화하고 계산적으로 처리하기 쉽게 만드는 유용한 가정입니다. 이를 통해 개발자는 복잡한 이미지에서 다양한 객체나 특성을 효과적으로 식별하고 분류할 수 있는 강력한 모델을 구축할 수 있습니다.</p><p id="67522d99-fda4-487a-8249-8ebd02532564" class="" dir="auto">
+</p><h3 id="7ef9345f-bba1-4b01-84dc-71e1c7335aa0" class="" dir="auto"><strong>복합적인 정보</strong></h3><p id="6f6b5653-b69c-49c6-ada3-148ba4384cd6" class="" dir="auto">다중 레이블 이미지 분류에서 &quot;복합적인 정보&quot;라는 개념은 이미지가 단순한 단일 객체나 장면을 넘어서 다양한 개체, 활동, 배경 등을 동시에 포함할 수 있다는 것을 의미합니다. 이러한 특성은 이미지를 이해하고 해석하는 데 있어 중요한 측면이며, 다중 레이블 분류 기술의 핵심 목표 중 하나입니다.</p><p id="b46f0bf6-dea5-45e8-8c73-e061cc66d09d" class="" dir="auto">실제 세계의 이미지는 매우 다층적이고 복잡할 수 있습니다. 예를 들어, 한 장의 사진에는 사람들, 동물, 차량, 건물, 나무 등 다양한 객체가 포함될 수 있으며, 이들은 각기 다른 활동을 하거나 서로 다른 배경 위에 위치할 수 있습니다. 또한, 이미지에는 날씨, 계절, 행사 등과 같은 추상적인 개념이나 분위기도 반영될 수 있습니다.</p><p id="99321286-4398-47c8-aa1c-f6f7a74fb9d3" class="" dir="auto">다중 레이블 분류 시스템은 이러한 복합적인 정보를 모두 포착하고 해석하는 능력을 가져야 합니다. 이는 이미지 안의 각 요소를 개별적으로 식별하고, 해당 요소에 적절한 레이블을 할당하는 과정을 포함합니다. 예를 들어, 공원에서 열리는 음악 콘서트의 사진을 분석할 때 시스템은 &#x27;사람&#x27;, &#x27;나무&#x27;, &#x27;공원&#x27;, &#x27;음악&#x27;, &#x27;콘서트&#x27; 등 다양한 레이블을 이미지에 할당할 수 있어야 합니다.</p><p id="b27c9bb2-1d41-4ad3-9178-fa7dce17d67f" class="" dir="auto">이러한 복합적인 정보의 처리는 다중 레이블 분류를 단순한 이미지 분류보다 훨씬 도전적인 작업으로 만듭니다. 이미지 안의 다양한 요소 간의 관계와 상호작용을 파악하고, 이를 정확하고 상세하게 레이블링하는 것은 복잡한 알고리즘과 고급 분석 기법을 요구합니다. 이를 통해, 시스템은 보다 정확하고 세밀한 이미지 해석을 제공할 수 있으며, 이는 다양한 응용 분야에서 유용하게 활용될 수 있습니다.</p><p id="d201f17b-6154-4254-b1a0-6ab5c5ba6987" class="" dir="auto">
+</p><h3 id="d966bf29-d521-4f62-83fa-cd750f9a5c17" class="" dir="auto"><strong>소셜 미디어 </strong>적용</h3><p id="62a5de02-e33d-4126-bb0f-612f656a8d89" class="" dir="auto">소셜 미디어에서 다중 레이블 이미지 분류는 사용자가 업로드한 이미지에 자동으로 태그를 생성하고, 그 이미지의 내용을 더 잘 이해하고 분류하는 데 매우 유용하게 사용됩니다. 사용자가 소셜 미디어에 사진을 업로드할 때, 이 시스템은 사진 속의 다양한 객체, 활동, 장소 등을 자동으로 식별하고 관련 태그를 할당합니다. 이 과정은 사진의 내용을 더 잘 파악하고, 사용자가 관심 있는 콘텐츠를 더 쉽게 찾을 수 있도록 도와줍니다.</p><p id="9ceedc84-1a18-4112-a289-a9adc7432cdc" class="" dir="auto">예를 들어, 사용자가 해변에서 친구들과 함께 찍은 사진을 업로드하는 경우, 다중 레이블 분류 시스템은 사진 속의 &#x27;해변&#x27;, &#x27;사람&#x27;, &#x27;파라솔&#x27;, &#x27;수영복&#x27; 등을 인식하여 이에 해당하는 태그를 자동으로 생성할 수 있습니다. 이러한 태그는 검색 최적화에 기여하여 사용자가 비슷한 사진이나 관련 토픽을 더 쉽게 찾을 수 있게 해주며, 콘텐츠 추천 시스템에서도 중요한 역할을 합니다.</p><p id="c5786114-aa25-4ebd-a8b0-da42330c6bb9" class="" dir="auto">또한, 다중 레이블 이미지 분류는 콘텐츠 모더레이션에도 사용될 수 있습니다. 예를 들어, 시스템은 이미지에서 부적절하거나 금지된 내용을 자동으로 감지하고 필터링할 수 있으며, 이를 통해 소셜 미디어 플랫폼을 더 안전하고 적합한 공간으로 만드는 데 도움을 줍니다.</p><p id="e59ae135-0d35-45b6-a6be-be0eed4e34fb" class="" dir="auto">이러한 기술의 발전은 소셜 미디어 경험을 더욱 풍부하고 개인화된 것으로 만들어줄 뿐만 아니라, 사용자가 관심 있는 콘텐츠를 더 쉽게 발견하고, 공유하며, 향유할 수 있게 해줍니다. 그러나 이 기술의 사용은 사용자의 프라이버시 보호와 데이터 보안에 대한 중요한 고려 사항을 수반합니다.</p><p id="dbd704b0-e71a-4eef-b42e-d3755aeca3e8" class="" dir="auto">
+</p><h3 id="6e45696b-3b15-4cb4-a6db-00adf37fd933" class="" dir="auto"><strong>의료 영상 분석 </strong>적용</h3><p id="4f2c2984-0ce3-445e-9334-cf08279885f1" class="" dir="auto">의료 영상 분석 분야에서 다중 레이블 이미지 분류는 매우 중요한 역할을 합니다. 이 기술을 통해 의료 전문가들은 환자의 진단 영상에서 여러 질병 마커나 특징을 동시에 식별하고 분석할 수 있습니다. 전통적인 의료 영상 분석은 대개 한 가지 질병이나 이상을 찾는 데 중점을 뒀지만, 다중 레이블 분류를 사용함으로써 한 번의 영상 촬영으로 여러 가지 가능한 건강 문제를 식별할 수 있게 되었습니다.</p><p id="80ebc28f-58e4-4a46-82d7-62bc93a543c1" class="" dir="auto">예를 들어, CT 스캔이나 MRI 같은 의료 영상은 하나의 영상에서 다양한 조직, 장기, 병변을 보여줍니다. 다중 레이블 분류 시스템은 이러한 영상에서 암, 염증, 낭종, 출혈 등 다양한 병리학적 특징을 동시에 탐지하고 이를 각각의 레이블로 할당할 수 있습니다. 이는 의료진이 보다 포괄적이고 정확한 진단을 내리는 데 도움을 줍니다.</p><p id="5c355249-e400-4360-befe-9c395f345858" class="" dir="auto">또한, 이 기술은 의료 영상에서 복잡한 질병의 패턴을 파악하는 데도 유용합니다. 예를 들어, 다양한 종류의 암이나 심혈관 질환에서 특정한 조직 변화나 이상이 동시에 나타날 수 있으며, 다중 레이블 분류를 통해 이러한 변화를 동시에 식별하고 분석할 수 있습니다.</p><p id="23185175-25f7-42d6-ab21-2be59b6a6366" class="" dir="auto">이러한 방식으로 의료 영상 분석은 보다 정교하고 자동화된 접근 방식을 채택하게 되었습니다. 이는 진단의 정확도를 높이고, 질병의 조기 발견을 가능하게 하며, 개별 환자에 대한 맞춤형 치료 계획을 세우는 데 기여합니다. 그러나 이 기술의 효과적인 사용을 위해서는 고도로 정확하고 신뢰할 수 있는 알고리즘 개발, 대규모 및 다양한 의료 데이터의 사용, 그리고 의료 분야에 대한 깊은 이해가 필요합니다.</p><p id="02e45a37-f738-4d66-9a25-c4f10fa1883f" class="" dir="auto">
+</p><h3 id="f6034c11-8973-408c-88d5-8491b87628a0" class="" dir="auto"><strong>위성 영상 </strong>적용</h3><p id="1e9d4a76-3a11-4870-878e-4bc83a047107" class="" dir="auto">위성 영상 분석에서 다중 레이블 이미지 분류는 매우 중요한 역할을 합니다. 위성 이미지는 지구의 표면을 광범위하게 포착하며, 이러한 이미지는 도로, 건물, 수역, 삼림, 농경지 등 다양한 지형적 특성과 인공 구조물을 포함할 수 있습니다. 다중 레이블 분류를 사용하면, 이러한 다양한 요소들을 하나의 이미지에서 동시에 식별하고 분류할 수 있습니다.</p><p id="05076fc0-8c8a-4d18-973e-5d573a0832ae" class="" dir="auto">위성 영상에서 다중 레이블 분류의 활용은 지형 분석, 도시 계획, 환경 모니터링, 재난 대응 등 다양한 분야에서 중요합니다. 예를 들어, 도시 지역의 위성 이미지를 분석할 때, 다중 레이블 분류 시스템은 건물, 도로, 공원, 수역 등을 각각의 카테고리로 분류할 수 있습니다. 이 정보는 도시의 인프라 계획, 교통 흐름 분석, 녹지 공간의 분포 등을 이해하는 데 사용될 수 있습니다.</p><figure id="98ac67e9-9ef2-4107-8e6d-dc77c97e680d" class="image" data-notion-image="../../../attachments/2b25a074-40fd-4c3e-bd9f-90e4e313ee67/Untitled.png" dir="ltr"><a href="../../../attachments/2b25a074-40fd-4c3e-bd9f-90e4e313ee67/Untitled.png"><img style="width:1024px" src="../../../attachments/2b25a074-40fd-4c3e-bd9f-90e4e313ee67/Untitled.png"/></a></figure><p id="56a69dc5-e90f-4429-85c3-d84e7f363b77" class="" dir="auto">환경 모니터링 분야에서도 이 기술은 중요한 역할을 합니다. 예를 들어, 위성 영상을 사용하여 삼림 벌채, 홍수, 가뭄, 해안선 변화 등의 환경 변화를 모니터링할 수 있습니다. 다중 레이블 분류를 통해 이러한 변화를 정확하게 식별하고, 그 영향을 평가할 수 있습니다.</p><p id="8ae74d22-871a-410c-9c10-17179aa8a50c" class="" dir="auto">재난 대응에서도 위성 영상의 다중 레이블 분류는 중요한 정보를 제공합니다. 자연재해가 발생한 후, 위성 영상을 분석하여 피해 지역의 도로, 다리, 건물의 손상 정도를 평가하고, 구호 및 복구 작업을 계획하는 데 도움이 됩니다.</p><p id="d74d447c-1d52-4fa2-afa3-36bdce133a94" class="" dir="auto">위성 영상의 다중 레이블 분류는 지리적 데이터의 이해를 깊게 하고, 보다 정확한 정보를 제공하여 다양한 분야에서의 의사결정을 지원합니다. 그러나 이러한 분석을 위해서는 고해상도의 위성 이미지와 정교한 이미지 분석 알고리즘이 필요하며, 이를 위한 지속적인 기술 개발과 연구가 요구됩니다.</p><p id="498751ca-e8ed-441b-8c6e-5c0160817fb9" class="" dir="auto">
+</p><h3 id="f62f3372-6566-4768-8d11-6d1e1dae2de8" class="" dir="auto"><strong>신경망 아키텍처</strong></h3><p id="7a0b59df-384e-4726-a00b-bd9298a6ca0d" class="" dir="auto">다중 레이블 이미지 분류에서 신경망 아키텍처, 특히 Convolutional Neural Networks (CNN)는 핵심적인 역할을 합니다. CNN은 심층 학습 모델의 한 종류로, 특히 이미지 인식 및 처리 분야에서 탁월한 성능을 발휘합니다. 이러한 네트워크는 이미지의 시각적 패턴을 인식하고 학습하는 데 최적화되어 있으며, 다양한 계층을 통해 복잡한 특징을 추출하고 분류합니다.</p><p id="e7d6659c-05ff-4284-aa53-1a6e9ef20f00" class="" dir="auto">
+</p><p id="40cdd0fd-c967-4e71-9d89-e243714b51bf" class="" dir="auto">CNN은 여러 계층으로 구성되어 있으며, 각 계층은 이미지의 특정 특징을 인식하고 추출합니다. 이 계층들은 일반적으로 다음과 같은 구성 요소를 포함합니다:</p><p id="1c9c1be6-6682-4dd6-a0c2-51756aaa6bbc" class="" dir="auto"><strong>합성곱 계층(Convolutional Layer)</strong>: 이 계층은 이미지에서 공간적 특징을 추출합니다. 필터(또는 커널)를 사용하여 이미지를 스캔하고, 특징 맵(Feature Map)을 생성합니다. 이 과정에서 이미지의 각 부분에서 중요한 특징(예: 가장자리, 질감 등)을 탐지합니다.</p><p id="7c766952-a6eb-49f3-bf09-72ca131a0e3b" class="" dir="auto"><strong>활성화 함수(Activation Function)</strong>: 대표적으로 ReLU(Rectified Linear Unit)가 사용됩니다. 이 함수는 비선형성을 도입하여 모델이 더 복잡한 패턴을 학습할 수 있도록 돕습니다.</p><p id="1dcc04a5-d9a0-46a0-a65c-d48b5bf68886" class="" dir="auto"><strong>풀링 계층(Pooling Layer)</strong>: 이 계층은 특징 맵의 크기를 줄이는 데 사용되며, 일반적으로 최대 풀링(Max Pooling)이라는 기법을 사용합니다. 이는 이미지의 공간적 크기를 줄이면서 중요한 정보를 유지합니다.</p><p id="bd53f9c5-fa73-4859-958f-9a5e1e10bc01" class="" dir="auto"><strong>전결합 계층(Fully Connected Layer)</strong>: 네트워크의 마지막에 위치하며, 앞서 추출된 모든 특징을 종합하여 최종적으로 분류를 수행합니다.</p><p id="f40feb66-5ba2-4291-85f4-6e1a64f827b0" class="" dir="auto">
+</p><p id="1dd7bdd2-7bc1-4712-b711-aa5b0c8ffe0a" class="" dir="auto">다중 레이블 이미지 분류에서 CNN은 이미지 내의 다양한 객체와 패턴을 동시에 인식하고 분류하는 데 사용됩니다. 이를 위해 CNN은 이미지의 여러 특징을 계층적으로 추출하며, 이러한 특징들은 다양한 레이블과 연관될 수 있습니다. 예를 들어, 하나의 CNN 모델은 이미지에서 동시에 &#x27;강아지&#x27;, &#x27;공원&#x27;, &#x27;사람&#x27;과 같은 여러 레이블을 예측할 수 있습니다.</p><p id="b5a9bdf2-2ff5-46f0-8d16-fb3797521a3e" class="" dir="auto">
+</p><p id="3731264a-a3db-4277-8b74-2ef029ce6a09" class="" dir="auto">다중 레이블 분류를 위한 CNN의 구현은 여러 기술적 도전을 수반합니다. 모델이 다양한 레이블을 정확하게 예측하기 위해서는 충분한 양의 훈련 데이터와 레이블이 필요합니다. 또한, 모델의 아키텍처와 하이퍼파라미터를 적절히 조정하여 다양한 종류의 이미지와 레이블에 대해 잘 작동하도록 만들어야 합니다.</p><p id="166e9416-9cbb-4871-abd7-baacaea6bbc9" class="" dir="auto">CNN을 통한 다중 레이블 이미지 분류는 다양한 분야에서의 응용 가능성을 제시하며, 이미지 기반 데이터에 대한 더 깊은 이해와 분석을 가능하게 합니다.</p><p id="df6faea8-5176-46d0-b3f4-17f691144cb9" class="" dir="auto">
+</p><h3 id="4fb65267-9f47-450d-89fb-bcf31de44058" class="" dir="auto"><strong>손실 함수</strong></h3><p id="2136f2ef-f404-4343-b6c5-7c66c33e72e1" class="" dir="auto">다중 레이블 이미지 분류에서 손실 함수는 모델의 학습 과정에서 중요한 역할을 합니다. 손실 함수는 실제 값과 모델의 예측 사이의 차이를 측정하는 방법으로, 이를 최소화하는 것이 학습의 목표입니다. 다중 레이블 분류에서 널리 사용되는 두 가지 손실 함수는 Binary Cross-Entropy와 Categorical Cross-Entropy입니다.</p><p id="53a41d15-608e-49a8-afc9-15e479c4faa6" class="" dir="auto">
+</p><p id="03f0c5f2-eb3e-4851-961c-b182f13f3672" class="" dir="auto">Binary Cross-Entropy는 주로 두 개의 클래스(예: 레이블이 있거나 없거나) 사이의 분류 문제에 사용됩니다. 다중 레이블 분류 문제에서는 각 레이블을 독립적인 이진 분류 문제로 간주합니다. 예를 들어, 이미지에 &#x27;강아지&#x27;, &#x27;고양이&#x27;, &#x27;새&#x27;라는 세 개의 레이블이 있다면, 각 레이블에 대해 이미지가 해당 레이블을 가지고 있는지(1) 아닌지(0)를 예측합니다.</p><p id="7cd7461a-f937-4496-b43e-d654e478612a" class="" dir="auto">Binary Cross-Entropy 손실 함수는 실제 레이블 값과 예측된 확률 사이의 차이를 측정합니다. 각 레이블에 대해 독립적으로 계산되며, 모든 레이블에 대한 손실을 합산하여 전체 손실을 계산합니다. 이 방법은 다중 레이블 분류에서 각 레이블이 독립적이라는 가정 하에 효과적으로 작동합니다.</p><p id="2db90b42-4d0c-4aec-a536-38d4a4b79031" class="" dir="auto">
+</p><p id="824926ba-36d2-452a-978b-0ab10396e0d4" class="" dir="auto">Categorical Cross-Entropy는 다중 클래스 분류 문제에 사용됩니다. 이 방법은 각 클래스가 상호 배타적인 경우에 적합합니다. 그러나 다중 레이블 문제에서는 하나의 이미지에 여러 레이블이 동시에 존재할 수 있기 때문에, 직접적인 적용이 어렵습니다. 대신, 이 손실 함수는 다중 클래스 분류 문제에서 각 클래스에 대한 확률 분포를 예측하는 데 사용됩니다.</p><p id="e3dbdb59-bdfd-4077-9a83-d896aede951e" class="" dir="auto">
+</p><p id="4b4b64b8-dcd5-4cae-b7ac-075b974699fa" class="" dir="auto">다중 레이블 분류 문제에서는 Binary Cross-Entropy가 더 자주 사용됩니다. 이는 각 레이블을 독립적인 이진 분류 문제로 처리할 수 있기 때문입니다. 반면, Categorical Cross-Entropy는 각 이미지가 단 하나의 클래스에만 속하는 전통적인 다중 클래스 분류 문제에 더 적합합니다.</p><p id="f25477a3-31fc-4d5a-9618-aefab8cc04e3" class="" dir="auto">손실 함수의 선택은 특정 문제의 성격, 레이블의 구조, 그리고 모델의 목적에 따라 달라질 수 있습니다. 정확한 손실 함수를 선택하는 것은 모델의 성능을 최적화하고, 효과적인 학습을 진행하는 데 중요한 요소입니다.</p><p id="529411c8-fb26-4c7f-aa72-d537121f3912" class="" dir="auto">
+</p><h3 id="9433c611-77c1-42b3-9bf7-723fc8a0063e" class="" dir="auto"><strong>레이블 간 상관관계 </strong>도전</h3><p id="49d995de-5f13-475b-a360-932e632c3ef0" class="" dir="auto">다중 레이블 이미지 분류에서 레이블 간 상관관계를 모델링하는 것은 중요하지만 복잡한 과제입니다. 이미지 내의 다양한 객체나 특징들 사이에는 종종 상호 연관성이나 의존성이 존재합니다. 예를 들어, &#x27;비치&#x27;라는 레이블이 있는 이미지에는 &#x27;해변&#x27;, &#x27;수영복&#x27;, &#x27;파라솔&#x27;과 같은 레이블도 함께 나타날 가능성이 높습니다. 이러한 상황에서 레이블 간의 관계를 적절하게 파악하고 모델링하는 것은 예측의 정확성을 높이는 데 중요합니다.</p><p id="85141a78-67f3-4fa2-98b0-546fa6bb8ff9" class="" dir="auto">
+</p><p id="59d75016-25cc-4ba4-9cdf-b727951c2b24" class="" dir="auto"><strong>정확성 향상</strong>: 레이블 간의 상관관계를 고려함으로써 모델은 더 정확하고 현실적인 예측을 할 수 있습니다. 예를 들어, &#x27;자동차&#x27;와 &#x27;도로&#x27; 레이블은 서로 관련이 있으므로, 한 레이블이 나타날 때 다른 레이블의 존재 가능성이 높아집니다.</p><p id="c35fb4f0-dd9f-48e4-adee-58b9d5dd8298" class="" dir="auto"><strong>복잡한 시나리오 해석</strong>: 실제 세계의 이미지는 종종 복잡하고, 여러 요소가 상호작용하는 장면을 포함합니다. 레이블 간 상관관계를 이해함으로써, 모델은 이러한 복잡한 시나리오를 더 잘 해석할 수 있습니다.</p><p id="04d9652f-95f0-4e38-bf19-f0a838b82d81" class="" dir="auto">
+</p><p id="07800032-3a5b-4cc4-af6a-e6b07ca8130d" class="" dir="auto"><strong>상관관계의 다양성</strong>: 이미지 내의 객체나 특징 사이에는 다양한 종류의 상관관계가 존재할 수 있으며, 이를 모두 파악하고 모델링하는 것은 매우 복잡합니다.</p><p id="58a45ded-bfb6-4618-8dc2-f3aba52871d9" class="" dir="auto"><strong>데이터의 한계</strong>: 충분하고 다양한 데이터가 없다면, 특정 상관관계를 학습하는 것이 어려울 수 있습니다. 데이터셋이 특정 레이블 조합에 편향되어 있을 수도 있습니다.</p><p id="9a46aad5-48af-4c68-85da-cc423af9c578" class="" dir="auto"><strong>계산 복잡성</strong>: 레이블 간의 상호작용을 모델링하려면 추가적인 계산이 필요하며, 이는 모델의 복잡성을 증가시킵니다.</p><p id="0b0d734a-4050-4293-8a02-6fd74fd0300b" class="" dir="auto">
+</p><p id="51073469-07a1-40c2-8007-4ca6012e1493" class="" dir="auto"><strong>고급 알고리즘과 네트워크 아키텍처</strong>: 레이블 간의 상관관계를 효과적으로 학습하고 모델링하기 위해, 고급 머신 러닝 알고리즘과 신경망 아키텍처가 개발되고 있습니다.</p><p id="0601679d-2f70-4329-a58d-13113c44b0b7" class="" dir="auto"><strong>추가적인 학습 메커니즘</strong>: 특정 레이블 조합에 대한 학습을 강화하거나, 레이블 간 상관관계를 명시적으로 모델링하는 추가적인 학습 메커니즘이 적용될 수 있습니다.</p><p id="77be2673-2ee3-4f0c-a7bb-b57feaf1195c" class="" dir="auto"><strong>포괄적인 데이터셋 구축</strong>: 다양한 시나리오와 레이블 조합을 포함하는 데이터셋을 구축하여, 모델이 더 다양한 상관관계를 학습할 수 있도록 하는 것이 중요합니다.</p><p id="4dd3581e-a5d5-403e-a580-0c568adc6ac7" class="" dir="auto">레이블 간 상관관계를 효과적으로 모델링하는 것은 다중 레이블 분류의 성능을 크게 향상시킬 수 있으며, 이는 지속적인 연구와 개발이 필요한 분야입니다.</p><p id="8d362b32-77d3-410b-98a9-83acf46317cf" class="" dir="auto">
+</p><h3 id="fbe7d5b6-dc98-4776-8137-edcbb9e12d2a" class="" dir="auto"><strong>데이터 불균형 </strong>도전</h3><p id="374085e5-a625-4ea9-9fc9-3b2c97904933" class="" dir="auto">데이터 불균형은 다중 레이블 이미지 분류에서 흔히 마주치는 문제입니다. 이 문제는 특정 레이블이 데이터셋 내에서 다른 레이블들에 비해 빈번하게 나타나는 현상을 말합니다. 결과적으로, 이러한 불균형은 모델이 특정 레이블에 편향되게 학습되는 원인이 됩니다.</p><p id="c9e74d62-bda6-48b1-bee2-0f373e72c71a" class="" dir="auto">
+</p><p id="b453d9e9-242a-4d21-a658-d009d27deec9" class="" dir="auto"><strong>모델 편향</strong>: 빈번한 레이블에 과도하게 편향된 모델은 드문 레이블을 정확히 예측하는 데 어려움을 겪을 수 있습니다. 이는 모델이 드문 레이블을 가진 데이터를 올바르게 인식하고 학습하는 데 충분한 정보를 얻지 못하기 때문입니다.</p><p id="ccd8ffdc-1f30-403c-8b44-b1261c915c9e" class="" dir="auto"><strong>성능 저하</strong>: 드문 레이블에 대한 예측 능력이 떨어지면 전체 모델의 성능도 저하됩니다. 특히 다중 레이블 분류에서는 여러 레이블이 정확히 예측되어야 하기 때문에, 이러한 불균형은 전반적인 성능 저하로 이어질 수 있습니다.</p><p id="ad049238-87f8-46b2-be45-1e95f478955c" class="" dir="auto"><strong>과적합(Overfitting)</strong>: 모델이 빈번한 레이블에 과도하게 적응하면, 새로운 데이터나 다양한 데이터에 대한 일반화 능력이 약해질 수 있습니다.</p><p id="c72a54e5-62e2-41d5-9302-65e26d5d69f0" class="" dir="auto">
+</p><p id="dfa89cd0-d08e-4be1-a792-cb86af51ad19" class="" dir="auto"><strong>데이터 증강(Data Augmentation)</strong>: 드문 레이블의 예시를 인위적으로 증가시켜 데이터셋의 균형을 맞추는 방법입니다. 예를 들어, 이미지 회전, 크기 조절, 색상 변경 등을 통해 기존 데이터를 변형시켜 새로운 데이터를 생성합니다.</p><p id="ca40d9e7-549a-49cc-9f33-ea3f58211d25" class="" dir="auto"><strong>리샘플링(Resampling)</strong>: 데이터셋에서 드문 레이블의 비율을 높이기 위해 오버샘플링(Over-sampling)을 하거나, 빈번한 레이블의 비율을 줄이기 위해 언더샘플링(Under-sampling)을 합니다. 이를 통해 모델이 드문 레이블에 대해서도 충분히 학습할 수 있도록 합니다.</p><p id="58674216-38e0-4cdc-be72-a4e588d34c6b" class="" dir="auto"><strong>가중치 부여(Weighting)</strong>: 손실 함수에 레이블의 빈도에 따른 가중치를 적용하여, 드문 레이블의 오류에 더 큰 패널티를 부여합니다. 이는 모델이 드문 레이블에 더 많은 주의를 기울이게 만듭니다.</p><p id="13ec164d-bd74-4442-8d4d-c7884ab1b7e3" class="" dir="auto">데이터 불균형 문제를 해결하는 것은 다중 레이블 이미지 분류의 정확성과 신뢰성을 높이는 데 중요합니다. 이를 통해 모델은 더 균형 잡힌 학습을 수행하고, 다양한 레이블에 대해 보다 정확한 예측을 할 수 있게 됩니다.</p><p id="9b65cd2e-a9db-41c0-b631-ac5fcad5ffdd" class="" dir="auto">
+</p><h3 id="222947cd-138b-4f77-aebe-f394b992796b" class="" dir="auto"><strong>정확한 레이블링 </strong>도전</h3><p id="64371c72-c313-4246-b774-9e05386baa8d" class="" dir="auto">다중 레이블 이미지 분류에서 정확한 레이블링은 매우 중요하지만 시간이 많이 소요되는 작업입니다. 이 과정은 대규모의 이미지 데이터셋에 각 이미지가 포함하고 있는 모든 관련 요소들에 대해 정확하고 상세한 레이블을 할당하는 것을 포함합니다.</p><p id="3c12d392-724e-4641-afd0-dded12798d30" class="" dir="auto">
+</p><p id="9fb347ee-7eaf-445c-9cb4-a31dae16799c" class="" dir="auto"><strong>모델 학습</strong>: 머신 러닝 모델, 특히 딥 러닝 모델은 학습 데이터의 품질에 크게 의존합니다. 잘못된 레이블링은 모델이 잘못된 패턴을 학습하게 하여, 최종적으로 정확도와 성능이 저하될 수 있습니다.</p><p id="83c0b16b-fe4c-4fbd-afec-1584115e8227" class="" dir="auto"><strong>결과의 신뢰도</strong>: 정확한 레이블링은 모델이 신뢰할 수 있는 결과를 생성하는 데 필수적입니다. 부정확한 레이블링은 잘못된 결론이나 추천으로 이어질 수 있습니다.</p><p id="9cefea42-a52d-4256-91da-172003353463" class="" dir="auto">
+</p><p id="06723520-b4c1-4a54-97d3-f9bf7848c0e3" class="" dir="auto"><strong>시간과 노력</strong>: 수천 혹은 수백만 개의 이미지에 정확한 레이블을 수동으로 할당하는 것은 매우 시간이 많이 소요되는 작업입니다. 각 이미지는 종종 복잡하고 세밀한 검토가 필요하며, 이는 상당한 인적 자원을 필요로 합니다.</p><p id="ef401b03-bfae-44ad-afa7-1f016e3d154a" class="" dir="auto"><strong>일관성 유지</strong>: 대규모의 레이블링 작업에서 일관성을 유지하는 것은 도전적일 수 있습니다. 서로 다른 사람들이 레이블링 작업에 참여할 경우, 레이블의 적용 방식에 차이가 생길 수 있으며, 이는 데이터의 일관성을 저해할 수 있습니다.</p><p id="e382fc7d-8a4e-40d1-b7ea-8b9b97b3daef" class="" dir="auto"><strong>전문 지식 필요</strong>: 특정 이미지(예: 의료 영상)는 전문적인 지식을 필요로 하는 레이블링이 필요할 수 있습니다. 이는 레이블링 과정을 더 복잡하고 비용이 많이 드는 작업으로 만듭니다.</p><p id="a438150e-c06e-4c67-9db3-b3a756f0fc45" class="" dir="auto">
+</p><p id="68e33bec-c243-4c5b-90ef-4e126fbc505d" class="" dir="auto"><strong>자동화된 레이블링 도구</strong>: 인공 지능 기반 도구를 사용하여 레이블링 과정을 자동화하고 속도를 향상시킬 수 있습니다. 이러한 도구는 초기 레이블링 작업을 수행하고, 인간 검토자가 최종적으로 확인하고 수정하는 방식으로 사용될 수 있습니다.</p><p id="e8b44a80-b575-4be3-b71e-fa170b829406" class="" dir="auto"><strong>크라우드소싱</strong>: 크라우드소싱을 통해 더 많은 인력을 동원하고, 다양한 배경을 가진 사람들로부터 데이터를 수집하여 레이블링 과정을 가속화할 수 있습니다.</p><p id="93de925b-9e72-4ccd-985d-94e98922dd2f" class="" dir="auto"><strong>연속적인 품질 관리</strong>: 레이블링 작업에 일관된 기준을 적용하고, 정기적인 품질 검사를 통해 레이블의 정확성과 일관성을 유지합니다.</p><p id="338dd97b-a566-4ec0-9985-20c8a2e839fe" class="" dir="auto">정확한 레이블링은 데이터의 품질과 모델의 성능에 직접적인 영향을 미치므로, 이 과정에 충분한 시간과 자원을</p><p id="adcf9a0c-ecd6-440f-91a5-3cbc01d09961" class="" dir="auto">투자하는 것이 중요합니다. 이를 통해 보다 정확하고 신뢰할 수 있는 머신 러닝 모델을 개발할 수 있습니다.</p><p id="ff30293c-cc91-4de4-b4d3-9fa98880f4a4" class="" dir="auto">
+</p><p id="aa24f7e1-9303-4f5e-a97e-806c4871a129" class="" dir="auto">Multi-Label Image Classification은 다양한 실제 응용을 가진 중요한 연구 분야입니다. 복잡한 세계를 이해하고 해석하는 데 필수적인 기술로, 지속적인 연구와 발전이 필요한 영역입니다. 데이터의 질, 적절한 모델링 접근, 그리고 효율적인 계산 방법이 이 분야의 성공에 중요한 요소입니다.</p><p id="07c919e8-5c35-40a8-9760-594d0e1a4372" class="" dir="auto">
+</p><h3 id="5a429167-6190-46e0-8997-cfdece5812e8" class="" dir="auto"><strong>Multi-Label Image Classification</strong> 선택하기</h3><p id="1895a022-087f-40bb-9775-afdaaad2e8ac" class="" dir="auto">Create ML 애플리케이션을 활용하여 새로운 이미지 분류 프로젝트를 시작하는 과정은 사용자에게 직관적이면서도 강력한 흐름을 제공합니다. 애플리케이션의 초기 화면에 접속하면, &#x27;New Document&#x27; 버튼이 중앙 혹은 상단의 툴바에 위치해 있음을 확인할 수 있습니다. 이 버튼을 클릭하면, 여러 프로젝트 유형 중에서 선택할 수 있는 옵션이 나타납니다. 이미지 분류 작업을 위해서는 &#x27;Image Classifier&#x27; 옵션을 선택합니다. 이 선택은 사용자가 이미지 데이터에 대한 분류 모델을 생성하고자 할 때 필요한 특화된 프로젝트 설정을 제공합니다.</p><figure id="2b0a2aae-0026-48d0-9ca5-8fa279b76e16" class="image" data-notion-image="../../../attachments/84e7c155-681c-4c57-8d56-5bbfcca59e38/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2024-01-06_%EC%98%A4%EC%A0%84_1%2026%2031.png" dir="ltr"><a href="../../../attachments/84e7c155-681c-4c57-8d56-5bbfcca59e38/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2024-01-06_%EC%98%A4%EC%A0%84_1%2026%2031.png"><img style="width:2324px" src="../../../attachments/84e7c155-681c-4c57-8d56-5bbfcca59e38/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2024-01-06_%EC%98%A4%EC%A0%84_1%2026%2031.png"/></a></figure><p id="78317c8b-f50b-482c-83d7-a90e59544ee9" class="" dir="auto">
+</p><p id="f545e895-3f5b-4603-9a42-0ba529fc2071" class="" dir="auto">
+</p><p id="a5e27448-2f88-4894-bcba-68a72511c6d6" class="" dir="auto">&#x27;Image Classifier&#x27;를 선택한 후에는 &#x27;Next&#x27; 버튼을 클릭하여 진행합니다. 이 버튼은 사용자가 이전 단계에서 선택한 프로젝트 유형을 확정하고, 다음 단계로 넘어가 데이터셋을 추가하거나, 프로젝트의 세부 설정을 구성하는 등의 작업을 시작할 준비가 되었음을 알려줍니다. 이 과정은 프로젝트의 기본 틀을 설정하고, 실제 머신 러닝 모델을 구축하기 위한 기초 작업을 완료하는 중요한 단계입니다. 사용자는 이후에 데이터셋을 로드하고, 훈련 파라미터를 설정하며, 모델의 성능을 평가하는 등의 작업을 수행하게 됩니다. 이 모든 과정은 Create ML의 사용자 친화적인 인터페이스를 통해 손쉽게 진행할 수 있습니다.</p><p id="ff17a256-4524-4f35-b79f-a149ad926042" class="" dir="auto">
+</p><h3 id="638d1c29-0fe3-4ed8-b702-d7ef475b6973" class="" dir="auto">ML 프로젝트 만들기</h3><p id="c15e11a2-10d8-4624-bf5e-4e77d34b439c" class="" dir="auto">Create ML에서 새로운 머신 러닝 프로젝트를 설정할 때, 사용자는 자신의 프로젝트에 명확한 식별 정보를 제공해야 합니다. 이 정보에는 프로젝트의 이름, 저장 위치, 그리고 프로젝트와 관련된 기타 중요한 세부 사항이 포함됩니다. &#x27;New Document&#x27;를 클릭하고 &#x27;Image Classifier&#x27;를 선택한 후, &#x27;Next&#x27;를 클릭하면 프로젝트의 세부 사항을 입력하는 화면이 나타납니다. 이 화면에서 사용자는 프로젝트에 적절한 이름을 부여하고, 프로젝트 파일을 저장할 위치를 지정할 수 있습니다. 또한, 필요한 경우 추가적인 설명이나 태그를 포함시켜 프로젝트를 더욱 구체적으로 설명할 수 있습니다.</p><figure id="26e37137-5a94-4a49-9477-bb56eb2753ed" class="image" data-notion-image="../../../attachments/bd967fb1-c595-4cc8-93f2-b858b5d44077/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-11-23_%EC%98%A4%ED%9B%84_12%2012%2057.png" dir="ltr"><a href="../../../attachments/bd967fb1-c595-4cc8-93f2-b858b5d44077/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-11-23_%EC%98%A4%ED%9B%84_12%2012%2057.png"><img style="width:2324px" src="../../../attachments/bd967fb1-c595-4cc8-93f2-b858b5d44077/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-11-23_%EC%98%A4%ED%9B%84_12%2012%2057.png"/></a></figure><p id="aa5747f3-a2bc-40a5-89a1-189436128420" class="" dir="auto">모든 필요한 정보를 입력하고 나면, &#x27;Next&#x27; 버튼을 클릭하여 프로세스를 계속 진행합니다. 이 단계를 거치면 Create ML은 사용자가 입력한 정보를 기반으로 프로젝트의 구조를 생성합니다. 마지막으로, &#x27;Create&#x27; 버튼을 선택하면 실제로 프로젝트가 생성되고, 사용자는 데이터셋을 불러오거나 모델의 훈련을 시작하는 등의 작업을 할 수 있는 단계로 넘어갑니다. 이러한 순차적인 절차는 사용자가 체계적으로 자신의 머신 러닝 프로젝트를 구성할 수 있도록 도와줍니다. 프로젝트 생성 단계는 Create ML의 사용자 경험의 기본이며, 이후의 모델 훈련 및 검증 과정에 있어서 중심적인 역할을 합니다.</p><figure id="0754751c-cb1f-4ce6-a9eb-4e026e63679a" class="image" data-notion-image="../../../attachments/beedf79b-a10e-40d0-9d6e-b461a7e96266/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-11-23_%EC%98%A4%ED%9B%84_12%2013%2005.png" dir="ltr"><a href="../../../attachments/beedf79b-a10e-40d0-9d6e-b461a7e96266/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-11-23_%EC%98%A4%ED%9B%84_12%2013%2005.png"><img style="width:3024px" src="../../../attachments/beedf79b-a10e-40d0-9d6e-b461a7e96266/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-11-23_%EC%98%A4%ED%9B%84_12%2013%2005.png"/></a></figure><p id="561d16df-8ffc-49e0-a720-34c40d0f7aec" class="" dir="auto">
+</p><h3 id="51cbd456-f497-41cc-a9dd-9aecac014063" class="" dir="auto">훈련 데이터 선택하기</h3><p id="38dac6be-86b3-43cb-9dc8-898cfcf7a0df" class="" dir="auto">Create ML에서 훈련 데이터를 준비하는 과정은 사용자에게 직관적이고 효율적인 인터페이스를 제공합니다. 모델 훈련에 필요한 데이터셋을 준비한 후, Create ML 애플리케이션 내에서 &#x27;Training Data&#x27; 섹션을 찾아야 합니다. 이 섹션은 사용자가 훈련 데이터를 애플리케이션으로 가져올 수 있는 공간으로, 사용자는 여기에 자신의 이미지 파일이나 데이터가 담긴 폴더를 드래그 앤 드롭하는 간단한 동작으로 데이터를 추가할 수 있습니다.</p><p id="073486c5-3ead-444f-bc15-30e7ba96221d" class="" dir="auto">드래그 앤 드롭을 시작하기 전에, 데이터셋이 올바르게 라벨링되고 구성되어 있는지 확인하는 것이 중요합니다. 일반적으로, 이미지 분류 작업의 경우 각 카테고리별로 분류된 폴더에 이미지들이 들어 있어야 하며, 각 폴더의 이름은 해당 카테고리의 라벨로 사용됩니다. 데이터를 Create ML로 드래그 앤 드롭하면, 애플리케이션은 자동으로 폴더 이름을 라벨로 인식하여 각 이미지를 적절한 카테고리에 할당합니다.</p><p id="e075147b-9d81-4e34-bb5f-1f480ef15a0c" class="" dir="auto">이 과정이 완료되면, Create ML은 데이터를 분석하여 모델이 학습할 수 있도록 준비합니다. 사용자는 이 단계에서 데이터의 분포를 확인하고, 필요한 경우 데이터를 추가하거나 조정할 수 있습니다. 이는 모델의 성능을 최적화하는 데 중요한 단계입니다. 훈련 데이터를 성공적으로 추가한 후에는 모델 훈련을 시작할 준비가 되었다고 볼 수 있습니다. Create ML의 사용자 친화적인 드래그 앤 드롭 방식은 데이터 전처리 과정을 단순화하고, 모델 훈련을 더욱 손쉽게 만드는 장점을 가지고 있습니다.</p><p id="0b504fe9-57b9-4e0a-ab29-eebf0f8685f0" class="" dir="auto">
+</p><h3 id="c64b8dfe-08b1-42d5-8a30-86de65c3a238" class="" dir="auto">데이터 설명</h3><p id="05ff24c9-f2b1-42bc-980d-f047d58372b1" class="" dir="auto">강아지와 고양이 데이터셋은 컴퓨터 비전과 머신러닝 분야에서 널리 사용되는 중요한 데이터셋입니다. 이 데이터셋의 기본 구성은 강아지와 고양이의 이미지로, 각 이미지는 &#x27;강아지&#x27; 또는 &#x27;고양이&#x27;로 레이블이 지정되어 있습니다. 이 데이터셋의 목적은 컴퓨터에게 이미지를 보고 강아지와 고양이를 구분하도록 학습시키는 것입니다.</p><p id="7920ef0a-6a90-412c-845c-91f745a68aa8" class="" dir="auto">데이터셋의 이미지는 다양한 크기, 자세, 배경을 포함하고 있어, 이는 머신러닝 모델이 다양한 조건에서도 강아지와 고양이를 구분할 수 있도록 학습하는 데 도움이 됩니다. 일반적으로 이 데이터셋은 수천에서 수만 개의 이미지를 포함하고 있으며, 이러한 대규모의 데이터는 모델이 더 정확하고 일반화된 학습을 할 수 있게 만듭니다.</p><p id="f6460d97-4b9a-413e-a89f-5eb5368ec1af" class="" dir="auto">이 데이터셋을 사용하는 일반적인 절차는 다음과 같습니다. 먼저, 데이터셋을 학습용 데이터와 테스트용 데이터로 나눕니다. 학습 데이터는 모델을 학습시키는 데 사용되고, 테스트 데이터는 학습된 모델의 성능을 평가하는 데 사용됩니다. 그 다음, 이미지 데이터는 크기 조정, 정규화, 증강 등의 전처리 과정을 거칩니다. 이는 모델이 이미지를 더 잘 이해하고 처리할 수 있게 만듭니다. 그 후에, 지도 학습 방식을 사용하여 모델을 학습시키고, 테스트 데이터셋을 사용하여 모델의 성능을 평가합니다.</p><p id="9778ca2c-2c50-4a4e-b9e9-04709d92e31e" class="" dir="auto">이 데이터셋은 이미지 분류 문제에 대한 벤치마크로 자주 사용됩니다. 즉, 다양한 머신러닝 알고리즘과 모델이 기본적인 이미지 분류 능력을 갖추고 있는지 테스트하고 비교하는 데 사용됩니다. 또한, 강아지와 고양이 데이터셋은 컴퓨터 비전을 처음 배우는 학습자들에게 이해하기 쉬운 예제로도 자주 활용됩니다.</p><figure id="b0e66b17-a3c0-4e24-8d72-38bd7a14a288" class="image" data-notion-image="../../../attachments/66fd881a-adac-4811-abe2-cb9279c7070e/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-11-23_%EC%98%A4%ED%9B%84_12%2015%2055.png" dir="ltr"><a href="../../../attachments/66fd881a-adac-4811-abe2-cb9279c7070e/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-11-23_%EC%98%A4%ED%9B%84_12%2015%2055.png"><img style="width:2004px" src="../../../attachments/66fd881a-adac-4811-abe2-cb9279c7070e/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-11-23_%EC%98%A4%ED%9B%84_12%2015%2055.png"/></a></figure><p id="d4f8a34c-1c0d-4d14-89f0-52a2c72afbd0" class="" dir="auto">Kaggle의 &#x27;Dogs vs. Cats&#x27; 데이터셋은 이 분야에서 특히 유명한 예시입니다. 이 데이터셋은 25,000개 이상의 이미지를 포함하며, 여러 머신러닝 경진대회와 교육 과정에서 사용되었습니다.</p><p id="6189f07e-8aaa-43f8-8841-bf1d95a29d13" class="" dir="auto">결론적으로, 강아지와 고양이 데이터셋은 비교적 단순하지만 다양한 실세계 시나리오를 반영하여 설계되었습니다. 이로 인해 머신러닝을 처음 접하는 초보자부터, 복잡한 모델을 다루는 전문가까지 모두에게 적합한 학습 및 테스트 도구로 활용됩니다.</p><p id="3453d1e9-0d36-49d1-b016-fdd95be56826" class="" dir="auto">
+</p><h3 id="e53f1005-9124-4709-9e7e-3352b553c257" class="" dir="auto">테스트 데이터 선택하기</h3><p id="98167a91-3bc6-4a3c-90a5-6a24a877d8c1" class="" dir="auto">테스트 데이터를 준비하는 과정은 모델의 성능을 평가하기 위한 중요한 단계입니다. Create ML 애플리케이션 내에서 &#x27;Test Data&#x27; 섹션을 찾습니다. 이곳은 사용자가 자신의 테스트 데이터셋을 애플리케이션으로 가져올 수 있는 영역입니다. 테스트 데이터는 훈련 데이터와 동일한 방식으로 라벨링되고 구성된 별도의 이미지 파일이나 폴더를 포함해야 합니다. 사용자는 이 데이터셋을 드래그 앤 드롭을 통해 간단히 Create ML로 이동시킬 수 있습니다.</p><p id="f646876b-b372-4768-b2f3-8c9f178fead5" class="" dir="auto">테스트 데이터를 추가하기 전에, 각 이미지가 올바르게 라벨링되어 있고, 훈련 데이터셋과 겹치지 않는 독립적인 데이터로 구성되어 있는지 확인하는 것이 중요합니다. 이렇게 함으로써, 모델이 새로운 데이터에 대한 일반화 능력을 가지고 있는지를 객관적으로 평가할 수 있습니다.</p><figure id="b458fa97-4816-4252-8b03-030de7687b92" class="image" data-notion-image="../../../attachments/66db43cf-7e83-4c0f-96e2-2d149d750fe2/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-11-23_%EC%98%A4%ED%9B%84_3%2058%2030.png" dir="ltr"><a href="../../../attachments/66db43cf-7e83-4c0f-96e2-2d149d750fe2/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-11-23_%EC%98%A4%ED%9B%84_3%2058%2030.png"><img style="width:2508px" src="../../../attachments/66db43cf-7e83-4c0f-96e2-2d149d750fe2/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-11-23_%EC%98%A4%ED%9B%84_3%2058%2030.png"/></a></figure><p id="e76daf91-dca5-4600-837e-c80eee1ec8a5" class="" dir="auto">드래그 앤 드롭을 통해 테스트 데이터를 &#x27;Test Data&#x27; 섹션에 추가하면, Create ML은 자동으로 폴더 내의 파일들을 테스트 데이터로 인식하고, 모델이 이전에 본 적 없는 데이터로 성능을 평가할 수 있게 합니다. 테스트 데이터의 추가가 완료되면, Create ML은 데이터를 분석하고, 모델 훈련 중 및 훈련이 끝난 후의 성능 평가에 사용합니다.</p><p id="f16dd7fd-0620-4edd-9228-922372337488" class="" dir="auto">이 과정은 모델의 정확도, 오류율 등 다양한 성능 지표를 측정하여 모델이 실제 세계의 데이터에 얼마나 잘 작동하는지를 이해하는 데 도움을 줍니다. 테스트 데이터를 통해 얻은 성능 결과는 모델을 조정하고 개선하는 데 있어 중요한 기준점이 됩니다. Create ML에서의 이용자 경험은 테스트 데이터를 손쉽게 추가하고 모델의 성능을 평가할 수 있게 함으로써, 머신 러닝 모델 개발 과정을 효율적이고 직관적으로 만들어 줍니다.</p><p id="95aac1d8-a3cf-4cc2-ade2-8635561c2d58" class="" dir="auto">
+</p><h3 id="e1544fab-1e11-41bc-98fb-6d8273a4d5fe" class="" dir="auto">훈련 반복 횟수를 설정</h3><p id="47229c7f-bcc5-427d-a5d1-e1c92654ab8e" class="" dir="auto">훈련 반복 횟수, 즉 에포크(epoch)의 설정은 머신 러닝 모델 학습에서 매우 중요한 파라미터입니다. Create ML에서는 사용자가 특정 프로젝트를 위해 이를 쉽게 조정할 수 있게 해줍니다. 기본적으로, Create ML은 에포크를 25회로 설정해 두는데, 이는 모델이 주어진 데이터셋을 25번 반복하여 학습하게 됨을 의미합니다.</p><p id="8a7f9082-d1dc-4112-b10b-058faf43c813" class="" dir="auto">그러나 프로젝트의 요구사항이나 데이터의 복잡도에 따라 더 많은 반복 학습이 필요할 수 있습니다. 이 튜토리얼에서는 100회의 에포크로 설정하는 것을 추천합니다. 이는 모델이 데이터를 100번 반복하여 보고 학습하게 되므로, 패턴을 더욱 잘 인지하고 학습하는 데 도움이 됩니다.</p><p id="89ccc779-c55f-48ac-968b-ea92decb71e5" class="" dir="auto">에포크를 증가시킬 때는 과적합(overfitting)을 주의해야 합니다. 과적합은 모델이 훈련 데이터에 지나치게 최적화되어 새로운 데이터에 대한 일반화 능력이 떨어지는 현상을 말합니다. 따라서 에포크를 늘리는 것이 반드시 모델의 성능을 향상시키는 것은 아닙니다. 그럼에도 불구하고, 적절한 에포크 수는 모델이 충분한 학습을 거쳐 복잡한 특징을 추출할 수 있게 해줄 것입니다.</p><p id="067b2f54-fece-4d35-8310-998ab6ddee2c" class="" dir="auto">Create ML 내에서 에포크 수를 조정하기 위해서는 훈련 설정 옵션에 접근해야 합니다. 해당 설정에서 &#x27;Iterations&#x27; 또는 &#x27;Epoch Count&#x27; 같은 파라미터를 찾아 값을 변경합니다. 이 경우에는 100으로 설정하게 되면, 모델이 데이터셋을 100번 보게 됩니다. 이렇게 증가된 반복 횟수는 모델이 더욱 정교하게 데이터를 학습할 수 있는 기회를 제공하고, 결과적으로 더 정확하고 신뢰할 수 있는 예측을 할 수 있게 됩니다.</p><p id="196292e4-0d66-4f72-b35f-d263af6e7faf" class="" dir="auto">마지막으로, 에포크를 증가시킬 때는 학습 과정에서의 성능 변화를 면밀히 모니터링해야 합니다. Create ML은 훈련 과정에서의 로스(loss)와 정확도(accuracy) 같은 중요한 지표를 시각화하여 제공합니다. 이를 통해 모델이 개선되고 있는지, 혹은 과적합이 발생하고 있는지를 확인할 수 있습니다. 이러한 정보는 모델을 조정하고 최적의 에포크 수를 결정하는 데 있어 중요한 가이드가 됩니다.</p><p id="2833ff9c-b937-434f-b7e6-251b3df8be6e" class="" dir="auto">
+</p><h3 id="25fdf328-1558-4bd7-b720-c3ee0b8c5e37" class="" dir="auto">모델의 정확도를 향상</h3><p id="db1180a3-d17c-4b5d-961c-971d67643807" class="" dir="auto">이미지 증강은 머신 러닝 모델, 특히 이미지를 다루는 모델의 정확도를 향상시키는 효과적인 방법입니다. Create ML은 다양한 이미지 증강 기능을 제공하여, 제한된 데이터셋에서도 더욱 강력하고 견고한 모델을 훈련시킬 수 있도록 돕습니다. 증강 기능에는 여러 가지가 있으며, 각각의 기능은 모델이 다양한 시나리오와 변형에 대해 학습할 수 있게 만들어 줍니다.</p><p id="e762b661-fe2c-4cb7-afa8-055c6cee1cb8" class="" dir="auto">노이즈 추가는 이미지에 무작위로 작은 변화를 주어, 모델이 실제 세계에서 발생할 수 있는 불완전한 데이터에도 견고하게 반응하도록 합니다. 이를 통해, 예를 들어 카메라의 성능이 낮거나, 빛의 조건이 좋지 않은 상황에서도 모델이 이미지를 잘 인식할 수 있게 됩니다.</p><p id="51db9e7e-ba76-42fa-b520-373522e95988" class="" dir="auto">흐림 효과는 이미지의 세부사항을 의도적으로 줄여, 모델이 주요 특징에 집중하도록 유도합니다. 이는 모델이 너무 과하게 세부적인 패턴에 의존하는 것을 방지하고, 보다 일반적인 특징을 학습하게 만듭니다.</p><p id="d66a0b1a-5ee7-48f2-bff9-2933ba9b5d28" class="" dir="auto">자르기는 이미지의 일부를 제거함으로써 모델이 이미지의 중심부 뿐만 아니라 가장자리의 특징도 인식하도록 합니다. 이 방법은 이미지의 다양한 부분에 포함된 정보를 모델이 학습하게 하여, 전체적인 인식 능력을 향상시킵니다.</p><p id="952da199-f6b5-4b36-a7ae-ca63601cc0f2" class="" dir="auto">노출 조정을 통해 모델은 다양한 조명 조건에서도 이미지를 잘 인식할 수 있도록 훈련됩니다. 이는 특히 외부 환경에서 사용되는 모델에 있어 중요한 증강 기법입니다.</p><p id="b31dd826-e1e5-4a9b-b268-5930676c5dea" class="" dir="auto">뒤집기와 회전은 이미지의 방향성에 관계없이 객체를 인식할 수 있도록 모델을 훈련시키는 데 사용됩니다. 이러한 변형은 모델이 특정 방향으로만 배치된 이미지에 과적합되는 것을 방지하고, 어떤 방향에서든 일관된 성능을 발휘할 수 있도록 도와줍니다.</p><p id="095852e3-ba26-4f11-91ee-1f3f0b39a587" class="" dir="auto">Create ML 내의 이미지 증강 옵션을 사용하면, 이러한 기법들을 간단히 체크박스를 선택하거나 슬라이더를 조정함으로써 적용할 수 있습니다. 적절한 증강 기법을 적용함으로써, 데이터셋의 크기와 다양성을 인위적으로 확장시키고, 이를 통해 모델의 정확도와 일반화 능력을 크게 향상시킬 수 있습니다. 또한, 이 과정에서 생성된 변형 이미지들은 실제로는 존재하지 않지만, 모델이 실제 세계의 변화에 더욱 유연하게 대응할 수 있는 능력을 갖추도록 합니다.</p><p id="4315a661-8128-4af0-9b20-c91af494e9ea" class="" dir="auto">
+</p><h3 id="c65f29e5-cf31-4d4d-ac0e-69df19e0ed10" class="" dir="auto">Train 시키기</h3><p id="feaa7468-1f63-4436-aedf-c43017680e01" class="" dir="auto">모델 훈련의 마지막 단계에 이르면, &#x27;Train&#x27; 버튼을 클릭하는 간단한 동작을 통해 과정이 시작됩니다. 이 버튼을 누르는 순간, Create ML은 사용자가 설정한 모든 매개변수를 기반으로 훈련 데이터를 사용해 학습을 개시합니다. 이 과정은 컴퓨터의 성능에 따라 시간이 다소 걸릴 수 있으며, 대규모 데이터셋이나 복잡한 모델의 경우 수 시간 혹은 그 이상 소요될 수도 있습니다. 훈련이 진행되는 동안, 사용자는 Create ML의 인터페이스를 통해 실시간으로 진행 상황을 모니터링 할 수 있습니다. 훈련 과정 중에는 다양한 지표가 표시되며, 이를 통해 모델의 학습 과정과 성능을 감시할 수 있습니다.</p><p id="7de1cdc4-ef91-4254-b348-544625df7cda" class="" dir="auto">이러한 지표에는 오류율, 정확도, 손실 함수의 값 등이 포함되며, 이를 통해 훈련이 잘 진행되고 있는지, 혹은 조정이 필요한 부분이 있는지를 판단할 수 있습니다. 또한, 훈련이 진행되는 동안에는 모델의 성능을 개선하기 위한 추가적인 조정을 고려할 수도 있습니다. 훈련이 완료되면, Create ML은 모델의 최종 성능을 요약하여 보여주고, 훈련된 모델을 저장할 수 있도록 합니다. 이 모델은 추후 Core ML 형식으로 애플리케이션에 통합되거나, 추가적인 평가를 위해 사용될 수 있습니다. 훈련의 완료는 사용자가 새로운 머신 러닝 모델을 실제 세계의 문제에 적용할 수 있는 능력을 갖추었음을 의미하며, 이는 매우 보람찬 순간입니다.</p><p id="cfd5bc96-3e4b-450c-846e-81209937c053" class="" dir="auto">
+</p><h3 id="2dd68bff-646a-45e6-9d02-78e23a4261cb" class="" dir="auto">훈련 결과를 분석</h3><p id="bc605952-7088-4cf9-a8d8-fd376533d29f" class="" dir="auto">훈련을 마친 후에는 결과 분석이 이어집니다. 분석 과정에서, 훈련 정확도와 검증 정확도라는 두 가지 중요한 지표를 집중적으로 살펴보게 됩니다. 훈련 정확도는 모델이 훈련 데이터에 얼마나 잘 적응했는지를 나타내는 반면, 검증 정확도는 이 모델이 보지 못한 데이터에 대해 얼마나 잘 일반화할 수 있는지를 보여줍니다. 예를 들어, 훈련 정확도가 100%라는 결과는 모델이 훈련 데이터에 완벽하게 적응했음을 의미하지만, 검증 정확도가 89%라는 것은 새로운 데이터에 대한 모델의 성능에 여지가 있다는 것을 암시합니다.</p><p id="1e4fbe26-8377-4075-b23d-78deb532cebc" class="" dir="auto">이러한 격차는 과적합(overfitting)의 가능성을 시사할 수 있으며, 모델이 훈련 데이터의 특성을 너무 구체적으로 학습하여 일반적인 상황에 적용하기에는 덜 유연할 수 있음을 나타냅니다. 이 경우, 검증 정확도를 개선하기 위해 더 다양하거나 광범위한 데이터를 훈련 세트에 추가하는 것이 한 가지 해결책이 될 수 있습니다. 또한, 모델의 복잡성을 줄이거나 정규화 기법을 적용하여 과적합을 완화할 수도 있습니다. 그럼에도 불구하고, 89%의 검증 정확도는 많은 실제 상황에서 유용하게 적용될 수 있는 상당히 높은 수치이며, 특히 복잡한 문제나 데이터가 제한적인 상황에서는 훌륭한 결과로 간주될 수 있습니다.</p><p id="f51f5a9d-8222-425b-897b-084100636071" class="" dir="auto">결과 분석 단계는 모델의 성능을 이해하고, 필요한 경우 모델을 개선하기 위한 통찰력을 제공합니다. 성능 지표를 통해 모델의 강점과 약점을 파악하고, 이를 바탕으로 모델을 실제 환경에 배포하기 전에 최적화하는 중요한 과정입니다.</p><p id="b755ebfd-ffc1-4e44-a8c8-fb8343d3496d" class="" dir="auto">
+</p><h3 id="e9ac4222-7267-45d4-9da3-e747a18754f2" class="" dir="auto">결과 개선하기</h3><p id="d6b5eaec-dadd-4ea8-9d94-746fb74d0c37" class="" dir="auto">검증 정확도가 훈련 정확도에 비해 현저히 낮을 경우, 모델의 과적합을 의심해볼 수 있습니다. 과적합은 기계 학습 모델이 훈련 데이터의 특수한 패턴이나 잡음에 지나치게 적응해버려, 새로운 데이터에 대해 일반화를 하지 못하는 현상을 말합니다. 이는 모델이 훈련 데이터에 포함된 무작위 오류나 무의미한 변동성을 중요한 신호로 잘못 학습할 때 발생하며, 결과적으로 실제 세계의 데이터에 대한 모델의 예측력이 떨어지게 됩니다.</p><p id="3d526396-f080-40e4-bed0-032cf0e55e49" class="" dir="auto">이러한 문제에 대응하기 위한 한 가지 효과적인 방법은 모델의 훈련 반복 횟수, 즉 에포크(epoch) 수를 줄이는 것입니다. 훈련 반복 횟수를 줄이면 모델이 훈련 데이터의 각 세부 사항에 대해 너무 깊이 학습하는 것을 방지할 수 있습니다. 이는 모델이 훈련 데이터의 일반적인 특성을 학습하여 새로운 데이터에 대한 예측에서 더 나은 일반화를 달성하는 데 도움이 됩니다. 추가로, 교차 검증(cross-validation)을 실시하거나, 정규화(regularization) 기법을 적용하고, 드롭아웃(dropout)과 같은 기법을 사용하여 모델이 복잡한 데이터의 불필요한 특성을 학습하는 것을 방지할 수도 있습니다.</p><p id="1905dd13-fa09-48a6-97e3-39d8adce993b" class="" dir="auto">이러한 전략들은 모델이 훈련 데이터에 대한 예측에서 높은 정확도를 유지하면서도, 보지 못한 데이터에 대해 더 강력하고 일반적인 예측을 할 수 있도록 만들어 줍니다. 결국, 모델의 과적합 문제를 완화하고 모델의 실제 세계 적용 가능성을 높이기 위한 조치들은 모델 개발 과정에서 매우 중요한 부분입니다.</p><p id="e5b52404-3756-423c-a94c-ff30294b5bbb" class="" dir="auto">
+</p><p id="94efbc8c-7fdd-4073-a572-0ad818f1efab" class="" dir="auto">
+</p><h1 id="484574e8-8351-47f9-a494-4411776a0f9b" class="" dir="auto">Section 3. 프로젝트 코드로 보기</h1><h2 id="3aef9fc5-6bb6-4d3e-b047-db59caf32a25" class="" dir="auto">1. 프로젝트 만들기</h2><p id="fdde2714-978e-42bc-8eda-fc90b1043df0" class="" dir="auto">Xcode 프로젝트를 생성하는 과정은 애플리케이션 개발의 기본적인 첫 단계로, macOS 환경에서 진행됩니다. 먼저, Mac에서 Xcode 애플리케이션을 시작합니다. Xcode는 보통 macOS의 Applications 폴더에 있으며, Spotlight 검색을 통해서도 쉽게 찾을 수 있습니다.</p><p id="09aad554-bfc0-46d5-9302-e5dddf3a21b3" class="" dir="auto">Xcode를 실행하면 &#x27;Welcome to Xcode&#x27;라는 창이 나타나는데, 여기서 &#x27;Create a new Xcode project&#x27;를 선택합니다. 이는 Xcode의 상단 메뉴에서 &#x27;File&#x27; &gt; &#x27;New&#x27; &gt; &#x27;Project...&#x27;를 선택하여도 동일하게 진행할 수 있습니다.</p><figure id="6505a964-3fd0-4f79-8d84-5ff901b5e69e" class="image" data-notion-image="../../../attachments/8d921a67-77b0-4989-8883-c444d977d38a/Screenshot_2023-11-23_at_8%2021%2011_PM.png" dir="ltr"><a href="../../../attachments/8d921a67-77b0-4989-8883-c444d977d38a/Screenshot_2023-11-23_at_8%2021%2011_PM.png"><img style="width:1572px" src="../../../attachments/8d921a67-77b0-4989-8883-c444d977d38a/Screenshot_2023-11-23_at_8%2021%2011_PM.png"/></a></figure><p id="dc20394d-7072-46f7-acdc-68d4b2bc6124" class="" dir="auto">프로젝트를 시작할 때는 다양한 템플릿 중에서 원하는 앱 유형에 맞는 템플릿을 선택합니다. 예를 들어, iOS용 단일 뷰 앱을 개발하려면 &#x27;iOS Single View App&#x27;을, macOS 앱을 개발하려면 &#x27;macOS App&#x27; 템플릿을 선택합니다. iOS App을 개발할 예정이니 iOS를 선택해줍니다.</p><figure id="04d88a21-d93d-4d64-b104-57a9441dc619" class="image" data-notion-image="../../../attachments/54731563-6c3a-4ef2-92cb-6ceb1a4fe155/Screenshot_2023-11-23_at_10%2016%2056_PM.png" dir="ltr"><a href="../../../attachments/54731563-6c3a-4ef2-92cb-6ceb1a4fe155/Screenshot_2023-11-23_at_10%2016%2056_PM.png"><img style="width:3024px" src="../../../attachments/54731563-6c3a-4ef2-92cb-6ceb1a4fe155/Screenshot_2023-11-23_at_10%2016%2056_PM.png"/></a></figure><p id="f6888c5d-15f9-49df-8214-30828f06391a" class="" dir="auto">
+</p><p id="5d66a2f6-78a9-4014-af9f-9f2f63c63fcd" class="" dir="auto">템플릿을 선택한 후에는 프로젝트의 기본 설정을 구성합니다. 여기에는 프로젝트의 이름, 팀, 번들 식별자, 사용할 프로그래밍 언어(Swift 또는 Objective-C) 등이 포함됩니다. 또한 프로젝트를 저장할 위치도 지정합니다.</p><figure id="7b7dd763-330d-4075-ad38-82ecfe43663b" class="image" data-notion-image="../../../attachments/779ed4f7-9184-42af-9ebb-9edc2b33954d/Screenshot_2023-11-23_at_8%2021%2025_PM.png" dir="ltr"><a href="../../../attachments/779ed4f7-9184-42af-9ebb-9edc2b33954d/Screenshot_2023-11-23_at_8%2021%2025_PM.png"><img style="width:3024px" src="../../../attachments/779ed4f7-9184-42af-9ebb-9edc2b33954d/Screenshot_2023-11-23_at_8%2021%2025_PM.png"/></a></figure><p id="4045d576-220a-4a82-a7e4-65fac6417e10" class="" dir="auto">이 모든 설정을 마치고 &#x27;Create&#x27; 버튼을 클릭하면 새 프로젝트가 생성됩니다. 생성된 프로젝트에서는 Xcode의 다양한 인터페이스를 통해 프로젝트 파일과 폴더 구조를 탐색하고, 코드를 편집하고, 프로젝트 설정을 조정할 수 있습니다.</p><p id="22b6b3f9-0525-4aca-9a36-dbe863e52f25" class="" dir="auto">이제 기본으로 생성된 소스 코드 파일들을 수정하거나 필요에 따라 새 파일을 추가하여 개발을 시작할 수 있습니다. Xcode는 코드 작성, 디버깅, 인터페이스 디자인, 앱 테스트 등 개발 과정의 다양한 단계를 지원하는 포괄적인 도구를 제공합니다. 이렇게 Xcode 프로젝트를 만드는 과정은 애플리케이션 개발의 출발점이 되며, 개발자가 앱을 구축하고 테스트하는 데 필요한 기반을 마련해줍니다.</p><figure id="4dd67110-153b-443a-8430-e1462584aa9e" class="image" data-notion-image="../../../attachments/1db54e9e-fe7d-426d-9386-5fd18132ce4c/Screenshot_2023-11-23_at_8%2021%2029_PM.png" dir="ltr"><a href="../../../attachments/1db54e9e-fe7d-426d-9386-5fd18132ce4c/Screenshot_2023-11-23_at_8%2021%2029_PM.png"><img style="width:3024px" src="../../../attachments/1db54e9e-fe7d-426d-9386-5fd18132ce4c/Screenshot_2023-11-23_at_8%2021%2029_PM.png"/></a></figure><p id="77c3c8d3-0c61-47f8-af1d-02a84e7b4d02" class="" dir="auto">Xcode를 실행하고 프로젝트를 만들어줍니다</p><figure id="0d03f48a-7abe-4895-8dc1-477294cba755" class="image" data-notion-image="../../../attachments/26ae0630-614d-452a-a029-ff4652e19175/Screenshot_2023-11-24_at_12%2012%2055_AM.png" dir="ltr"><a href="../../../attachments/26ae0630-614d-452a-a029-ff4652e19175/Screenshot_2023-11-24_at_12%2012%2055_AM.png"><img style="width:3424px" src="../../../attachments/26ae0630-614d-452a-a029-ff4652e19175/Screenshot_2023-11-24_at_12%2012%2055_AM.png"/></a></figure><p id="c616732c-923e-4cf2-95d2-6d86483f6273" class="" dir="auto">만든 모델을 Xcode에 넣어줍니다.</p><h2 id="64d941f6-c7ad-4082-a088-88340fc44610" class="" dir="auto">2. 화면 그리기</h2><h3 id="e3e70b8d-4fbe-4d97-8f07-f47de71763fd" class="" dir="auto">ContentView</h3><figure id="41bf8f4b-cf8e-42e4-9ff1-e67640134275" class="image" data-notion-image="../../../attachments/db405c27-d231-4072-99fe-c55450e734a7/Screenshot_2023-11-23_at_9%2034%2025_PM.png" dir="ltr"><a href="../../../attachments/db405c27-d231-4072-99fe-c55450e734a7/Screenshot_2023-11-23_at_9%2034%2025_PM.png"><img style="width:1716px" src="../../../attachments/db405c27-d231-4072-99fe-c55450e734a7/Screenshot_2023-11-23_at_9%2034%2025_PM.png"/></a></figure><figure id="d3e22138-9c1f-4d49-95ae-8ca04df2305a" class="image" data-notion-image="../../../attachments/32db8e86-ee83-4989-b450-520901930ab0/Screenshot_2023-11-23_at_9%2034%2044_PM.png" dir="ltr"><a href="../../../attachments/32db8e86-ee83-4989-b450-520901930ab0/Screenshot_2023-11-23_at_9%2034%2044_PM.png"><img style="width:1778px" src="../../../attachments/32db8e86-ee83-4989-b450-520901930ab0/Screenshot_2023-11-23_at_9%2034%2044_PM.png"/></a></figure><p id="0632cbb8-718b-4d7a-b61b-7005592c5fa1" class="" dir="auto"><code>ContentView</code> 구조체는 SwiftUI를 사용해 앱의 사용자 인터페이스(UI)를 정의합니다. 이 구조체 내에서, 우리는 앱의 레이아웃과 사용자와의 상호작용을 관리합니다. 이 예제에서는 세 가지 주요 상태를 관리하는데 사용되는 <code>@State</code> 속성 래퍼가 있습니다: <code>selectedImage</code>는 사용자가 선택한 이미지를 저장하며, <code>classificationLabel</code>은 이미지 분류 결과를 보여주는 데 사용되고, <code>isImagePickerPresented</code>는 이미지 선택기가 화면에 표시되어야 하는지 여부를 결정합니다.</p><p id="ef218c0a-1a45-4a08-8fe8-c5627973233f" class="" dir="auto"><code>body</code> 부분에서는 앱의 실제 컨텐츠와 레이아웃을 정의합니다. 이곳에는 세 가지 주요 UI 요소가 포함됩니다: <code>Image</code>는 사용자가 선택한 이미지를 보여주고, <code>Button</code>은 사용자가 새 이미지를 선택할 수 있도록 하는 역할을 하며, <code>Text</code>는 이미지 분류 결과를 표시합니다. <code>.sheet</code> 모디파이어는 <code>isImagePickerPresented</code>의 상태에 따라 이미지 선택기를 표시하거나 숨기는 데 사용됩니다. 이를 통해 사용자가 버튼을 클릭하면 이미지 선택기가 나타나게 됩니다.</p><p id="703466d0-d2d8-43a8-848d-c713b30e4a35" class="" dir="auto">이러한 구성 요소들이 함께 작동하여 사용자가 이미지를 선택하고, 해당 이미지를 분석하여 결과를 표시하는 전체적인 사용자 경험을 만들어냅니다.</p><p id="969135fd-4677-44d0-b9f8-dded3dec5e9b" class="" dir="auto">
+</p><h3 id="2f503f0d-fea5-445c-b1ef-c9986da8b91b" class="" dir="auto"><strong><strong>classifyImage 함수</strong></strong></h3><p id="e4328015-5a12-4e70-83b7-661db5bdf5b6" class="" dir="auto"><code>classifyImage</code> 함수는 이미지 분류를 수행하는 데 핵심적인 역할을 합니다. 이 함수는 선택된 이미지를 <code>CatAndDogClassifier</code>라는 사전에 훈련된 Core ML 이미지 분류 모델에 전달합니다. 분류 과정은 Vision 프레임워크를 사용하여 수행됩니다.</p><p id="9734965a-2e1b-4e90-8ac1-ebb881497a2e" class="" dir="auto">함수는 먼저 <code>VNCoreMLModel</code>을 사용하여 <code>CatAndDogClassifier().model</code>을 Vision 프레임워크에서 사용할 수 있는 형식으로 변환합니다. 이 모델은 이미지를 분류하는 데 필요한 로직과 데이터를 포함하고 있습니다. 그 다음, <code>VNCoreMLRequest</code>를 생성하여 이미지 분류 요청을 정의합니다. 이 요청은 이미지를 모델에 전달하고, 분류 결과를 받는 데 사용됩니다. 분류가 완료되면, 요청의 결과 중 최상위 결과(가장 높은 확률을 가진 분류 항목)가 <code>classificationLabel</code>에 할당되어 사용자 인터페이스에 표시됩니다.</p><p id="d04e7b26-cbae-43a6-9534-c0fc4c247085" class="" dir="auto">마지막으로, <code>VNImageRequestHandler</code>를 사용하여 실제 이미지 분류 요청을 처리합니다. 이 핸들러는 선택된 이미지를 Core ML 모델로 전달하고, 모델에서 반환된 결과를 처리합니다. 이 과정을 통해 앱은 사용자가 선택한 이미지를 분석하고, 그 결과를 사용자에게 보여줄 수 있습니다.</p><p id="9d57b05e-234c-49ec-b2c8-7d3e7972f209" class="" dir="auto">이 함수의 구현은 SwiftUI와 Vision 프레임워크를 결합하여 이미지 분류 기능을 간단하고 효과적으로 제공하는 좋은 예입니다.</p><p id="94db7c8d-7cdd-4111-b297-51e61759e102" class="" dir="auto">
+</p><p id="19287b60-a7e0-4b3e-b086-140887cfbc0b" class="" dir="auto">
+</p><figure id="9f303a74-e1ce-47d0-8fae-05902aff7739" class="image" data-notion-image="../../../attachments/c63e74e5-71db-4822-b725-bd3388bb7396/Screenshot_2023-11-23_at_10%2020%2057_PM.png" dir="ltr"><a href="../../../attachments/c63e74e5-71db-4822-b725-bd3388bb7396/Screenshot_2023-11-23_at_10%2020%2057_PM.png"><img style="width:1820px" src="../../../attachments/c63e74e5-71db-4822-b725-bd3388bb7396/Screenshot_2023-11-23_at_10%2020%2057_PM.png"/></a></figure><figure id="8e821821-11fd-4e62-8a4d-5d338ed23089" class="image" data-notion-image="../../../attachments/dac29814-e8be-4f03-ac26-af89e11d5cb5/Screenshot_2023-11-23_at_9%2055%2041_PM.png" dir="ltr"><a href="../../../attachments/dac29814-e8be-4f03-ac26-af89e11d5cb5/Screenshot_2023-11-23_at_9%2055%2041_PM.png"><img style="width:1990px" src="../../../attachments/dac29814-e8be-4f03-ac26-af89e11d5cb5/Screenshot_2023-11-23_at_9%2055%2041_PM.png"/></a></figure><h3 id="6cd90c93-60f8-4bb1-b750-75d632496761" class="" dir="auto"><strong><strong>ImagePicker 구조체</strong></strong></h3><p id="eb0393e2-6a54-4ae0-b69d-0b0fb91cd685" class="" dir="auto"><code>ImagePicker</code>는 SwiftUI 환경에서 UIKit의 <code>UIImagePickerController</code> 기능을 사용하기 위해 만들어진 구조체입니다. SwiftUI는 iOS의 최신 UI 프레임워크로, 기존의 UIKit 컴포넌트와 다르게 작동합니다. 기존의 UIKit 컨트롤러를 SwiftUI에서 사용하려면, <code>UIViewControllerRepresentable</code> 프로토콜을 구현해야 하는데, <code>ImagePicker</code>는 바로 이 프로토콜을 통해 <code>UIImagePickerController</code>를 SwiftUI 뷰로 변환하는 역할을 합니다.</p><p id="8a5d3958-6c56-4fc1-b3ea-920f6a579185" class="" dir="auto">이 구조체는 몇 가지 주요 구성 요소를 가지고 있습니다. 첫째, <code>@Binding var selectedImage: UIImage?</code>는 사용자가 선택한 이미지를 저장하고, 이를 <code>ContentView</code>와 바인딩하여 UI와의 상호작용을 가능하게 합니다. 둘째, <code>@Environment(\\.presentationMode) var presentationMode</code>는 뷰의 표시 상태를 관리하는 SwiftUI 환경 변수입니다. 이를 통해 사용자가 <code>UIImagePickerController</code>를 닫았을 때 뷰의 표시 상태를 업데이트할 수 있습니다. 셋째, <code>classificationHandler</code>는 이미지 분류를 수행하는 함수로, 사용자가 이미지를 선택하면 호출됩니다.</p><p id="b5bb5206-1351-4bba-942e-bd878a96c5a3" class="" dir="auto"><code>ImagePicker</code>는 <code>UIViewControllerRepresentable</code> 프로토콜의 <code>makeUIViewController(context:)</code> 메서드를 통해 <code>UIImagePickerController</code> 인스턴스를 생성하고 설정합니다. 또한 <code>updateUIViewController(_:context:)</code> 메서드는 뷰 컨트롤러가 업데이트될 때 호출되지만, 이 예제에서는 특별한 업데이트 로직이 필요하지 않습니다.</p><p id="c5e8e615-ca5b-4f4d-b933-a49ae003d527" class="" dir="auto">내부적으로 <code>ImagePicker</code>는 <code>Coordinator</code> 클래스를 사용하여 <code>UIImagePickerController</code>와의 상호작용을 관리합니다. 이 클래스는 <code>UIImagePickerControllerDelegate</code>와 <code>UINavigationControllerDelegate</code> 프로토콜을 준수하며, <code>imagePickerController(_:didFinishPickingMediaWithInfo:)</code> 메서드를 통해 사용자가 이미지를 선택했을 때의 동작을 정의합니다. 이 메서드는 선택된 이미지를 <code>selectedImage</code>에 할당하고, <code>classificationHandler</code>를 호출하여 이미지 분류를 수행합니다.</p><p id="cd0c3f83-7e02-43eb-9efb-2c2bc697a9fb" class="" dir="auto">이러한 과정을 통해 <code>ImagePicker</code>는 사용자가 <code>ContentView</code> 내의 &quot;Choose Image&quot; 버튼을 클릭하면 화면에 표시되며, 사용자가 이미지를 선택하고 이를 분석하여 결과를 <code>ContentView</code>의 <code>classificationLabel</code>에 표시하게 됩니다. 이 구조체는 UIKit 컨트롤러를 SwiftUI에 통합하고, 사용자가 이미지를 선택하고 분석하는 기능을 제공하는 좋은 예시입니다.</p><p id="be2d9753-1172-4ad3-949d-0b9de944c3b8" class="" dir="auto">
+</p><h3 id="bc6d2092-1e77-474c-9cc1-0ec6d8acce22" class="" dir="auto">Preview</h3><figure id="430d6079-4294-4cd0-840d-18732cad977d" class="image" data-notion-image="../../../attachments/705f2326-f2e3-4db7-b10f-cccee9e7d913/Screenshot_2023-11-23_at_9%2058%2042_PM.png" dir="ltr"><a href="../../../attachments/705f2326-f2e3-4db7-b10f-cccee9e7d913/Screenshot_2023-11-23_at_9%2058%2042_PM.png"><img style="width:1650px" src="../../../attachments/705f2326-f2e3-4db7-b10f-cccee9e7d913/Screenshot_2023-11-23_at_9%2058%2042_PM.png"/></a></figure><p id="48c41cff-de5d-4ee9-92e8-d1d450458905" class="" dir="auto">SwiftUI의 Preview 기능은 Xcode에서 개발자들에게 제공하는 중요한 도구입니다. 이 기능을 사용하면, 코드를 컴파일하고 실행하지 않고도 SwiftUI 인터페이스의 디자인과 레이아웃을 실시간으로 볼 수 있습니다. 이것은 개발 프로세스를 크게 개선하며, UI 변경 사항을 빠르게 확인하고 조정할 수 있게 해줍니다.</p><p id="af5a814e-fb96-429c-8643-c243987ba2a2" class="" dir="auto">Preview의 가장 큰 장점은 실시간으로 UI가 업데이트된다는 점입니다. 개발자가 코드를 수정할 때마다, Preview는 이를 즉시 반영하여 표시합니다. 이를 통해 개발자는 변경 사항을 실시간으로 확인하며, UI를 빠르게 조정할 수 있습니다.</p><p id="9b29d990-edc9-4496-aa37-f48c2b69c6c5" class="" dir="auto">또한, Preview는 다양한 iOS 디바이스와 환경을 지원합니다. 예를 들어, 다크 모드나 다양한 화면 크기 등의 다양한 환경에서 어떻게 보이는지 레이아웃을 시뮬레이션할 수 있습니다. 이는 개발자가 하나의 코드베이스로 다양한 환경에서의 UI를 테스트하고 최적화할 수 있게 해줍니다.</p><p id="471d19dd-c1c5-45fa-95fb-83cf5fd16006" class="" dir="auto">Preview는 인터랙티브한 테스팅도 지원합니다. 즉, UI 요소와의 상호작용, 예를 들어 버튼 클릭이나 스위치 토글 등을 시뮬레이션할 수 있습니다. 이는 실제 앱에서의 인터랙션을 미리 경험할 수 있는 기회를 제공합니다.</p><p id="015dc844-77fe-42ef-b677-a6026870b9c5" class="" dir="auto">Preview 캔버스는 작성 중인 코드와 동기화됩니다. 따라서 코드에서 진행한 모든 변경 사항이 캔버스에 바로 반영됩니다. 또한, 개발자는 Preview에서 표시되는 뷰의 상태나 환경을 커스터마이즈할 수 있습니다. 특정 데이터를 사용하거나 특정 디바이스 설정에서의 레이아웃을 확인하기 위해 Preview를 구성할 수 있습니다.</p><p id="4a11cc78-fa49-4688-a0e0-6f0e5342c4fc" class="" dir="auto">Preview를 사용하려면, 먼저 Xcode의 Canvas를 활성화해야 합니다. 이는 SwiftUI 뷰 파일을 열고 오른쪽 상단의 Canvas 버튼을 클릭하여 할 수 있습니다. 또한, Preview를 커스터마이즈하려면 뷰 파일 내에 <code>PreviewProvider</code> 프로토콜을 구현하는 구조체를 작성해야 합니다. 이 구조체는 <code>static var previews: some View</code> 프로퍼티를 포함해야 하며, 이 프로퍼티는 Preview에서 보여줄 뷰를 반환합니다.</p><p id="0b3e79b9-d5a2-418c-a1a3-53e11cb0f8a7" class="" dir="auto">이러한 방식으로 SwiftUI Preview는 개발자가 더 효율적이고 효과적으로 UI를 개발하고 테스트할 수 있는 유용한 도구가 됩니다.</p><p id="10a370bc-3678-4c11-af9f-5741e0058280" class="" dir="auto">
+</p><figure id="90b66247-dbf7-4304-a782-43a2b8a2e411" class="image" data-notion-image="../../../attachments/3dfe7826-f645-425b-83c9-a30f3a823ccd/IMG_4937.png" dir="ltr"><a href="../../../attachments/3dfe7826-f645-425b-83c9-a30f3a823ccd/IMG_4937.png"><img style="width:240px" src="../../../attachments/3dfe7826-f645-425b-83c9-a30f3a823ccd/IMG_4937.png"/></a></figure><p id="4621a03e-3671-4c32-bc41-7741155c8e5c" class="" dir="auto">
+</p></div></article></body></html>

@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>DOT (Do One Thing) ← 어떤 모임의 이름, 아래의 행동을 예상할 수 있는 뭐가 좋을까?</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="1efe264a-0fdc-809d-8d3d-da4bfacbcdda" class="page sans" data-notion-page-icon="🧧"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🧧"></span></div><h1 class="page-title" dir="auto"><strong>DOT (Do One Thing) ← </strong>어떤 모임의 이름, 아래의 행동을 예상할 수 있는 뭐가 좋을까?</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><p id="1f1e264a-0fdc-80ac-bb01-fbdcc729520e" class="" dir="auto">
+</p><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.875em;line-height:1.3;margin:0"><h1 id="1f1e264a-0fdc-8035-91b2-c6298d8fedd0" style="display:inline-block">Todo</h1></summary><div class="indented"><ul id="1f1e264a-0fdc-805b-9722-d6be31f82677" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">Befor → After 모습을 제시하기</span><div class="indented"><ul id="1f1e264a-0fdc-80a4-8f44-c9509ba9eef7" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">이걸 했다고 해서 이렇게 생각하지 마라</span><div class="indented"></div></li></ul><ul id="1f1e264a-0fdc-802e-85cc-c294f58c7ca1" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">제발 하지마라 → 이걸해라</span><div class="indented"></div></li></ul><ul id="1f1e264a-0fdc-8075-a1d6-ec540050530c" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">이걸 했을 될 수 있는 모습 그리기</span><div class="indented"></div></li></ul><ul id="1f1e264a-0fdc-806d-8825-ec05e4da3e6d" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">그 모습을 가지고싶게 만들기</span><div class="indented"></div></li></ul></div></li></ul><ul id="1f1e264a-0fdc-80df-af8a-f6b91a6cac92" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">그렇게 되는 훈련방법 설명하기</span><div class="indented"></div></li></ul><ul id="1f1e264a-0fdc-8069-9865-d53fa1134c13" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">그 훈련방법을 도울 리소스 제공하기</span><div class="indented"></div></li></ul></div></details><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.5em;line-height:1.3;margin:0"><h2 id="1f1e264a-0fdc-808c-8afd-d0e098c1d6af" style="display:inline-block"><strong>작은 문제 해결 템플릿</strong></h2></summary><div class="indented"><ol type="1" id="1f1e264a-0fdc-80f7-b809-cc5fc8b603e6" class="numbered-list" start="1" dir="auto"><li><strong>문제:</strong></li></ol><ol type="1" id="1f1e264a-0fdc-804f-aa14-f402c28f34f8" class="numbered-list" start="2" dir="auto"><li><strong>문제 상황/원인:</strong></li></ol><ol type="1" id="1f1e264a-0fdc-809e-9684-e1dca258c9bc" class="numbered-list" start="3" dir="auto"><li><strong>배워야 할 것:</strong></li></ol><ol type="1" id="1f1e264a-0fdc-80c7-99fd-c64879d56dd0" class="numbered-list" start="4" dir="auto"><li><strong>학습 및 인출 내용:</strong></li></ol><ol type="1" id="1f1e264a-0fdc-8086-af90-e9df6d948097" class="numbered-list" start="5" dir="auto"><li><strong>내 언어로 정리:</strong></li></ol><ol type="1" id="1f1e264a-0fdc-8097-aea2-f952aa34a89c" class="numbered-list" start="6" dir="auto"><li><strong>문제 해결 결과:</strong></li></ol><ol type="1" id="1f1e264a-0fdc-804a-96a2-c40d645f3837" class="numbered-list" start="7" dir="auto"><li><strong>회고(잘된 점/어려웠던 점/다음 액션):</strong></li></ol><p id="1f1e264a-0fdc-80d5-9c31-e8646f277a57" class="" dir="auto">
+</p><h2 id="1f1e264a-0fdc-8097-899d-d6d7b2686d6d" class="" dir="auto">📝 작은 문제 해결 템플릿 예시</h2><ol type="1" id="1f1e264a-0fdc-8048-9566-dea8e88d1f19" class="numbered-list" start="1" dir="auto"><li><strong>문제:</strong><ul id="1f1e264a-0fdc-80c9-b3ff-ef84f51b8e5c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">‘고전적 조건형성’ 강의 내용을 시험 전에 잘 기억하지 못한다.</li></ul></li></ol><ol type="1" id="1f1e264a-0fdc-808e-ba86-dc462e37ad17" class="numbered-list" start="2" dir="auto"><li><strong>문제 상황/원인:</strong><ul id="1f1e264a-0fdc-8096-9c16-de9364d088d7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">강의 시간에는 이해가 되는데, 시간이 지나면 용어와 실험 예시가 헷갈린다.</li></ul><ul id="1f1e264a-0fdc-8065-ba08-db9facb59a11" class="bulleted-list" dir="auto"><li style="list-style-type:disc">복습할 때 노트만 읽고, 스스로 떠올려보는 연습을 하지 않는다.</li></ul></li></ol><ol type="1" id="1f1e264a-0fdc-805a-9753-cb10d6778ad8" class="numbered-list" start="3" dir="auto"><li><strong>배워야 할 것:</strong><ul id="1f1e264a-0fdc-8067-adb3-da6f02a8bd18" class="bulleted-list" dir="auto"><li style="list-style-type:disc">고전적 조건형성의 정의</li></ul><ul id="1f1e264a-0fdc-80cc-9b03-e0c5d46bdfde" class="bulleted-list" dir="auto"><li style="list-style-type:disc">파블로프의 개 실험 개요</li></ul><ul id="1f1e264a-0fdc-80f8-85a8-c8af0bdb9042" class="bulleted-list" dir="auto"><li style="list-style-type:disc">무조건 자극, 조건 자극, 무조건 반응, 조건 반응의 의미</li></ul><ul id="1f1e264a-0fdc-8098-ad82-d190e56aa625" class="bulleted-list" dir="auto"><li style="list-style-type:disc">조건형성의 과정(획득, 소거, 자발적 회복 등)</li></ul><ul id="1f1e264a-0fdc-8067-bcf7-f2773fba5a7a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">일상생활에서의 예시</li></ul></li></ol><ol type="1" id="1f1e264a-0fdc-8005-9674-f734c2fa9df8" class="numbered-list" start="4" dir="auto"><li><strong>학습 및 인출 내용:</strong><ul id="1f1e264a-0fdc-8088-9c8a-cbfa5765df8c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">[인출 연습]<ol type="1" id="1f1e264a-0fdc-8086-a8e0-ddeba42f8967" class="numbered-list" start="1" dir="auto"><li>고전적 조건형성이란 무엇인가?</li></ol><ol type="1" id="1f1e264a-0fdc-80d2-86d3-f3c8552ef12c" class="numbered-list" start="2" dir="auto"><li>파블로프의 개 실험에서 무조건 자극과 조건 자극은 각각 무엇인가?</li></ol><ol type="1" id="1f1e264a-0fdc-8086-8a71-f9d8ff34db45" class="numbered-list" start="3" dir="auto"><li>조건형성의 과정에서 ‘소거’란 무엇을 의미하는가?</li></ol><ol type="1" id="1f1e264a-0fdc-8007-ab76-df32be0aea0c" class="numbered-list" start="4" dir="auto"><li>일상에서 볼 수 있는 고전적 조건형성의 예는?</li></ol></li></ul><details id="1f1e264a-0fdc-8033-afba-fcb6c065a855" open="" class="toggle" dir="auto"><summary>인출 연습을 위한 GPT 프롬프트<br/>내가 복습하려는 강의 주제는 &quot;[여기에 강의 주제 입력]&quot;야.</summary><div class="indented"><p id="1f1e264a-0fdc-8061-9b93-fda452cfe379" class="" dir="auto">이 주제에 대해 내가 스스로 답해볼 수 있도록,</p><p id="1f1e264a-0fdc-802d-8767-db2a7e737019" class="" dir="auto">핵심 개념, 용어 정의, 예시, 과정, 원인과 결과, 실생활 응용 등 다양한 유형의 질문 5개를 만들어줘.</p></div></details><ul id="1f1e264a-0fdc-80fd-a869-f8ac66c7b84a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">노트 없이 위 질문에 답해보고, 기억이 안 나는 부분은 다시 강의 자료를 확인함.</li></ul></li></ol><ol type="1" id="1f1e264a-0fdc-80f2-be6b-ee3638196317" class="numbered-list" start="5" dir="auto"><li><strong>내 언어로 정리:</strong><ul id="1f1e264a-0fdc-804b-b2f6-d08ea82eff3b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">고전적 조건형성은 원래 반응을 일으키지 않던 자극(조건 자극)이 반복적으로 무조건 자극과 함께 제시될 때, 나중에는 조건 자극만으로도 반응이 일어나는 현상이다.</li></ul><ul id="1f1e264a-0fdc-8053-abba-fa7d30a18df0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">파블로프의 실험에서 종소리(조건 자극)와 음식(무조건 자극)을 함께 제시하면, 나중엔 종소리만 들어도 개가 침을 흘린다(조건 반응).</li></ul><ul id="1f1e264a-0fdc-805a-ab20-f7c38f086b0e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">소거는 조건 자극만 계속 제시하면 반응이 점점 사라지는 현상이다.</li></ul></li></ol><ol type="1" id="1f1e264a-0fdc-80d6-b241-ed96f547552c" class="numbered-list" start="6" dir="auto"><li><strong>문제 해결 결과:</strong><ul id="1f1e264a-0fdc-80b7-8efc-d56b5ed2def1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">인출 연습을 통해 강의 주요 개념을 스스로 설명할 수 있게 되었고, 파블로프 실험과 소거 개념도 정확히 기억하게 되었다.</li></ul></li></ol><ol type="1" id="1f1e264a-0fdc-80db-8279-e783b524ff50" class="numbered-list" start="7" dir="auto"><li><strong>회고(잘된 점/어려웠던 점/다음 액션):</strong><ul id="1f1e264a-0fdc-808c-9592-eb4758594e55" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>잘된 점:</strong> 스스로 떠올리면서 개념이 더 확실해졌다.</li></ul><ul id="1f1e264a-0fdc-802c-8595-c339239b0838" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>어려웠던 점:</strong> 처음엔 용어가 헷갈렸지만, 반복하니 정리가 됐다.</li></ul><ul id="1f1e264a-0fdc-8071-a0f2-f603b9d64d46" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>다음 액션:</strong> 다음 강의(조작적 조건형성)도 같은 방식으로 복습해보기.</li></ul></li></ol><p id="1f1e264a-0fdc-80b8-8090-fd20c203f892" class="" dir="auto">
+</p></div></details><h1 id="1efe264a-0fdc-807a-b645-ff579b01382b" class="" dir="auto">Lv1. Basic</h1><p id="1f3e264a-0fdc-8060-87cd-d7419b44f3f6" class="" dir="auto">
+</p><ul id="1efe264a-0fdc-8084-845e-ef0a856d3caf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">생각한 것을 구현하는데 필요한 기초 체력을 갖춥니다</li></ul><ul id="1f0e264a-0fdc-8067-a56f-c036307ec0d4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">매끄럽진 않지만 동작하는 것들을 만들 수 있습니다</li></ul><p id="1f0e264a-0fdc-807e-b51e-e8e67fde4713" class="" dir="auto">
+</p><p id="1f0e264a-0fdc-8092-8648-cae5a04bd46a" class="" dir="auto">→ 어차피 대부분의 사람들은 길을 알아도 가지 않아</p><p id="1f0e264a-0fdc-80ed-bc61-f26b402b4e26" class="" dir="auto">→ 이 방법대로 해보고 성과가 없으면 무시해도 좋아</p><p id="1efe264a-0fdc-805a-a1c4-fbee4c0221ab" class="" dir="auto">
+</p><h2 id="1efe264a-0fdc-8065-8683-ef1a62fd8057" class="" dir="auto"><strong>Problem Solving: 문제해결력</strong></h2><h3 id="1efe264a-0fdc-80e4-9294-d2b2029776e5" class="" dir="auto">프로그래밍적 사고</h3><ul id="1efe264a-0fdc-8017-a2fe-ea4af464fad8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">주어진 문제를 해결할 수 있는 방법을 고안해 낼 수 있게됩니다</li></ul><ul id="1efe264a-0fdc-80b3-b208-c5034337580a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">구현 가능한 솔루션을 설계합니다</li></ul><p id="1efe264a-0fdc-80c8-b1f3-ffc45e2f1380" class="" dir="auto">→ 문제해결사고 배우기1</p><p id="1efe264a-0fdc-80dd-9d82-f18e10d013f7" class="" dir="auto">→ 문제해결사고 배우기2</p><h3 id="1efe264a-0fdc-800b-b0b1-c3ae52b4f427" class="" dir="auto">구현연습 (Assessment)</h3><ul id="1efe264a-0fdc-8027-ba9b-e14c63fb11a1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나의 생각대로 구현합니다</li></ul><p id="1efe264a-0fdc-805e-9371-d3c740f76421" class="" dir="auto">→ 알고리즘</p><p id="1f0e264a-0fdc-8037-89a7-e042a466d12e" class="" dir="auto">
+</p><h2 id="1efe264a-0fdc-8088-ba2e-c737469d32d7" class="" dir="auto">Learn how to learn: 학습방법</h2><ul id="1efe264a-0fdc-804a-a564-dc93aceae631" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어떻게 공부해야하는지 알아갑니다</li></ul><ul id="1f0e264a-0fdc-80df-91b9-e831a6092f4c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습의 계획을 설계하고 실천할 수 있습니다</li></ul><p id="1f0e264a-0fdc-805b-8c29-ebf43cde5678" class="" dir="auto">→ 뭔가 레시피가 필요하다</p><p id="1f0e264a-0fdc-80a3-937d-fdae3ed0f088" class="" dir="auto">
+</p><h2 id="1efe264a-0fdc-8094-9d2c-c7bd4a758087" class="" dir="auto"><strong>Retrospect: 회고</strong></h2><ul id="1efe264a-0fdc-80b0-8e27-fcd7d58dfabe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이전의 나보다 나은 지금, 지금보다 나은 미래의 나를 설계할 수 있습니다</li></ul><ul id="1f0e264a-0fdc-8047-8f8c-d980b942abcd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">제대로 된 꾸준한 회고를 통해서 성장하는 것을 확인할 수 있습니다</li></ul><p id="1efe264a-0fdc-80d2-b935-f94c2c6c508b" class="" dir="auto">→ 뭔가 레시피가 필요하다</p><h1 id="1efe264a-0fdc-8042-89b0-c9ef4f6724a7" class="" dir="auto">Lv2. Trouble shooting</h1><p id="1efe264a-0fdc-8054-bc8d-cc3928119cc9" class="" dir="auto">TBD</p><h1 id="1efe264a-0fdc-80ae-bffd-f8a22b343067" class="" dir="auto">Lv3. Professional</h1><p id="1efe264a-0fdc-8032-b54d-d1b5dcf847d8" class="" dir="auto">
+</p><p id="1efe264a-0fdc-8054-9db2-fcaaab92122a" class="" dir="auto">
+</p><h1 id="1efe264a-0fdc-80eb-9b6f-fd1125ce78b4" class="" dir="auto"><strong>Philosophy</strong></h1><ol type="1" id="1efe264a-0fdc-808d-9a1c-de07d06547fd" class="numbered-list" start="1" dir="auto"><li>단순히 결과물을 만드는 것이 아니라, 만들면서 배우고 성장합니다.</li></ol><ol type="1" id="1efe264a-0fdc-807d-9756-ecb4a3ca82cc" class="numbered-list" start="2" dir="auto"><li>나를 움직이는 마음은 불안과 두려움이 아닌 즐거움과 기쁨이 되도록합니다.</li></ol><ol type="1" id="1efe264a-0fdc-80a1-905f-cacc990ee005" class="numbered-list" start="3" dir="auto"><li>노력을 통해 변화하고 변화를 위해 노력합니다.</li></ol><ol type="1" id="1efe264a-0fdc-80cd-8004-d643097241bd" class="numbered-list" start="4" dir="auto"><li>하나의 목표만을 위한 것이 아닌 지속 가능한 성장을 추구합니다.</li></ol><p id="1f0e264a-0fdc-80f6-a463-eddf78d9dd26" class="" dir="auto">
+</p><p id="1f1e264a-0fdc-802e-867b-e30372429275" class="" dir="auto">
+</p><h3 id="1f0e264a-0fdc-8028-b9d7-cbf016986d67" class="" dir="auto">리이오의 생각 들어보기</h3><figure id="1f9e264a-0fdc-80f9-877a-e4fd646e7c18" class="link-to-page"><a href="../../../../%EB%A6%AC%EC%9D%B4%EC%98%A4%20%EB%89%B4%EC%8A%A4%EB%A0%88%ED%84%B0%201f9e264a0fdc80f9877ae4fd646e7c18.html" data-notion-page-id="1f9e264a-0fdc-80f9-877a-e4fd646e7c18" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1"><span class="icon" data-emoji="🗞️"></span>리이오 뉴스레터</a></figure><p id="1f9e264a-0fdc-803a-bfc1-eb8c97c679e8" class="" dir="auto">
+</p><h1 id="1f0e264a-0fdc-8056-a5df-e058fd09907f" class="" dir="auto">번외 (추후에 삭제필요)</h1><hr id="1f0e264a-0fdc-8094-ac43-cf28c4b76724" dir="auto"/><figure id="1f6e264a-0fdc-8056-84ab-ebc27db8db1b" class="link-to-page"><a href="DOT%20(Do%20One%20Thing)%20%E2%86%90%20%EC%96%B4%EB%96%A4%20%EB%AA%A8%EC%9E%84%EC%9D%98%20%EC%9D%B4%EB%A6%84,%20%EC%95%84%EB%9E%98%EC%9D%98%20%ED%96%89%EB%8F%99%EC%9D%84%20%EC%98%88%EC%83%81%ED%95%A0%20%EC%88%98%20%EC%9E%88%EB%8A%94%20%EB%AD%90/%ED%95%99%EC%8A%B5%EC%9D%98%20%EB%AA%B0%EC%9E%85%201f6e264a0fdc805684abebc27db8db1b.html" data-notion-page-id="1f6e264a-0fdc-8056-84ab-ebc27db8db1b" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">학습의 몰입</a></figure><h1 id="1f1e264a-0fdc-8057-bf42-f7f3d4ab8a74" class="" dir="auto">너 지금 이렇지 않아? → Before</h1><h2 id="1f1e264a-0fdc-805d-ad05-e6e37d365eea" class="" dir="auto">🎥 실제 강의 소개 예시 문구</h2><blockquote id="1f1e264a-0fdc-8044-a7fd-ee813e37a092" class="" dir="auto">“이 강의는 GPT 없이도<p id="1f1e264a-0fdc-80c4-9929-d4c7e0264b0c" class="" dir="auto">문제를 보고 <strong>해결 흐름을 그릴 수 있는 사고력</strong>을 기르는 실습 중심 강의입니다.</p><p id="1f1e264a-0fdc-80b8-a5a0-f1aee3d458a5" class="" dir="auto">단순히 따라 하는 게 아니라,</p><p id="1f1e264a-0fdc-80ac-99b9-f972c0da107b" class="" dir="auto"><strong>직접 손으로 문제를 풀고</strong>,</p><p id="1f1e264a-0fdc-8067-81bf-cad699ad3139" class="" dir="auto">왜 그런 흐름이 나오는지 ‘내 언어로 설명할 수 있게’ 만듭니다.</p><p id="1f1e264a-0fdc-804c-b929-f7981fb8f7a6" class="" dir="auto">개발 실력을 키우고 싶은데,</p><p id="1f1e264a-0fdc-80cc-b523-da6b9edc1bf9" class="" dir="auto">매번 GPT에만 의지했던 당신이라면,</p><p id="1f1e264a-0fdc-80f0-9edc-fe62138c3888" class="" dir="auto">이건 <strong>당신을 위한 강의</strong>입니다.”</p></blockquote><p id="1f1e264a-0fdc-803b-82ae-d5f3fedf8be6" class="" dir="auto">
+</p><h1 id="1f1e264a-0fdc-8002-9229-c069398ce7bf" class="" dir="auto">Before → After</h1><h2 id="1f1e264a-0fdc-8057-84d6-e5f7e21eab86" class="" dir="auto">🍽 예시 1. <strong>채식주의자 메뉴 필터링</strong></h2><h3 id="1f1e264a-0fdc-80e6-b63c-e6b7a0b60a7b" class="" dir="auto">✅ 문제 상황</h3><blockquote id="1f1e264a-0fdc-809e-918b-fd42cae2feae" class="" dir="auto">“사용자에게 채식 메뉴만 보여줘야 해요. 전체 메뉴 목록이 주어졌을 때, 고기가 들어간 메뉴는 빼고 보여줘야 해요.”</blockquote><hr id="1f1e264a-0fdc-80fb-93cc-ee15ce7aa8f2" dir="auto"/><h3 id="1f1e264a-0fdc-8005-9370-dba32e3dc8ee" class="" dir="auto">❌ 강의 전 사고 흐름</h3><blockquote id="1f1e264a-0fdc-8003-af75-df972d206995" class="" dir="auto">“채식이 뭐지? 고기 안 들어간 거? 근데 이걸 어떻게 골라내지?”“일단 if문? meat in menuName 이런 걸 써야 하나?”“GPT한테 필터링 함수 만들어달라고 해야겠다…”</blockquote><p id="1f1e264a-0fdc-80cd-8548-e19e23dbf62f" class="" dir="auto">🙋 <strong>혹시 이런 상태는 아닌가요?</strong></p><ul id="1f1e264a-0fdc-8038-95a1-d6c5c369d0e8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제를 어떻게 분해해야 할지 몰라서 <strong>코드부터 찾게 되는 상태</strong></li></ul><ul id="1f1e264a-0fdc-8024-8201-cbe97465fe06" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>&#x27;조건을 어떻게 걸어야 할지&#x27;</strong> 생각이 안 나고 불안함</li></ul><ul id="1f1e264a-0fdc-8042-bf47-fc7b52eccd76" class="bulleted-list" dir="auto"><li style="list-style-type:disc">메뉴 이름을 막 검색해서 meat가 있나 없나 확인해보려는 충동</li></ul><p id="1f1e264a-0fdc-8090-8800-ee7bb8ceaf4c" class="" dir="auto">
+</p><h1 id="1f1e264a-0fdc-8052-88b6-dc186b7e7649" class="" dir="auto">간단하게 훈련해 볼 수 있는 것</h1><p id="1f1e264a-0fdc-80ea-924c-ca99c21c0f6b" class="" dir="auto">
+</p><h1 id="1f1e264a-0fdc-8022-81f5-f0e56d534a84" class="" dir="auto">훈련을 돕는 리소스</h1><p id="1f1e264a-0fdc-80ac-ba5e-e6f5c5951724" class="" dir="auto">
+</p><p id="1f1e264a-0fdc-8052-b198-ef7c19f7aa41" class="" dir="auto">
+</p><h1 id="1f1e264a-0fdc-804d-8394-c1f1f5eed0c2" class="" dir="auto">After</h1><h3 id="1f1e264a-0fdc-80be-8d05-f65ea624f455" class="" dir="auto">✅ 강의 후 사고 흐름</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="1f1e264a-0fdc-8012-b6b3-f923164c6c23" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">1. 메뉴는 하나씩 따져봐야 한다 → 반복문 필요
+2. 각 메뉴는 ‘고기 포함 여부’를 체크할 기준이 있어야 한다 (예: hasMeat: Bool)
+3. 고기 안 들어간 메뉴만 골라야 하니까 → 조건 필터
+4. 필터링된 목록을 사용자에게 보여준다
+</code></pre><p id="1f1e264a-0fdc-80a0-85bb-d198b0a43204" class="" dir="auto">➡︎ 다시 말해, <strong>데이터를 기준으로 나누고</strong>,<br/><strong>필터 조건을 기준으로 추출하는 사고</strong>를 통해 문제 해결!</p><p id="1f1e264a-0fdc-80c3-a2a7-ebfe6f714598" class="" dir="auto">
+</p><p id="1f1e264a-0fdc-8048-97e7-f547c7821c01" class="" dir="auto">
+</p><p id="1f1e264a-0fdc-80df-82ed-cf144d039c71" class="" dir="auto">
+</p><h1 id="1f1e264a-0fdc-80ff-8c68-edc99dd718f2" class="" dir="auto">내가 만들고 싶었던 것</h1><h3 id="1f0e264a-0fdc-8038-879f-d4996f70b7c2" class="" dir="auto">1. <strong>&quot;성장을 반복 가능한 구조로 만들고 싶다&quot;</strong></h3><blockquote id="1f0e264a-0fdc-8012-ab1f-ca2f97132541" class="" dir="auto">사람마다 다르게 흩어져 있는 성장을,<p id="1f0e264a-0fdc-80c7-abd5-d9ec4409edd8" class="" dir="auto">누군가도 따라할 수 있는 흐름과 단계로 만들고 싶은 마음.</p></blockquote><ul id="1f0e264a-0fdc-80cd-bc1c-f2f06cd8cd0b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내가 해낸 것을 누군가도 할 수 있도록</li></ul><ul id="1f0e264a-0fdc-806f-adb3-c87a1ea68d17" class="bulleted-list" dir="auto"><li style="list-style-type:disc">‘잘하는 사람’ 말고 ‘자라나는 사람’을 위한 구조 만들기</li></ul><p id="1f1e264a-0fdc-802b-a876-cde7c09f8d11" class="" dir="auto">
+</p><p id="1f1e264a-0fdc-803f-9fdd-c71359109ae9" class="" dir="auto">
+</p><p id="1f1e264a-0fdc-8052-9440-f7c975001034" class="" dir="auto">
+</p><p id="1f1e264a-0fdc-8094-8902-da7dd01fdbab" class="" dir="auto">
+</p><hr id="1f0e264a-0fdc-80b9-9cc9-c81a4d0bb9fd" dir="auto"/><h3 id="1f0e264a-0fdc-804f-ac6f-ea9de4ffc39e" class="" dir="auto">2. <strong>&quot;진짜 실력을 기르는 여정을 함께하고 싶다&quot;</strong></h3><blockquote id="1f0e264a-0fdc-808f-b022-e7530b56bb16" class="" dir="auto">겉보기에 멋있는 결과물이 아니라<p id="1f0e264a-0fdc-80be-bb5c-e2aa6e477fc2" class="" dir="auto">문제를 풀고 배우는 법을 알고,</p><p id="1f0e264a-0fdc-807a-81ec-c27ed5ef64db" class="" dir="auto">성장을 체화한 사람들과 함께하고 싶다.</p></blockquote><ul id="1f0e264a-0fdc-8056-ab4d-cfda2f49736a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">단기 성과가 아니라 장기 실력</li></ul><ul id="1f0e264a-0fdc-8080-a065-fa93ee546a42" class="bulleted-list" dir="auto"><li style="list-style-type:disc">함께 여정하는 ‘동료’를 만들고 싶다</li></ul><p id="1f1e264a-0fdc-8020-b92d-dfec3ffed56d" class="" dir="auto">
+</p><p id="1f1e264a-0fdc-801a-97ae-c747332fc575" class="" dir="auto">
+</p><p id="1f1e264a-0fdc-8045-8c15-cbcacb2c9d6a" class="" dir="auto">
+</p><hr id="1f0e264a-0fdc-8068-9044-f7b3828dc3f1" dir="auto"/><h3 id="1f0e264a-0fdc-8023-be72-d43de6e4cf1f" class="" dir="auto">3. <strong>&quot;나의 학습철학을 공유하고 실험하고 싶다&quot;</strong></h3><blockquote id="1f0e264a-0fdc-80c1-84e7-de554e2bb8c6" class="" dir="auto">내가 중요하게 생각하는 ‘배움의 방식’을<p id="1f0e264a-0fdc-80ae-bdf4-dbcf1577f0a6" class="" dir="auto">말이 아닌 구조와 실천으로 보여주고 싶은 마음.</p></blockquote><ul id="1f0e264a-0fdc-80e7-8c87-f5414c359fdf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배움 = 설계 + 반복 + 회고</li></ul><ul id="1f0e264a-0fdc-8089-a3a1-ea35fed7977d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이걸 진짜 해볼 수 있는 장을 만들고 싶다</li></ul><p id="1f1e264a-0fdc-8083-8690-fc16191d8173" class="" dir="auto">
+</p><p id="1f1e264a-0fdc-80cc-a3c6-c487857c119e" class="" dir="auto">
+</p><p id="1f1e264a-0fdc-8001-b34d-faba9604ade7" class="" dir="auto">
+</p><hr id="1f0e264a-0fdc-8050-ba15-d98f85cc189b" dir="auto"/><h3 id="1f0e264a-0fdc-8081-bf0f-c5a29be72c6e" class="" dir="auto">4. <strong>&quot;내가 배울 때 외로웠던 기억이 있다&quot;</strong></h3><blockquote id="1f0e264a-0fdc-80f1-8c7b-e63a5ee2decd" class="" dir="auto">방향이 없던 시절,<p id="1f0e264a-0fdc-80bd-b6c0-ca350c312d75" class="" dir="auto">“이걸 왜 배우지?”, “나는 제대로 가고 있나?”</p><p id="1f0e264a-0fdc-8062-b445-dcff2165f196" class="" dir="auto">이런 고민을 덜어주는 시스템을 만들고 싶은 마음.</p></blockquote><ul id="1f0e264a-0fdc-805d-94dd-f3cb8ac405ab" class="bulleted-list" dir="auto"><li style="list-style-type:disc">누군가에게 나침반이 되어주고 싶다</li></ul><ul id="1f0e264a-0fdc-807c-9cd8-ff6248282386" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그래서 &#x27;함께 성장&#x27;이라는 말이 중요한 것</li></ul><p id="1f1e264a-0fdc-805d-99e0-de9ceb1952d3" class="" dir="auto">
+</p><p id="1f1e264a-0fdc-80f8-b527-e0a08d728205" class="" dir="auto">
+</p><p id="1f1e264a-0fdc-802d-8e16-d52919c9b32d" class="" dir="auto">
+</p><hr id="1f0e264a-0fdc-8004-996e-d9d7f58aed83" dir="auto"/><h3 id="1f0e264a-0fdc-80a1-8195-e55d8f17e1db" class="" dir="auto">5. <strong>&quot;나도 이 과정을 통해 또 성장하고 싶다&quot;</strong></h3><blockquote id="1f0e264a-0fdc-8016-a44f-ec9d51471192" class="" dir="auto">이 모든 것을 만든다는 것 자체가,<p id="1f0e264a-0fdc-80b1-891d-e8a5f55294c0" class="" dir="auto">나에게도 엄청난 성장을 가져올 거라는 직감.</p></blockquote><ul id="1f0e264a-0fdc-8063-9520-e12e3113a608" class="bulleted-list" dir="auto"><li style="list-style-type:disc">누군가를 돕는 일 = 나도 가장 많이 배우는 일</li></ul><ul id="1f0e264a-0fdc-8061-be67-d3410dc1159b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내가 자라는 가장 강력한 방법이 될 수 있다는 확신</li></ul><p id="1f3e264a-0fdc-809e-a832-e5ad406930ea" class="" dir="auto">
+</p><p id="1f3e264a-0fdc-809c-a048-e3b8b2cab783" class="" dir="auto">
+</p><h3 id="1f3e264a-0fdc-80f9-80a1-ca3061799374" class="" dir="auto">생각난 것들</h3><p id="1f3e264a-0fdc-80d6-ac6b-c3cfe1740843" class="" dir="auto">멘토링을 팔아야 하는데 어떤 포인트로 팔지</p><ul id="1f3e264a-0fdc-805b-8022-f895a0d9fd9d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">멘티가 마주했을 만한 문제를 해결할 포인트 던지기<ul id="1f3e264a-0fdc-80b6-bf75-fe60f697c3dd" class="bulleted-list" dir="auto"><li style="list-style-type:circle">찾기도 찾고<ul id="1f3e264a-0fdc-80ad-8b55-d7a15d8c2aeb" class="bulleted-list" dir="auto"><li style="list-style-type:square">학습, 성장, 개발, 커리어, 그냥 문제</li></ul></li></ul><ul id="1f3e264a-0fdc-808f-be16-f9ae4d26af95" class="bulleted-list" dir="auto"><li style="list-style-type:circle">글도 쓰고</li></ul></li></ul><ul id="1f3e264a-0fdc-80df-864d-f62c7c72726e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내 멘토링에서 제안했던 전략 뽑아내기<ul id="1f3e264a-0fdc-8032-8052-fc1e6026d150" class="bulleted-list" dir="auto"><li style="list-style-type:circle">멘토링을 많이 하고 인사이트를 뽑아내서 글로 쓰자</li></ul></li></ul><p id="1f3e264a-0fdc-8062-bbf5-c65a55c2a8e0" class="" dir="auto">각자 학습하려는 것이 다르지 않나?</p><p id="1f3e264a-0fdc-80e5-9a69-f78a162d3a31" class="" dir="auto">학습을 위한 과제를 제시해야 함</p><ul id="1f3e264a-0fdc-8020-936c-f425324f75c0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">인터뷰<ul id="1f3e264a-0fdc-8034-a70c-f120ab4a62bb" class="bulleted-list" dir="auto"><li style="list-style-type:circle">과제 </li></ul><ul id="1f3e264a-0fdc-80ce-948a-c282a3db56ad" class="bulleted-list" dir="auto"><li style="list-style-type:circle">과제를 해결하는데 필요한 지식</li></ul></li></ul><ul id="1f3e264a-0fdc-805f-a472-e3f88b8c957b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">프로그래밍적 사고</li></ul><p id="1f3e264a-0fdc-8088-972d-c3ab7b0ce388" class="" dir="auto">내가 만드는 컨텐츠</p><ul id="1f3e264a-0fdc-804c-a1e5-ef85244359ca" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습 제공자</li></ul><ul id="1f3e264a-0fdc-80a4-a16e-e78e97a6be58" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습자</li></ul><p id="1f4e264a-0fdc-80de-be0c-ee252d063856" class="" dir="auto">
+</p><p id="1f4e264a-0fdc-80b2-8f16-d9abcaae3be9" class="" dir="auto">
+</p><p id="1f4e264a-0fdc-8041-ae86-e83cb8485d2b" class="" dir="auto">
+</p><p id="1f4e264a-0fdc-80d9-8e52-f0a68c68b548" class="" dir="auto">내가 만든 트레이닝을 위한 소통 수단으로 디스코드를 쓰자 → 1순위</p><p id="1f4e264a-0fdc-800e-9f5a-d0d3fb6fca2d" class="" dir="auto">각각 권한 관리를 하고 그들끼리 소통할 수 있는 공간을 커뮤니티로는 조금 나중에</p></div></article></body></html>

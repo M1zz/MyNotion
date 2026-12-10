@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>📱 스픽플로우 지원 가이드</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="2f7e264a-0fdc-80d0-a6bb-e30ad3ce048a" class="page sans"><header><h1 class="page-title" dir="auto">📱 스픽플로우 지원 가이드</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><hr id="2f7e264a-0fdc-8045-beb3-d2e557fab617" dir="auto"/><h2 id="2f7e264a-0fdc-8058-a6b9-d64a47d2d78c" class="" dir="auto">📱 스픽플로우란?</h2><p id="2f7e264a-0fdc-80e5-b030-ee83faacfbb3" class="" dir="auto">스픽플로우는 실제 상황에서 사용할 수 있는 대화를 연습할 수 있는 언어 학습 앱입니다.</p><p id="2f7e264a-0fdc-80fb-98e2-ecea033b0c31" class="" dir="auto">음성 인식 기술을 활용하여 실제로 말하면서 연습할 수 있으며, 다양한 시나리오를 통해 실생활에서 바로 활용 가능한 표현을 배울 수 있습니다.</p><h3 id="2f7e264a-0fdc-8035-984a-e4c7af8ddae2" class="" dir="auto">✨ 주요 기능</h3><ul id="2f7e264a-0fdc-807e-ac87-e74ec0d8cccb" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>🎤 음성 인식 기반 학습</strong>: 실제로 말하면서 연습</li></ul><ul id="2f7e264a-0fdc-8000-b912-d6dd691bb38f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>📚 다양한 시나리오</strong>: 일상, 여행, 비즈니스 등 실생활 상황</li></ul><ul id="2f7e264a-0fdc-80f6-b387-f8eafa7baa2d" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>🤖 AI 대화 파트너</strong>: 자유로운 대화 연습 지원</li></ul><ul id="2f7e264a-0fdc-8029-a27c-e161fbc917d9" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>🎯 맞춤형 학습</strong>: 자신만의 시나리오 제작 가능</li></ul><ul id="2f7e264a-0fdc-80a0-ad11-c5753b3d930f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>🌍 다국어 지원</strong>: 한국어, 영어, 일본어, 중국어, 스페인어, 인도네시아어</li></ul><hr id="2f7e264a-0fdc-801a-ac77-db83801492b8" dir="auto"/><h2 id="2f7e264a-0fdc-8075-a076-d1b614306f77" class="" dir="auto">🎯 사용 방법</h2><h3 id="2f7e264a-0fdc-805a-9fd7-e3b77dbcb0b7" class="" dir="auto">1️⃣ 학습 모드 선택</h3><p id="2f7e264a-0fdc-8009-9c94-e0935c2b9dc0" class="" dir="auto">스픽플로우는 세 가지 학습 모드를 제공합니다:</p><h3 id="2f7e264a-0fdc-80b9-a295-e783a0723151" class="" dir="auto">🗣️ 자유 대화</h3><ul id="2f7e264a-0fdc-80e0-94df-dd125bb49351" class="bulleted-list" dir="auto"><li style="list-style-type:disc">AI와 자유롭게 대화를 나눌 수 있습니다</li></ul><ul id="2f7e264a-0fdc-80f1-8a0c-e3df5d66dc8b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">정해진 스크립트 없이 원하는 주제로 대화</li></ul><ul id="2f7e264a-0fdc-8079-b61a-d5f60931878d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실전 회화 능력 향상에 효과적</li></ul><h3 id="2f7e264a-0fdc-80c4-97ef-d07f8eeb5c8a" class="" dir="auto">📖 시나리오 연습</h3><ul id="2f7e264a-0fdc-8016-b7bc-cd1dfd423046" class="bulleted-list" dir="auto"><li style="list-style-type:disc">상황별로 구성된 대화 패턴 학습</li></ul><ul id="2f7e264a-0fdc-8039-8b42-e6111e52c51e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">레스토랑, 공항, 쇼핑 등 다양한 시나리오</li></ul><ul id="2f7e264a-0fdc-80bc-8dc3-d6afc054aeaf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">단계별로 진행되는 체계적인 학습</li></ul><h3 id="2f7e264a-0fdc-8014-9c63-c3f051944394" class="" dir="auto">🎙️ 발음 연습</h3><ul id="2f7e264a-0fdc-800c-8f24-ca4efdebddfa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문장 발음에 집중한 훈련</li></ul><ul id="2f7e264a-0fdc-8098-8aef-c3170fb41dd2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">반복 연습을 통한 정확한 발음 습득</li></ul><ul id="2f7e264a-0fdc-8081-a227-cc5053973318" class="bulleted-list" dir="auto"><li style="list-style-type:disc">자신감 있는 말하기 실력 향상</li></ul><h3 id="2f7e264a-0fdc-802b-a929-e3476ef093d2" class="" dir="auto">2️⃣ 시나리오 선택</h3><h3 id="2f7e264a-0fdc-8036-b02a-df363fdfaa80" class="" dir="auto">기본 제공 시나리오</h3><ul id="2f7e264a-0fdc-80ba-abe0-f8231087cb2b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">카테고리별로 정리된 53개의 시나리오</li></ul><ul id="2f7e264a-0fdc-805c-9577-d01c8512c20b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">초급부터 고급까지 다양한 난이도</li></ul><ul id="2f7e264a-0fdc-8046-8652-fb1cef7c4d82" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실생활에서 자주 사용하는 표현 중심</li></ul><h3 id="2f7e264a-0fdc-8082-9248-c3031c017200" class="" dir="auto">나만의 시나리오 만들기</h3><ol type="1" id="2f7e264a-0fdc-8013-bb59-efb5ec2fd5b2" class="numbered-list" start="1" dir="auto"><li>메인 화면에서 <code>+</code> 버튼 클릭</li></ol><ol type="1" id="2f7e264a-0fdc-80d7-84cf-f0127e3822ef" class="numbered-list" start="2" dir="auto"><li>두 가지 방법 선택:<ul id="2f7e264a-0fdc-802b-833c-ce76fff276a0" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>직접 작성</strong>: 대화 내용을 직접 입력</li></ul><ul id="2f7e264a-0fdc-803f-90ff-f6971db07769" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>AI 생성</strong>: 상황을 입력하면 AI가 자동으로 생성</li></ul></li></ol><h3 id="2f7e264a-0fdc-808b-bf75-c941fe8d0559" class="" dir="auto">3️⃣ 대화 시작</h3><ol type="1" id="2f7e264a-0fdc-80ab-9015-cd2a6836b3cb" class="numbered-list" start="1" dir="auto"><li><strong>문장 확인</strong>: 화면에 표시되는 학습 문장을 읽어보세요</li></ol><ol type="1" id="2f7e264a-0fdc-801f-b90d-e6c39094645c" class="numbered-list" start="2" dir="auto"><li><strong>마이크 탭</strong>: 준비가 되면 마이크 버튼을 누르세요</li></ol><ol type="1" id="2f7e264a-0fdc-8086-b948-ea7332312e34" class="numbered-list" start="3" dir="auto"><li><strong>말하기</strong>: 문장을 소리내어 말해보세요</li></ol><ol type="1" id="2f7e264a-0fdc-8065-9e46-fd3ef9d614d9" class="numbered-list" start="4" dir="auto"><li><strong>피드백</strong>: 앱이 자동으로 인식하고 결과를 알려줍니다</li></ol><h3 id="2f7e264a-0fdc-8060-8b06-f6ea04a9b953" class="" dir="auto">4️⃣ 음성 인식</h3><ul id="2f7e264a-0fdc-80cf-a4e3-cf4833167b6f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>자동 인식</strong>: 말하는 내용을 실시간으로 인식</li></ul><ul id="2f7e264a-0fdc-808e-be3f-e5f4c464ee57" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>유연한 매칭</strong>: 구두점 차이는 무시됩니다</li></ul><ul id="2f7e264a-0fdc-805b-8631-fe601b94d4ec" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>즉각 피드백</strong>: 정확도를 바로 확인</li></ul><h3 id="2f7e264a-0fdc-80e4-b642-c7472e0f90d3" class="" dir="auto">💡 유용한 팁</h3><h3 id="2f7e264a-0fdc-80e3-8a0f-ca09936aa6d8" class="" dir="auto">음성 인식 향상 팁</h3><ul id="2f7e264a-0fdc-80b2-b3b3-c6a469bbb17a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">조용한 환경에서 연습하세요</li></ul><ul id="2f7e264a-0fdc-80c3-aed3-ded75322a457" class="bulleted-list" dir="auto"><li style="list-style-type:disc">마이크에 가까이 대고 말하세요</li></ul><ul id="2f7e264a-0fdc-80e6-8a5d-f2a61741b473" class="bulleted-list" dir="auto"><li style="list-style-type:disc">또박또박 발음하세요</li></ul><ul id="2f7e264a-0fdc-8064-a459-d0d627a5b79f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">구두점은 신경 쓰지 않아도 됩니다 (쉼표, 온점, 물음표 등은 자동으로 무시됩니다)</li></ul><h3 id="2f7e264a-0fdc-8038-a19e-e2f90a077965" class="" dir="auto">효과적인 학습 방법</h3><ul id="2f7e264a-0fdc-803a-aa82-cd7e7302f136" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>스크립트 미리보기</strong>: 대화 시작 전 스크립트 보기 버튼으로 전체 대화 확인</li></ul><ul id="2f7e264a-0fdc-8019-9d74-f1228e1a68ce" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>반복 연습</strong>: 같은 시나리오를 여러 번 연습하면 표현이 자연스럽게 습득됩니다</li></ul><ul id="2f7e264a-0fdc-80f2-bffe-db7cf73616a4" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>다양한 시나리오</strong>: 여러 상황의 시나리오를 골고루 연습하세요</li></ul><ul id="2f7e264a-0fdc-80ab-8652-ddd93276961c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>꾸준한 학습</strong>: 매일 조금씩이라도 연습하는 것이 가장 효과적입니다</li></ul><hr id="2f7e264a-0fdc-80bb-b336-f43c99e5dce5" dir="auto"/><h2 id="2f7e264a-0fdc-805a-8f31-cd5b20d6f98e" class="" dir="auto">❓ 자주 묻는 질문 (FAQ)</h2><h3 id="2f7e264a-0fdc-802c-9067-d822d31fa6ee" class="" dir="auto">Q1: 음성 인식이 잘 안 돼요</h3><p id="2f7e264a-0fdc-806c-a1b9-f67b8817592b" class="" dir="auto"><strong>A:</strong> 다음 사항을 확인해주세요:</p><ul id="2f7e264a-0fdc-8026-9abf-dd18c1a099d7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">조용한 환경에서 사용하고 있나요?</li></ul><ul id="2f7e264a-0fdc-80e9-930b-c99bdc7ad6a4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">마이크 권한이 허용되어 있나요?</li></ul><ul id="2f7e264a-0fdc-8040-a072-d306784340ba" class="bulleted-list" dir="auto"><li style="list-style-type:disc">마이크에 가까이 대고 또박또박 말하고 있나요?</li></ul><ul id="2f7e264a-0fdc-802f-8639-d4aa6dd98c9a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">구두점 차이는 무시되므로 내용만 맞으면 인식됩니다</li></ul><h3 id="2f7e264a-0fdc-803e-a761-eebcd5cb9288" class="" dir="auto">Q2: 시나리오를 만들고 싶어요</h3><p id="2f7e264a-0fdc-80da-83bc-ffc35d1c3a55" class="" dir="auto"><strong>A:</strong> 시나리오 제작은 두 가지 방법이 있습니다:</p><h3 id="2f7e264a-0fdc-8055-844c-d530f424cd1a" class="" dir="auto">방법 1: 직접 만들기</h3><ol type="1" id="2f7e264a-0fdc-807a-bd0d-f644299dfb45" class="numbered-list" start="1" dir="auto"><li>메인 화면에서 <code>+</code> 버튼 클릭</li></ol><ol type="1" id="2f7e264a-0fdc-803a-95e8-e255bceb8cd8" class="numbered-list" start="2" dir="auto"><li>&quot;시나리오 만들기&quot; 탭 선택</li></ol><ol type="1" id="2f7e264a-0fdc-8083-89b4-d58ff6f7d8b6" class="numbered-list" start="3" dir="auto"><li>제목, 설명, 아이콘 입력</li></ol><ol type="1" id="2f7e264a-0fdc-80ac-8e6a-fe9400d08c6a" class="numbered-list" start="4" dir="auto"><li>대화 턴 추가하여 내용 작성</li></ol><ol type="1" id="2f7e264a-0fdc-80e2-8905-c865538a2b09" class="numbered-list" start="5" dir="auto"><li>각 턴마다 여러 선택지 추가 가능</li></ol><h3 id="2f7e264a-0fdc-801f-8ae5-c066e182fcc5" class="" dir="auto">방법 2: AI로 생성하기</h3><ol type="1" id="2f7e264a-0fdc-80e9-839b-ded061e8b8f3" class="numbered-list" start="1" dir="auto"><li>메인 화면에서 <code>+</code> 버튼 클릭</li></ol><ol type="1" id="2f7e264a-0fdc-8085-a406-d35af24da140" class="numbered-list" start="2" dir="auto"><li>&quot;JSON 가져오기&quot; 탭 선택</li></ol><ol type="1" id="2f7e264a-0fdc-8051-ab6a-e92bd3031840" class="numbered-list" start="3" dir="auto"><li>프롬프트 생성 버튼으로 GPT용 프롬프트 생성</li></ol><ol type="1" id="2f7e264a-0fdc-804e-9555-d2e18b8af979" class="numbered-list" start="4" dir="auto"><li>ChatGPT에 붙여넣어 JSON 받기</li></ol><ol type="1" id="2f7e264a-0fdc-8063-aa16-e39c6afa8d9e" class="numbered-list" start="5" dir="auto"><li>받은 JSON을 앱에 붙여넣기</li></ol><p id="2f7e264a-0fdc-8007-99d0-f2aed925e729" class="" dir="auto"><strong>팁</strong>: 노션이나 메모 앱에서 복사한 JSON도 자동으로 변환되어 사용 가능합니다!</p><h3 id="2f7e264a-0fdc-8008-8f5d-ea28e5a14747" class="" dir="auto">Q3: 발음 평가는 어떻게 하나요?</h3><p id="2f7e264a-0fdc-80b7-8ca2-cf891eb737d7" class="" dir="auto"><strong>A:</strong> 현재 버전에서는 문장 일치 여부만 확인합니다. 말한 내용이 정답 문장과 일치하는지를 체크하여 피드백을 제공합니다.</p><p id="2f7e264a-0fdc-806a-8c25-f1bc11a0d0cc" class="" dir="auto">향후 업데이트에서 다음 기능이 추가될 예정입니다:</p><ul id="2f7e264a-0fdc-80a7-a24c-fef68092bdd0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">발음 정확도 평가</li></ul><ul id="2f7e264a-0fdc-8022-8bd8-e3f671e36301" class="bulleted-list" dir="auto"><li style="list-style-type:disc">억양 및 강세 분석</li></ul><ul id="2f7e264a-0fdc-80c0-aa88-ebe8fbf3eb50" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개선 포인트 제안</li></ul><h3 id="2f7e264a-0fdc-8095-9ce6-c0174399e61f" class="" dir="auto">Q4: 어떤 언어를 학습할 수 있나요?</h3><p id="2f7e264a-0fdc-80d4-bac1-e3f0f588a636" class="" dir="auto"><strong>A:</strong> 현재 다음 6개 언어를 지원합니다:</p><ul id="2f7e264a-0fdc-8073-89d3-ebc7fe01f9d9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">🇰🇷 한국어 (Korean)</li></ul><ul id="2f7e264a-0fdc-80b2-a978-c5e7549609e2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">🇺🇸 영어 (English)</li></ul><ul id="2f7e264a-0fdc-8089-a068-cfdb779bbe29" class="bulleted-list" dir="auto"><li style="list-style-type:disc">🇯🇵 일본어 (Japanese)</li></ul><ul id="2f7e264a-0fdc-8020-b7fc-e7adb83bd03e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">🇨🇳 중국어 (Chinese)</li></ul><ul id="2f7e264a-0fdc-8089-9dc2-d8e98c39b974" class="bulleted-list" dir="auto"><li style="list-style-type:disc">🇪🇸 스페인어 (Spanish)</li></ul><ul id="2f7e264a-0fdc-80ee-9323-dd861708c930" class="bulleted-list" dir="auto"><li style="list-style-type:disc">🇮🇩 인도네시아어 (Indonesian)</li></ul><p id="2f7e264a-0fdc-8095-bd05-d8e74776cfbd" class="" dir="auto">각 언어마다 53개의 기본 시나리오가 제공됩니다.</p><h3 id="2f7e264a-0fdc-80bb-a1e0-c540951bc748" class="" dir="auto">Q5: 데이터는 어떻게 저장되나요?</h3><p id="2f7e264a-0fdc-8049-83a0-cba1fa6457e8" class="" dir="auto"><strong>A:</strong></p><ul id="2f7e264a-0fdc-8066-90fb-f084aedca37b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">모든 데이터는 기기에 로컬로 저장됩니다</li></ul><ul id="2f7e264a-0fdc-80f7-aae6-d40522a5411e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">클라우드에 업로드되지 않습니다</li></ul><ul id="2f7e264a-0fdc-80b3-81ba-fde73b6fc376" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개인정보 보호가 철저히 지켜집니다</li></ul><ul id="2f7e264a-0fdc-808c-b337-cbb4f153b588" class="bulleted-list" dir="auto"><li style="list-style-type:disc">대화 기록은 앱 내에서만 확인 가능합니다</li></ul><h3 id="2f7e264a-0fdc-8071-8e8e-c6b7ebeae31d" class="" dir="auto">Q6: 오프라인에서도 사용할 수 있나요?</h3><p id="2f7e264a-0fdc-8075-a828-c3424724f544" class="" dir="auto"><strong>A:</strong></p><ul id="2f7e264a-0fdc-806d-9280-c9744870acc7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>시나리오 연습</strong>: 오프라인에서 가능 (음성 인식 기능 제외)</li></ul><ul id="2f7e264a-0fdc-8070-8fc2-c76db07d7d7e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>음성 인식</strong>: 인터넷 연결 필요</li></ul><ul id="2f7e264a-0fdc-8099-b999-c4f8132501c3" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>AI 대화</strong>: 인터넷 연결 필요</li></ul><ul id="2f7e264a-0fdc-80d8-ba25-d69febd75fb8" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>시나리오 생성</strong>: 인터넷 연결 필요 (GPT 사용 시)</li></ul><h3 id="2f7e264a-0fdc-80b2-beaa-f6361060fbad" class="" dir="auto">Q7: 대화 기록을 볼 수 있나요?</h3><p id="2f7e264a-0fdc-80ee-9279-dd2d18835b6d" class="" dir="auto"><strong>A:</strong> 네! 메인 화면의 시계 아이콘(🕐)을 탭하면 지금까지의 대화 기록을 확인할 수 있습니다.</p><ul id="2f7e264a-0fdc-8098-80cd-d3388d58fc49" class="bulleted-list" dir="auto"><li style="list-style-type:disc">날짜별로 정리된 대화 목록</li></ul><ul id="2f7e264a-0fdc-8041-a809-c8799bd8884f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">각 대화의 상세 내용 확인 가능</li></ul><ul id="2f7e264a-0fdc-8069-9290-ff392d2810ea" class="bulleted-list" dir="auto"><li style="list-style-type:disc">복습에 활용하세요</li></ul><hr id="2f7e264a-0fdc-80db-8918-c05a987494ac" dir="auto"/><h2 id="2f7e264a-0fdc-80ea-8a87-c1f6d22d1322" class="" dir="auto">🛠️ 문제 해결</h2><h3 id="2f7e264a-0fdc-8098-a234-c6b6ca71372d" class="" dir="auto">음성 인식이 작동하지 않을 때</h3><ol type="1" id="2f7e264a-0fdc-80c5-84af-ca8a7f01d47f" class="numbered-list" start="1" dir="auto"><li><strong>마이크 권한 확인</strong><ul id="2f7e264a-0fdc-80e4-8b57-f330ad173c9e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">설정 &gt; 스픽플로우 &gt; 마이크 권한 허용</li></ul></li></ol><ol type="1" id="2f7e264a-0fdc-80fc-ab89-c17408a7e4ba" class="numbered-list" start="2" dir="auto"><li><strong>인터넷 연결 확인</strong><ul id="2f7e264a-0fdc-805b-9fe8-fa1a6ab0a076" class="bulleted-list" dir="auto"><li style="list-style-type:disc">음성 인식은 인터넷 연결이 필요합니다</li></ul></li></ol><ol type="1" id="2f7e264a-0fdc-80dd-ad65-dba144e657c9" class="numbered-list" start="3" dir="auto"><li><strong>앱 재시작</strong><ul id="2f7e264a-0fdc-8091-b4f4-f5cd3a77da92" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱을 완전히 종료 후 다시 실행</li></ul></li></ol><h3 id="2f7e264a-0fdc-8063-b10a-da55a26de08f" class="" dir="auto">시나리오가 로딩되지 않을 때</h3><ol type="1" id="2f7e264a-0fdc-8049-a3b8-f88e34d9068a" class="numbered-list" start="1" dir="auto"><li><strong>앱 재시작</strong></li></ol><ol type="1" id="2f7e264a-0fdc-809b-9da5-ef7050e40e16" class="numbered-list" start="2" dir="auto"><li><strong>설정 초기화</strong> (설정 &gt; 초기화 버튼)</li></ol><ol type="1" id="2f7e264a-0fdc-80b8-9b4a-e4b38ec86ea1" class="numbered-list" start="3" dir="auto"><li><strong>앱 재설치</strong> (데이터 백업 후)</li></ol><h3 id="2f7e264a-0fdc-80bd-b012-f2482fa70459" class="" dir="auto">JSON 가져오기 오류</h3><p id="2f7e264a-0fdc-8083-a034-c47a7db99db0" class="" dir="auto"><strong>오류 메시지</strong>: &quot;Invalid JSON format&quot;</p><p id="2f7e264a-0fdc-8073-a116-d9ec0cc62a14" class="" dir="auto"><strong>해결 방법</strong>:</p><ul id="2f7e264a-0fdc-80dd-9640-dd9f96437d61" class="bulleted-list" dir="auto"><li style="list-style-type:disc">JSON 형식이 올바른지 확인</li></ul><ul id="2f7e264a-0fdc-807f-9bea-e7ae0c1313fb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스마트 따옴표(&quot; &quot;)가 아닌 일반 따옴표(&quot; &quot;)인지 확인 (자동 변환됨)</li></ul><ul id="2f7e264a-0fdc-8054-8b2a-f16f176f8ea3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">마지막 쉼표(,) 제거</li></ul><ul id="2f7e264a-0fdc-80dc-95c8-d060d664b339" class="bulleted-list" dir="auto"><li style="list-style-type:disc">GPT가 생성한 JSON 전체를 복사했는지 확인</li></ul><hr id="2f7e264a-0fdc-80e1-b48a-e9aae6b8d733" dir="auto"/><h2 id="2f7e264a-0fdc-807c-bd7d-d2eb3682250b" class="" dir="auto">📧 문의하기</h2><p id="2f7e264a-0fdc-8036-9094-f42cf7770ec1" class="" dir="auto">궁금한 점이나 개선 사항이 있으시면 언제든지 연락주세요!</p><h3 id="2f7e264a-0fdc-8034-a12f-cbb13b1b0daa" class="" dir="auto">연락처</h3><ul id="2f7e264a-0fdc-8066-b9ae-e6c3f8ac574b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>GitHub Issues</strong>: <a href="https://github.com/yourrepo/issues">github.com/yourrepo/issues</a></li></ul><ul id="2f7e264a-0fdc-8062-b59d-dac684adbbe7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Email</strong>: support@speakflow.app</li></ul><h3 id="2f7e264a-0fdc-8080-8569-f2288b386a53" class="" dir="auto">피드백 환영</h3><ul id="2f7e264a-0fdc-80e4-ae6e-eca6acb2f577" class="bulleted-list" dir="auto"><li style="list-style-type:disc">버그 리포트</li></ul><ul id="2f7e264a-0fdc-80d3-87c8-efbe15d81973" class="bulleted-list" dir="auto"><li style="list-style-type:disc">기능 제안</li></ul><ul id="2f7e264a-0fdc-8076-8a62-e732e7cbe8a7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개선 아이디어</li></ul><ul id="2f7e264a-0fdc-80b7-8d6a-ff3724b6e58b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사용 후기</li></ul><p id="2f7e264a-0fdc-800b-b4f3-d567995f2f53" class="" dir="auto">여러분의 소중한 피드백이 앱을 더 좋게 만듭니다. 감사합니다! 🙏</p><hr id="2f7e264a-0fdc-8091-a000-ddc69fd934ec" dir="auto"/><h2 id="2f7e264a-0fdc-8014-a4c9-f35045a7533b" class="" dir="auto">ℹ️ 버전 정보</h2><h3 id="2f7e264a-0fdc-8000-9980-f4f2c0e8e077" class="" dir="auto">현재 버전: 1.0.0</h3><h3 id="2f7e264a-0fdc-80aa-b70d-db7d7d136d43" class="" dir="auto">주요 기능</h3><ul id="2f7e264a-0fdc-8064-aa48-ee4dc4c5fe4d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">✅ 음성 인식 기반 대화 연습</li></ul><ul id="2f7e264a-0fdc-80c0-a20b-edfccaa2bee0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">✅ 53개 기본 시나리오 제공</li></ul><ul id="2f7e264a-0fdc-80ed-8b8b-d1e7111df275" class="bulleted-list" dir="auto"><li style="list-style-type:disc">✅ 6개 언어 지원</li></ul><ul id="2f7e264a-0fdc-80f3-b8bd-d8b281f988ed" class="bulleted-list" dir="auto"><li style="list-style-type:disc">✅ AI 기반 자유 대화</li></ul><ul id="2f7e264a-0fdc-80fb-a724-c41b80a3df2c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">✅ 커스텀 시나리오 제작</li></ul><ul id="2f7e264a-0fdc-809c-ac6f-d94fe17bb642" class="bulleted-list" dir="auto"><li style="list-style-type:disc">✅ 대화 기록 저장 및 조회</li></ul><ul id="2f7e264a-0fdc-8050-8d5e-f31996e5c28f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">✅ 메신저 스타일 UI</li></ul><ul id="2f7e264a-0fdc-800d-838e-e51d6ea09ffc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">✅ 스크립트 뷰어</li></ul><h3 id="2f7e264a-0fdc-805e-94c1-d22bcc8bab6b" class="" dir="auto">업데이트 계획</h3><ul id="2f7e264a-0fdc-8094-b434-d9c55ca45986" class="bulleted-list" dir="auto"><li style="list-style-type:disc">🔜 발음 평가 기능</li></ul><ul id="2f7e264a-0fdc-8060-9989-dadfc1283f23" class="bulleted-list" dir="auto"><li style="list-style-type:disc">🔜 학습 통계 및 진행도</li></ul><ul id="2f7e264a-0fdc-8004-b2fc-c06667b937b2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">🔜 난이도별 시나리오 필터링</li></ul><ul id="2f7e264a-0fdc-8016-b845-e6cc9402c9f5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">🔜 즐겨찾기 기능</li></ul><ul id="2f7e264a-0fdc-8017-a36b-c373ca8fd333" class="bulleted-list" dir="auto"><li style="list-style-type:disc">🔜 더 많은 언어 지원</li></ul><hr id="2f7e264a-0fdc-809e-84ea-dffc460b9a1f" dir="auto"/><h2 id="2f7e264a-0fdc-800a-9a4c-d8341e6761fc" class="" dir="auto">🎓 학습 가이드</h2><h3 id="2f7e264a-0fdc-8017-8199-f62e0bc491a3" class="" dir="auto">효과적인 학습을 위한 로드맵</h3><h3 id="2f7e264a-0fdc-8097-8668-d53c426f957d" class="" dir="auto">1단계: 기초 다지기 (1-2주)</h3><ul id="2f7e264a-0fdc-8096-b233-db21fa4fb8d6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">기본 인사 시나리오로 시작</li></ul><ul id="2f7e264a-0fdc-8052-8304-e7f9178a0109" class="bulleted-list" dir="auto"><li style="list-style-type:disc">발음 연습 모드에서 익숙해지기</li></ul><ul id="2f7e264a-0fdc-8074-9124-e133e9ebfcea" class="bulleted-list" dir="auto"><li style="list-style-type:disc">매일 10-15분씩 꾸준히 연습</li></ul><h3 id="2f7e264a-0fdc-8091-ade6-eb25903942ac" class="" dir="auto">2단계: 실전 연습 (3-4주)</h3><ul id="2f7e264a-0fdc-8082-9f23-c9f3f71db3da" class="bulleted-list" dir="auto"><li style="list-style-type:disc">일상 생활 시나리오 집중 연습</li></ul><ul id="2f7e264a-0fdc-8013-856f-cf41659bd008" class="bulleted-list" dir="auto"><li style="list-style-type:disc">같은 시나리오 3회 이상 반복</li></ul><ul id="2f7e264a-0fdc-8087-b515-eb04852722eb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스크립트 보지 않고 말하기 도전</li></ul><h3 id="2f7e264a-0fdc-8075-a9f3-d6e2861fd71a" class="" dir="auto">3단계: 응용 및 확장 (5주~)</h3><ul id="2f7e264a-0fdc-8086-804f-f408115ddfe7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여행, 비즈니스 시나리오 도전</li></ul><ul id="2f7e264a-0fdc-80f8-a46d-d9fed0cf3769" class="bulleted-list" dir="auto"><li style="list-style-type:disc">자유 대화 모드 활용</li></ul><ul id="2f7e264a-0fdc-8035-82db-ceee9f37ad14" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나만의 시나리오 만들어 연습</li></ul><h3 id="2f7e264a-0fdc-807b-b108-f200acb77a8e" class="" dir="auto">학습 목표 설정 예시</h3><h3 id="2f7e264a-0fdc-8080-864c-f5c85ba12433" class="" dir="auto">초급자</h3><ul id="2f7e264a-0fdc-808e-a629-fe0bdf41e329" class="bulleted-list" dir="auto"><li style="list-style-type:disc">기본 인사 5개 시나리오 완벽하게 하기</li></ul><ul id="2f7e264a-0fdc-80b4-b0a2-f773b3ecf690" class="bulleted-list" dir="auto"><li style="list-style-type:disc">발음 정확도 70% 이상 달성</li></ul><ul id="2f7e264a-0fdc-803f-a961-c51186018535" class="bulleted-list" dir="auto"><li style="list-style-type:disc">매일 10분 연습</li></ul><h3 id="2f7e264a-0fdc-80c3-b369-d51e005eeade" class="" dir="auto">중급자</h3><ul id="2f7e264a-0fdc-8016-99d3-d6be553f5ea0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">일상 대화 15개 시나리오 마스터</li></ul><ul id="2f7e264a-0fdc-801d-a6dd-dff40014a5e7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스크립트 없이 대화 진행하기</li></ul><ul id="2f7e264a-0fdc-80b2-ac0d-dbb30ab84fa4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">자유 대화 모드 10분 이상 대화</li></ul><h3 id="2f7e264a-0fdc-808e-b7ed-eafa97f66270" class="" dir="auto">고급자</h3><ul id="2f7e264a-0fdc-804f-b23b-e57132e5e6ae" class="bulleted-list" dir="auto"><li style="list-style-type:disc">모든 카테고리 시나리오 경험</li></ul><ul id="2f7e264a-0fdc-8086-a91b-c20df814e8c6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">커스텀 시나리오 3개 이상 제작</li></ul><ul id="2f7e264a-0fdc-8091-ad5d-e83476f1783d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">복잡한 상황에서도 자연스러운 대화</li></ul><hr id="2f7e264a-0fdc-8052-ac59-d35f77140bda" dir="auto"/><h2 id="2f7e264a-0fdc-8072-81d8-e538703ed41e" class="" dir="auto">📚 추가 리소스</h2><h3 id="2f7e264a-0fdc-80d0-82ad-d60809138db8" class="" dir="auto">추천 학습 자료</h3><ul id="2f7e264a-0fdc-803b-931a-cc7e67aef93d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">각 언어별 기초 문법 자료</li></ul><ul id="2f7e264a-0fdc-8043-b7b0-da63142bb6c3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">발음 가이드 영상</li></ul><ul id="2f7e264a-0fdc-8029-b12c-d59b9880c872" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실전 회화 표현집</li></ul><h3 id="2f7e264a-0fdc-80da-afaa-e7802c7bf43c" class="" dir="auto">커뮤니티</h3><ul id="2f7e264a-0fdc-808a-93f0-d70af986e346" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Discord 서버 (준비 중)</li></ul><ul id="2f7e264a-0fdc-8098-8577-f9f18aeed4b2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Facebook 그룹 (준비 중)</li></ul><ul id="2f7e264a-0fdc-8079-889d-e15536e19152" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사용자 포럼 (준비 중)</li></ul><hr id="2f7e264a-0fdc-802a-8b7f-ce115b603f1f" dir="auto"/><p id="2f7e264a-0fdc-8082-906c-c774ef09084e" class="" dir="auto"><strong>마지막 업데이트</strong>: 2026년 1월<br/><strong>문서 버전</strong>: 1.0</p><p id="2f7e264a-0fdc-806d-8ffb-fe0aa0e74e18" class="" dir="auto">더 궁금한 점이 있으시면 언제든지 문의해주세요!</p></div></article></body></html>

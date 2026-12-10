@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>니 코드와 내 코드의 경계를 허물자</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="87560cbd-3e17-46e6-b994-e730332d142e" class="page sans"><header><h1 class="page-title" dir="auto">니 코드와 내 코드의 경계를 허물자</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><p id="66d45780-1cd8-424b-8fcc-f3cbc98287c0" class="" dir="auto">부제1 : 오너쉽을 가져야 하는 이유와 방법</p><p id="3bd431e3-4966-4eaa-8980-292d4500a6fc" class="" dir="auto">부제2 : 리팩토링의 의미에 관하여</p><p id="e160e844-ce1a-4d3b-8280-b610aafc7b3a" class="" dir="auto">
+</p><p id="390ecf7f-be15-4736-914c-cae296f737e3" class="" dir="auto">코드를 짜다보면 내 코드도 열심히 짜고 동료의 코드를 짜는 것도 도와주고 싶습니다. </p><p id="048d7576-fbe0-4be1-9982-cba713ab2698" class="" dir="auto">하지만 내 코드를 작성하는 일이 바빠지면, 다른 사람들이 짠 코드를 살펴보는 일에는 소홀해지게 되기 쉽습니다.</p><p id="00be6167-6e6a-485d-90dc-bd3eab0d9919" class="" dir="auto">그리고 결국에는 내가 소홀했던 너의 일에서 문제가 생기면 외면하게되죠. 내가 잘못한것도 아닌데, 나는 잘못이 없지 않나?</p><p id="60538273-e27c-48c6-8d85-9e743c3c452b" class="" dir="auto">누군가의 잘못임을 가리고자 하는 문제는 아닙니다. 같은 서비스와 프로덕트를 만드는 동료인데, 어떻게 하면 더 좋은 결과물을 만들 수 있을까에 대한 고민이죠.</p><p id="e757ec98-00d8-4393-a80c-863842a3e9f1" class="" dir="auto">
+</p><p id="e653f586-c05d-44d0-a48e-d25dbf946304" class="" dir="auto">내가 짠 코드는 내 코드, 니가 짠 코드는 니 코드 일까요?</p><p id="be8004c0-c9c2-4cde-86df-1906286bdc8b" class="" dir="auto">
+</p><p id="00da90b9-29ef-4e97-8595-0d806aaf8ea9" class="" dir="auto">그리고 내 코드에서 문제가 안 생기면 나는 괜찮은걸까요?</p><p id="0b598bbe-b31d-4572-8444-20c23d1b7165" class="" dir="auto">
+</p><p id="29171d10-a364-49ef-a3bb-3ed6b94c70f1" class="" dir="auto">먼저  남의 코드라는 것은 어떤 것 인지 한 번 짚고 넘어가 보겠습니다. </p><p id="897d72fc-9752-48ac-8240-049a1ae74f66" class="" dir="auto">바로 생각나는 것은 3가지 정도가 떠오릅니다.</p><ul id="634bf4d2-a9af-4de1-9777-8186f505c259" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내가 과거에 짠 코드이고 지금은 손 대지 않은 코드</li></ul><ul id="84ce9a51-3839-4e24-98fe-88208f8e5819" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다른 사람이 짰고, 나는 리뷰만 한 코드</li></ul><ul id="8285417d-b8b8-4baa-ac6f-c8d52731c6e6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다른 사람이 짠 코드</li></ul><p id="360c1f0a-0780-4443-9b2a-89324a21a77c" class="" dir="auto">
+</p><p id="ed838fd5-a4b1-4e6f-9cf6-dad78159e3b3" class="" dir="auto">위의 세가지의 경우 내가 코드의 오너쉽을 가지고 있지 않으면 어떤 문제들이 생기고 또 오너쉽을 가지고 나서 어떤 변화가 생겼는지 살펴봅시다.</p><p id="2b9ede35-94a5-4ef3-a8bd-5eb13dd2c305" class="" dir="auto">
+</p><h3 id="9c0914a0-70e9-4461-bf7d-3350e02fab93" class="" dir="auto">내가 과거에 짠 코드이고 지금은 손 대지 않은 코드</h3><p id="8e9f2baa-8afc-4bdf-b16a-44951b0462d2" class="" dir="auto">이미 나의 손을 떠난 코드, 이 코드를 내가 왜 신경써야 하는 걸까요? </p><p id="3c0b1fbf-54bd-44d8-85a8-177631f4418f" class="" dir="auto">이제 담당 개발자도 아니고 새로운 담당자에게 코드에 대한 설명과 히스토리까지 다 문서화 하고 넘겨주었는데 말이죠. </p><p id="eaba1b7b-f475-4bfd-8ae0-9e46e9a65575" class="" dir="auto">그렇다면 문제가 생겼을 때, 이 코드는 내 코드가 아니다 라고 선을 그었을 때 어떤 문제가 생기는지 생각 해봅시다. </p><p id="2eb338f9-1e57-4128-88a0-f7e867116bd7" class="" dir="auto">
+</p><p id="a065321d-a4f3-4046-90ba-270c586d22c6" class="" dir="auto">이 코드가 내것이 아니면 나는 신경쓰지 않아도 됩니다. 그리고 굳이 내가 할 필요 없는 일을 나서서 할 이유도 없기 때문에 별로 문제되는 것은 없어보입니다.</p><p id="73bb53d1-4b5b-4dfd-b404-8a45e1376902" class="" dir="auto">
+</p><p id="821fbb32-8ba4-411f-9524-192b0d8c6f92" class="" dir="auto">과연 그럴까요?</p><p id="377312f7-19dc-494f-8a15-5e085191aadc" class="" dir="auto">
+</p><p id="d846d296-9569-412e-a1ef-070237e34827" class="" dir="auto">문제가 생겼다는 것은 내가 과거에 작성했던 코드가 명확하지 않았거나, 버그를 내포하고 있었을 수 있습니다. 이를 새로 코드를 작성한 사람은 자신이 만든 버그인지, 기존에 있던 버그인지 알기 어렵기 때문에 많은 시간과 노력을 쏟아 부어야 합니다.</p><p id="894a7afa-d6d0-4b6a-a1a3-d5b71fb5785a" class="" dir="auto">물론 할 수 있습니다. 그리고 그 것 또한 다른 사람의 코드를 보는 연습이기도 합니다. 하지만 그 사람의 능력이 부족함을 이야기 하기 이전에 내가 작성했던 코드를 내가 보면서 같이 이야기 한다면 그 때 왜 그렇게 짰는지, 그리고 어느 부분에서 문제가 생겼을지를 예상하기 훨씬 쉬울 것입니다. </p><p id="2ad99272-4346-4cfb-b38b-53d1617f4cbd" class="" dir="auto">즉 내가 짠 코드에서 나온 문제를 외면하면 더 많은 시간과 노력이 소비될 수 있습니다.</p><p id="28f5d0cf-8093-4154-8640-744a78b78be0" class="" dir="auto">
+</p><p id="949c6029-a741-4e5d-a4b8-6b9fc8a1bb1a" class="" dir="auto">이러한 방법이 문화로 자리잡으면 어떨까요?</p><p id="c81186cb-192b-4798-b8ee-b38e3d0313e1" class="" dir="auto">
+</p><p id="0ca4e4ce-dc2b-491b-b4b7-dff74f366267" class="" dir="auto">문제가 생긴 부분의 코드를 가장 최근에 짠 사람이 잘못 한 것이고, 그 문제를 혼자 해결해야한다면 너무나 외롭고 힘든 개발환경이 될 것 입니다.</p><p id="4b51b3e8-af85-48f9-ae9c-a63b56b4bde7" class="" dir="auto">그리고 언젠가는 문제 상황에서 혼자 힘들고, 고쳐나가야 하는 사람이 내가 될 것입니다. </p><p id="2b166ae1-eaa4-4346-aa2f-07b4405d3328" class="" dir="auto">이전에 코드를 짠 사람에게 도움을 요청하거나 혹은 이 부분에 잘 아는 사람에게 물어보고 같이 문제를 해결한다면 한결 수월합니다. </p><p id="dc30240d-af7b-4d4b-8034-14c1726a5666" class="" dir="auto">배포 전 날에 본인이 맡은 업무도 아닌 버그를 같이 잡아주었던 사수와 퇴근하면서 다음 날 커피약속을 하면서 속으로 든든하고 외롭지 않았던 기억이 오랫동안 이 팀에서 일하고 싶다라는 생각을 들게 해주었습니다.</p><p id="4e16720c-58fc-44dc-9039-c9457ece4235" class="" dir="auto">
+</p><p id="86f5ac5a-ac2c-47df-8a7a-a79cd2ac098f" class="" dir="auto">개인의 성장과 개발실력의 관점으로도 살펴봅시다. 내가 설계하고 짰기때문에 새로운 문제나 버그가 나올 수 있도록 짠 사람도 나 입니다. </p><p id="53a0cd4c-436c-4c79-98cf-a3c64473d4db" class="" dir="auto">나 또 한 다른 사람이 내 코드를 가지고 개발할 때 어떻게 하면 좋을지를 배울 수 있는 좋은 기회입니다. </p><p id="dcfc9718-786b-4351-855f-a0c2b1e09566" class="" dir="auto">어떻게 하면 나의 의도대로 코드를 사용하게 할 수 있을 것인가? </p><p id="03435550-023a-457d-ac2a-eb7008f394ea" class="" dir="auto">나의 코드에 가독성이 좋지 않았던 부분은 무엇일까? </p><p id="7f6cd68f-2a5b-4b79-bfdb-43b162094a1e" class="" dir="auto">다른 사람의 실수를 막아줄 장치를 넣지 못했던 것은 아닐까?</p><p id="4d9d554c-a68f-4878-afa5-dc0df0fec635" class="" dir="auto">
+</p><p id="ee23b933-3c00-44f2-85a0-204b2859cb0a" class="" dir="auto">이와 같이 내가 만들어낸 코드에 대해서 오너쉽을 가지고 살펴본다면, 좋은 문화와 남을 위한 코드를 작성할 수 있을 것 입니다.</p><p id="f85d28bb-7f44-497c-bc57-0c8859a9f03e" class="" dir="auto">
+</p><p id="38c772b4-7c5c-4703-81bd-a63071a8abfe" class="" dir="auto">
+</p><h3 id="a05a1395-0949-4277-a827-4d148b81d408" class="" dir="auto">다른 사람이 짰고, 나는 리뷰만 한 코드</h3><p id="0405baba-ac5b-457d-8074-d7ff99d14ba2" class="" dir="auto">코드 리뷰만 한 코드는 어떻게 내 코드가 될 수 있을까요?</p><p id="3865959b-3650-4849-a5ca-6defe1290410" class="" dir="auto">
+</p><p id="cfeb8a02-6305-4e82-93e3-92884bf029ed" class="" dir="auto">참 어렵고 애매한 부분입니다. 남이 짠 코드를 내가 짠 것 만큼 이해하고 싶지만, 현실적으로 다 하기에는 시간과 에너지가 모자랍니다. 그래도 내가 리뷰한 코드는 내 코드라는 마음을 가져가봅시다. </p><p id="9a08fa12-7156-45db-b714-6538a988980d" class="" dir="auto">
+</p><p id="8254687d-54ec-49bb-9548-2cf105f47eb5" class="" dir="auto">그러면 내가 할 수 있는 것은 무엇을까요?</p><p id="04feac21-abae-48e5-8ea6-c16932fb14ee" class="" dir="auto">
+</p><p id="1e0c38e5-8bc1-4e1d-af33-9c03b3e5e363" class="" dir="auto">이미 코드 리뷰를 하면서 다른 사람이 작성한 코드를 살펴보고 실수가 없나 버그는 없나 살펴보았을 것 입니다. 그러면서 나라면 어떻게 짰을까? </p><p id="2ace6ce2-62a3-44e4-8bb4-1688bd61a6c6" class="" dir="auto">만약 이 사람이 프로젝트에서 나간다면 그 다음에 이 코드를 가져가서 개발해야할 사람은 바로 리뷰를 한 사람일 것 입니다. 코드리뷰에는 실수를 막아주는 것도 있지만 자연스럽게 다른 사람이 어떤 작업을 했는지도 알 수 있기 때문이죠.</p><p id="f9d3f8b0-8c22-44f8-ab6c-d84ffab4ad79" class="" dir="auto">
+</p><p id="836e2a56-941c-4fab-b7f4-3ea4247c32e9" class="" dir="auto">예전에 같이 개발하지는 않고 코드 리뷰만 계속 했던 기능을 이어 받아서 개발을 해야할 일이 있었습니다. 이전에는 갑자기 업무를 할당 받아서 개발을 할 때 항상 관련된 코드와 동작 위주로 어떻게 돌아가는지를 살펴보느라 힘들었는데, 리뷰를 했던 코드는 왜 이렇게 짰는지 질문도 여러번 하고, 내가 이해가 안돼는 부분을 수정을 요청하다보니 자연스럽게 어느정도 이해를 하게 되었습니다. 그리고 그 뒤에 기능 업무를 받았을 때는 생각보다 적은 스트레스로 시작할 수 있게 된 것을 느끼며, 아 리뷰하는 코드도 내꺼다라는 생각으로 개발을 하고 오너쉽을 가지면 내가 할 수 있는, 하고 싶은 것들이 늘어나겠구나 라는 생각을 했었습니다.</p><p id="130e2092-a27c-4cfd-b821-57f954ff6cc9" class="" dir="auto">
+</p><p id="c01ba077-8626-4036-8175-ffcc0c1ce8a0" class="" dir="auto">남이 짰지만 내가 리뷰한 코드 또한 미래의 내가 가져갈지 모르는 코드이기에 그냥 선을 그어버리고 혹은 한 번 살펴보는 것을 넘어 다른 사람이 작성한 코드이지만 내가 작성한 것 처럼 오너쉽을 가지고 살펴보아야 의미가 있습니다.</p><p id="9d4cc760-8a06-4af6-9290-bdb3f1a99493" class="" dir="auto">
+</p><p id="9b217c09-8cc4-4840-aba7-9f0dd32804c1" class="" dir="auto">
+</p><h3 id="6da18fe4-5d59-4a31-a831-4724de8b7210" class="" dir="auto">다른 사람이 짠 코드</h3><p id="6144cde9-a0b0-4ffa-b7fa-70589c6dac98" class="" dir="auto">혼자하는 프로젝트가 아니라면, 내가 짠 코드와 내가짜지않은 코드로 이루어져 있을 것 입니다. </p><p id="94f0b2f6-3e23-424c-b69b-2efd488b6ad0" class="" dir="auto">
+</p><p id="82a24b6e-b4c7-4273-8cf5-67f36cee8c53" class="" dir="auto">이러한 코드들 중에 내가 작성했거나, 리뷰를 했던 코드에 대해서만 관심을 가지고 다른 코드들을 보지 않는다면, 결국에는 나의 제품이라고 생각했던 프로덕트를 이루고있는 대부분의 코드는 모르는 상태가 될 것 입니다.</p><p id="659fb35d-f352-459d-82e7-61e7a7752d22" class="" dir="auto">
+</p><p id="412bf1e7-1dd3-4902-a28b-e92430a3a370" class="" dir="auto">미래의 내가 사용하게 될 코드와 개선해야 할 코드들을 어떻게 하면 내 것으로 만들 수 있을까요?</p><p id="fbca3741-fa89-4b51-8f9f-4ff658913a88" class="" dir="auto">
+</p><p id="b49dc40d-99fd-41ce-9538-f9d7617aecda" class="" dir="auto">오너쉽을 늘리는 방법에는 여러가지가 있지만, 좀 더 다듬어 보고 리팩토링을 하면서 가져가는 방법도 있습니다. 물론 리팩토링의 적절한 타이밍에 관한 이야기가 아니라 굳이 이 때, 혹은 오너쉽을 위해서 리팩토링을 해야하는가? 에 대한 이야기라면 또 다른 주제가 것입니다.</p><p id="c04b5b9a-ec9e-4e53-8596-93dca2dc161b" class="" dir="auto">
+</p><p id="29dba31f-75ed-416a-874d-73e755633890" class="" dir="auto">프로젝트를 진행할 때를 돌이켜 생각해보면, 어떤 로직의 중간에 “switch case 0:” 이라는 부분이 있었습니다. 사실 별로 거슬리거나 문제가 되는 부분은 아니었습니다. 코드를 위에서 부터 읽다보면 이해가 되기도 하고, 사실 한 번 개발을 해보면 0이 무슨 케이스인지를 가리키는지는 금방 알기 때문이죠. </p><p id="f1f4d717-d534-42eb-bb16-2c2c4970eae8" class="" dir="auto">그런데 문제는 그냥 남이 짜놓은 것을 개선하지 않고 나도 다른 곳에서 “case 0:” 을 쓰고 코드리뷰를 지적 받았을 때는 꽤나 큰 충격을 받았습니다. 너네는 코드 이렇게 짜? 라는 질문에 충격을 받았습니다. </p><p id="a0a3d00e-92bd-4762-8521-b2a096646ce1" class="" dir="auto">남이 짜 놓은 코드라도 이렇게 놔두어도 될까? 라고 질문할 껄!</p><p id="412bee3f-32c1-4a9a-9b10-7361fe106692" class="" dir="auto"> 그래야 나에게 좀 더 좋은 습관들이 들텐데.</p><p id="cbfeb9d4-8ac1-4d16-aa05-dbe686584048" class="" dir="auto">그 이후에는 내가 작성하지 않았지만, 뭔가 개선을 할 여지가 있는 코드가 보인다면 틈틈히 고치는 습관을 가지게 되었습니다.</p><p id="a8787daa-f1a6-402c-95e2-2503cd2d93be" class="" dir="auto">
+</p><p id="a9138e70-bf46-4eed-933c-178e3da4505a" class="" dir="auto">평소에 내가 무심하게 스크롤 하면서 보던 코드와 그냥 사용하기만 했던 함수에 대해서도 관심을 가지고 개선해봅시다. 생각보다 개발의 실력을 쌓는 방법들 중에는 엄청난 난이도의 개발이나 최신의 기술을 익히지 않아도 익힐 수 있는 것들이 있습니다. 좋은 습관을 만드는 것들. 개선을 통해 익혀봅시다.</p><p id="df351997-9027-4ac2-bf87-73dfd394938a" class="" dir="auto">
+</p><p id="9c14b2d4-0bc3-474c-9b88-2caf49547e97" class="" dir="auto">이미 작성된 코드는 계속해서 녹이 슬기 때문에 닦아줘야 하고 그 오너쉽을 내가 가지고 간다면 한 단계 성장하게 될 것 입니다.</p><p id="0eaabdd6-d491-41dd-ada4-9bac2115bacb" class="" dir="auto">
+</p></div></article></body></html>

@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>AI가 시키는대로 앱을 팔면 돈을 벌 수 있을까-2</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="167e264a-0fdc-82c9-94ba-012e1a0426ef" class="page sans"><header><h1 class="page-title" dir="auto">AI가 시키는대로 앱을 팔면 돈을 벌 수 있을까-2</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><h1 id="40ae264a-0fdc-8185-bec6-e57720d33624" class="" dir="auto">AI가 시키는대로 앱을 팔면 돈을 벌 수 있을까?</h1><p id="40ae264a-0fdc-813f-afd2-d62c2983159d" class="" dir="auto">Oct 31, 2026 · @leeo</p><p id="40ae264a-0fdc-8183-876a-c0180634b376" class="" dir="auto">아직은 아닙니다. 클립키보드는 AI와 함께 커밋 1,000개 넘게 쌓았고 평점 4.8을 받았지만, 2026년 9월까지 최근 6개월 동안 매달 매출이 나는 앱이 되지 못했습니다.</p><p id="40ae264a-0fdc-81b8-8fc1-c210d19259c3" class="" dir="auto">클립키보드는 자주 쓰는 글을 키보드에서 바로 넣는 iOS 앱입니다. 계좌번호, 주소, 답장 문구를 저장해 두고 어느 앱에서나 한 번에 넣습니다. 2020년 12월에 출시했고, 지금은 24개 로케일로 팔립니다.</p><p id="40ae264a-0fdc-81a5-ade5-ee28325f9107" class="" dir="auto">이 글은 저장소에 남은 커밋, 할 일 목록, 사후 분석 문서, 사용 통계로 그 과정을 되짚은 기록입니다. 기억이 아니라 기록에 있는 것만 적었습니다.</p><h2 id="40ae264a-0fdc-81ad-8369-ca82e2384e08" class="" dir="auto">여정: 5년 된 앱이 12개월 만에 다른 앱이 됐습니다</h2><p id="40ae264a-0fdc-81b2-913b-d1a5ec46a9a8" class="" dir="auto">저장소의 커밋 1,130개 가운데 95%가 최근 12개월에 몰려 있습니다. Claude 공동 작성 표시가 처음 붙은 날은 2026년 1월 28일이고, 지금은 약 1,000개 커밋에 그 표시가 있습니다.</p><p id="40ae264a-0fdc-81b8-869c-e5e94d43039c" class="" dir="auto">[embedded content: git log · 2025년 11월부터 2026년 10월까지 월별 커밋 수]</p><table id="40ae264a-0fdc-81f9-bcb2-c8ff5f75a499" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="40ae264a-0fdc-8151-9c69-ef26d92b74fd" dir="ltr"><th id="MeYn" class="simple-table-header-color simple-table-header">시기</th><th id="DPm&lt;" class="simple-table-header-color simple-table-header">일어난 일</th></tr></thead><tbody><tr id="40ae264a-0fdc-8151-adc0-f7e99bf61641" dir="ltr"><td id="MeYn" class="">2020년 12월</td><td id="DPm&lt;" class="">유료 앱으로 App Store 출시</td></tr><tr id="40ae264a-0fdc-8178-9af9-c872348d24ce" dir="ltr"><td id="MeYn" class="">2023년 5월 ~ 2024년 6월</td><td id="DPm&lt;" class="">저장소 기록 시작. 드문드문 고치다가 약 1년 5개월 멈췄습니다</td></tr><tr id="40ae264a-0fdc-811e-ab63-f22ba9dcacaa" dir="ltr"><td id="MeYn" class="">2025년 12월</td><td id="DPm&lt;" class="">3.0.0 Combo와 스마트 클립보드, 3.0.1 다국어</td></tr><tr id="40ae264a-0fdc-8122-87c8-eabd83d23ed7" dir="ltr"><td id="MeYn" class="">2026년 1월 31일</td><td id="DPm&lt;" class="">Token-memo에서 ClipKeyboard로 프로젝트 이름 변경</td></tr><tr id="40ae264a-0fdc-81f6-b758-ff40d0b55d49" dir="ltr"><td id="MeYn" class="">2026년 2월 21일</td><td id="DPm&lt;" class="">4.0 출시. 유료 앱을 무료 + Pro로 전환</td></tr><tr id="40ae264a-0fdc-8112-b9c9-c3fc2ee06882" dir="ltr"><td id="MeYn" class="">2026년 4월 25일</td><td id="DPm&lt;" class="">타깃을 글로벌 디지털 노마드로 전환</td></tr><tr id="40ae264a-0fdc-81b2-8dd7-d0aad6236601" dir="ltr"><td id="MeYn" class="">2026년 7월 30일</td><td id="DPm&lt;" class="">자체 사용 통계 전송 시작</td></tr><tr id="40ae264a-0fdc-81a6-8f2c-c980a5dd5b9c" dir="ltr"><td id="MeYn" class="">2026년 8월 20~21일</td><td id="DPm&lt;" class="">CrocoClip과 악어 마스코트 도입, 다음 날 이름을 되돌림</td></tr><tr id="40ae264a-0fdc-81fd-82e9-c14d8f78fc0d" dir="ltr"><td id="MeYn" class="">2026년 9월 30일</td><td id="DPm&lt;" class="">100번까지 전부 무료인 모델</td></tr><tr id="40ae264a-0fdc-8102-b267-c383ecf8e5c6" dir="ltr"><td id="MeYn" class="">2026년 10월</td><td id="DPm&lt;" class="">무료 · Plus · Pro, 연 구독과 평생 병행</td></tr></tbody></table><p id="40ae264a-0fdc-814c-96da-dd03796ae074" class="" dir="auto">출발점은 2026년 2월의 수익화 계획이었습니다. 목표는 두 달 안에 월 $1,000, 조건은 월 다운로드 4,000~5,000건에 전환율 5%였습니다. 지금까지 누적 최초 다운로드는 8,207건입니다. 계획이 한 달에 요구한 양의 두 달치도 안 됩니다.</p><h2 id="40ae264a-0fdc-81d2-a794-d516fdf8a93b" class="" dir="auto">실험: 가격은 여덟 달 동안 계속 바뀌었고, 답은 나오지 않았습니다</h2><p id="40ae264a-0fdc-819f-bc2c-d485d0fa0157" class="" dir="auto">실험은 많았지만 대부분 효과를 판정하지 못했습니다. 설치별로 나눠 비교한 실험이 없고, 여러 변화가 짧은 간격으로 겹쳤기 때문입니다.</p><table id="40ae264a-0fdc-816d-85a5-e4a0d5f0e03d" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="40ae264a-0fdc-81cd-b23e-d957c9a32234" dir="ltr"><th id="eNkp" class="simple-table-header-color simple-table-header">시기</th><th id="ziDO" class="simple-table-header-color simple-table-header">해 본 것</th><th id="pTvB" class="simple-table-header-color simple-table-header">근거 또는 기대</th><th id="gZld" class="simple-table-header-color simple-table-header">지금</th></tr></thead><tbody><tr id="40ae264a-0fdc-8105-b54f-fdc86c02507d" dir="ltr"><td id="eNkp" class="">2월</td><td id="ziDO" class="">메모 10개 무료, Pro 일회성</td><td id="pTvB" class="">계획상 $6.99, 전환율 3~5%</td><td id="gZld" class="">스토어 가격은 $9.99 · ₩17,000로 정착</td></tr><tr id="40ae264a-0fdc-817f-b573-edf1e62baf98" dir="ltr"><td id="eNkp" class="">4월</td><td id="ziDO" class="">키보드 부분 무료, 노마드 타깃</td><td id="pTvB" class="">좁은 페르소나가 더 날카롭습니다</td><td id="gZld" class="">5.1.4부터 묻지 않고 추론</td></tr><tr id="40ae264a-0fdc-8114-a69d-e0bc6014417e" dir="ltr"><td id="eNkp" class="">6월</td><td id="ziDO" class="">스펙표 대신 결과 중심 페이월, 가치 순간 넛지</td><td id="pTvB" class="">페이월 노출 늘리기</td><td id="gZld" class="">9월 실측 노출 5건</td></tr><tr id="40ae264a-0fdc-8186-8b69-e445005e62a9" dir="ltr"><td id="eNkp" class="">7월</td><td id="ziDO" class="">Reddit, 리뷰 늘리기</td><td id="pTvB" class="">리뷰 13개가 최대 병목</td><td id="gZld" class="">카르마 43이라 큰 커뮤니티 글은 미룸</td></tr><tr id="40ae264a-0fdc-8198-a7a2-d0927fbd1e52" dir="ltr"><td id="eNkp" class="">8월</td><td id="ziDO" class="">반값 제안, 칸 추가 $1.99</td><td id="pTvB" class="">망설이는 사람을 작은 값으로</td><td id="gZld" class="">설치 직후 반값 폐지, 5.1.15에서 반값 판매 중지</td></tr><tr id="40ae264a-0fdc-817d-9c90-dcd7b0cd2a92" dir="ltr"><td id="eNkp" class="">8월</td><td id="ziDO" class="">악어 브랜드와 새 이름</td><td id="pTvB" class="">앱에 성격 입히기</td><td id="gZld" class="">하루 만에 이름 복귀, 마스코트 삭제</td></tr><tr id="40ae264a-0fdc-8199-9c2a-cde04701f014" dir="ltr"><td id="eNkp" class="">8~10월</td><td id="ziDO" class="">Pro 100% 할인 코드 배포</td><td id="pTvB" class="">사용자와 리뷰 확보</td><td id="gZld" class="">코드 사용 결과는 저장소에 없음</td></tr><tr id="40ae264a-0fdc-8191-acd8-f736c97875b5" dir="ltr"><td id="eNkp" class="">9월</td><td id="ziDO" class="">100번까지 전부 무료, 연 구독 $4.99</td><td id="pTvB" class="">가치를 본 뒤에 결제를 묻습니다</td><td id="gZld" class="">100은 출발점. N 비교 실험은 아직</td></tr><tr id="40ae264a-0fdc-810f-986b-c01eaae550d1" dir="ltr"><td id="eNkp" class="">10월</td><td id="ziDO" class="">검색어 재배치, 영상과 스크린샷 교체</td><td id="pTvB" class="">미국에서 clipboard 200위 밖</td><td id="gZld" class="">2~4주 뒤 재측정 예정</td></tr><tr id="40ae264a-0fdc-81f3-8ead-d2d518ca87bf" dir="ltr"><td id="eNkp" class="">10월</td><td id="ziDO" class="">세 칸 페이월, Pro 평생 $26.99</td><td id="pTvB" class="">포트폴리오 공통 가격표</td><td id="gZld" class="">5.1.15 준비 중, 결과 없음</td></tr><tr id="40ae264a-0fdc-81af-be82-c20506116a3c" dir="ltr"><td id="eNkp" class="">10월</td><td id="ziDO" class="">앱 안 Pro 선물 코드</td><td id="pTvB" class="">사용자가 사용자를 데려오기</td><td id="gZld" class="">지침 3.1.1로 거절, 제거</td></tr><tr id="40ae264a-0fdc-81dc-b5af-cdbcb83af629" dir="ltr"><td id="eNkp" class="">10월</td><td id="ziDO" class="">백지 첫 실행</td><td id="pTvB" class="">기능을 한꺼번에 가르치지 않습니다</td><td id="gZld" class="">측정 이벤트 연결, 결과 대기</td></tr></tbody></table><p id="40ae264a-0fdc-810f-b5b3-c303be5fc352" class="" dir="auto">가장 비싼 교훈은 측정이 늦었다는 것입니다. 페이월부터 만들고, 지금의 자체 사용 통계는 다섯 달 뒤에 붙였습니다. 저장소에 남은 첫 퍼널 실측인 9월 숫자를 보니 결제 화면은 거의 열리지 않고 있었습니다.</p><h2 id="40ae264a-0fdc-81a3-9091-ef48db2e09ca" class="" dir="auto">시행착오: 빨리 만든 만큼 빨리 깨졌고, 깨진 자리마다 장치가 남았습니다</h2><p id="40ae264a-0fdc-8143-848f-e1c511d9074e" class="" dir="auto">사후 분석 문서가 15개 쌓였습니다. 값어치가 큰 것은 틀렸던 기록입니다.</p><table id="40ae264a-0fdc-81f5-bc9d-d7670cc924e8" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="40ae264a-0fdc-8178-b48e-eafaf2181a45" dir="ltr"><th id="shDm" class="simple-table-header-color simple-table-header">언제</th><th id="kIdQ" class="simple-table-header-color simple-table-header">사고</th><th id="ioFq" class="simple-table-header-color simple-table-header">알게 된 것</th><th id="VWYD" class="simple-table-header-color simple-table-header">남긴 것</th></tr></thead><tbody><tr id="40ae264a-0fdc-8140-9c95-ddd7e6a1e3f0" dir="ltr"><td id="shDm" class="">5월</td><td id="kIdQ" class="">예전 유료 구매자의 Pro가 잠겨 “다시 사야 하냐”는 문의</td><td id="ioFq" class="">영수증과 메모 수로는 구매자를 놓칩니다</td><td id="VWYD" class="">최초 구매일로 판정</td></tr><tr id="40ae264a-0fdc-81e2-899a-d33320a7d05b" dir="ltr"><td id="shDm" class="">8월, 4.4.6</td><td id="kIdQ" class="">첫 화면이 CloudKit 호출에 22초 묶여 강제 종료</td><td id="ioFq" class="">메인 스레드에서 만들면 안 되는 객체가 있습니다</td><td id="VWYD" class="">가드 스크립트</td></tr><tr id="40ae264a-0fdc-8187-8176-e90df048a5b9" dir="ltr"><td id="shDm" class="">8월, 5.0.4</td><td id="kIdQ" class="">하루 8건 강제 종료. 영상 굽기를 범인으로 문서까지 썼습니다</td><td id="ioFq" class="">심볼을 붙이니 진짜 원인은 입력 포커스 고리였습니다</td><td id="VWYD" class="">틀린 진단을 지우지 않고 경고를 달아 보존</td></tr><tr id="40ae264a-0fdc-81f7-9315-d2461dffcebf" dir="ltr"><td id="shDm" class="">8월</td><td id="kIdQ" class="">크래시 149건이 전부 읽을 수 없었습니다</td><td id="ioFq" class="">콜스택을 앞에서 4,000자로 잘라 죽은 자리가 사라졌습니다</td><td id="VWYD" class="">프레임을 펴서 전송</td></tr><tr id="40ae264a-0fdc-8120-af7c-d0fe0dde891d" dir="ltr"><td id="shDm" class="">9월</td><td id="kIdQ" class="">멈춤 160여 건이 한 이슈로 묶였습니다</td><td id="ioFq" class="">콜스택 순서가 거꾸로였습니다</td><td id="VWYD" class="">실제 모양으로 시험</td></tr><tr id="40ae264a-0fdc-815c-9caa-cd641139dd11" dir="ltr"><td id="shDm" class="">10월, 5.1.8</td><td id="kIdQ" class="">“키보드가 열리지 않습니다”</td><td id="ioFq" class="">키보드가 뜰 때마다 옛 그림을 통째로 올렸습니다</td><td id="VWYD" class="">옛 그림을 읽지 않게 하고 파일을 줄임</td></tr><tr id="40ae264a-0fdc-810d-af4e-cb76b718b099" dir="ltr"><td id="shDm" class="">10월</td><td id="kIdQ" class="">TestFlight와 심사 환경에서 Pro가 저절로 열림</td><td id="ioFq" class="">샌드박스 영수증도 구매 이력처럼 읽혔습니다</td><td id="VWYD" class="">평생 Pro는 Apple 기록으로만</td></tr><tr id="40ae264a-0fdc-81d6-9b4f-e3f7b3351156" dir="ltr"><td id="shDm" class="">10월, 5.1.13</td><td id="kIdQ" class="">크래시 없는 설치 80% 경보</td><td id="ioFq" class="">대부분 셈법 문제였습니다</td><td id="VWYD" class="">죽지 않은 런치를 멈춤으로 세지 않음</td></tr></tbody></table><p id="40ae264a-0fdc-8155-a7dd-d9ae42fb5898" class="" dir="auto">공통점이 있습니다. 코드는 그럴듯했고, 진단 문서도 확신에 차 있었습니다. 틀렸다는 것을 알려 준 것은 언제나 실제 기기 리포트와 사용자 한 줄이었습니다.</p><p id="40ae264a-0fdc-81e4-914d-fa85d4485f55" class="" dir="auto">그래서 지금은 기억 대신 기계가 지킵니다. 사용자 여정 표와 시험은 커밋과 푸시 때 검사되고, 메인 스레드 금지 규칙도 스크립트가 잡습니다. 시험은 9월에 1,355개를 넘겼습니다.</p><h2 id="40ae264a-0fdc-8156-91bb-ebe8442f2c1f" class="" dir="auto">AI가 바꾼 것과 바꾸지 못한 것</h2><p id="40ae264a-0fdc-8136-a57b-ff8674f9b7b7" class="" dir="auto">AI는 만드는 값을 크게 낮췄지만, 사람들이 앱을 찾고 켜고 돈을 내게 만들지는 못했습니다. 기능, 번역, 시험, 스토어 문안은 늘어났습니다. 유입과 결제는 그만큼 따라오지 않았습니다.</p><p id="40ae264a-0fdc-81dc-959d-e583cf480050" class="" dir="auto"><strong>잘한 것</strong></p><ul id="40ae264a-0fdc-81ef-878e-d66a51611371" class="bulleted-list" dir="auto"><li style="list-style-type:disc">혼자 감당하기 어려운 범위를 처리했습니다. 24개 로케일 번역, 언어별 스크린샷과 문안이 여기에 듭니다.</li></ul><ul id="40ae264a-0fdc-8136-b3bf-f23bdfebc243" class="bulleted-list" dir="auto"><li style="list-style-type:disc">조사를 근거와 추론으로 나눠 적었습니다. 100번 무료 모델 문서는 “100은 출발점이지 답이 아니다”라고 스스로 적어 두었습니다.</li></ul><ul id="40ae264a-0fdc-816b-8d1d-f1c56287e3ce" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사고가 나면 원인을 파고, 재발을 막는 검사까지 함께 만들었습니다.</li></ul><p id="40ae264a-0fdc-81cd-9535-fc00d43945a7" class="" dir="auto"><strong>못한 것</strong></p><ul id="40ae264a-0fdc-81aa-b180-cae22cea3d6c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">숫자를 대신 만들어 내지 못했습니다. 월 $1,000 시뮬레이션의 다운로드와 전환율은 가정이었습니다.</li></ul><ul id="40ae264a-0fdc-819d-a427-cd9a1bc1c18a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">좋은 계획이 곧 실행은 아니었습니다. 7월 계획은 리뷰 수를 최대 병목으로 짚었지만, Product Hunt와 Show HN은 9월 기록에도 계획 상태였습니다.</li></ul><ul id="40ae264a-0fdc-8146-bdd2-eddf941d5628" class="bulleted-list" dir="auto"><li style="list-style-type:disc">쉽게 만들 수 있으니 기능과 화면이 먼저 늘었습니다. 마스코트는 만들어 놓고 다음 날 걷어냈습니다.</li></ul><p id="40ae264a-0fdc-8170-9211-c0a509481888" class="" dir="auto"><strong>사람이 정해야 했던 것</strong></p><p id="40ae264a-0fdc-8120-a04d-df9b8bdc2464" class="" dir="auto">글로벌 시장을 먼저 치는 순서, 기능을 눌러 보이기만 하던 첫 영상을 버리는 판단은 기록상 사람의 결정입니다. 어떤 판단은 AI의 제안에서 나왔을 텐데, 저장소는 제안자를 따로 남기지 않았습니다. 그래서 “AI가 시킨 일이 실패했다”고 잘라 말할 수는 없습니다. 다만 시키는 대로 했다는 말은 책임을 설명해 주지 못합니다. 앱스토어 심사도, 고객의 문의도 결국 개발자에게 옵니다.</p><h2 id="40ae264a-0fdc-8168-a1f5-d0bb4d871481" class="" dir="auto">결론: 시키는 대로만 해서는 못 법니다. 그래도 멈출 때는 아닙니다</h2><p id="40ae264a-0fdc-8127-a3f0-ddeb91a4c65b" class="" dir="auto">AI가 시키는 대로 만들면 앱은 나오지만, 돈은 그다음 칸에서 갈립니다. 클립키보드의 문제는 코드 품질이 아니라 사람이 결제 앞까지 오지 않는 것이었습니다.</p><p id="40ae264a-0fdc-81b0-9cde-ff411d3e973f" class="" dir="auto">[embedded content: 자체 사용 통계 · 2026년 9월 17일 실측 · 재설치와 시험 기기 포함]</p><p id="40ae264a-0fdc-811d-b105-e8e99f0b6676" class="" dir="auto">이 숫자는 앱의 성적표가 아니라 경고등에 가깝습니다. 앱에서만 복사해 쓰는 사람은 키보드 흔적에 잡히지 않고, 당시에는 권한 판정 오류도 섞여 있었습니다. 그래도 페이월 5건은 측정 탓만으로 설명하기 어렵습니다. 그 뒤 모델을 바꿨으니 다음 숫자로 다시 판정해야 합니다.</p><p id="40ae264a-0fdc-8139-abb9-ef3945ae46f2" class="" dir="auto">매출 관문도 같은 말을 합니다. 2026년 9월까지 최근 6개월은 합계로는 비용을 넘겼지만, 매달 매출이 나지는 않았고 우상향도 아닙니다. 앱에 쓰는 비용이 적게 잡혔을 수 있어 흑자라고 자랑할 숫자는 아닙니다.</p><p id="40ae264a-0fdc-815d-b456-fa1c2fee1fcc" class="" dir="auto">그렇다면 다음에 AI에게 시킬 일도 달라집니다. 새 기능보다 질문을 줄이는 쪽입니다.</p><ol type="1" id="40ae264a-0fdc-8158-b5c9-edf197026e42" class="numbered-list" start="1" dir="auto"><li>이번 주 가장 크게 새는 칸 하나만 고릅니다. 지금은 키보드 켜기입니다.</li></ol><ol type="1" id="40ae264a-0fdc-816f-85a1-ed30434ca37c" class="numbered-list" start="2" dir="auto"><li>한 번에 하나만 바꿉니다. 가격과 모델을 함께 바꾸면 무엇이 효과를 냈는지 가를 수 없습니다.</li></ol><ol type="1" id="40ae264a-0fdc-8169-a3f5-c2e2c2014498" class="numbered-list" start="3" dir="auto"><li>2026년 6월에 써 둔 철수 기준으로 판단합니다. 무료에서 유료로 2~3%, 키보드 활성화 50%가 그 선입니다. 9월의 키보드 흔적 7.2%는 그 선 아래이고, 전환율은 저장소에 기록이 없습니다.</li></ol><p id="40ae264a-0fdc-81ca-8a30-ff55035fa8dc" class="" dir="auto">AI가 시키는 대로 앱을 팔면 돈을 벌 수 있을까요? 지금까지의 기록만 보면, AI는 질문에 답하는 속도를 올려 줄 뿐, 어떤 질문이 돈이 되는지는 시장에 물어봐야 알 수 있습니다.</p><p id="40ae264a-0fdc-819d-b44d-c455ffc14ec7" class="" dir="auto"><strong>채워야 할 숫자:</strong> 실제 월별 수익은 이 컴퓨터의 저장소에 없어 적지 못했습니다. 공개 전에 App Store Connect 값을 넣을지 정합니다.</p><h2 id="40ae264a-0fdc-810a-9d3e-ee2cc5feac4c" class="" dir="auto">근거</h2><p id="40ae264a-0fdc-8130-ac01-fe7543b802fb" class="" dir="auto">모두 내 저장소에 있는 자료이며, 2026년 10월 31일에 확인했습니다.</p><ul id="40ae264a-0fdc-816f-9a22-f64deed7b04b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">ClipKeyboard 저장소: git log, todo.md, docs/product/MONETIZATION_PLAN.md, KILL_CRITERIA.md, FREE_USE_MODEL.md, docs/marketing/MARKETING_PLAN_2026-07.md, ASO_2026-10.md, docs/acquisition.html, docs/postmortem/, docs/release-notes/5.1.15.md</li></ul><ul id="40ae264a-0fdc-81fb-9521-f183e43dd152" class="bulleted-list" dir="auto"><li style="list-style-type:disc">app-portfolio: clip-keyboard.json의 평점, 수명 주기, 매출 관문(revenueGates, 10월 21일 공개 페이지에서 옮긴 값)</li></ul><ul id="40ae264a-0fdc-8169-8852-fece7387c039" class="bulleted-list" dir="auto"><li style="list-style-type:disc">LeeoNote: data/apps.json의 누적 다운로드 8,207건</li></ul></div></article></body></html>

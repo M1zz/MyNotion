@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>배포</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="2dfe264a-0fdc-8069-bc3f-cb7f8f3183e4" class="page sans"><header><h1 class="page-title" dir="auto">배포</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><h2 id="2dfe264a-0fdc-80cd-b030-c4dc53a41fb7" class="" dir="auto">요약 (5단계)</h2><p id="2dfe264a-0fdc-8057-bcbf-f1684987ae61" class="" dir="auto"><code>1. GitHub에서 새 저장소 생성 (Public)<br/>       ↓<br/>2. HTML 파일을 index.html로 업로드<br/>       ↓<br/>3. Settings → Pages → main 선택 → Save<br/>       ↓<br/>4. URL 받기: https://[username].github.io/[repo]/<br/>       ↓<br/>5. 노션에서 /embed → URL 붙여넣기</code></p><p id="2dfe264a-0fdc-809d-a514-d2fb8897b524" class="" dir="auto">
+</p><details id="2dfe264a-0fdc-808a-9cf8-fef691bf5017" open="" class="toggle" dir="auto"><summary>html</summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="2dfe264a-0fdc-803c-9e36-dbcd53391dcc" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+  &lt;title&gt;개발자 역량의 깊이 모델&lt;/title&gt;
+  &lt;style&gt;
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, sans-serif;
+      background: #0f172a;
+      color: white;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 { text-align: center; font-size: 1.5rem; margin-bottom: 8px; }
+    .subtitle { text-align: center; color: #94a3b8; font-size: 0.875rem; margin-bottom: 24px; }
+    
+    .main-content { display: flex; gap: 24px; flex-wrap: wrap; }
+    .iceberg-section { flex: 1; min-width: 300px; }
+    .info-section { flex: 1; min-width: 280px; }
+    
+    /* SVG 스타일 */
+    svg { width: 100%; max-width: 400px; display: block; margin: 0 auto; }
+    .layer { cursor: pointer; transition: opacity 0.2s; }
+    .layer:hover { opacity: 1 !important; }
+    .layer.active rect { stroke: #fbbf24; stroke-width: 3; }
+    .layer-text { pointer-events: none; }
+    
+    /* 토글 버튼 */
+    .toggle-buttons { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+    .toggle-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      background: #334155;
+      color: white;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .toggle-btn.active-influence { background: #d97706; }
+    .toggle-btn.active-both { background: #475569; }
+    .toggle-btn.active-formation { background: #059669; }
+    
+    /* 정보 패널 */
+    .info-panel {
+      background: #1e293b;
+      border-radius: 8px;
+      padding: 20px;
+      border: 1px solid #334155;
+      min-height: 200px;
+    }
+    .info-panel.empty {
+      border-style: dashed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+    }
+    .layer-title { font-size: 1.25rem; font-weight: bold; margin-bottom: 4px; }
+    .layer-desc { color: #94a3b8; font-size: 0.875rem; margin-bottom: 16px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+    .tag { background: #334155; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.875rem; }
+    .meta-label { color: #64748b; font-size: 0.75rem; }
+    .formation-note {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 4px;
+      padding: 8px;
+      margin-top: 12px;
+    }
+    .formation-note span { color: #34d399; font-size: 0.75rem; }
+    .formation-note p { color: #6ee7b7; font-size: 0.875rem; margin-top: 4px; }
+    
+    /* 인사이트 박스 */
+    .insight-box {
+      background: #1e293b;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 16px;
+      border-left: 4px solid #f59e0b;
+    }
+    .insight-title { color: #fbbf24; font-weight: 600; margin-bottom: 8px; }
+    .insight-list { font-size: 0.875rem; color: #cbd5e1; }
+    .insight-list li { margin-bottom: 8px; }
+    
+    /* 화살표 박스 */
+    .arrows-box {
+      background: #1e293b;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .arrows-title { color: #e2e8f0; font-weight: 600; margin-bottom: 12px; }
+    .arrow-row {
+      padding: 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .arrow-row.formation { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); }
+    .arrow-row.influence { background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); }
+    .arrow-label { font-size: 0.75rem; margin-bottom: 4px; }
+    .arrow-label.formation { color: #34d399; }
+    .arrow-label.influence { color: #fbbf24; }
+    .arrow-flow { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 0.75rem; }
+    .arrow-flow span { background: #1e40af; padding: 4px 8px; border-radius: 4px; }
+    .arrow-flow .arr { background: none; }
+    .arrow-flow .arr.green { color: #10b981; }
+    .arrow-flow .arr.yellow { color: #f59e0b; }
+    
+    /* 인용문 */
+    .quote-box {
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .quote-text { color: #94a3b8; font-size: 0.875rem; font-style: italic; }
+    .quote-author { color: #64748b; font-size: 0.75rem; text-align: right; margin-top: 8px; }
+
+    @media (max-width: 700px) {
+      .main-content { flex-direction: column; }
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class=&quot;container&quot;&gt;
+    &lt;h1&gt;개발자 역량의 깊이 모델&lt;/h1&gt;
+    &lt;p class=&quot;subtitle&quot;&gt;두 개의 화살표: 영향과 형성&lt;/p&gt;
+    
+    &lt;div class=&quot;main-content&quot;&gt;
+      &lt;!-- 빙산 시각화 --&gt;
+      &lt;div class=&quot;iceberg-section&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 400 550&quot;&gt;
+          &lt;defs&gt;
+            &lt;linearGradient id=&quot;waterGradient&quot; x1=&quot;0%&quot; y1=&quot;0%&quot; x2=&quot;0%&quot; y2=&quot;100%&quot;&gt;
+              &lt;stop offset=&quot;0%&quot; stop-color=&quot;#0c4a6e&quot; stop-opacity=&quot;0.3&quot; /&gt;
+              &lt;stop offset=&quot;100%&quot; stop-color=&quot;#0c4a6e&quot; stop-opacity=&quot;0.8&quot; /&gt;
+            &lt;/linearGradient&gt;
+            &lt;linearGradient id=&quot;skyGradient&quot; x1=&quot;0%&quot; y1=&quot;0%&quot; x2=&quot;0%&quot; y2=&quot;100%&quot;&gt;
+              &lt;stop offset=&quot;0%&quot; stop-color=&quot;#1e293b&quot; /&gt;
+              &lt;stop offset=&quot;100%&quot; stop-color=&quot;#334155&quot; /&gt;
+            &lt;/linearGradient&gt;
+            &lt;marker id=&quot;arrowDown&quot; markerWidth=&quot;10&quot; markerHeight=&quot;7&quot; refX=&quot;5&quot; refY=&quot;3.5&quot; orient=&quot;auto&quot;&gt;
+              &lt;polygon points=&quot;0 0, 10 3.5, 0 7&quot; fill=&quot;#f59e0b&quot; /&gt;
+            &lt;/marker&gt;
+            &lt;marker id=&quot;arrowUp&quot; markerWidth=&quot;10&quot; markerHeight=&quot;7&quot; refX=&quot;5&quot; refY=&quot;3.5&quot; orient=&quot;auto&quot;&gt;
+              &lt;polygon points=&quot;10 0, 0 3.5, 10 7&quot; fill=&quot;#10b981&quot; /&gt;
+            &lt;/marker&gt;
+          &lt;/defs&gt;
+          
+          &lt;!-- 배경 --&gt;
+          &lt;rect x=&quot;0&quot; y=&quot;0&quot; width=&quot;400&quot; height=&quot;140&quot; fill=&quot;url(#skyGradient)&quot; /&gt;
+          &lt;rect x=&quot;0&quot; y=&quot;140&quot; width=&quot;400&quot; height=&quot;410&quot; fill=&quot;url(#waterGradient)&quot; /&gt;
+          &lt;line x1=&quot;0&quot; y1=&quot;140&quot; x2=&quot;400&quot; y2=&quot;140&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;2&quot; stroke-dasharray=&quot;8,4&quot; /&gt;
+          &lt;text x=&quot;380&quot; y=&quot;135&quot; fill=&quot;#38bdf8&quot; font-size=&quot;10&quot; text-anchor=&quot;end&quot;&gt;수면&lt;/text&gt;
+          
+          &lt;!-- 레이어들 --&gt;
+          &lt;g class=&quot;layer&quot; data-id=&quot;skills&quot; onclick=&quot;selectLayer(&#x27;skills&#x27;)&quot;&gt;
+            &lt;rect x=&quot;60&quot; y=&quot;60&quot; width=&quot;280&quot; height=&quot;80&quot; fill=&quot;#60a5fa&quot; opacity=&quot;0.7&quot; rx=&quot;4&quot; /&gt;
+            &lt;text x=&quot;200&quot; y=&quot;95&quot; fill=&quot;white&quot; font-size=&quot;14&quot; font-weight=&quot;bold&quot; text-anchor=&quot;middle&quot; class=&quot;layer-text&quot;&gt;기술 (Skills)&lt;/text&gt;
+            &lt;text x=&quot;200&quot; y=&quot;113&quot; fill=&quot;rgba(255,255,255,0.7)&quot; font-size=&quot;10&quot; text-anchor=&quot;middle&quot; class=&quot;layer-text&quot;&gt;[표면]&lt;/text&gt;
+          &lt;/g&gt;
+          
+          &lt;g class=&quot;layer&quot; data-id=&quot;habits&quot; onclick=&quot;selectLayer(&#x27;habits&#x27;)&quot;&gt;
+            &lt;rect x=&quot;77.5&quot; y=&quot;160&quot; width=&quot;245&quot; height=&quot;90&quot; fill=&quot;#3b82f6&quot; opacity=&quot;0.7&quot; rx=&quot;4&quot; /&gt;
+            &lt;text x=&quot;200&quot; y=&quot;200&quot; fill=&quot;white&quot; font-size=&quot;14&quot; font-weight=&quot;bold&quot; text-anchor=&quot;middle&quot; class=&quot;layer-text&quot;&gt;습관 (Habits)&lt;/text&gt;
+            &lt;text x=&quot;200&quot; y=&quot;218&quot; fill=&quot;rgba(255,255,255,0.7)&quot; font-size=&quot;10&quot; text-anchor=&quot;middle&quot; class=&quot;layer-text&quot;&gt;[수면 아래]&lt;/text&gt;
+          &lt;/g&gt;
+          
+          &lt;g class=&quot;layer&quot; data-id=&quot;mindset&quot; onclick=&quot;selectLayer(&#x27;mindset&#x27;)&quot;&gt;
+            &lt;rect x=&quot;95&quot; y=&quot;270&quot; width=&quot;210&quot; height=&quot;100&quot; fill=&quot;#2563eb&quot; opacity=&quot;0.7&quot; rx=&quot;4&quot; /&gt;
+            &lt;text x=&quot;200&quot; y=&quot;315&quot; fill=&quot;white&quot; font-size=&quot;14&quot; font-weight=&quot;bold&quot; text-anchor=&quot;middle&quot; class=&quot;layer-text&quot;&gt;마인드셋 (Mindset)&lt;/text&gt;
+            &lt;text x=&quot;200&quot; y=&quot;333&quot; fill=&quot;rgba(255,255,255,0.7)&quot; font-size=&quot;10&quot; text-anchor=&quot;middle&quot; class=&quot;layer-text&quot;&gt;[깊은 곳]&lt;/text&gt;
+          &lt;/g&gt;
+          
+          &lt;g class=&quot;layer&quot; data-id=&quot;identity&quot; onclick=&quot;selectLayer(&#x27;identity&#x27;)&quot;&gt;
+            &lt;rect x=&quot;112.5&quot; y=&quot;390&quot; width=&quot;175&quot; height=&quot;90&quot; fill=&quot;#1d4ed8&quot; opacity=&quot;0.7&quot; rx=&quot;4&quot; /&gt;
+            &lt;text x=&quot;200&quot; y=&quot;430&quot; fill=&quot;white&quot; font-size=&quot;14&quot; font-weight=&quot;bold&quot; text-anchor=&quot;middle&quot; class=&quot;layer-text&quot;&gt;정체성 (Identity)&lt;/text&gt;
+            &lt;text x=&quot;200&quot; y=&quot;448&quot; fill=&quot;rgba(255,255,255,0.7)&quot; font-size=&quot;10&quot; text-anchor=&quot;middle&quot; class=&quot;layer-text&quot;&gt;[핵심]&lt;/text&gt;
+          &lt;/g&gt;
+          
+          &lt;!-- 영향의 방향 화살표 --&gt;
+          &lt;g id=&quot;influence-arrow&quot;&gt;
+            &lt;line x1=&quot;45&quot; y1=&quot;420&quot; x2=&quot;45&quot; y2=&quot;100&quot; stroke=&quot;#f59e0b&quot; stroke-width=&quot;2&quot; marker-end=&quot;url(#arrowDown)&quot; /&gt;
+            &lt;text x=&quot;40&quot; y=&quot;260&quot; fill=&quot;#f59e0b&quot; font-size=&quot;11&quot; text-anchor=&quot;middle&quot; transform=&quot;rotate(-90, 40, 260)&quot;&gt;영향의 방향&lt;/text&gt;
+            &lt;text x=&quot;25&quot; y=&quot;440&quot; fill=&quot;#f59e0b&quot; font-size=&quot;9&quot; text-anchor=&quot;start&quot;&gt;정체성이&lt;/text&gt;
+            &lt;text x=&quot;25&quot; y=&quot;452&quot; fill=&quot;#f59e0b&quot; font-size=&quot;9&quot; text-anchor=&quot;start&quot;&gt;기술에 영향&lt;/text&gt;
+          &lt;/g&gt;
+          
+          &lt;!-- 형성의 방향 화살표 --&gt;
+          &lt;g id=&quot;formation-arrow&quot;&gt;
+            &lt;line x1=&quot;355&quot; y1=&quot;100&quot; x2=&quot;355&quot; y2=&quot;420&quot; stroke=&quot;#10b981&quot; stroke-width=&quot;2&quot; marker-end=&quot;url(#arrowUp)&quot; /&gt;
+            &lt;text x=&quot;360&quot; y=&quot;260&quot; fill=&quot;#10b981&quot; font-size=&quot;11&quot; text-anchor=&quot;middle&quot; transform=&quot;rotate(90, 360, 260)&quot;&gt;형성의 방향&lt;/text&gt;
+            &lt;text x=&quot;340&quot; y=&quot;85&quot; fill=&quot;#10b981&quot; font-size=&quot;9&quot; text-anchor=&quot;start&quot;&gt;기술이&lt;/text&gt;
+            &lt;text x=&quot;340&quot; y=&quot;97&quot; fill=&quot;#10b981&quot; font-size=&quot;9&quot; text-anchor=&quot;start&quot;&gt;정체성을 형성&lt;/text&gt;
+          &lt;/g&gt;
+          
+          &lt;text x=&quot;200&quot; y=&quot;510&quot; fill=&quot;#94a3b8&quot; font-size=&quot;11&quot; text-anchor=&quot;middle&quot;&gt;행동이 먼저, 정체성은 결과&lt;/text&gt;
+        &lt;/svg&gt;
+        
+        &lt;!-- 토글 버튼 --&gt;
+        &lt;div class=&quot;toggle-buttons&quot;&gt;
+          &lt;button class=&quot;toggle-btn&quot; onclick=&quot;setDirection(&#x27;influence&#x27;)&quot;&gt;영향 ↓&lt;/button&gt;
+          &lt;button class=&quot;toggle-btn active-both&quot; onclick=&quot;setDirection(&#x27;both&#x27;)&quot;&gt;둘 다&lt;/button&gt;
+          &lt;button class=&quot;toggle-btn&quot; onclick=&quot;setDirection(&#x27;formation&#x27;)&quot;&gt;형성 ↑&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      
+      &lt;!-- 정보 패널 --&gt;
+      &lt;div class=&quot;info-section&quot;&gt;
+        &lt;div class=&quot;info-panel empty&quot; id=&quot;info-panel&quot;&gt;
+          각 레이어를 클릭해보세요
+        &lt;/div&gt;
+        
+        &lt;!-- 핵심 인사이트 --&gt;
+        &lt;div class=&quot;insight-box&quot;&gt;
+          &lt;div class=&quot;insight-title&quot;&gt;💡 핵심 통찰&lt;/div&gt;
+          &lt;ul class=&quot;insight-list&quot;&gt;
+            &lt;li&gt;• &lt;strong&gt;정체성&lt;/strong&gt;은 선언이 아니라 &lt;strong&gt;증명&lt;/strong&gt;이다&lt;/li&gt;
+            &lt;li&gt;• 매일의 작은 행동이 &quot;나는 어떤 사람인가&quot;에 대한 &lt;strong&gt;투표&lt;/strong&gt;다&lt;/li&gt;
+            &lt;li&gt;• &lt;strong&gt;기술 → 습관 → 마인드셋 → 정체성&lt;/strong&gt; 순서로 형성된다&lt;/li&gt;
+            &lt;li&gt;• 하지만 일단 형성되면, &lt;strong&gt;정체성이 모든 것에 영향&lt;/strong&gt;을 준다&lt;/li&gt;
+          &lt;/ul&gt;
+        &lt;/div&gt;
+        
+        &lt;!-- 두 개의 화살표 --&gt;
+        &lt;div class=&quot;arrows-box&quot;&gt;
+          &lt;div class=&quot;arrows-title&quot;&gt;두 개의 화살표&lt;/div&gt;
+          &lt;div class=&quot;arrow-row formation&quot;&gt;
+            &lt;div class=&quot;arrow-label formation&quot;&gt;↑ 형성의 방향 — 이렇게 만들어진다&lt;/div&gt;
+            &lt;div class=&quot;arrow-flow&quot;&gt;
+              &lt;span&gt;기술&lt;/span&gt;&lt;span class=&quot;arr green&quot;&gt;→&lt;/span&gt;
+              &lt;span&gt;습관&lt;/span&gt;&lt;span class=&quot;arr green&quot;&gt;→&lt;/span&gt;
+              &lt;span&gt;마인드셋&lt;/span&gt;&lt;span class=&quot;arr green&quot;&gt;→&lt;/span&gt;
+              &lt;span&gt;정체성&lt;/span&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;arrow-row influence&quot;&gt;
+            &lt;div class=&quot;arrow-label influence&quot;&gt;↓ 영향의 방향 — 이렇게 영향을 준다&lt;/div&gt;
+            &lt;div class=&quot;arrow-flow&quot;&gt;
+              &lt;span&gt;정체성&lt;/span&gt;&lt;span class=&quot;arr yellow&quot;&gt;→&lt;/span&gt;
+              &lt;span&gt;마인드셋&lt;/span&gt;&lt;span class=&quot;arr yellow&quot;&gt;→&lt;/span&gt;
+              &lt;span&gt;습관&lt;/span&gt;&lt;span class=&quot;arr yellow&quot;&gt;→&lt;/span&gt;
+              &lt;span&gt;기술&lt;/span&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        
+        &lt;!-- 인용문 --&gt;
+        &lt;div class=&quot;quote-box&quot;&gt;
+          &lt;p class=&quot;quote-text&quot;&gt;&quot;정체성은 선언하는 것이 아니라 증명하는 것이다. 매일의 작은 행동이 당신이 어떤 사람인지에 대한 투표다.&quot;&lt;/p&gt;
+          &lt;p class=&quot;quote-author&quot;&gt;— James Clear, Atomic Habits&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    const layerData = {
+      skills: {
+        name: &#x27;기술 (Skills)&#x27;,
+        color: &#x27;#60a5fa&#x27;,
+        description: &#x27;시간과 노력으로 습득 가능. 가장 눈에 보이는 영역.&#x27;,
+        items: [&#x27;프로그래밍 언어&#x27;, &#x27;프레임워크&#x27;, &#x27;도구 사용법&#x27;, &#x27;알고리즘&#x27;],
+        acquireTime: &#x27;수개월 ~ 수년&#x27;,
+        visibility: &#x27;100% 가시적&#x27;,
+        formationNote: &#x27;여기서 시작한다&#x27;
+      },
+      habits: {
+        name: &#x27;습관 (Habits)&#x27;,
+        color: &#x27;#3b82f6&#x27;,
+        description: &#x27;기술을 반복하면 습관이 된다.&#x27;,
+        items: [&#x27;코드 리뷰 습관&#x27;, &#x27;문서화 습관&#x27;, &#x27;테스트 문화&#x27;, &#x27;학습 루틴&#x27;],
+        acquireTime: &#x27;수개월 ~ 수년&#x27;,
+        visibility: &#x27;행동으로 관찰&#x27;,
+        formationNote: &#x27;기술의 반복이 습관을 만든다&#x27;
+      },
+      mindset: {
+        name: &#x27;마인드셋 (Mindset)&#x27;,
+        color: &#x27;#2563eb&#x27;,
+        description: &#x27;작은 성공의 축적이 믿음을 바꾼다.&#x27;,
+        items: [&#x27;성장 마인드셋&#x27;, &#x27;실패관&#x27;, &#x27;학습에 대한 믿음&#x27;, &#x27;자기 효능감&#x27;],
+        acquireTime: &#x27;수년&#x27;,
+        visibility: &#x27;거의 보이지 않음&#x27;,
+        formationNote: &#x27;성공 경험이 마인드셋을 형성한다&#x27;
+      },
+      identity: {
+        name: &#x27;정체성 (Identity)&#x27;,
+        color: &#x27;#1d4ed8&#x27;,
+        description: &#x27;선언이 아니라 증명의 결과. 행동이 정체성을 만든다.&#x27;,
+        items: [&#x27;&quot;나는 개발자다&quot;&#x27;, &#x27;&quot;나는 성장하는 사람이다&quot;&#x27;, &#x27;핵심 가치관&#x27;],
+        acquireTime: &#x27;수년 ~ 평생&#x27;,
+        visibility: &#x27;자신도 모를 수 있음&#x27;,
+        formationNote: &#x27;반복된 행동이 정체성이 된다&#x27;
+      }
+    };
+
+    let activeLayer = null;
+
+    function selectLayer(id) {
+      // 같은 레이어 클릭하면 해제
+      if (activeLayer === id) {
+        activeLayer = null;
+        document.querySelectorAll(&#x27;.layer&#x27;).forEach(l =&gt; l.classList.remove(&#x27;active&#x27;));
+        document.getElementById(&#x27;info-panel&#x27;).innerHTML = &#x27;각 레이어를 클릭해보세요&#x27;;
+        document.getElementById(&#x27;info-panel&#x27;).classList.add(&#x27;empty&#x27;);
+        return;
+      }
+
+      activeLayer = id;
+      const data = layerData[id];
+      
+      // 활성화 표시
+      document.querySelectorAll(&#x27;.layer&#x27;).forEach(l =&gt; l.classList.remove(&#x27;active&#x27;));
+      document.querySelector(`.layer[data-id=&quot;${id}&quot;]`).classList.add(&#x27;active&#x27;);
+      
+      // 정보 패널 업데이트
+      const panel = document.getElementById(&#x27;info-panel&#x27;);
+      panel.classList.remove(&#x27;empty&#x27;);
+      panel.innerHTML = `
+        &lt;div class=&quot;layer-title&quot; style=&quot;color: ${data.color}&quot;&gt;${data.name}&lt;/div&gt;
+        &lt;p class=&quot;layer-desc&quot;&gt;${data.description}&lt;/p&gt;
+        &lt;div class=&quot;tags&quot;&gt;
+          ${data.items.map(item =&gt; `&lt;span class=&quot;tag&quot;&gt;${item}&lt;/span&gt;`).join(&#x27;&#x27;)}
+        &lt;/div&gt;
+        &lt;div class=&quot;meta-grid&quot;&gt;
+          &lt;div&gt;
+            &lt;div class=&quot;meta-label&quot;&gt;습득 시간&lt;/div&gt;
+            &lt;div&gt;${data.acquireTime}&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div&gt;
+            &lt;div class=&quot;meta-label&quot;&gt;가시성&lt;/div&gt;
+            &lt;div&gt;${data.visibility}&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;formation-note&quot;&gt;
+          &lt;span&gt;🌱 형성&lt;/span&gt;
+          &lt;p&gt;${data.formationNote}&lt;/p&gt;
+        &lt;/div&gt;
+      `;
+    }
+
+    function setDirection(dir) {
+      const influenceArrow = document.getElementById(&#x27;influence-arrow&#x27;);
+      const formationArrow = document.getElementById(&#x27;formation-arrow&#x27;);
+      const buttons = document.querySelectorAll(&#x27;.toggle-btn&#x27;);
+      
+      buttons.forEach(btn =&gt; {
+        btn.classList.remove(&#x27;active-influence&#x27;, &#x27;active-both&#x27;, &#x27;active-formation&#x27;);
+      });
+      
+      if (dir === &#x27;influence&#x27;) {
+        influenceArrow.style.display = &#x27;block&#x27;;
+        formationArrow.style.display = &#x27;none&#x27;;
+        buttons[0].classList.add(&#x27;active-influence&#x27;);
+      } else if (dir === &#x27;formation&#x27;) {
+        influenceArrow.style.display = &#x27;none&#x27;;
+        formationArrow.style.display = &#x27;block&#x27;;
+        buttons[2].classList.add(&#x27;active-formation&#x27;);
+      } else {
+        influenceArrow.style.display = &#x27;block&#x27;;
+        formationArrow.style.display = &#x27;block&#x27;;
+        buttons[1].classList.add(&#x27;active-both&#x27;);
+      }
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div></details><h3 id="2dfe264a-0fdc-80a1-a08e-fdd2c77e2541" class="" dir="auto">학습의 3가지 형태</h3><details id="2e2e264a-0fdc-80ee-a905-da0557ce2cd0" open="" class="toggle" dir="auto"><summary>html</summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="2e2e264a-0fdc-802e-bd05-c6f57cf80f20" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import React, { useState } from &#x27;react&#x27;;
+
+const LearningStates = () =&gt; {
+  const [activeTab, setActiveTab] = useState(&#x27;cards&#x27;);
+
+  const states = [
+    {
+      id: 1,
+      name: &#x27;내용 학습&#x27;,
+      subtitle: &#x27;Content Learning&#x27;,
+      color: &#x27;emerald&#x27;,
+      icon: &#x27;📚&#x27;,
+      definition: &#x27;X를 배우기 위해 X 관련 도전을 함&#x27;,
+      focus: &#x27;콘텐츠 (What)&#x27;,
+      attention: &#x27;밖 (대상, 기술, 지식)&#x27;,
+      purpose: &#x27;목적 달성을 추구함&#x27;,
+      uncertainty: &#x27;마주하고 해결하려 함&#x27;,
+      outcome: &#x27;배운 것의 증거&#x27;,
+      example: &#x27;할머니를 이해하고 앱을 만듦&#x27;,
+      transfer: &#x27;해당 영역에 국한&#x27;,
+      isReal: true,
+      learning: true,
+      cognitiveLoad: &#x27;높음&#x27;,
+      reward: &#x27;지연됨&#x27;
+    },
+    {
+      id: 2,
+      name: &#x27;메타 학습&#x27;,
+      subtitle: &#x27;Meta Learning&#x27;,
+      color: &#x27;blue&#x27;,
+      icon: &#x27;🔄&#x27;,
+      definition: &#x27;도전을 통해 배우는 법을 배움&#x27;,
+      focus: &#x27;프로세스 (How)&#x27;,
+      attention: &#x27;안+밖 (자기 과정 + 대상)&#x27;,
+      purpose: &#x27;목적 달성 과정을 관찰함&#x27;,
+      uncertainty: &#x27;마주하고 그 경험을 학습함&#x27;,
+      outcome: &#x27;배우는 과정의 부산물&#x27;,
+      example: &#x27;할머니를 이해하는 과정에서 &quot;사용자 이해법&quot;을 익힘&#x27;,
+      transfer: &#x27;다른 영역에도 적용 가능&#x27;,
+      isReal: true,
+      learning: true,
+      cognitiveLoad: &#x27;더 높음&#x27;,
+      reward: &#x27;더 지연됨&#x27;
+    },
+    {
+      id: 3,
+      name: &#x27;유사-도전&#x27;,
+      subtitle: &#x27;Pseudo-Challenge&#x27;,
+      color: &#x27;amber&#x27;,
+      icon: &#x27;🎭&#x27;,
+      definition: &#x27;도전의 형식만 수행함&#x27;,
+      focus: &#x27;산출물 (Output)&#x27;,
+      attention: &#x27;밖의 일부 (익숙한 영역만)&#x27;,
+      purpose: &#x27;목적을 회피하거나 대체함&#x27;,
+      uncertainty: &#x27;회피하고 익숙한 것으로 후퇴&#x27;,
+      outcome: &#x27;활동의 알리바이&#x27;,
+      example: &#x27;할머니 이해 없이 앱만 만듦&#x27;,
+      transfer: &#x27;없음&#x27;,
+      isReal: false,
+      learning: false,
+      cognitiveLoad: &#x27;낮음 (회피)&#x27;,
+      reward: &#x27;즉각적&#x27;
+    }
+  ];
+
+  const dimensions = [
+    { key: &#x27;definition&#x27;, label: &#x27;정의&#x27; },
+    { key: &#x27;focus&#x27;, label: &#x27;초점&#x27; },
+    { key: &#x27;attention&#x27;, label: &#x27;주의 방향&#x27; },
+    { key: &#x27;purpose&#x27;, label: &#x27;목적과의 관계&#x27; },
+    { key: &#x27;uncertainty&#x27;, label: &#x27;불확실성 대응&#x27; },
+    { key: &#x27;outcome&#x27;, label: &#x27;결과물의 의미&#x27; },
+    { key: &#x27;example&#x27;, label: &#x27;할머니 예시&#x27; },
+    { key: &#x27;transfer&#x27;, label: &#x27;전이성&#x27; },
+    { key: &#x27;cognitiveLoad&#x27;, label: &#x27;인지적 부하&#x27; },
+    { key: &#x27;reward&#x27;, label: &#x27;심리적 보상&#x27; }
+  ];
+
+  const getColorClasses = (color, type) =&gt; {
+    const colors = {
+      emerald: {
+        bg: &#x27;bg-emerald-50&#x27;,
+        border: &#x27;border-emerald-200&#x27;,
+        header: &#x27;bg-emerald-500&#x27;,
+        text: &#x27;text-emerald-700&#x27;,
+        light: &#x27;bg-emerald-100&#x27;,
+        badge: &#x27;bg-emerald-100 text-emerald-800&#x27;
+      },
+      blue: {
+        bg: &#x27;bg-blue-50&#x27;,
+        border: &#x27;border-blue-200&#x27;,
+        header: &#x27;bg-blue-500&#x27;,
+        text: &#x27;text-blue-700&#x27;,
+        light: &#x27;bg-blue-100&#x27;,
+        badge: &#x27;bg-blue-100 text-blue-800&#x27;
+      },
+      amber: {
+        bg: &#x27;bg-amber-50&#x27;,
+        border: &#x27;border-amber-200&#x27;,
+        header: &#x27;bg-amber-500&#x27;,
+        text: &#x27;text-amber-700&#x27;,
+        light: &#x27;bg-amber-100&#x27;,
+        badge: &#x27;bg-amber-100 text-amber-800&#x27;
+      }
+    };
+    return colors[color][type];
+  };
+
+  return (
+    &lt;div className=&quot;min-h-screen bg-gray-100 p-6&quot;&gt;
+      &lt;div className=&quot;max-w-7xl mx-auto&quot;&gt;
+        &lt;header className=&quot;text-center mb-8&quot;&gt;
+          &lt;h1 className=&quot;text-3xl font-bold text-gray-800 mb-2&quot;&gt;세 가지 학습 상태&lt;/h1&gt;
+          &lt;p className=&quot;text-gray-600&quot;&gt;Three Learning States Comparison&lt;/p&gt;
+        &lt;/header&gt;
+
+        {/* Tab Navigation */}
+        &lt;div className=&quot;flex justify-center gap-2 mb-8&quot;&gt;
+          &lt;button
+            onClick={() =&gt; setActiveTab(&#x27;cards&#x27;)}
+            className={`px-4 py-2 rounded-lg font-medium transition-all ${
+              activeTab === &#x27;cards&#x27; 
+                ? &#x27;bg-gray-800 text-white&#x27; 
+                : &#x27;bg-white text-gray-600 hover:bg-gray-200&#x27;
+            }`}
+          &gt;
+            카드 뷰
+          &lt;/button&gt;
+          &lt;button
+            onClick={() =&gt; setActiveTab(&#x27;table&#x27;)}
+            className={`px-4 py-2 rounded-lg font-medium transition-all ${
+              activeTab === &#x27;table&#x27; 
+                ? &#x27;bg-gray-800 text-white&#x27; 
+                : &#x27;bg-white text-gray-600 hover:bg-gray-200&#x27;
+            }`}
+          &gt;
+            표 뷰
+          &lt;/button&gt;
+          &lt;button
+            onClick={() =&gt; setActiveTab(&#x27;flow&#x27;)}
+            className={`px-4 py-2 rounded-lg font-medium transition-all ${
+              activeTab === &#x27;flow&#x27; 
+                ? &#x27;bg-gray-800 text-white&#x27; 
+                : &#x27;bg-white text-gray-600 hover:bg-gray-200&#x27;
+            }`}
+          &gt;
+            흐름도
+          &lt;/button&gt;
+        &lt;/div&gt;
+
+        {/* Cards View */}
+        {activeTab === &#x27;cards&#x27; &amp;&amp; (
+          &lt;div className=&quot;grid md:grid-cols-3 gap-6&quot;&gt;
+            {states.map((state) =&gt; (
+              &lt;div
+                key={state.id}
+                className={`rounded-2xl overflow-hidden shadow-lg ${getColorClasses(state.color, &#x27;border&#x27;)} border-2`}
+              &gt;
+                {/* Header */}
+                &lt;div className={`${getColorClasses(state.color, &#x27;header&#x27;)} text-white p-6`}&gt;
+                  &lt;div className=&quot;text-4xl mb-2&quot;&gt;{state.icon}&lt;/div&gt;
+                  &lt;h2 className=&quot;text-2xl font-bold&quot;&gt;{state.id}. {state.name}&lt;/h2&gt;
+                  &lt;p className=&quot;text-white/80 text-sm&quot;&gt;{state.subtitle}&lt;/p&gt;
+                &lt;/div&gt;
+
+                {/* Status Badges */}
+                &lt;div className={`${getColorClasses(state.color, &#x27;light&#x27;)} px-6 py-3 flex gap-2`}&gt;
+                  &lt;span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                    state.isReal ? &#x27;bg-green-100 text-green-800&#x27; : &#x27;bg-red-100 text-red-800&#x27;
+                  }`}&gt;
+                    {state.isReal ? &#x27;✓ 진짜 도전&#x27; : &#x27;✗ 진짜 도전 아님&#x27;}
+                  &lt;/span&gt;
+                  &lt;span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                    state.learning ? &#x27;bg-green-100 text-green-800&#x27; : &#x27;bg-red-100 text-red-800&#x27;
+                  }`}&gt;
+                    {state.learning ? &#x27;✓ 학습 발생&#x27; : &#x27;✗ 학습 거의 없음&#x27;}
+                  &lt;/span&gt;
+                &lt;/div&gt;
+
+                {/* Content */}
+                &lt;div className={`${getColorClasses(state.color, &#x27;bg&#x27;)} p-6 space-y-4`}&gt;
+                  &lt;div&gt;
+                    &lt;div className=&quot;text-xs text-gray-500 uppercase tracking-wide mb-1&quot;&gt;정의&lt;/div&gt;
+                    &lt;div className={`font-medium ${getColorClasses(state.color, &#x27;text&#x27;)}`}&gt;
+                      {state.definition}
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+
+                  &lt;div className=&quot;grid grid-cols-2 gap-4&quot;&gt;
+                    &lt;div&gt;
+                      &lt;div className=&quot;text-xs text-gray-500 uppercase tracking-wide mb-1&quot;&gt;초점&lt;/div&gt;
+                      &lt;div className=&quot;font-medium text-gray-800&quot;&gt;{state.focus}&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;
+                      &lt;div className=&quot;text-xs text-gray-500 uppercase tracking-wide mb-1&quot;&gt;전이성&lt;/div&gt;
+                      &lt;div className=&quot;font-medium text-gray-800&quot;&gt;{state.transfer}&lt;/div&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+
+                  &lt;div&gt;
+                    &lt;div className=&quot;text-xs text-gray-500 uppercase tracking-wide mb-1&quot;&gt;불확실성 대응&lt;/div&gt;
+                    &lt;div className=&quot;text-gray-700&quot;&gt;{state.uncertainty}&lt;/div&gt;
+                  &lt;/div&gt;
+
+                  &lt;div&gt;
+                    &lt;div className=&quot;text-xs text-gray-500 uppercase tracking-wide mb-1&quot;&gt;결과물의 의미&lt;/div&gt;
+                    &lt;div className=&quot;text-gray-700&quot;&gt;{state.outcome}&lt;/div&gt;
+                  &lt;/div&gt;
+
+                  &lt;div className={`${getColorClasses(state.color, &#x27;light&#x27;)} rounded-lg p-3`}&gt;
+                    &lt;div className=&quot;text-xs text-gray-500 uppercase tracking-wide mb-1&quot;&gt;할머니 예시&lt;/div&gt;
+                    &lt;div className=&quot;text-gray-800 text-sm&quot;&gt;{state.example}&lt;/div&gt;
+                  &lt;/div&gt;
+
+                  &lt;div className=&quot;flex justify-between text-sm pt-2 border-t border-gray-200&quot;&gt;
+                    &lt;div&gt;
+                      &lt;span className=&quot;text-gray-500&quot;&gt;인지 부하:&lt;/span&gt;
+                      &lt;span className=&quot;ml-1 font-medium&quot;&gt;{state.cognitiveLoad}&lt;/span&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;
+                      &lt;span className=&quot;text-gray-500&quot;&gt;보상:&lt;/span&gt;
+                      &lt;span className=&quot;ml-1 font-medium&quot;&gt;{state.reward}&lt;/span&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            ))}
+          &lt;/div&gt;
+        )}
+
+        {/* Table View */}
+        {activeTab === &#x27;table&#x27; &amp;&amp; (
+          &lt;div className=&quot;bg-white rounded-2xl shadow-lg overflow-hidden&quot;&gt;
+            &lt;table className=&quot;w-full&quot;&gt;
+              &lt;thead&gt;
+                &lt;tr className=&quot;bg-gray-800 text-white&quot;&gt;
+                  &lt;th className=&quot;px-6 py-4 text-left font-medium&quot;&gt;차원&lt;/th&gt;
+                  {states.map((state) =&gt; (
+                    &lt;th key={state.id} className={`px-6 py-4 text-left font-medium ${getColorClasses(state.color, &#x27;header&#x27;)}`}&gt;
+                      &lt;div className=&quot;flex items-center gap-2&quot;&gt;
+                        &lt;span&gt;{state.icon}&lt;/span&gt;
+                        &lt;span&gt;{state.id}. {state.name}&lt;/span&gt;
+                      &lt;/div&gt;
+                    &lt;/th&gt;
+                  ))}
+                &lt;/tr&gt;
+              &lt;/thead&gt;
+              &lt;tbody&gt;
+                {dimensions.map((dim, idx) =&gt; (
+                  &lt;tr key={dim.key} className={idx % 2 === 0 ? &#x27;bg-gray-50&#x27; : &#x27;bg-white&#x27;}&gt;
+                    &lt;td className=&quot;px-6 py-4 font-medium text-gray-700 border-r&quot;&gt;{dim.label}&lt;/td&gt;
+                    {states.map((state) =&gt; (
+                      &lt;td key={state.id} className={`px-6 py-4 ${getColorClasses(state.color, &#x27;text&#x27;)}`}&gt;
+                        {state[dim.key]}
+                      &lt;/td&gt;
+                    ))}
+                  &lt;/tr&gt;
+                ))}
+                &lt;tr className=&quot;bg-gray-100&quot;&gt;
+                  &lt;td className=&quot;px-6 py-4 font-medium text-gray-700 border-r&quot;&gt;진짜 도전?&lt;/td&gt;
+                  {states.map((state) =&gt; (
+                    &lt;td key={state.id} className=&quot;px-6 py-4&quot;&gt;
+                      &lt;span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                        state.isReal ? &#x27;bg-green-100 text-green-800&#x27; : &#x27;bg-red-100 text-red-800&#x27;
+                      }`}&gt;
+                        {state.isReal ? &#x27;✓ 예&#x27; : &#x27;✗ 아니오&#x27;}
+                      &lt;/span&gt;
+                    &lt;/td&gt;
+                  ))}
+                &lt;/tr&gt;
+                &lt;tr className=&quot;bg-gray-100&quot;&gt;
+                  &lt;td className=&quot;px-6 py-4 font-medium text-gray-700 border-r&quot;&gt;학습 발생?&lt;/td&gt;
+                  {states.map((state) =&gt; (
+                    &lt;td key={state.id} className=&quot;px-6 py-4&quot;&gt;
+                      &lt;span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                        state.learning ? &#x27;bg-green-100 text-green-800&#x27; : &#x27;bg-red-100 text-red-800&#x27;
+                      }`}&gt;
+                        {state.learning ? &#x27;✓ 예&#x27; : &#x27;✗ 거의 없음&#x27;}
+                      &lt;/span&gt;
+                    &lt;/td&gt;
+                  ))}
+                &lt;/tr&gt;
+              &lt;/tbody&gt;
+            &lt;/table&gt;
+          &lt;/div&gt;
+        )}
+
+        {/* Flow View */}
+        {activeTab === &#x27;flow&#x27; &amp;&amp; (
+          &lt;div className=&quot;bg-white rounded-2xl shadow-lg p-8&quot;&gt;
+            &lt;div className=&quot;flex flex-col items-center&quot;&gt;
+              {/* Start */}
+              &lt;div className=&quot;bg-gray-800 text-white px-6 py-3 rounded-full font-medium&quot;&gt;
+                챌린지가 주어짐 (CBL)
+              &lt;/div&gt;
+              
+              &lt;div className=&quot;w-0.5 h-8 bg-gray-300&quot;&gt;&lt;/div&gt;
+              
+              {/* Question */}
+              &lt;div className=&quot;bg-purple-100 text-purple-800 px-6 py-3 rounded-lg font-medium border-2 border-purple-300&quot;&gt;
+                &quot;이 챌린지가 뭘 요구하지?&quot;
+              &lt;/div&gt;
+              
+              &lt;div className=&quot;w-0.5 h-8 bg-gray-300&quot;&gt;&lt;/div&gt;
+              
+              {/* Branch */}
+              &lt;div className=&quot;flex items-start gap-16&quot;&gt;
+                {/* Left Branch - Asked */}
+                &lt;div className=&quot;flex flex-col items-center&quot;&gt;
+                  &lt;div className=&quot;bg-green-100 text-green-800 px-4 py-2 rounded-lg text-sm font-medium&quot;&gt;
+                    질문함
+                  &lt;/div&gt;
+                  &lt;div className=&quot;w-0.5 h-8 bg-green-300&quot;&gt;&lt;/div&gt;
+                  &lt;div className=&quot;bg-blue-500 text-white px-6 py-4 rounded-xl shadow-lg&quot;&gt;
+                    &lt;div className=&quot;text-2xl mb-1&quot;&gt;🔄&lt;/div&gt;
+                    &lt;div className=&quot;font-bold&quot;&gt;2. 메타 학습&lt;/div&gt;
+                    &lt;div className=&quot;text-blue-100 text-xs&quot;&gt;챌린지 → 학습&lt;/div&gt;
+                  &lt;/div&gt;
+                  &lt;div className=&quot;mt-4 text-center text-sm text-gray-600 max-w-xs&quot;&gt;
+                    챌린지가 요구하는 것을 파악하고,&lt;br/&gt;
+                    그 과정에서 &quot;배우는 법&quot;도 익힘
+                  &lt;/div&gt;
+                &lt;/div&gt;
+
+                {/* Right Branch - Not Asked */}
+                &lt;div className=&quot;flex flex-col items-center&quot;&gt;
+                  &lt;div className=&quot;bg-red-100 text-red-800 px-4 py-2 rounded-lg text-sm font-medium&quot;&gt;
+                    질문 안 함
+                  &lt;/div&gt;
+                  &lt;div className=&quot;w-0.5 h-8 bg-red-300&quot;&gt;&lt;/div&gt;
+                  &lt;div className=&quot;bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm&quot;&gt;
+                    &quot;내가 하고 싶은 것&quot;으로 대체
+                  &lt;/div&gt;
+                  &lt;div className=&quot;w-0.5 h-8 bg-gray-300&quot;&gt;&lt;/div&gt;
+                  
+                  {/* Sub Branch */}
+                  &lt;div className=&quot;flex items-start gap-8&quot;&gt;
+                    &lt;div className=&quot;flex flex-col items-center&quot;&gt;
+                      &lt;div className=&quot;bg-yellow-100 text-yellow-800 px-3 py-1 rounded text-xs&quot;&gt;
+                        그것이라도 함
+                      &lt;/div&gt;
+                      &lt;div className=&quot;w-0.5 h-6 bg-yellow-300&quot;&gt;&lt;/div&gt;
+                      &lt;div className=&quot;bg-emerald-500 text-white px-5 py-3 rounded-xl shadow-lg&quot;&gt;
+                        &lt;div className=&quot;text-xl mb-1&quot;&gt;📚&lt;/div&gt;
+                        &lt;div className=&quot;font-bold text-sm&quot;&gt;1. 내용 학습&lt;/div&gt;
+                        &lt;div className=&quot;text-emerald-100 text-xs&quot;&gt;학습 → 챌린지&lt;/div&gt;
+                      &lt;/div&gt;
+                    &lt;/div&gt;
+                    
+                    &lt;div className=&quot;flex flex-col items-center&quot;&gt;
+                      &lt;div className=&quot;bg-red-100 text-red-800 px-3 py-1 rounded text-xs&quot;&gt;
+                        그것도 안 함
+                      &lt;/div&gt;
+                      &lt;div className=&quot;w-0.5 h-6 bg-red-300&quot;&gt;&lt;/div&gt;
+                      &lt;div className=&quot;bg-amber-500 text-white px-5 py-3 rounded-xl shadow-lg&quot;&gt;
+                        &lt;div className=&quot;text-xl mb-1&quot;&gt;🎭&lt;/div&gt;
+                        &lt;div className=&quot;font-bold text-sm&quot;&gt;3. 유사-도전&lt;/div&gt;
+                        &lt;div className=&quot;text-amber-100 text-xs&quot;&gt;형식만 수행&lt;/div&gt;
+                      &lt;/div&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+
+              {/* Note */}
+              &lt;div className=&quot;mt-12 bg-gray-100 rounded-xl p-6 max-w-2xl&quot;&gt;
+                &lt;h3 className=&quot;font-bold text-gray-800 mb-2&quot;&gt;💡 핵심 인사이트&lt;/h3&gt;
+                &lt;p className=&quot;text-gray-600 text-sm&quot;&gt;
+                  외부에서 관찰하면 세 상태 모두 &lt;strong&gt;&quot;프로젝트를 열심히 하고 있다&quot;&lt;/strong&gt;로 보입니다.
+                  차이는 &lt;strong&gt;내면에서 어떤 질문을 하고 있는가&lt;/strong&gt;에 있습니다.
+                &lt;/p&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        )}
+
+        {/* Footer */}
+        &lt;footer className=&quot;text-center mt-8 text-gray-500 text-sm&quot;&gt;
+          멘토링 맥락에서의 학습 상태 분석
+        &lt;/footer&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};
+
+export default LearningStates;</code></pre></div></details><h3 id="2e2e264a-0fdc-80c8-bb04-c4ecac3845f2" class="" dir="auto">메타학습 촉진자인 멘토</h3><details id="2e2e264a-0fdc-80b5-9800-d8c48b00162c" open="" class="toggle" dir="auto"><summary>html</summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="2e2e264a-0fdc-809a-a044-d3f58478ca9d" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import React, { useState } from &#x27;react&#x27;;
+
+const MentorCompetencies = () =&gt; {
+  const [activeSection, setActiveSection] = useState(&#x27;perspectives&#x27;);
+  const [selectedCompetency, setSelectedCompetency] = useState(null);
+
+  const perspectives = [
+    {
+      id: 1,
+      title: &#x27;발견하게 하기&#x27;,
+      subtitle: &#x27;가르치는 것이 아니라&#x27;,
+      icon: &#x27;🔍&#x27;,
+      color: &#x27;blue&#x27;,
+      description: &#x27;멘토가 답을 주면 내용 학습은 일어날 수 있지만, 메타 학습은 일어나지 않습니다.&#x27;,
+      key: &#x27;멘티가 스스로 &quot;내가 뭘 모르는지&quot;를 발견해야 함&#x27;
+    },
+    {
+      id: 2,
+      title: &#x27;불편함은 신호&#x27;,
+      subtitle: &#x27;해소가 아니라 동행&#x27;,
+      icon: &#x27;⚡&#x27;,
+      color: &#x27;amber&#x27;,
+      description: &#x27;인지적 불편함은 메타 학습이 일어날 수 있는 지점입니다.&#x27;,
+      key: &#x27;불편함을 해소해주는 게 아니라 함께 있을 수 있게 돕기&#x27;
+    },
+    {
+      id: 3,
+      title: &#x27;과정 &gt; 결과&#x27;,
+      subtitle: &#x27;완성보다 관찰&#x27;,
+      icon: &#x27;🔄&#x27;,
+      color: &#x27;emerald&#x27;,
+      description: &#x27;&quot;앱이 완성됐는가&quot;보다 &quot;자신의 학습 과정을 관찰했는가&quot;가 중요합니다.&#x27;,
+      key: &#x27;결과물은 학습의 증거가 아니라 부산물&#x27;
+    },
+    {
+      id: 4,
+      title: &#x27;처방의 역설&#x27;,
+      subtitle: &#x27;주입이 아닌 출현&#x27;,
+      icon: &#x27;🎭&#x27;,
+      color: &#x27;purple&#x27;,
+      description: &#x27;&quot;이렇게 해라&quot;라고 말하는 순간 외적 동기가 됩니다.&#x27;,
+      key: &#x27;내적 동기가 출현할 조건을 만드는 것&#x27;
+    },
+    {
+      id: 5,
+      title: &#x27;유사-도전 감지&#x27;,
+      subtitle: &#x27;활동량이 아닌 대면&#x27;,
+      icon: &#x27;👁️&#x27;,
+      color: &#x27;rose&#x27;,
+      description: &#x27;열심히 하는 것처럼 보여도 익숙한 영역으로 후퇴할 수 있습니다.&#x27;,
+      key: &#x27;불확실성과의 대면 여부를 봐야 함&#x27;
+    }
+  ];
+
+  const attentionPoints = [
+    {
+      id: &#x27;questions&#x27;,
+      title: &#x27;질문의 타이밍과 종류&#x27;,
+      icon: &#x27;❓&#x27;,
+      avoid: [
+        { text: &#x27;&quot;왜 안 했어?&quot;&#x27;, label: &#x27;판단&#x27; },
+        { text: &#x27;&quot;이거 해봤어?&quot;&#x27;, label: &#x27;유도&#x27; },
+        { text: &#x27;&quot;이렇게 하면 되지 않아?&quot;&#x27;, label: &#x27;답 제공&#x27; }
+      ],
+      prefer: [
+        { text: &#x27;&quot;어디서 막혔어?&quot;&#x27;, label: &#x27;탐색&#x27; },
+        { text: &#x27;&quot;지금까지 뭘 시도해봤어?&quot;&#x27;, label: &#x27;과정 확인&#x27; },
+        { text: &#x27;&quot;다른 방법은 뭐가 있을까?&quot;&#x27;, label: &#x27;선택지 확장&#x27; }
+      ]
+    },
+    {
+      id: &#x27;detection&#x27;,
+      title: &#x27;유사-도전 감지&#x27;,
+      icon: &#x27;🎭&#x27;,
+      signs: [
+        &#x27;챌린지의 어려운 부분을 회피하고 익숙한 작업만 함&#x27;,
+        &#x27;&quot;일단 만들어보고 있어요&quot;라고 하지만 사용자 이해는 없음&#x27;,
+        &#x27;결과물은 있는데 질문이 없음&#x27;,
+        &#x27;활동은 많은데 막힘이 없음&#x27;
+      ]
+    },
+    {
+      id: &#x27;intervention&#x27;,
+      title: &#x27;개입의 강도 조절&#x27;,
+      icon: &#x27;⚖️&#x27;,
+      spectrum: {
+        tooMuch: { result: &#x27;외적 동기, 의존성&#x27;, label: &#x27;과다 개입&#x27; },
+        tooLittle: { result: &#x27;방치, 좌절&#x27;, label: &#x27;과소 개입&#x27; },
+        optimal: &#x27;멘티의 현재 역량과 도전 난이도 사이의 간극을 보고 조절&#x27;
+      }
+    },
+    {
+      id: &#x27;reflection&#x27;,
+      title: &#x27;성찰의 구조화&#x27;,
+      icon: &#x27;🪞&#x27;,
+      paradox: &#x27;&quot;성찰해라&quot;라고 지시하면 형식적 성찰이 됨&#x27;,
+      solution: &#x27;성찰이 자연스럽게 일어날 수 있는 구조를 설계&#x27;
+    },
+    {
+      id: &#x27;safety&#x27;,
+      title: &#x27;심리적 안전감&#x27;,
+      icon: &#x27;🛡️&#x27;,
+      principle: &#x27;&quot;모른다&quot;고 말할 수 있어야 메타 학습이 시작됨&#x27;,
+      danger: &#x27;모른다는 것이 부끄러운 환경 → 아는 척 or 유사-도전으로 도피&#x27;
+    }
+  ];
+
+  const competencies = [
+    {
+      category: &#x27;인지적&#x27;,
+      color: &#x27;blue&#x27;,
+      icon: &#x27;🧠&#x27;,
+      items: [
+        { name: &#x27;패턴 인식&#x27;, desc: &#x27;멘티의 행동에서 회피, 후퇴, 유사-도전의 패턴을 읽어냄&#x27; },
+        { name: &#x27;추상화&#x27;, desc: &#x27;개별 상황에서 전이 가능한 원리를 뽑아내어 멘티가 발견하게 함&#x27; },
+        { name: &#x27;질문 설계&#x27;, desc: &#x27;멘티가 스스로 답을 찾아가게 하는 질문을 즉석에서 만들어냄&#x27; },
+        { name: &#x27;메타인지 모델링&#x27;, desc: &#x27;자신의 사고 과정을 언어화하여 보여줄 수 있음&#x27; }
+      ]
+    },
+    {
+      category: &#x27;정서적&#x27;,
+      color: &#x27;rose&#x27;,
+      icon: &#x27;💗&#x27;,
+      items: [
+        { name: &#x27;불확실성 내성&#x27;, desc: &#x27;멘티가 답을 못 찾고 헤매는 것을 견딜 수 있음&#x27; },
+        { name: &#x27;비판단적 태도&#x27;, desc: &#x27;멘티의 실패나 회피를 판단 없이 관찰함&#x27; },
+        { name: &#x27;적절한 거리&#x27;, desc: &#x27;멘티의 성공/실패에 과도하게 동일시하지 않음&#x27; },
+        { name: &#x27;인내&#x27;, desc: &#x27;즉각적 결과가 아닌 장기적 성장을 기다릴 수 있음&#x27; }
+      ]
+    },
+    {
+      category: &#x27;관계적&#x27;,
+      color: &#x27;emerald&#x27;,
+      icon: &#x27;🤝&#x27;,
+      items: [
+        { name: &#x27;신뢰 구축&#x27;, desc: &#x27;멘티가 &quot;모른다&quot;고 말할 수 있는 관계를 만듦&#x27; },
+        { name: &#x27;경계 설정&#x27;, desc: &#x27;도와주되 대신 해주지 않는 선을 유지함&#x27; },
+        { name: &#x27;피드백 전달&#x27;, desc: &#x27;멘티가 방어하지 않고 받아들일 수 있게 전달함&#x27; },
+        { name: &#x27;맥락 파악&#x27;, desc: &#x27;각 멘티의 상황, 동기, 역량 수준을 이해함&#x27; }
+      ]
+    },
+    {
+      category: &#x27;설계&#x27;,
+      color: &#x27;purple&#x27;,
+      icon: &#x27;✏️&#x27;,
+      items: [
+        { name: &#x27;챌린지 설계&#x27;, desc: &#x27;유사-도전으로 도피할 수 없는 구조를 만듦&#x27; },
+        { name: &#x27;스캐폴딩&#x27;, desc: &#x27;난이도를 점진적으로 조절하는 발판을 설계함&#x27; },
+        { name: &#x27;성찰 유도 구조&#x27;, desc: &#x27;자연스럽게 메타인지가 일어나는 장치를 만듦&#x27; },
+        { name: &#x27;실험 설계&#x27;, desc: &#x27;작은 실험을 통해 멘티가 스스로 검증하게 함&#x27; }
+      ]
+    }
+  ];
+
+  const getColorClasses = (color, type) =&gt; {
+    const colors = {
+      blue: {
+        bg: &#x27;bg-blue-50&#x27;,
+        border: &#x27;border-blue-200&#x27;,
+        header: &#x27;bg-blue-500&#x27;,
+        text: &#x27;text-blue-700&#x27;,
+        light: &#x27;bg-blue-100&#x27;,
+        ring: &#x27;ring-blue-500&#x27;
+      },
+      amber: {
+        bg: &#x27;bg-amber-50&#x27;,
+        border: &#x27;border-amber-200&#x27;,
+        header: &#x27;bg-amber-500&#x27;,
+        text: &#x27;text-amber-700&#x27;,
+        light: &#x27;bg-amber-100&#x27;,
+        ring: &#x27;ring-amber-500&#x27;
+      },
+      emerald: {
+        bg: &#x27;bg-emerald-50&#x27;,
+        border: &#x27;border-emerald-200&#x27;,
+        header: &#x27;bg-emerald-500&#x27;,
+        text: &#x27;text-emerald-700&#x27;,
+        light: &#x27;bg-emerald-100&#x27;,
+        ring: &#x27;ring-emerald-500&#x27;
+      },
+      purple: {
+        bg: &#x27;bg-purple-50&#x27;,
+        border: &#x27;border-purple-200&#x27;,
+        header: &#x27;bg-purple-500&#x27;,
+        text: &#x27;text-purple-700&#x27;,
+        light: &#x27;bg-purple-100&#x27;,
+        ring: &#x27;ring-purple-500&#x27;
+      },
+      rose: {
+        bg: &#x27;bg-rose-50&#x27;,
+        border: &#x27;border-rose-200&#x27;,
+        header: &#x27;bg-rose-500&#x27;,
+        text: &#x27;text-rose-700&#x27;,
+        light: &#x27;bg-rose-100&#x27;,
+        ring: &#x27;ring-rose-500&#x27;
+      }
+    };
+    return colors[color]?.[type] || &#x27;&#x27;;
+  };
+
+  const sections = [
+    { id: &#x27;perspectives&#x27;, label: &#x27;관점&#x27;, icon: &#x27;👁️&#x27; },
+    { id: &#x27;attention&#x27;, label: &#x27;신경써야 할 부분&#x27;, icon: &#x27;🎯&#x27; },
+    { id: &#x27;competencies&#x27;, label: &#x27;필요한 역량&#x27;, icon: &#x27;💪&#x27; },
+    { id: &#x27;paradox&#x27;, label: &#x27;핵심 역설&#x27;, icon: &#x27;🔮&#x27; }
+  ];
+
+  return (
+    &lt;div className=&quot;min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6&quot;&gt;
+      &lt;div className=&quot;max-w-6xl mx-auto&quot;&gt;
+        {/* Header */}
+        &lt;header className=&quot;text-center mb-8&quot;&gt;
+          &lt;div className=&quot;inline-block bg-white rounded-2xl shadow-lg px-8 py-6&quot;&gt;
+            &lt;h1 className=&quot;text-3xl font-bold text-gray-800 mb-2&quot;&gt;
+              메타 학습 촉진자로서의 멘토
+            &lt;/h1&gt;
+            &lt;p className=&quot;text-gray-500&quot;&gt;Mentor as Meta-Learning Facilitator&lt;/p&gt;
+          &lt;/div&gt;
+        &lt;/header&gt;
+
+        {/* Navigation */}
+        &lt;nav className=&quot;flex justify-center gap-2 mb-8 flex-wrap&quot;&gt;
+          {sections.map((section) =&gt; (
+            &lt;button
+              key={section.id}
+              onClick={() =&gt; setActiveSection(section.id)}
+              className={`px-5 py-3 rounded-xl font-medium transition-all flex items-center gap-2 ${
+                activeSection === section.id
+                  ? &#x27;bg-gray-800 text-white shadow-lg&#x27;
+                  : &#x27;bg-white text-gray-600 hover:bg-gray-100 shadow&#x27;
+              }`}
+            &gt;
+              &lt;span&gt;{section.icon}&lt;/span&gt;
+              &lt;span&gt;{section.label}&lt;/span&gt;
+            &lt;/button&gt;
+          ))}
+        &lt;/nav&gt;
+
+        {/* Perspectives Section */}
+        {activeSection === &#x27;perspectives&#x27; &amp;&amp; (
+          &lt;div className=&quot;space-y-6&quot;&gt;
+            &lt;div className=&quot;grid md:grid-cols-2 lg:grid-cols-3 gap-4&quot;&gt;
+              {perspectives.map((p) =&gt; (
+                &lt;div
+                  key={p.id}
+                  className={`${getColorClasses(p.color, &#x27;bg&#x27;)} ${getColorClasses(p.color, &#x27;border&#x27;)} 
+                    border-2 rounded-2xl p-6 hover:shadow-lg transition-all cursor-pointer`}
+                  onClick={() =&gt; setSelectedCompetency(selectedCompetency === p.id ? null : p.id)}
+                &gt;
+                  &lt;div className=&quot;flex items-start gap-4&quot;&gt;
+                    &lt;div className={`${getColorClasses(p.color, &#x27;header&#x27;)} w-12 h-12 rounded-xl 
+                      flex items-center justify-center text-2xl text-white shadow`}&gt;
+                      {p.icon}
+                    &lt;/div&gt;
+                    &lt;div className=&quot;flex-1&quot;&gt;
+                      &lt;div className=&quot;text-sm text-gray-500&quot;&gt;{p.subtitle}&lt;/div&gt;
+                      &lt;h3 className={`text-xl font-bold ${getColorClasses(p.color, &#x27;text&#x27;)}`}&gt;
+                        {p.title}
+                      &lt;/h3&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+                  
+                  &lt;div className={`mt-4 transition-all ${selectedCompetency === p.id ? &#x27;block&#x27; : &#x27;hidden md:block&#x27;}`}&gt;
+                    &lt;p className=&quot;text-gray-600 text-sm mb-3&quot;&gt;{p.description}&lt;/p&gt;
+                    &lt;div className={`${getColorClasses(p.color, &#x27;light&#x27;)} rounded-lg p-3`}&gt;
+                      &lt;div className=&quot;text-xs text-gray-500 mb-1&quot;&gt;핵심&lt;/div&gt;
+                      &lt;div className={`font-medium ${getColorClasses(p.color, &#x27;text&#x27;)} text-sm`}&gt;
+                        {p.key}
+                      &lt;/div&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+              ))}
+            &lt;/div&gt;
+
+            {/* Visual Summary */}
+            &lt;div className=&quot;bg-white rounded-2xl shadow-lg p-8 mt-8&quot;&gt;
+              &lt;h3 className=&quot;text-lg font-bold text-gray-800 mb-6 text-center&quot;&gt;관점의 전환&lt;/h3&gt;
+              &lt;div className=&quot;flex flex-col md:flex-row items-center justify-center gap-4&quot;&gt;
+                &lt;div className=&quot;bg-red-50 border-2 border-red-200 rounded-xl p-4 text-center&quot;&gt;
+                  &lt;div className=&quot;text-red-500 text-2xl mb-2&quot;&gt;❌&lt;/div&gt;
+                  &lt;div className=&quot;font-bold text-red-700&quot;&gt;기존 관점&lt;/div&gt;
+                  &lt;div className=&quot;text-red-600 text-sm mt-2&quot;&gt;가르친다&lt;/div&gt;
+                  &lt;div className=&quot;text-red-600 text-sm&quot;&gt;불편함을 해소한다&lt;/div&gt;
+                  &lt;div className=&quot;text-red-600 text-sm&quot;&gt;결과를 평가한다&lt;/div&gt;
+                  &lt;div className=&quot;text-red-600 text-sm&quot;&gt;처방한다&lt;/div&gt;
+                  &lt;div className=&quot;text-red-600 text-sm&quot;&gt;활동량을 본다&lt;/div&gt;
+                &lt;/div&gt;
+                
+                &lt;div className=&quot;text-4xl&quot;&gt;→&lt;/div&gt;
+                
+                &lt;div className=&quot;bg-green-50 border-2 border-green-200 rounded-xl p-4 text-center&quot;&gt;
+                  &lt;div className=&quot;text-green-500 text-2xl mb-2&quot;&gt;✓&lt;/div&gt;
+                  &lt;div className=&quot;font-bold text-green-700&quot;&gt;새로운 관점&lt;/div&gt;
+                  &lt;div className=&quot;text-green-600 text-sm mt-2&quot;&gt;발견하게 한다&lt;/div&gt;
+                  &lt;div className=&quot;text-green-600 text-sm&quot;&gt;불편함과 동행한다&lt;/div&gt;
+                  &lt;div className=&quot;text-green-600 text-sm&quot;&gt;과정을 관찰한다&lt;/div&gt;
+                  &lt;div className=&quot;text-green-600 text-sm&quot;&gt;조건을 만든다&lt;/div&gt;
+                  &lt;div className=&quot;text-green-600 text-sm&quot;&gt;대면 여부를 본다&lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        )}
+
+        {/* Attention Points Section */}
+        {activeSection === &#x27;attention&#x27; &amp;&amp; (
+          &lt;div className=&quot;space-y-6&quot;&gt;
+            {/* Questions Card */}
+            &lt;div className=&quot;bg-white rounded-2xl shadow-lg overflow-hidden&quot;&gt;
+              &lt;div className=&quot;bg-gradient-to-r from-blue-500 to-blue-600 text-white p-4&quot;&gt;
+                &lt;h3 className=&quot;text-xl font-bold flex items-center gap-2&quot;&gt;
+                  &lt;span&gt;❓&lt;/span&gt; 질문의 타이밍과 종류
+                &lt;/h3&gt;
+              &lt;/div&gt;
+              &lt;div className=&quot;p-6&quot;&gt;
+                &lt;div className=&quot;grid md:grid-cols-2 gap-6&quot;&gt;
+                  &lt;div&gt;
+                    &lt;div className=&quot;flex items-center gap-2 mb-4&quot;&gt;
+                      &lt;span className=&quot;bg-red-100 text-red-600 px-3 py-1 rounded-full text-sm font-medium&quot;&gt;
+                        ❌ 피해야 할 질문
+                      &lt;/span&gt;
+                    &lt;/div&gt;
+                    &lt;div className=&quot;space-y-3&quot;&gt;
+                      {attentionPoints[0].avoid.map((q, i) =&gt; (
+                        &lt;div key={i} className=&quot;flex items-center gap-3 bg-red-50 rounded-lg p-3&quot;&gt;
+                          &lt;span className=&quot;text-gray-700 font-medium&quot;&gt;{q.text}&lt;/span&gt;
+                          &lt;span className=&quot;bg-red-200 text-red-700 px-2 py-0.5 rounded text-xs&quot;&gt;
+                            {q.label}
+                          &lt;/span&gt;
+                        &lt;/div&gt;
+                      ))}
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+                  &lt;div&gt;
+                    &lt;div className=&quot;flex items-center gap-2 mb-4&quot;&gt;
+                      &lt;span className=&quot;bg-green-100 text-green-600 px-3 py-1 rounded-full text-sm font-medium&quot;&gt;
+                        ✓ 해야 할 질문
+                      &lt;/span&gt;
+                    &lt;/div&gt;
+                    &lt;div className=&quot;space-y-3&quot;&gt;
+                      {attentionPoints[0].prefer.map((q, i) =&gt; (
+                        &lt;div key={i} className=&quot;flex items-center gap-3 bg-green-50 rounded-lg p-3&quot;&gt;
+                          &lt;span className=&quot;text-gray-700 font-medium&quot;&gt;{q.text}&lt;/span&gt;
+                          &lt;span className=&quot;bg-green-200 text-green-700 px-2 py-0.5 rounded text-xs&quot;&gt;
+                            {q.label}
+                          &lt;/span&gt;
+                        &lt;/div&gt;
+                      ))}
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            {/* Detection Card */}
+            &lt;div className=&quot;bg-white rounded-2xl shadow-lg overflow-hidden&quot;&gt;
+              &lt;div className=&quot;bg-gradient-to-r from-amber-500 to-amber-600 text-white p-4&quot;&gt;
+                &lt;h3 className=&quot;text-xl font-bold flex items-center gap-2&quot;&gt;
+                  &lt;span&gt;🎭&lt;/span&gt; 유사-도전 감지 신호
+                &lt;/h3&gt;
+              &lt;/div&gt;
+              &lt;div className=&quot;p-6&quot;&gt;
+                &lt;div className=&quot;grid md:grid-cols-2 gap-4&quot;&gt;
+                  {attentionPoints[1].signs.map((sign, i) =&gt; (
+                    &lt;div key={i} className=&quot;flex items-start gap-3 bg-amber-50 rounded-lg p-4&quot;&gt;
+                      &lt;span className=&quot;text-amber-500 text-xl&quot;&gt;⚠️&lt;/span&gt;
+                      &lt;span className=&quot;text-gray-700&quot;&gt;{sign}&lt;/span&gt;
+                    &lt;/div&gt;
+                  ))}
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            {/* Intervention Spectrum */}
+            &lt;div className=&quot;bg-white rounded-2xl shadow-lg overflow-hidden&quot;&gt;
+              &lt;div className=&quot;bg-gradient-to-r from-purple-500 to-purple-600 text-white p-4&quot;&gt;
+                &lt;h3 className=&quot;text-xl font-bold flex items-center gap-2&quot;&gt;
+                  &lt;span&gt;⚖️&lt;/span&gt; 개입의 강도 조절
+                &lt;/h3&gt;
+              &lt;/div&gt;
+              &lt;div className=&quot;p-6&quot;&gt;
+                &lt;div className=&quot;relative&quot;&gt;
+                  &lt;div className=&quot;flex items-center justify-between mb-4&quot;&gt;
+                    &lt;div className=&quot;text-center&quot;&gt;
+                      &lt;div className=&quot;bg-red-100 text-red-700 px-4 py-2 rounded-lg font-medium&quot;&gt;
+                        과다 개입
+                      &lt;/div&gt;
+                      &lt;div className=&quot;text-sm text-red-600 mt-2&quot;&gt;→ 외적 동기, 의존성&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div className=&quot;text-center flex-1 mx-8&quot;&gt;
+                      &lt;div className=&quot;bg-green-100 text-green-700 px-4 py-2 rounded-lg font-medium&quot;&gt;
+                        ✓ 적정 개입
+                      &lt;/div&gt;
+                      &lt;div className=&quot;text-sm text-green-600 mt-2&quot;&gt;역량과 난이도 간극 고려&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div className=&quot;text-center&quot;&gt;
+                      &lt;div className=&quot;bg-red-100 text-red-700 px-4 py-2 rounded-lg font-medium&quot;&gt;
+                        과소 개입
+                      &lt;/div&gt;
+                      &lt;div className=&quot;text-sm text-red-600 mt-2&quot;&gt;→ 방치, 좌절&lt;/div&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+                  &lt;div className=&quot;h-3 bg-gradient-to-r from-red-300 via-green-400 to-red-300 rounded-full&quot;&gt;&lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            {/* Other Points */}
+            &lt;div className=&quot;grid md:grid-cols-2 gap-6&quot;&gt;
+              &lt;div className=&quot;bg-white rounded-2xl shadow-lg overflow-hidden&quot;&gt;
+                &lt;div className=&quot;bg-gradient-to-r from-emerald-500 to-emerald-600 text-white p-4&quot;&gt;
+                  &lt;h3 className=&quot;text-lg font-bold flex items-center gap-2&quot;&gt;
+                    &lt;span&gt;🪞&lt;/span&gt; 성찰의 구조화
+                  &lt;/h3&gt;
+                &lt;/div&gt;
+                &lt;div className=&quot;p-5&quot;&gt;
+                  &lt;div className=&quot;bg-red-50 rounded-lg p-3 mb-3&quot;&gt;
+                    &lt;div className=&quot;text-xs text-red-500 mb-1&quot;&gt;역설&lt;/div&gt;
+                    &lt;div className=&quot;text-red-700&quot;&gt;&quot;성찰해라&quot;라고 지시하면 형식적 성찰이 됨&lt;/div&gt;
+                  &lt;/div&gt;
+                  &lt;div className=&quot;bg-green-50 rounded-lg p-3&quot;&gt;
+                    &lt;div className=&quot;text-xs text-green-500 mb-1&quot;&gt;해결&lt;/div&gt;
+                    &lt;div className=&quot;text-green-700&quot;&gt;성찰이 자연스럽게 일어날 수 있는 구조를 설계&lt;/div&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+
+              &lt;div className=&quot;bg-white rounded-2xl shadow-lg overflow-hidden&quot;&gt;
+                &lt;div className=&quot;bg-gradient-to-r from-rose-500 to-rose-600 text-white p-4&quot;&gt;
+                  &lt;h3 className=&quot;text-lg font-bold flex items-center gap-2&quot;&gt;
+                    &lt;span&gt;🛡️&lt;/span&gt; 심리적 안전감
+                  &lt;/h3&gt;
+                &lt;/div&gt;
+                &lt;div className=&quot;p-5&quot;&gt;
+                  &lt;div className=&quot;bg-green-50 rounded-lg p-3 mb-3&quot;&gt;
+                    &lt;div className=&quot;text-xs text-green-500 mb-1&quot;&gt;원칙&lt;/div&gt;
+                    &lt;div className=&quot;text-green-700&quot;&gt;&quot;모른다&quot;고 말할 수 있어야 메타 학습이 시작됨&lt;/div&gt;
+                  &lt;/div&gt;
+                  &lt;div className=&quot;bg-red-50 rounded-lg p-3&quot;&gt;
+                    &lt;div className=&quot;text-xs text-red-500 mb-1&quot;&gt;위험&lt;/div&gt;
+                    &lt;div className=&quot;text-red-700&quot;&gt;부끄러운 환경 → 아는 척 or 유사-도전으로 도피&lt;/div&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        )}
+
+        {/* Competencies Section */}
+        {activeSection === &#x27;competencies&#x27; &amp;&amp; (
+          &lt;div className=&quot;grid md:grid-cols-2 gap-6&quot;&gt;
+            {competencies.map((cat) =&gt; (
+              &lt;div
+                key={cat.category}
+                className={`bg-white rounded-2xl shadow-lg overflow-hidden border-2 ${getColorClasses(cat.color, &#x27;border&#x27;)}`}
+              &gt;
+                &lt;div className={`${getColorClasses(cat.color, &#x27;header&#x27;)} text-white p-4`}&gt;
+                  &lt;h3 className=&quot;text-xl font-bold flex items-center gap-3&quot;&gt;
+                    &lt;span className=&quot;text-2xl&quot;&gt;{cat.icon}&lt;/span&gt;
+                    &lt;span&gt;{cat.category} 역량&lt;/span&gt;
+                  &lt;/h3&gt;
+                &lt;/div&gt;
+                &lt;div className=&quot;p-4 space-y-3&quot;&gt;
+                  {cat.items.map((item, i) =&gt; (
+                    &lt;div
+                      key={i}
+                      className={`${getColorClasses(cat.color, &#x27;bg&#x27;)} rounded-xl p-4 
+                        hover:shadow-md transition-all`}
+                    &gt;
+                      &lt;div className={`font-bold ${getColorClasses(cat.color, &#x27;text&#x27;)} mb-1`}&gt;
+                        {item.name}
+                      &lt;/div&gt;
+                      &lt;div className=&quot;text-gray-600 text-sm&quot;&gt;{item.desc}&lt;/div&gt;
+                    &lt;/div&gt;
+                  ))}
+                &lt;/div&gt;
+              &lt;/div&gt;
+            ))}
+
+            {/* Competency Map */}
+            &lt;div className=&quot;md:col-span-2 bg-white rounded-2xl shadow-lg p-8&quot;&gt;
+              &lt;h3 className=&quot;text-lg font-bold text-gray-800 mb-6 text-center&quot;&gt;역량 맵&lt;/h3&gt;
+              &lt;div className=&quot;flex flex-col items-center&quot;&gt;
+                &lt;div className=&quot;relative w-full max-w-lg aspect-square&quot;&gt;
+                  {/* Center */}
+                  &lt;div className=&quot;absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 
+                    bg-gray-800 text-white rounded-full w-32 h-32 flex items-center justify-center
+                    shadow-xl z-10&quot;&gt;
+                    &lt;div className=&quot;text-center&quot;&gt;
+                      &lt;div className=&quot;text-2xl mb-1&quot;&gt;🎯&lt;/div&gt;
+                      &lt;div className=&quot;font-bold text-sm&quot;&gt;메타 학습&lt;/div&gt;
+                      &lt;div className=&quot;text-xs text-gray-300&quot;&gt;촉진&lt;/div&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+
+                  {/* Quadrants */}
+                  &lt;div className=&quot;absolute top-4 left-4 w-2/5 h-2/5 bg-blue-100 rounded-2xl 
+                    flex items-center justify-center border-2 border-blue-300&quot;&gt;
+                    &lt;div className=&quot;text-center p-4&quot;&gt;
+                      &lt;div className=&quot;text-3xl mb-2&quot;&gt;🧠&lt;/div&gt;
+                      &lt;div className=&quot;font-bold text-blue-700&quot;&gt;인지적&lt;/div&gt;
+                      &lt;div className=&quot;text-xs text-blue-600 mt-1&quot;&gt;패턴 인식, 추상화&lt;/div&gt;
+                      &lt;div className=&quot;text-xs text-blue-600&quot;&gt;질문 설계&lt;/div&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+
+                  &lt;div className=&quot;absolute top-4 right-4 w-2/5 h-2/5 bg-rose-100 rounded-2xl 
+                    flex items-center justify-center border-2 border-rose-300&quot;&gt;
+                    &lt;div className=&quot;text-center p-4&quot;&gt;
+                      &lt;div className=&quot;text-3xl mb-2&quot;&gt;💗&lt;/div&gt;
+                      &lt;div className=&quot;font-bold text-rose-700&quot;&gt;정서적&lt;/div&gt;
+                      &lt;div className=&quot;text-xs text-rose-600 mt-1&quot;&gt;불확실성 내성&lt;/div&gt;
+                      &lt;div className=&quot;text-xs text-rose-600&quot;&gt;비판단, 인내&lt;/div&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+
+                  &lt;div className=&quot;absolute bottom-4 left-4 w-2/5 h-2/5 bg-emerald-100 rounded-2xl 
+                    flex items-center justify-center border-2 border-emerald-300&quot;&gt;
+                    &lt;div className=&quot;text-center p-4&quot;&gt;
+                      &lt;div className=&quot;text-3xl mb-2&quot;&gt;🤝&lt;/div&gt;
+                      &lt;div className=&quot;font-bold text-emerald-700&quot;&gt;관계적&lt;/div&gt;
+                      &lt;div className=&quot;text-xs text-emerald-600 mt-1&quot;&gt;신뢰 구축&lt;/div&gt;
+                      &lt;div className=&quot;text-xs text-emerald-600&quot;&gt;경계, 피드백&lt;/div&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+
+                  &lt;div className=&quot;absolute bottom-4 right-4 w-2/5 h-2/5 bg-purple-100 rounded-2xl 
+                    flex items-center justify-center border-2 border-purple-300&quot;&gt;
+                    &lt;div className=&quot;text-center p-4&quot;&gt;
+                      &lt;div className=&quot;text-3xl mb-2&quot;&gt;✏️&lt;/div&gt;
+                      &lt;div className=&quot;font-bold text-purple-700&quot;&gt;설계&lt;/div&gt;
+                      &lt;div className=&quot;text-xs text-purple-600 mt-1&quot;&gt;챌린지, 스캐폴딩&lt;/div&gt;
+                      &lt;div className=&quot;text-xs text-purple-600&quot;&gt;성찰 유도&lt;/div&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        )}
+
+        {/* Paradox Section */}
+        {activeSection === &#x27;paradox&#x27; &amp;&amp; (
+          &lt;div className=&quot;flex flex-col items-center&quot;&gt;
+            &lt;div className=&quot;bg-white rounded-3xl shadow-2xl overflow-hidden max-w-2xl w-full&quot;&gt;
+              &lt;div className=&quot;bg-gradient-to-r from-gray-800 to-gray-900 text-white p-8 text-center&quot;&gt;
+                &lt;div className=&quot;text-5xl mb-4&quot;&gt;🔮&lt;/div&gt;
+                &lt;h2 className=&quot;text-2xl font-bold&quot;&gt;핵심 역설&lt;/h2&gt;
+                &lt;p className=&quot;text-gray-300 mt-2&quot;&gt;The Core Paradox&lt;/p&gt;
+              &lt;/div&gt;
+              
+              &lt;div className=&quot;p-8&quot;&gt;
+                &lt;div className=&quot;text-center mb-8&quot;&gt;
+                  &lt;div className=&quot;text-2xl font-bold text-gray-800 leading-relaxed&quot;&gt;
+                    메타 학습을 &lt;span className=&quot;text-red-500&quot;&gt;&quot;시키려고&quot;&lt;/span&gt; 하면
+                    &lt;br /&gt;
+                    메타 학습이 &lt;span className=&quot;text-red-500&quot;&gt;안 일어난다&lt;/span&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;div className=&quot;bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-6 mb-6&quot;&gt;
+                  &lt;div className=&quot;flex items-center justify-center gap-8&quot;&gt;
+                    &lt;div className=&quot;text-center&quot;&gt;
+                      &lt;div className=&quot;bg-red-100 rounded-full w-20 h-20 flex items-center justify-center mb-2&quot;&gt;
+                        &lt;span className=&quot;text-3xl&quot;&gt;💉&lt;/span&gt;
+                      &lt;/div&gt;
+                      &lt;div className=&quot;text-red-700 font-medium&quot;&gt;주입&lt;/div&gt;
+                      &lt;div className=&quot;text-red-500 text-sm&quot;&gt;❌&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div className=&quot;text-3xl text-gray-400&quot;&gt;≠&lt;/div&gt;
+                    &lt;div className=&quot;text-center&quot;&gt;
+                      &lt;div className=&quot;bg-green-100 rounded-full w-20 h-20 flex items-center justify-center mb-2&quot;&gt;
+                        &lt;span className=&quot;text-3xl&quot;&gt;🌱&lt;/span&gt;
+                      &lt;/div&gt;
+                      &lt;div className=&quot;text-green-700 font-medium&quot;&gt;조건 만들기&lt;/div&gt;
+                      &lt;div className=&quot;text-green-500 text-sm&quot;&gt;✓&lt;/div&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;div className=&quot;space-y-4&quot;&gt;
+                  &lt;div className=&quot;bg-gray-50 rounded-xl p-4&quot;&gt;
+                    &lt;div className=&quot;font-medium text-gray-800 mb-2&quot;&gt;멘토의 역할&lt;/div&gt;
+                    &lt;div className=&quot;text-gray-600&quot;&gt;
+                      메타 학습이 일어날 &lt;strong&gt;조건&lt;/strong&gt;을 만드는 것
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+                  &lt;div className=&quot;bg-gray-50 rounded-xl p-4&quot;&gt;
+                    &lt;div className=&quot;font-medium text-gray-800 mb-2&quot;&gt;멘토의 역할이 아닌 것&lt;/div&gt;
+                    &lt;div className=&quot;text-gray-600&quot;&gt;
+                      메타 학습을 &lt;strong&gt;주입&lt;/strong&gt;하는 것
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;div className=&quot;mt-8 bg-red-50 border-2 border-red-200 rounded-xl p-4&quot;&gt;
+                  &lt;div className=&quot;flex items-start gap-3&quot;&gt;
+                    &lt;span className=&quot;text-2xl&quot;&gt;⚠️&lt;/span&gt;
+                    &lt;div&gt;
+                      &lt;div className=&quot;font-medium text-red-800&quot;&gt;경고&lt;/div&gt;
+                      &lt;div className=&quot;text-red-700 text-sm&quot;&gt;
+                        이 구분을 잊으면 아무리 좋은 의도로 개입해도&lt;br/&gt;
+                        외적 동기만 만들게 됩니다.
+                      &lt;/div&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            {/* Visual Metaphor */}
+            &lt;div className=&quot;bg-white rounded-2xl shadow-lg p-8 mt-8 max-w-2xl w-full&quot;&gt;
+              &lt;h3 className=&quot;text-lg font-bold text-gray-800 mb-6 text-center&quot;&gt;비유&lt;/h3&gt;
+              &lt;div className=&quot;grid md:grid-cols-2 gap-6&quot;&gt;
+                &lt;div className=&quot;text-center p-4 bg-red-50 rounded-xl&quot;&gt;
+                  &lt;div className=&quot;text-4xl mb-3&quot;&gt;🏭&lt;/div&gt;
+                  &lt;div className=&quot;font-bold text-red-700&quot;&gt;공장 모델&lt;/div&gt;
+                  &lt;div className=&quot;text-red-600 text-sm mt-2&quot;&gt;
+                    지식을 넣으면&lt;br/&gt;학습자가 나온다
+                  &lt;/div&gt;
+                  &lt;div className=&quot;text-red-400 mt-2&quot;&gt;❌&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div className=&quot;text-center p-4 bg-green-50 rounded-xl&quot;&gt;
+                  &lt;div className=&quot;text-4xl mb-3&quot;&gt;🌿&lt;/div&gt;
+                  &lt;div className=&quot;font-bold text-green-700&quot;&gt;정원사 모델&lt;/div&gt;
+                  &lt;div className=&quot;text-green-600 text-sm mt-2&quot;&gt;
+                    조건을 가꾸면&lt;br/&gt;성장이 일어난다
+                  &lt;/div&gt;
+                  &lt;div className=&quot;text-green-400 mt-2&quot;&gt;✓&lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        )}
+
+        {/* Footer */}
+        &lt;footer className=&quot;text-center mt-12 text-gray-500 text-sm&quot;&gt;
+          메타 학습 촉진을 위한 멘토 역량 프레임워크
+        &lt;/footer&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};
+
+export default MentorCompetencies;</code></pre></div></details><h1 id="2dfe264a-0fdc-80e1-b146-e37e063a7ed8" class="" dir="auto">GitHub Pages → 노션 Embed 가이드</h1><p id="2dfe264a-0fdc-804e-847d-f6918f8606df" class="" dir="auto">HTML 파일을 GitHub에 올리고 노션에 삽입하는 단계별 가이드입니다.</p><hr id="2dfe264a-0fdc-805f-a8ef-f61c483c444f" dir="auto"/><h2 id="2dfe264a-0fdc-80d7-b8f7-c6a53505b79c" class="" dir="auto">1단계: GitHub 저장소 만들기</h2><ol type="1" id="2dfe264a-0fdc-8078-bbc2-cd5d169b7472" class="numbered-list" start="1" dir="auto"><li><a href="https://github.com/">github.com</a> 접속 후 로그인</li></ol><ol type="1" id="2dfe264a-0fdc-8091-97ef-f9ebfe2ca309" class="numbered-list" start="2" dir="auto"><li>우측 상단 <strong>+</strong> 버튼 → <strong>New repository</strong> 클릭</li></ol><ol type="1" id="2dfe264a-0fdc-800d-a7f0-c55ff1709352" class="numbered-list" start="3" dir="auto"><li>설정:<ul id="2dfe264a-0fdc-8021-8e0d-ea17b432b825" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Repository name: <code>developer-depth-model</code> (원하는 이름)</li></ul><ul id="2dfe264a-0fdc-8053-b6c4-de64cca1bff3" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Public</strong> 선택 (GitHub Pages는 Public이어야 무료)</li></ul><ul id="2dfe264a-0fdc-80a7-8445-d3c3db041902" class="bulleted-list" dir="auto"><li style="list-style-type:disc">✅ Add a README file 체크</li></ul></li></ol><ol type="1" id="2dfe264a-0fdc-80f9-9218-f985afc61576" class="numbered-list" start="4" dir="auto"><li><strong>Create repository</strong> 클릭</li></ol><hr id="2dfe264a-0fdc-80e9-bbbb-ce4df75ce743" dir="auto"/><h2 id="2dfe264a-0fdc-80bf-b6a6-ed98e6aa5977" class="" dir="auto">2단계: HTML 파일 업로드</h2><ol type="1" id="2dfe264a-0fdc-80b2-9005-c7c84b6635d8" class="numbered-list" start="1" dir="auto"><li>생성된 저장소 페이지에서 <strong>Add file</strong> → <strong>Upload files</strong> 클릭</li></ol><ol type="1" id="2dfe264a-0fdc-806b-80f6-f22b1348b7e1" class="numbered-list" start="2" dir="auto"><li><code>developer-depth-model.html</code> 파일을 드래그하거나 선택</li></ol><ol type="1" id="2dfe264a-0fdc-800b-b7c2-c6a2e09414b9" class="numbered-list" start="3" dir="auto"><li>파일명을 **<code>index.html</code>*로 변경 (중요!)<ul id="2dfe264a-0fdc-800b-be28-ddafd8b1ebf1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">파일 클릭 → 연필 아이콘(Edit) → 파일명 수정</li></ul><ul id="2dfe264a-0fdc-801b-a837-ee9b5f6d96e9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">또는 업로드 전에 로컬에서 이름 변경</li></ul></li></ol><ol type="1" id="2dfe264a-0fdc-8033-8e1b-c2e5830bd85a" class="numbered-list" start="4" dir="auto"><li><strong>Commit changes</strong> 클릭</li></ol><blockquote id="2dfe264a-0fdc-801b-9082-f26619b45aa0" class="" dir="auto">💡 왜 index.html?<p id="2dfe264a-0fdc-80ed-81f7-c3d67d172380" class="" dir="auto">GitHub Pages는 <code>index.html</code>을 기본 페이지로 인식합니다.</p></blockquote><hr id="2dfe264a-0fdc-8012-b58a-f58a518b87fe" dir="auto"/><h2 id="2dfe264a-0fdc-80ef-b9bb-ed95bfa6e05f" class="" dir="auto">3단계: GitHub Pages 활성화</h2><ol type="1" id="2dfe264a-0fdc-80ed-a236-ee3e536118c3" class="numbered-list" start="1" dir="auto"><li>저장소 페이지에서 <strong>Settings</strong> 탭 클릭 (우측 상단)</li></ol><ol type="1" id="2dfe264a-0fdc-801b-83bf-eb8ceb4a0dec" class="numbered-list" start="2" dir="auto"><li>좌측 메뉴에서 <strong>Pages</strong> 클릭</li></ol><ol type="1" id="2dfe264a-0fdc-80b1-9632-c7afc47f29f1" class="numbered-list" start="3" dir="auto"><li><strong>Source</strong> 섹션에서:<ul id="2dfe264a-0fdc-804e-86ae-e232351271f3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Branch: <strong>main</strong> 선택</li></ul><ul id="2dfe264a-0fdc-805f-9045-ebb1c04916e4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Folder: <strong>/ (root)</strong> 선택</li></ul></li></ol><ol type="1" id="2dfe264a-0fdc-80e5-81d6-cd04ab13ec92" class="numbered-list" start="4" dir="auto"><li><strong>Save</strong> 클릭</li></ol><ol type="1" id="2dfe264a-0fdc-80d3-b42f-ec17069b3454" class="numbered-list" start="5" dir="auto"><li>잠시 기다리면 상단에 URL이 표시됨:<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2dfe264a-0fdc-809a-bbda-c55e38d5f3b0" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Your site is live at https://[username].github.io/[repository-name]/
+</code></pre></li></ol><blockquote id="2dfe264a-0fdc-80ef-9a05-d448a6fb2a61" class="" dir="auto">⏳ 배포까지 1~2분 소요될 수 있습니다. 새로고침해보세요.</blockquote><hr id="2dfe264a-0fdc-80bd-84ae-e114de206c32" dir="auto"/><h2 id="2dfe264a-0fdc-8048-8d31-e3e23561e03d" class="" dir="auto">4단계: 노션에 Embed</h2><ol type="1" id="2dfe264a-0fdc-8072-b3f1-d35db5e7e02b" class="numbered-list" start="1" dir="auto"><li>노션 페이지 열기</li></ol><ol type="1" id="2dfe264a-0fdc-804f-8b73-e11ffec4c5d7" class="numbered-list" start="2" dir="auto"><li><code>/embed</code> 입력 또는 <code>/임베드</code> 입력</li></ol><ol type="1" id="2dfe264a-0fdc-80ab-b7d4-c339f8a8fc13" class="numbered-list" start="3" dir="auto"><li><strong>Embed</strong> 블록 선택</li></ol><ol type="1" id="2dfe264a-0fdc-806b-b3ec-d759b027180d" class="numbered-list" start="4" dir="auto"><li>GitHub Pages URL 붙여넣기:<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2dfe264a-0fdc-80c0-8a3f-c6d15281b61d" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">https://[username].github.io/developer-depth-model/
+</code></pre></li></ol><ol type="1" id="2dfe264a-0fdc-809e-be10-e8b5efe85e3f" class="numbered-list" start="5" dir="auto"><li><strong>Embed link</strong> 클릭</li></ol><ol type="1" id="2dfe264a-0fdc-80ed-8eb2-fc631f2e3a62" class="numbered-list" start="6" dir="auto"><li>크기 조절: 모서리를 드래그하여 원하는 크기로 조절</li></ol><hr id="2dfe264a-0fdc-8004-9ac0-c96285e11e2e" dir="auto"/><h2 id="2dfe264a-0fdc-804d-92a4-fb2c617383f6" class="" dir="auto">예시 URL 형식</h2><table id="2dfe264a-0fdc-8067-ba53-f496e0343474" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2dfe264a-0fdc-803b-a7bb-d3d7123e5a94" dir="ltr"><th id="}s~O" class="simple-table-header-color simple-table-header">항목</th><th id="]Z]M" class="simple-table-header-color simple-table-header">예시</th></tr></thead><tbody><tr id="2dfe264a-0fdc-801c-97fb-c965e7bb36e6" dir="ltr"><td id="}s~O" class="">GitHub 사용자명</td><td id="]Z]M" class=""><code>leeo-dev</code></td></tr><tr id="2dfe264a-0fdc-807c-bdcd-f6821be5d905" dir="ltr"><td id="}s~O" class="">저장소 이름</td><td id="]Z]M" class=""><code>developer-depth-model</code></td></tr><tr id="2dfe264a-0fdc-80a0-8ecd-d6a1524a8a47" dir="ltr"><td id="}s~O" class="">최종 URL</td><td id="]Z]M" class=""><code>https://leeo-dev.github.io/developer-depth-model/</code></td></tr></tbody></table><hr id="2dfe264a-0fdc-8052-b4d9-e986a97b8e7a" dir="auto"/><h2 id="2dfe264a-0fdc-80e4-9990-dbfe297c552d" class="" dir="auto">트러블슈팅</h2><h3 id="2dfe264a-0fdc-803f-9b8b-f9bb2239cc29" class="" dir="auto">&quot;404 Not Found&quot; 오류</h3><ul id="2dfe264a-0fdc-805c-a19e-faf20a3c8186" class="bulleted-list" dir="auto"><li style="list-style-type:disc">파일명이 <code>index.html</code>인지 확인</li></ul><ul id="2dfe264a-0fdc-8078-a0e1-e8932dc71114" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Pages 설정에서 branch가 <code>main</code>인지 확인</li></ul><ul id="2dfe264a-0fdc-80f6-b972-fdd55853b771" class="bulleted-list" dir="auto"><li style="list-style-type:disc">1~2분 기다린 후 다시 시도</li></ul><h3 id="2dfe264a-0fdc-80fe-a75a-f2c37551b67a" class="" dir="auto">노션에서 빈 화면</h3><ul id="2dfe264a-0fdc-8046-9a4a-e9a81038dcc5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">URL 끝에 <code>/</code>가 있는지 확인</li></ul><ul id="2dfe264a-0fdc-8055-80a7-d5b3fce5be71" class="bulleted-list" dir="auto"><li style="list-style-type:disc">브라우저에서 먼저 URL 접속해서 작동 확인</li></ul><h3 id="2dfe264a-0fdc-8095-9dbd-d95f486d9fb0" class="" dir="auto">변경사항이 반영 안 됨</h3><ul id="2dfe264a-0fdc-803a-902b-d9c00b1ca6d2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">GitHub에서 파일 수정 후 커밋</li></ul><ul id="2dfe264a-0fdc-807c-9454-f5cd03da8dd1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">캐시 문제일 수 있음 → 브라우저 새로고침 (Ctrl+Shift+R)</li></ul><ul id="2dfe264a-0fdc-8007-975a-d5996df74057" class="bulleted-list" dir="auto"><li style="list-style-type:disc">1~2분 대기 후 확인</li></ul><hr id="2dfe264a-0fdc-8051-83fb-f04f6be3dc13" dir="auto"/><h2 id="2dfe264a-0fdc-802f-b68f-c6051d786b61" class="" dir="auto">파일 업데이트 방법</h2><ol type="1" id="2dfe264a-0fdc-8076-b959-d92b2a410209" class="numbered-list" start="1" dir="auto"><li>GitHub 저장소에서 <code>index.html</code> 클릭</li></ol><ol type="1" id="2dfe264a-0fdc-805b-8fc9-e809a94e0530" class="numbered-list" start="2" dir="auto"><li>연필 아이콘 (Edit this file) 클릭</li></ol><ol type="1" id="2dfe264a-0fdc-8084-a909-c8679dca7a82" class="numbered-list" start="3" dir="auto"><li>코드 수정</li></ol><ol type="1" id="2dfe264a-0fdc-8006-963d-e7aa2552a99d" class="numbered-list" start="4" dir="auto"><li><strong>Commit changes</strong> 클릭</li></ol><ol type="1" id="2dfe264a-0fdc-803e-8231-d08477d22c1e" class="numbered-list" start="5" dir="auto"><li>1~2분 후 자동 반영</li></ol><hr id="2dfe264a-0fdc-80b9-98fd-de087fd953f7" dir="auto"/><h2 id="2dfe264a-0fdc-8019-9367-cbcb7afa3c60" class="" dir="auto">요약</h2><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="2dfe264a-0fdc-80cd-ab20-f1735caa3c47" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">1. GitHub 저장소 생성 (Public)
+       ↓
+2. index.html 업로드
+       ↓
+3. Settings → Pages → main branch 선택 → Save
+       ↓
+4. URL 복사: https://[username].github.io/[repo]/
+       ↓
+5. 노션에서 /embed → URL 붙여넣기
+</code></pre><p id="2dfe264a-0fdc-80a4-a991-ecbfde65fbf5" class="" dir="auto">완료! 🎉</p></div></article></body></html>

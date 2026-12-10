@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>2. 문제를 작게 만들기</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="238e264a-0fdc-80ca-84fa-ed1c0443c43c" class="page sans" data-notion-page-icon="🗻"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🗻"></span></div><h1 class="page-title" dir="auto">2. 문제를 작게 만들기</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><nav id="238e264a-0fdc-817f-b2e8-e2aff086c543" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#28be264a-0fdc-8030-8a30-cbdccffed886"><strong>2-1. “이름 붙여서 생각 정리하기”</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#28be264a-0fdc-806d-b35b-fb23dc31cc69"><strong>🎯 목표</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#28be264a-0fdc-80b9-90af-cee96d156e11"><strong>1단계. “코드만 보면 어지러운 상태” 먼저 체험하기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#28be264a-0fdc-80a7-80b9-d2f8831f4637"><strong>2단계. “내가 머릿속으로 생각한 로직” 말해보기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#28be264a-0fdc-80d7-837a-fff5598cbf73"><strong>3단계. “의미 단위에 이름 붙이기” 실습</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#28be264a-0fdc-804e-837f-d0ad46871d11"><strong>4단계. 이름 붙인 버전과 비교 체험</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#28be264a-0fdc-80a4-a8b4-f0d6bcaaa4a9"><strong>5단계. 실습 미션 제시</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#28be264a-0fdc-8002-a510-ebb5961e336d"><strong>6단계. 리이오의 생각 (설명은 나중에 나오게)</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#28be264a-0fdc-807c-949c-fcb70c3adc0d"><strong>7단계. 과제/셀프 체크</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#28be264a-0fdc-80e2-b5d4-ef4cf5642add"><strong>다음 단계 예고</strong></a></div></nav><p id="269e264a-0fdc-805b-9bcb-f36a7914ecfe" class="" dir="auto">
+</p><details id="269e264a-0fdc-80ee-aeae-cb306ac4a8c8" open="" class="toggle" dir="auto"><summary>구버전</summary><div class="indented"><h1 id="238e264a-0fdc-8080-8e68-d99628405e58" class="" dir="auto">2-1. 이름 붙이기</h1><h2 id="26ae264a-0fdc-8037-b433-c314ba10f46f" class="" dir="auto">학습의 목표</h2><p id="26ae264a-0fdc-80f4-920f-ea781b118d94" class="" dir="auto">함수에 이름을 붙여서, 코드가 어떤 일을 하는지 사람도 쉽게 이해할 수 있도록 한다.</p><p id="26fe264a-0fdc-802c-8cef-ca9048d0fb0b" class="" dir="auto">
+</p><h2 id="26fe264a-0fdc-80fb-a2c5-e9bff6cc28f3" class="" dir="auto">내가 짠 코드에 이름을 붙여주는 이유</h2><p id="26fe264a-0fdc-8044-b035-ef586d61342d" class="" dir="auto">내가 짠 코드여도 길어지면 나중에는 “저게 뭐였지?” 하고 헷갈리기 쉽습니다. 이럴 때 내가 짠 코드에 이름을 붙여주면 문제를 훨씬 쉽게 해결할 수 있습니다. </p><p id="281e264a-0fdc-80c2-8bf5-cc7a04bc2562" class="" dir="auto"><br/>예를 들어, turnLeft()라는 명령을 보면 누구나 “왼쪽으로 도는 동작이구나” 하고 직관적으로 알 수 있습니다. 그런데 원하는 동작이 제공되지 않을 때도 있습니다. 이럴 때는 여러 코드를 조합해서 새로운 이름을 만들 수 있습니다.</p><p id="270e264a-0fdc-8089-a604-e0617d1194ea" class="" dir="auto">
+</p><p id="270e264a-0fdc-8010-a8b0-d9aa7b54d359" class="" dir="auto">조금만 코딩을 연습해도 [생각하고 → 코드로 만들기]를 자연스레 하게 됩니다. 하지만 이름 없이 흩어진 코드들은 로직을 파악하기도 어렵고, 버그가 생기거나 내가 생각한 결과가 나오지 않으면 수정하기도 어렵습니다. 그렇기 때문에 우리는 스스로 작성한 코드에 <strong>의미있는 이름</strong>을 붙일 수 있어야합니다.</p><p id="270e264a-0fdc-800f-95f3-e43c0ad13896" class="" dir="auto">
+</p><h2 id="270e264a-0fdc-8093-8967-e9c66b453d6f" class="" dir="auto">로직에서 이름 붙여보기</h2><p id="270e264a-0fdc-80a6-a585-ce3d6c3be412" class="" dir="auto">지금까지 플레이그라운드에서 오른쪽으로 도는 방법이 제공되지 않았죠? 하지만 우리는 왼쪽으로 세번 돌면 그게 오른쪽으로 도는 것과 같다는 걸 알고 있습니다. 또한 이 과정을 하나로 묶어 “오른쪽으로 도는 것”이라고 이름 붙일 수 있습니다. 이렇게 이름을 붙여주지않으면 로직을 코드로 만들기가 어려워집니다.</p><p id="281e264a-0fdc-8089-af99-eb95cdbd58db" class="" dir="auto">
+</p><p id="281e264a-0fdc-80a2-8c1d-d52969b4beee" class="" dir="auto">먼저, 코드만 있을 때의 예시를 보겠습니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="270e264a-0fdc-806f-ac76-f20effce7708" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">moveForward()
+turnLeft()
+moveForward()
+moveForward()
+turnLeft()
+turnLeft()
+moveForward()
+moveForward()
+collectGem()</code></pre><p id="270e264a-0fdc-8008-a442-cd4feefbb29b" class="" dir="auto">이렇게 코드만 봤을 때, 내가 원하는 결과물이 아니라면 어느 부분을 수정해야하는지 감이 잘 오지 않습니다. 하지만 로직에서 시작 해보면 다음과 같습니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="270e264a-0fdc-801b-a949-ddea898ade03" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">&quot;직진&quot;
+“왼쪽회전”
+&quot;직진&quot;
+&quot;직진&quot;
+&quot;오른쪽회전&quot;
+&quot;직진&quot;
+&quot;직진&quot;
+&quot;보석먹기&quot;</code></pre><p id="270e264a-0fdc-80e3-b2ef-d1eed2f857aa" class="" dir="auto">이 로직을 그대로 코드로 옮겨보면 좀 더 수월해집니다. 그리고 코드에 이름을 붙여보겠습니다. (1)의 코드를 보고 우리가 의도한 로직대로 동작하는지 확인해보세요.</p><div id="270e264a-0fdc-80e9-a5f7-fac264194a0d" class="column-list" data-notion-column-list="" dir="auto"><div id="270e264a-0fdc-80cd-a84b-c822444f7deb" style="width:33.333333333333336%" class="column" data-notion-column-ratio="0.33333333333333337" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="270e264a-0fdc-80cb-8ba4-d2aa328ef5d1" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">// (1)원래작성한 코드
+moveForward()
+turnLeft()
+moveForward()
+moveForward()
+turnLeft()
+turnLeft()
+moveForward()
+moveForward()
+collectGem()</code></pre></div><div id="270e264a-0fdc-80cd-8fa4-e4aaad55529e" style="width:33.333333333333336%" class="column" data-notion-column-ratio="0.33333333333333337" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="270e264a-0fdc-8007-90f5-ff0156c9d11e" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">// (2)수정한 코드
+moveForward()
+turnLeft()
+moveForward()
+moveForward()
+turnLeft()
+turnLeft()
+turnLeft()
+moveForward()
+moveForward()
+collectGem()</code></pre></div><div id="270e264a-0fdc-80fd-9b0b-f67e9074f9e3" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="270e264a-0fdc-807b-b4b3-e3a884f0658b" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">// (3)이름을 붙인 코드
+moveForward()
+turnLeft()
+moveForward()
+moveForward()
+turnRight()
+moveForward()
+moveForward()
+collectGem()</code></pre></div></div><details id="281e264a-0fdc-8007-a5aa-f4db7dbb1d68" open="" class="toggle" dir="auto"><summary>추가 설명 - 위의 세 코드를 살펴보고 생각해 본 후에 추가 설명을 열어보세요</summary><div class="indented"><p id="281e264a-0fdc-8098-a708-d42622dd228f" class="" dir="auto">세 가지 코드를 비교해 보면, (1) 원래 코드에서는 <strong>오른쪽으로 회전해야 하는 부분</strong>에서 <mark class="highlight-default" data-notion-highlight="default"><code>turnLeft()</code></mark>가 하나 부족합니다. 그래서 (2) 수정한 코드에서는 <mark class="highlight-blue" data-notion-highlight="blue"><code>turnLeft()</code></mark>를 한 번 더 넣어 올바르게 동작하도록 고쳤습니다. </p><p id="281e264a-0fdc-800a-8401-fa8f7ea06bd0" class="" dir="auto">하지만 이렇게 쓰면 코드가 길고 읽기 불편하죠. 그래서 (3) 코드처럼 <mark class="highlight-red_background" data-notion-highlight="red_background"><code>turnLeft()</code></mark><mark class="highlight-default" data-notion-highlight="default"> </mark>세 개를 묶어 <mark class="highlight-red_background" data-notion-highlight="red_background"><code>turnRight()</code></mark>라고 이름을 붙이면, 훨씬 직관적이고 이해하기 쉬워집니다. 이처럼 <strong>여러 동작을 묶어 새로운 이름을 붙인 것</strong>을 <strong>함수</strong>라고 합니다.</p></div></details><p id="281e264a-0fdc-804b-b411-e8ea40627549" class="" dir="auto">
+</p><h1 id="270e264a-0fdc-80ea-b885-e856e6ae37d6" class="" dir="auto">리이오의 생각</h1><p id="270e264a-0fdc-8007-a319-f396ad9d8fbe" class="" dir="auto">기존에 우리가 “왼쪽으로 돌기”라는 명령어를 만들었을 때, 그 명령어는 캐릭터를 왼쪽으로 90도 회전하는 기능이었습니다.</p><p id="281e264a-0fdc-8017-8cef-d1421ff99bab" class="" dir="auto">이번에는 오른쪽으로 90도 회전하는 기능이 필요합니다. 자, 우리에게는 2가지 선택지가 있습니다. </p><ol type="1" id="281e264a-0fdc-80a8-8864-d55740ee2395" class="numbered-list" start="1" dir="auto"><li>기존에 왼쪽으로 캐릭터를 회전하게 만들었던 방법을 찾아내서 오른쪽으로 90도를 만들 것인가요?</li></ol><ol type="1" id="281e264a-0fdc-80ae-93bc-c19907a0af15" class="numbered-list" start="2" dir="auto"><li>기존에 만들어 두었던 왼쪽으로 90도를 3번 사용해서 270도 왼쪽으로 회전하도록 만들 것 인가요?</li></ol><p id="281e264a-0fdc-801e-b83b-dcb0cd5d55e7" class="" dir="auto">이 두가지 중에 어떤 방법이 더 빠르고 정확한 기능을 하게 만들 수 있나요?</p><p id="281e264a-0fdc-80f9-a44f-f68fb5d5cca3" class="" dir="auto">
+</p><p id="281e264a-0fdc-8070-af70-d9b19be09549" class="" dir="auto">함수의 크기를 정하는 데에는 정답이 없습니다. 다만 너무 큰 그룹(함수)을 만들면 코드가 복잡해지고, 다른 곳에서 사용하기도 어렵기 때문에 적절하게 자르는 연습이 필요합니다.<br/>함수를 만드는 과정에서 새로 만들어야 할 수도 있고, 기존의 것을 “구성”해서 함수를 완성할 수도 있습니다. 자신만의 함수를 만드는 과정을 연습하는게 로직을 짜는데 키 포인트가 됩니다.</p><p id="270e264a-0fdc-808d-94b0-de2aa5a57849" class="" dir="auto">
+</p><h1 id="270e264a-0fdc-80d7-8952-e3b91dc6b06a" class="" dir="auto">연습해보기</h1><figure id="238e264a-0fdc-819a-8c6a-f49ba8f0974f" class="image" data-notion-image="../../../../../../../../attachments/d84c2249-1a03-46db-a012-ca0fbfe07856/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-01-02_%EC%98%A4%ED%9B%84_9%2041%2023.png" dir="ltr"><a href="../../../../../../../../attachments/d84c2249-1a03-46db-a012-ca0fbfe07856/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-01-02_%EC%98%A4%ED%9B%84_9%2041%2023.png"><img style="width:576px" src="../../../../../../../../attachments/d84c2249-1a03-46db-a012-ca0fbfe07856/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-01-02_%EC%98%A4%ED%9B%84_9%2041%2023.png"/></a></figure><p id="270e264a-0fdc-802a-8977-d58405774974" class="" dir="auto">함수 단원의 소개부터 실제 만드는 연습까지 직접해봅시다</p><ul id="270e264a-0fdc-800a-ad52-d1a018b22e1b" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">소개 단원 읽기</span><div class="indented"></div></li></ul><ul id="270e264a-0fdc-803d-8d52-f17546395900" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">새로운 기능을 하도록 코드 짜보기</span><div class="indented"></div></li></ul><ul id="270e264a-0fdc-8056-98b6-e877539820d6" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">새로운 기능을 하는 함수 정의해보기</span><div class="indented"></div></li></ul><p id="270e264a-0fdc-800e-a10c-c74d9ded6e57" class="" dir="auto">
+</p><p id="270e264a-0fdc-809e-93eb-c40132b0349c" class="" dir="auto">아래의 챕터들을 사용해서 연습해보세요</p><ul id="270e264a-0fdc-808d-8061-efe92ebc8de5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">소개</li></ul><ul id="270e264a-0fdc-8072-8c09-ef6730e6bdc5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">새로운 동작 구성하기</li></ul><ul id="270e264a-0fdc-803b-8f3f-d0ea823334e9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">새로운 함수 만들기</li></ul><p id="277e264a-0fdc-8039-ae47-e5747e5cf6f7" class="" dir="auto">
+</p><p id="270e264a-0fdc-80b6-ac2a-e83e98acf0fd" class="" dir="auto">
+</p><h1 id="26ae264a-0fdc-807a-b39d-d513478388f6" class="" dir="auto">2-2. 재사용하기</h1><h2 id="272e264a-0fdc-807c-bcfa-c265f4b26a13" class="" dir="auto">학습의 목표</h2><p id="26ae264a-0fdc-801e-86f7-e5c0a4a2eca6" class="" dir="auto">이름 붙여서 만들어 놓은 함수를 재사용해서 효율적으로 문제를 해결할 수 있다</p><p id="271e264a-0fdc-803d-8a54-daa50816c4af" class="" dir="auto">
+</p><h2 id="271e264a-0fdc-8019-b15d-e32aa9d6a1aa" class="" dir="auto">재사용을 하면 좋은 점</h2><p id="26ae264a-0fdc-80c4-9610-f29a3dee1789" class="" dir="auto">이전에 우리가 잘 만들어 놓았던 turnRight() 쓰실 때 편안하셨나요? 아마 계속해서 turnLeft()를 3번씩 쓰는 것 보다는 turnRight()을 만들어두고 다시 쓰는게 효율적이라는 것에는 반대하지 않으실 것 입니다.</p><p id="281e264a-0fdc-80a5-85c3-d68afa45ae0e" class="" dir="auto">
+</p><p id="281e264a-0fdc-80d5-a42a-f9103cea3d9d" class="" dir="auto">예를 들어, 오른쪽으로 돌아 시계방향으로 한 바퀴를 돈다고 해봅시다.</p><div id="271e264a-0fdc-80d4-99cb-d5ba6b42fd1d" class="column-list" data-notion-column-list="" dir="auto"><div id="271e264a-0fdc-8065-93dd-efecb15aa4ea" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="271e264a-0fdc-80c6-b9ec-f70a12661795" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">// 원래작성한 코드
+turnLeft()
+turnLeft()
+turnLeft()
+
+turnLeft()
+turnLeft()
+turnLeft()
+
+turnLeft()
+turnLeft()
+turnLeft()
+
+turnLeft()
+turnLeft()
+turnLeft()</code></pre></div><div id="271e264a-0fdc-809e-a55e-e1ebb69b5b2b" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="271e264a-0fdc-8097-8c92-c8d3e03f7666" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">// 수정한 코드
+turnRight()
+turnRight()
+turnRight()
+turnRight()
+
+func turnRight() {
+		turnLeft()
+		turnLeft()
+		turnLeft()
+}</code></pre><p id="276e264a-0fdc-8025-bb6f-f3ecaa3678a5" class="" dir="auto">
+</p></div></div><p id="271e264a-0fdc-80bd-a441-f74450408749" class="" dir="auto">오른쪽처럼 함수를 재사용하면 코드가 짧아지고, 보는 사람도 동작을 한눈에 이해할 수 있습니다. 함수의 재사용에는 또 다른 이점이 있습니다. 바로 한 군데만 수정을 하면 된다는 것 입니다. </p><p id="281e264a-0fdc-8050-a6fa-decd8f79f6da" class="" dir="auto">
+</p><p id="281e264a-0fdc-8081-9125-eb075048c915" class="" dir="auto">만약 우리가 실수로 오른쪽 회전을 <code>turnLeft()</code> 두 번이라고 생각했다가, 나중에 세 번이 맞다는 걸 알게 되면 어떻게 될까요?</p><div id="271e264a-0fdc-80c9-a810-d1a995a55078" class="column-list" data-notion-column-list="" dir="auto"><div id="271e264a-0fdc-8006-b513-ce0ca6166d67" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="271e264a-0fdc-804a-92bf-e8e3f89e5543" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">// 원래 작성한 코드
+turnLeft()
+turnLeft()
+
+turnLeft()
+turnLeft()
+
+turnLeft()
+turnLeft()
+
+turnLeft()
+turnLeft()</code></pre></div><div id="271e264a-0fdc-8075-b66b-ee4ff94929d2" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="271e264a-0fdc-8047-a7ad-cd04d6879bc9" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">// 수정한 코드
+turnRight()
+turnRight()
+turnRight()
+turnRight()
+
+func turnRight() {
+		turnLeft()
+		turnLeft()
+}</code></pre></div></div><p id="271e264a-0fdc-8010-9e9a-ef58576689a5" class="" dir="auto">왼쪽은 4번을 수정해야하지만 오른쪽은 turnRight() 함수 내부를 한 번만 고치면 되겠죠? 이처럼 함수를 만들어 다시 쓰는 일은 매우 효율적입니다. 가능하다면 자주자주 함수를 재사용하는 습관을 들이시기 바랍니다.</p><p id="272e264a-0fdc-80bd-8e80-f422fa94bc7e" class="" dir="auto">
+</p><p id="271e264a-0fdc-808e-abff-e66098ac0419" class="" dir="auto">
+</p><h2 id="271e264a-0fdc-807c-940e-d69a332bf0a1" class="" dir="auto">함수를 재사용 하려면?</h2><p id="271e264a-0fdc-805c-b43c-c61a5dd7202b" class="" dir="auto">우리는 이제 함수를 재사용하면 좋은 점에 대해서는 이해를 했습니다. 그렇다면 어떤 순서대로 연습해봐야 할까요?</p><ol type="1" id="281e264a-0fdc-80b0-bcea-e81b96a6789e" class="numbered-list" start="1" dir="auto"><li>먼저 내가 짠 코드들에서<strong> 반복되거나 여러줄이 하나의 기능을 하는 부분을</strong> 찾아 묶고, 이름을 붙여줘야합니다. (위에서 이미 연습했던것 처럼요)</li></ol><ol type="1" id="281e264a-0fdc-8064-8cf6-c5b09c23f753" class="numbered-list" start="2" dir="auto"><li>그 다음은 내가 작업하던 <strong>로직 전체를 다시 확인</strong>합니다. 어떤 순서로 동작하는지 살펴보면, 반복되는 부분이나 이미 만들어 둔 함수를 사용하기 좋은 부분이 보이기도 합니다.</li></ol><ol type="1" id="281e264a-0fdc-8048-8321-ec3ea73a2276" class="numbered-list" start="3" dir="auto"><li>마지막으로 내가 짠 코드의 로직이 한 눈에 들어오는가를 보면서, 더 묶어서 재사용할 부분이 없는지 점검해야합니다.</li></ol><p id="281e264a-0fdc-8084-af3a-ce26514a8bc4" class="" dir="auto">
+</p><p id="281e264a-0fdc-8026-8e2e-e9f6a4c4c564" class="" dir="auto">다음 예제로 이해해 보겠습니다. </p><p id="281e264a-0fdc-808f-8afb-dc15fd0ba063" class="" dir="auto">내가 짠 로직은 “앞으로 4칸 가서 보석먹고, 오른쪽으로 돌아서 다시 4칸가서 보석먹기” 라고 하겠습니다. 왼쪽은 그대로 적은 코드, 오른쪽은 함수를 만들어 재사용한 코드입니다. </p><div id="272e264a-0fdc-8013-a02a-f61029ee554f" class="column-list" data-notion-column-list="" dir="auto"><div id="272e264a-0fdc-80aa-b64c-d57f0fea71f5" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="272e264a-0fdc-80a0-a751-ecb67ba0a42c" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">moveForward()
+moveForward()
+moveForward()
+moveForward()
+collectGem()
+
+turnLeft()
+turnLeft()
+turnLeft()
+moveForward()
+moveForward()
+moveForward()
+moveForward()
+collectGem()</code></pre></div><div id="272e264a-0fdc-80ae-ab7f-f41d912caf35" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="272e264a-0fdc-8054-a6ff-db1bd285a478" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">goStraight4()
+collectGem()
+
+turnRight()
+goStraight4()
+collectGem()
+
+func goStraight4() {
+    moveForward()
+    moveForward()
+    moveForward()
+    moveForward()
+}
+
+func turnRight() {
+    turnLeft()
+		turnLeft()
+		turnLeft(
+}</code></pre></div></div><p id="281e264a-0fdc-809b-8e8d-c865140d6381" class="" dir="auto">
+</p><h1 id="271e264a-0fdc-8078-80c9-ff28df7d6a51" class="" dir="auto">리이오의 생각</h1><p id="271e264a-0fdc-8079-a5c1-ee7726dba782" class="" dir="auto">글에도 섹션이 있습니다. 머릿말, 본문, 맺음말. 이런 것들이 없어도 글을 읽는데에는 문제가 없습니다. 하지만 있으면 읽는데에 도움이 됩니다. 우리의 코드를 읽기 좋게, 심지어 다른데서 다시 사용할 수 있도록 묶는 단위인 함수가 가져다 주는 효용을 느꼈다면 꼭 재사용하는 습관을 들이시길바랍니다.</p><p id="281e264a-0fdc-8012-a901-dbbb523f4298" class="" dir="auto">
+</p><p id="281e264a-0fdc-8032-926b-e82562baf57b" class="" dir="auto">또한 내가 문제를 푼 결과와 내가 짠 코드가 일치하지 않는 경우가 생각보다 많이 발생합니다. <strong>문제가 해결된 것이 중요한 것이 아니라 내가 머리로 한 생각이 그대로 코드로 표현되었는지를 확인하는 것</strong>이 중요한 포인트 입니다. 그래서 우리는 로직을 한 줄 한 줄 만들고 반복되거나 이름 붙일 것들은 묶어서 재사용하는 로직으로 다듬으면서 코드를 만드는 연습을 하는 것이죠. 만약 내 코드가 제대로 돌아가지 않았을 때 내가 어디를 봐야할지 모른다면 그것은 내 눈앞에 검토할 로직이 정리되어 있지 않다는 뜻일 것입니다. </p><p id="271e264a-0fdc-8032-91fa-c378cb65819b" class="" dir="auto">
+</p><p id="271e264a-0fdc-8017-8cab-d3386d36bac6" class="" dir="auto">
+</p><h1 id="271e264a-0fdc-80ec-8058-d6375e229c2e" class="" dir="auto">연습해보기</h1><p id="271e264a-0fdc-8009-ad47-f57087f12fc0" class="" dir="auto">함수 단원의 소개부터 실제 만드는 연습까지 직접해봅시다</p><ul id="271e264a-0fdc-8012-9970-edf0df2a6343" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">함수에 이름 붙여보기</span><div class="indented"></div></li></ul><ul id="272e264a-0fdc-8006-8068-daa0e72b164e" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">이름 붙인 함수 재사용하기</span><div class="indented"></div></li></ul><ul id="272e264a-0fdc-8007-a354-de70b7bce413" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">이름 붙인 함수를 쓰면서 나의 로직 확인하기</span><div class="indented"></div></li></ul><p id="271e264a-0fdc-808d-93bd-c8348a87f42f" class="" dir="auto">
+</p><p id="271e264a-0fdc-80c3-85d8-e4ddc8542ba1" class="" dir="auto">아래의 챕터들을 사용해서 연습해보세요</p><ul id="271e264a-0fdc-8012-919a-d88269f6bbea" class="bulleted-list" dir="auto"><li style="list-style-type:disc">수집, 동작, 반복</li></ul><ul id="271e264a-0fdc-8000-8447-fcb8fe92e085" class="bulleted-list" dir="auto"><li style="list-style-type:disc">방방곡곡 다니기</li></ul><p id="277e264a-0fdc-8051-83c3-eb44ccbb4e47" class="" dir="auto">
+</p><p id="271e264a-0fdc-80d4-836c-d4cd0ddfbaff" class="" dir="auto">
+</p><h1 id="26ae264a-0fdc-8039-a548-d6fc4b08bafe" class="" dir="auto">2-3. 문제 쪼개기</h1><h2 id="272e264a-0fdc-80d5-b8a0-c90ab7a4084d" class="" dir="auto">학습의 목표</h2><p id="275e264a-0fdc-800e-a53e-f68e57f48e34" class="" dir="auto">하나의 문제를 여러개로 쪼개서 함수의 이름을 붙일 수 있다.</p><p id="26ae264a-0fdc-80cc-be36-f66590073628" class="" dir="auto">
+</p><h2 id="26ae264a-0fdc-800b-b53a-c091bef4ca54" class="" dir="auto">하나의 문제가 함수로 쪼개지는 이유</h2><p id="275e264a-0fdc-8016-a333-f6517a527a02" class="" dir="auto">문제를 풀다가 보면 점점 더 어려운 문제를 만나게 됩니다. 간단한 문제는 단번에 풀어낼 수 있지만, 문제가 복잡해질수록 쪼개야만 해결이 가능해집니다. 결국 문제를 쪼개는 행위는 “크고 막연한 일을 더 이상 막연하지 않게, 잘게 나누어 <strong>각각 해결 가능한 조각으로 만드는 과정</strong>”입니다. </p><p id="281e264a-0fdc-8084-b7e9-e26df34a4680" class="" dir="auto">
+</p><p id="281e264a-0fdc-8082-bc51-d35baa9144a1" class="" dir="auto">사람은 원래 복잡한 일을 머릿속에서 단계로 나누어 처리합니다. </p><p id="281e264a-0fdc-80c2-ab55-d72b34936dd9" class="" dir="auto">예를 들어 “맛있는 라면 끓이기”는 ‘물 끓이기 → 면 넣기 → 시간 재기 → 스프 넣기’ 처럼 자연스럽게 단계로 쪼갭니다. 이렇게 나누고 이름을 붙이면 이 단계들은 각각이 곧 함수가 됩니다.</p><p id="281e264a-0fdc-8069-9702-d610c0a3ebae" class="" dir="auto">
+</p><p id="281e264a-0fdc-80d2-bca5-daca2b598ef9" class="" dir="auto"><strong>맛있는 라면끓이기() </strong>라는 문제의 해결 방법은 다음과 같은 분해 과정을 거쳐 구체적으로 나뉘게 됩니다.</p><ul id="281e264a-0fdc-80e6-9181-cd2c2aa4eca7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">물 끓이기()</li></ul><ul id="281e264a-0fdc-807a-bade-d5d3ecb8e6ed" class="bulleted-list" dir="auto"><li style="list-style-type:disc">면 넣기()</li></ul><ul id="281e264a-0fdc-80fb-8a01-f4fdaee92122" class="bulleted-list" dir="auto"><li style="list-style-type:disc">시간 재기()</li></ul><ul id="281e264a-0fdc-80b0-9be2-d8812eae5389" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스프 넣기()</li></ul><p id="275e264a-0fdc-80be-a860-e608f36434f4" class="" dir="auto">
+</p><p id="275e264a-0fdc-807a-9c1c-fa60345909d4" class="" dir="auto">위 예제를 보면 문제를 해결하면서 하나의 문제가 여러 개의 함수로 쪼개지는 이유에 대해 유추할 수 있습니다. 바로 사람의 머리로 인지하고 해결하기 쉬워지기 때문입니다.</p><p id="281e264a-0fdc-8084-8cdb-de3a746f67a0" class="" dir="auto"><strong>맛있는 라면끓이기()</strong>를 쪼개는 과정없이 전체가 실패했을 때는 물의 양이 잘못된 것인지, 끓이는 시간이 잘못된 것인지 알 수 없습니다. 어디를 어떻게 수정해야 문제가 해결될지 알기가 어렵죠.</p><p id="281e264a-0fdc-8026-843d-dcde72654e92" class="" dir="auto">하지만 <strong>시간 재기()</strong>까지 했을 때 문제가 없었는데 <strong>스프 넣기()</strong>에서 문제가 있다면 스프를 덜 넣거나 더 넣거나 조절하면서 문제를 해결할 수 있습니다. 이렇게 문제를 분해해서 해결하면 어디서 수정해야 하는지 명확해집니다. 때문에 복잡한 문제를 풀 때 우리는 자연스럽게 문제를 여러 개의 함수로 쪼개게 됩니다.</p><p id="275e264a-0fdc-8051-99fe-c6f4289d842c" class="" dir="auto">
+</p><h2 id="275e264a-0fdc-80d0-a728-fbd772a5096d" class="" dir="auto"><strong>의미 단위로 문제 묶기</strong></h2><p id="275e264a-0fdc-80e8-a0de-d4a81c73b24f" class="" dir="auto">문제를 우선 내가 해결할 수 있는 방법으로 해결한 다음, 그 안에서 반복 되거나 어떤 의미가 있는 것을 묶어봅니다. 이전에 왼쪽으로 세번 도는 것은 오른쪽으로 도는 것과 같은 “의미”가 있었기 때문에 turnRight()로 묶었던 것을 기억해보면 좀 더 수월할 것 입니다. 이렇게 의미를 기준으로 묶고나면 실제 그 문제가 제대로 해결되었는지를 더 쉽게 볼 수 있습니다. 억지로 예제를 만들었기 때문에 이상할 수 있지만 의미의 관점에서 살펴봐주세요.</p><p id="275e264a-0fdc-80bb-9a30-d2f741a1bc02" class="" dir="auto">
+</p><p id="275e264a-0fdc-809b-a271-d308cc01260a" class="" dir="auto">오른쪽으로 돌아서 한 칸 앞으로 가서 보석을 먹어야 하는 문제를 해결해보겠습니다.</p><div id="275e264a-0fdc-80e0-b1b7-d82b5e55007c" class="column-list" data-notion-column-list="" dir="auto"><div id="275e264a-0fdc-8006-85a7-fea1bff9ffef" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="275e264a-0fdc-8024-aa34-f5b5ef23b6c5" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">// 내가 해결한 코드
+turnLeft()
+turnLeft()
+turnLeft()
+turnLeft()
+turnLeft()
+turnLeft()
+turnLeft()
+moveFoward()
+collectGem()</code></pre></div><div id="275e264a-0fdc-806a-85d2-fca9bf315d47" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="275e264a-0fdc-802d-afdf-dcadb83d9a2f" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">// 의미대로 묶은 코드
+turnRight()
+moveFoward()
+collectGem()
+
+func turnRight() {
+		turnLeft()
+		turnLeft()
+		turnLeft()
+		turnLeft()
+		turnLeft()
+		turnLeft()
+		turnLeft()
+}</code></pre></div></div><p id="275e264a-0fdc-809f-8138-d9fc6087a7bf" class="" dir="auto">어떤가요? 아직 의문이 남아있죠? “이렇게 만든 turnRight()가 과연 맞는 걸까?” 하고요. 하지만 의미상으로는 결국 오른쪽으로 도는 것이기 때문에 그 의미를 기준으로 묶어 문제를 해결했습니다. 이렇게 따로 떼어낸 turnRight()만 놓고 보면 훨씬 해결하기 쉽습니다. 여러분은 금방 이 turnRight() 함수를 더 좋게 개선할 수 있을 겁니다.</p><p id="281e264a-0fdc-8076-be64-fd741c63c7a5" class="" dir="auto">
+</p><p id="281e264a-0fdc-8004-84ad-cca034b1b17a" class="" dir="auto">이처럼 복잡한 문제를 한 함수 안에서 전부 해결하려 하면 로직이 길어지고 어렵습니다. <strong>가능한 단순하게 빠르게 해결한 뒤, 각 의미 단위가 더 잘 동작하도록 개선</strong>하는 과정이 필요합니다. 즉, 우리는 함수를 배우면서 <strong>큰 문제를 잘게 나누고, 의미 단위로 묶어 해결하는 연습</strong>을 하게 되는 것입니다.</p><p id="275e264a-0fdc-80f3-831b-e5ded3170bb1" class="" dir="auto">
+</p><h1 id="275e264a-0fdc-80f0-a249-e592119be530" class="" dir="auto">리이오의 생각</h1><p id="275e264a-0fdc-8037-9541-c0884c7684e3" class="" dir="auto">내가 선택한 방법이 정답인지는 알기 어렵습니다. 하지만 “의도대로 되었는가?”는 검증해 볼 수 있습니다.</p><p id="281e264a-0fdc-80f2-b71d-c4f75c981a46" class="" dir="auto">우리가 지금까지 경험했던 것을 바탕으로, 움직이면서 보석을 먹어야 하는 어떤 문제가 있다고 해봅시다. 하나의 문제를 해결하기위해서 2개로 쪼갤 수도있고, 4개로도 쪼갤수도 있습니다. 의도에 따라서는 하나도 안 쪼갤 수도 있습니다. 예를 들어 4개로 쪼개본다면 동, 서, 남, 북 방향으로 움직이게 쪼갤 수 있습니다. 이럴 경우에는 동, 서, 남, 북으로 움직이는 함수를 구현해 주어야겠죠? 만약 2개인 가로, 세로 방향으로 문제를 쪼갠다면 어떻게 구성할 수 있을까요?</p><p id="281e264a-0fdc-80fe-ab93-c5872cdee132" class="" dir="auto">몇 개로 쪼개야 한다는 정답은 없습니다. 다만 <strong>내가 어떤 관점으로 문제를 바라보느냐에 따라 쪼개는 방식이 달라질</strong> 뿐입니다. 만약 “움직일 수 있는 모든 방향을 따로따로 다루겠다”는 의도라면 4방향으로 쪼개는 것이 맞고, “큰 축만 다루겠다”는 의도라면 가로·세로로 나누는 것이 맞을 것입니다.</p><p id="281e264a-0fdc-806c-a3ec-c04e8270aa5d" class="" dir="auto">
+</p><p id="281e264a-0fdc-80ea-a32a-d98b3d7a3215" class="" dir="auto">
+</p><h1 id="275e264a-0fdc-808f-b680-c87ad286ebfb" class="" dir="auto">연습해보기</h1><p id="275e264a-0fdc-804b-a391-ce561277ad30" class="" dir="auto">문제를 해결하는 로직을 만드는 과정에서 분해해서 함수에 이름을 붙여봅시다</p><ul id="275e264a-0fdc-8068-8bcb-c5b3556ff52e" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 만든 함수로 로직 표현하기</span><div class="indented"></div></li></ul><ul id="275e264a-0fdc-80b9-9e56-d003ceb92293" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">함수들의 나열로 로직 이해되는지 확인하기</span><div class="indented"></div></li></ul><ul id="275e264a-0fdc-801d-bf0a-c7b369df1e4a" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제 해결할 때 함수로 분해해서 해결하기</span><div class="indented"></div></li></ul><p id="275e264a-0fdc-805c-a5c8-ef6d73742334" class="" dir="auto">
+</p><p id="275e264a-0fdc-800d-a86b-efe49c90b848" class="" dir="auto">아래의 챕터들을 사용해서 연습해보세요</p><ul id="275e264a-0fdc-80af-913c-f2316884d53a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">패턴 내포</li></ul><ul id="275e264a-0fdc-80c4-aa7d-e484bffd97b9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">일자형 계단</li></ul><ul id="275e264a-0fdc-801b-ab35-c73f4abae243" class="bulleted-list" dir="auto"><li style="list-style-type:disc">보물찾기</li></ul><p id="275e264a-0fdc-80c0-aaa0-d678a3406685" class="" dir="auto">
+</p><p id="28be264a-0fdc-808b-bd40-fad32badc493" class="" dir="auto">
+</p></div></details><h1 id="28be264a-0fdc-8030-8a30-cbdccffed886" class="" dir="auto"><strong>2-1. “이름 붙여서 생각 정리하기”</strong></h1><h3 id="28be264a-0fdc-806d-b35b-fb23dc31cc69" class="" dir="auto"><strong>🎯 목표</strong></h3><p id="28be264a-0fdc-804b-8a0f-e929f5c3cdcf" class="" dir="auto">코드를 쓰기 전에 <strong>‘내가 한 생각’을 이름으로 표현하는 힘</strong> 기르기</p><hr id="28be264a-0fdc-802c-8ead-ce7ca70fb216" dir="auto"/><h2 id="28be264a-0fdc-80b9-90af-cee96d156e11" class="" dir="auto"><strong>1단계. “코드만 보면 어지러운 상태” 먼저 체험하기</strong></h2><p id="28be264a-0fdc-80b2-9c81-ebd7e30767dd" class="" dir="auto">예를 들어 아래 코드가 있다고 해보자:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="28be264a-0fdc-80d8-b00b-e5b134603461" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">moveForward()
+turnLeft()
+moveForward()
+moveForward()
+turnLeft()
+turnLeft()
+moveForward()
+moveForward()
+collectGem()</code></pre><p id="28be264a-0fdc-80b5-844f-c0ce0cdc505f" class="" dir="auto"><strong>👉 이걸 보고 바로 의미 파악 가능한가?</strong></p><p id="28be264a-0fdc-80cc-a338-dc5eef7569b1" class="" dir="auto">(대부분 못한다 = 정상)</p><p id="28be264a-0fdc-8056-bde4-f825235548a7" class="" dir="auto">✔ 여기서 느낀 불편함 = “이름이 없는 코드의 한계”</p><p id="28be264a-0fdc-8097-82df-ccfb8eab45b1" class="" dir="auto">이걸 먼저 체험하게 만든다.</p><hr id="28be264a-0fdc-80d0-91ad-f1a66103f910" dir="auto"/><h2 id="28be264a-0fdc-80a7-80b9-d2f8831f4637" class="" dir="auto"><strong>2단계. “내가 머릿속으로 생각한 로직” 말해보기</strong></h2><p id="28be264a-0fdc-8032-a221-cbdfa1a26ca0" class="" dir="auto">학생에게 이렇게 시킨다:</p><blockquote id="28be264a-0fdc-80ba-a2e7-d85f1f26a9e1" class="" dir="auto">“이 코드가 어떤 행동을 하는지,<p id="28be264a-0fdc-80d4-8b2a-fced6dbad760" class="" dir="auto"><strong>사람 말로</strong></p></blockquote><p id="28be264a-0fdc-80d2-9c76-d61c01dc31f6" class="" dir="auto">예시 답변:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="28be264a-0fdc-80f4-b814-fd0e18b56599" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">앞으로 간다
+왼쪽으로 돈다
+앞으로 두 번 간다
+왼쪽으로 두 번 돈다
+앞으로 두 번 간다
+보석 먹기</code></pre><p id="28be264a-0fdc-8045-8942-d21c3c8c4ece" class="" dir="auto">✔ 이걸 통해, 사람은 이미 <strong>의미 단위</strong>로 생각하고 있었다는 걸 깨닫게 한다.</p><hr id="28be264a-0fdc-8046-a4b5-d9654f2a6369" dir="auto"/><h2 id="28be264a-0fdc-80d7-837a-fff5598cbf73" class="" dir="auto"><strong>3단계. “의미 단위에 이름 붙이기” 실습</strong></h2><p id="28be264a-0fdc-80a6-b9a2-c4b91a903171" class="" dir="auto">이제 질문을 던진다:</p><blockquote id="28be264a-0fdc-8082-9659-eb23b190ee33" class="" dir="auto">“여기서 ‘오른쪽 회전’이라는 동작은 몇 줄로 되어 있을까요?”</blockquote><p id="28be264a-0fdc-8015-a773-ca3b8cc5cb59" class="" dir="auto">대부분 이렇게 바꾼다:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="28be264a-0fdc-8017-9813-ec0e0b766ba6" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">turnLeft()
+turnLeft()
+turnLeft()</code></pre><p id="28be264a-0fdc-80cc-9915-ea0d69f61b29" class="" dir="auto">그리고 이름 붙인다:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="28be264a-0fdc-8044-a844-d3dec006c474" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">func turnRight() {
+    turnLeft()
+    turnLeft()
+    turnLeft()
+}</code></pre><p id="28be264a-0fdc-801f-b2fc-f24b24455c03" class="" dir="auto">✔ 여기서 “아~ 이래서 이름이 필요하구나”가 체감됨.</p><hr id="28be264a-0fdc-8029-84d7-e419b94ac533" dir="auto"/><h2 id="28be264a-0fdc-804e-837f-d0ad46871d11" class="" dir="auto"><strong>4단계. 이름 붙인 버전과 비교 체험</strong></h2><p id="28be264a-0fdc-80a3-ae28-c55d98e7bb1b" class="" dir="auto">⬇ 기존 코드</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="28be264a-0fdc-805e-ad38-f819faf4fec2" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">turnLeft()
+turnLeft()
+turnLeft()</code></pre><p id="28be264a-0fdc-80a3-b5db-eb74748045de" class="" dir="auto">⬇ 이름 붙인 버전</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="28be264a-0fdc-80e0-a153-c7375b952900" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">turnRight()</code></pre><p id="28be264a-0fdc-8031-a141-d8e086cfd65e" class="" dir="auto"><strong>→ 어떤 게 더 읽기 쉬운가?</strong></p><p id="28be264a-0fdc-800d-b78d-fab28fd727f2" class="" dir="auto"><strong>→ 어떤 게 수정하기 쉬운가?</strong></p><p id="28be264a-0fdc-80d6-a240-f0908698e956" class="" dir="auto"><strong>→ 어떤 게 다시 쓰기 편한가?</strong></p><p id="28be264a-0fdc-80d7-a8aa-f9ff52b1ab2f" class="" dir="auto">학생 스스로 답하게 만든다.</p><hr id="28be264a-0fdc-8090-b933-e2ae29f2b693" dir="auto"/><h2 id="28be264a-0fdc-80a4-a8b4-f0d6bcaaa4a9" class="" dir="auto"><strong>5단계. 실습 미션 제시</strong></h2><p id="28be264a-0fdc-801c-91fa-d5faac3f0390" class="" dir="auto"><strong>🧩 미션</strong></p><p id="28be264a-0fdc-80d6-90d3-dbecbcd8a635" class="" dir="auto">아래 코드에서 “반복되거나 의미 있는 행동”을 찾아</p><p id="28be264a-0fdc-8075-abc7-eb491fbf2c3f" class="" dir="auto">직접 이름 붙여보세요:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="28be264a-0fdc-8057-b814-ece9d8c9cc7f" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">moveForward()
+moveForward()
+moveForward()
+moveForward()
+collectGem()
+
+turnLeft()
+turnLeft()
+turnLeft()
+moveForward()
+moveForward()
+moveForward()
+moveForward()
+collectGem()</code></pre><p id="28be264a-0fdc-8038-aa34-f0601fae65de" class="" dir="auto">🎯 목표:</p><ul id="28be264a-0fdc-80e3-9a48-d27d2d2ed453" class="bulleted-list" dir="auto"><li style="list-style-type:disc">“goForward4()” 같은 이름 붙이기</li></ul><ul id="28be264a-0fdc-80b4-9b18-f9f7794f7e69" class="bulleted-list" dir="auto"><li style="list-style-type:disc">“turnRight()” 같은 합성 동작 만들기</li></ul><ul id="28be264a-0fdc-80b0-8e14-ea335bc4ec7d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">위 두 개를 사용해서 코드 재작성해보기</li></ul><hr id="28be264a-0fdc-8007-a46e-dd63afbb51f8" dir="auto"/><h2 id="28be264a-0fdc-8002-a510-ebb5961e336d" class="" dir="auto"><strong>6단계. 리이오의 생각 (설명은 나중에 나오게)</strong></h2><blockquote id="28be264a-0fdc-805b-b837-f96e875c4aa1" class="" dir="auto">함수는 “코드를 줄이는 기술”이 아니라</blockquote><blockquote id="28be264a-0fdc-80f9-8d53-fd53f78f92e3" class="" dir="auto">“내가 생각한 의미를 다시 꺼내 쓰는 기술”임</blockquote><blockquote id="28be264a-0fdc-8065-a3c1-e89a2e5b6226" class="" dir="auto">코드를 줄이기 위한 게 아니라</blockquote><blockquote id="28be264a-0fdc-80ff-90af-c3f4e18a26db" class="" dir="auto">“머릿속 로직을 외부로 빼내는 도구”임</blockquote><hr id="28be264a-0fdc-805d-a549-fd2015ed3a5b" dir="auto"/><h2 id="28be264a-0fdc-807c-949c-fcb70c3adc0d" class="" dir="auto"><strong>7단계. 과제/셀프 체크</strong></h2><p id="28be264a-0fdc-8032-b662-e1a274bb0eb5" class="" dir="auto">✔ 아래 중 3개 이상 가능하면 통과:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="28be264a-0fdc-8056-8e24-ec935f2cc4c0" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">[ ] 코드 읽을 때 사람 말로 설명할 수 있다
+[ ] 반복되거나 의미 있는 부분을 눈으로 찾을 수 있다
+[ ] turnRight처럼 새로운 기능을 조합할 수 있다
+[ ] 이름 붙인 함수를 기존 코드 대신 사용할 수 있다</code></pre><hr id="28be264a-0fdc-80b9-be21-fc1ea48ab518" dir="auto"/><h2 id="28be264a-0fdc-80e2-b5d4-ef4cf5642add" class="" dir="auto"><strong>다음 단계 예고</strong></h2><blockquote id="28be264a-0fdc-8029-a5d3-d1620bfe997d" class="" dir="auto">이제 “이름 붙인 걸 다시 쓰는 연습(재사용)”으로 넘어간다.</blockquote><blockquote id="28be264a-0fdc-800c-be47-c60d66290901" class="" dir="auto">→ 즉, 2-2 시작</blockquote><hr id="28be264a-0fdc-80ff-bb40-c6b37101f7d0" dir="auto"/><p id="28be264a-0fdc-803f-9784-e482fc0f0f40" class="" dir="auto">이 구성 괜찮으면, <strong>2-2 바로 이어서 만들어줄게</strong></p><p id="28be264a-0fdc-80f1-bccf-cfe204cb53d5" class="" dir="auto">(바로 진행할까?)</p><p id="275e264a-0fdc-80f8-91da-f32ccb98aaea" class="" dir="auto">
+</p><p id="275e264a-0fdc-80fb-b6c4-c14db6161f21" class="" dir="auto">
+</p><p id="275e264a-0fdc-806f-acf5-effe4eebc2b4" class="" dir="auto">
+</p><p id="275e264a-0fdc-8054-b174-e0beead4d6a3" class="" dir="auto">
+</p><p id="275e264a-0fdc-8098-bf89-d729d021b246" class="" dir="auto">
+</p><p id="275e264a-0fdc-8034-bf46-fb9c6d8dfaba" class="" dir="auto">
+</p><p id="275e264a-0fdc-80f4-a38b-c7be40d1305a" class="" dir="auto">
+</p></div></article></body></html>

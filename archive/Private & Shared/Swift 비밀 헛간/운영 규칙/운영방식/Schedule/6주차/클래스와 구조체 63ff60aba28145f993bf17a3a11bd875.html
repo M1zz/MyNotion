@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>클래스와 구조체</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="63ff60ab-a281-45f9-93bf-17a3a11bd875" class="page sans"><header><h1 class="page-title" dir="auto">클래스와 구조체</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><p id="c039a6da-8ba4-4173-9447-8f301ab5bfc8" class="" dir="auto">
+</p><h1 id="3b3bed47-e667-4175-b4b0-24305879fa26" class="" dir="auto"><strong>클래스과 구조체 (Classes and Structures)</strong></h1><p id="80e9aaf6-7217-4c02-9b1c-dae9e34db6d5" class="" dir="auto">클래스와 구조체는 프로그램의 코드를 조직화 하기 위해 일반적으로 사용합니다. OOP를 위한 필요 요소이기도 합니다. Swift는 다른 프로그래밍 언어와 다르게 <code>interface</code>파일과 <code>implementation</code>파일을 분리해서 만들지 않아도 됩니다. 하나의 파일에 구조체나 클래스를 정의하면, Swift가 자동으로 알아서 해당 클래스와 구조체를 사용할 수 있는 인터페이스를 생성해 줍니다.</p><h1 id="bc683240-f282-4249-89ed-007e4c0c2cef" class="" dir="auto"><strong>클래스와 구조체의 비교 (Comparing Classes and Structures)</strong></h1><p id="39b7484b-e879-44ba-811b-233912a536ec" class="" dir="auto">Swift에서 클래스와 구조체는 많은 공통점이 있습니다. 클래스와 구조체 둘다 다음과 같은 기능이 가능합니다.</p><ul id="8bc7e583-f1f6-4e3a-8701-4e24f0724d15" class="bulleted-list" dir="auto"><li style="list-style-type:disc">값을 저장하기 위한 프로퍼티 정의</li></ul><ul id="c70ed79d-9e18-4193-bea8-04f326166ffd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">기능을 제공하기 위한 메소드 정의</li></ul><ul id="bc8a82bf-19a0-4789-b53b-66b79cd10dfa" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>subscript</code> 문법을 이용해 특정 값을 접근할 수 있는 <code>subscript</code> 정의</li></ul><ul id="76e99316-0904-4ae7-9179-56149f946024" class="bulleted-list" dir="auto"><li style="list-style-type:disc">초기 상태를 설정할 수 있는 <code>initializer</code> 정의</li></ul><ul id="bd63e609-ae62-45f1-af68-5ee010f7cfbe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">기본 구현에서 기능 확장</li></ul><ul id="be66eae9-3e94-4f52-92b3-d86a0b6b70ef" class="bulleted-list" dir="auto"><li style="list-style-type:disc">특정한 종류의 표준 기능을 제공하기 위한 프로토콜 순응(conform)</li></ul><p id="604df1eb-da4e-4178-8211-976e5903ebed" class="" dir="auto">더 많은 정보는 프로퍼티, 메소드, 서브스크립트, 초기화, 확장 그리고 프로토콜을 참조</p><p id="c04d17a6-d2f7-420e-a6b6-1dbb31178383" class="" dir="auto">
+</p><p id="7a420760-c6bd-4dca-b327-6c2e79dc681b" class="" dir="auto">구조체로는 가능하지 않고 클래스만 가능한 기능은 아래와 같습니다.</p><ul id="f0fa51df-9901-4c8f-96f0-fddd708184ab" class="bulleted-list" dir="auto"><li style="list-style-type:disc">상속 (Inheritance) : 클래스의 여러 속성을 다른 클래스에 물려 줌</li></ul><ul id="6516175f-ae24-49c5-83d2-283a376ffa64" class="bulleted-list" dir="auto"><li style="list-style-type:disc">타입 캐스팅 (Type casting) : 런타임에 클래스 인스턴스의 타입을 확인</li></ul><ul id="ce1c06f6-38de-4932-a117-bc1c3ab332af" class="bulleted-list" dir="auto"><li style="list-style-type:disc">소멸자 (Deinitializers) : 할당된 자원을 해제(free up) 시킴</li></ul><ul id="fe971a60-eb75-4794-855d-47af14908ba7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">참조 카운트 (Reference counting) : 클래스 인스턴스에 하나 이상의 참조가 가능</li></ul><p id="74b5ee43-2477-4bf5-8052-f10f3ebb6fbc" class="" dir="auto">더 많은 정보는 상속, 타입캐스팅, 소멸자 그리고 자동 참조 카운트를 참조</p><p id="1209036d-0ada-4442-9c17-4880ad66ece7" class="" dir="auto">
+</p><blockquote id="c5586f45-35b7-4565-a960-392182c6d0f2" class="" dir="auto">NOTE<br/>구조체는 다른 코드로 전달될 때 항상 복사되서 전달되고, 참조 카운트(Reference counting)를 사용하지 않습니다.</blockquote><p id="97f53968-2d92-4e29-86e7-7e923bc47e86" class="" dir="auto">
+</p><h2 id="1c568296-8a30-4a15-b194-78a2690aff89" class="" dir="auto"><strong><strong>선언 문법 (Definition Syntax)</strong></strong></h2><p id="866f13a5-ceea-4edf-a29f-a2b8e8556a77" class="" dir="auto">클래스와 구조체 둘다 비슷한 선언 문법을 갖고 있습니다. 클래스는 <code>class</code> 키워드를 구조체는 <code>struct</code> 키워드를 이름 앞에 적어서 선언할 수 있습니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="31b49f91-ea86-460a-9020-86b16c57e89a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">class SomeClass {
+// 클래스 내용은 여기에
+}
+
+struct SomeStructure {
+// 구조체 내용은 여기에
+}</code></pre><p id="1ccefc9d-cd24-4cdf-9247-4c3809f58174" class="" dir="auto">
+</p><blockquote id="f2afef01-de6b-4d48-9d91-1503012abfb4" class="" dir="auto">NOTE<br/>새로운 클래스나 구조체를 선언할 때마다 Swift 에서 완전 새로운 타입을 선언하는 것입니다. 그래서 이름을 다른 표준 Swift 타입(String, Int, Bool)과 같이 UpperCamelCase 이름(SomeClass, SomeStructure 등)으로 선언합니다. 반대로 프로퍼티나 메소드는 lowerCamelCase(frameRate, incrementCount 등)으로 선언합니다.</blockquote><p id="9d196ce0-d385-4937-9acb-ffe340328a9f" class="" dir="auto">
+</p><p id="396ead62-9e5e-4743-8459-109643bb602b" class="" dir="auto">아래는 각각 구조체 선언과 클래스 선언의 예입니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="ff2b98ea-7a36-416d-9357-fb3591b1962b" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">struct Resolution {
+		var width = 0
+		var height = 0
+
+}
+
+class VideoMode {
+		var resolution = Resolution()  // 위 Resolution 구조체를 값으로 사용
+		var interlaced = false
+		var frameRate = 0.0
+		var name: String?
+
+}</code></pre><p id="3a8bd617-33b3-4c1e-9d4b-f3333c59dda2" class="" dir="auto">
+</p><p id="5e84c7a8-9be0-4226-b60c-fa355ba925c0" class="" dir="auto">구조체 <code>Resolution</code>의 프로퍼티 <code>width</code> 와 <code>height</code>는 초기 값으로 0을 할당 했기 때문에 Swift의 타입추론에 의해 자동으로 <code>Int</code>형을 갖게 됩니다.</p><p id="1d6a1215-abdf-4b9d-a139-41fc6c92fc9f" class="" dir="auto">
+</p><h2 id="147e7a2a-f2cd-4441-b44f-53aa05a00430" class="" dir="auto"><strong><strong>클래스와 구조체 인스턴스 (Class and Structure Instances)</strong></strong></h2><p id="fea7ce98-9267-4ca2-83ed-f1342175d4d1" class="" dir="auto">클래스와 구조체 이름 뒤에 빈 괄호를 적으면 각각의 인스턴스를 생성할 수 있습니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="9d747916-492a-4059-b99f-7ffef1b73d19" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let someResolution = Resolution()    // 구조체 인스턴스 생성
+let someVideoMode = VideoMode()    // 클래스 인스턴스 생성</code></pre><p id="5233243f-5b6d-4127-97a4-6dc399b7e0da" class="" dir="auto">
+</p><h2 id="bc69fe07-c277-40d3-9f92-aa864af0af0f" class="" dir="auto"><strong><strong>프로퍼티 접근 (Accessing Properties)</strong></strong></h2><p id="2d888c28-73b2-4775-8e0a-aefe3f1560d6" class="" dir="auto">점(dot) 문법을 통해 클래스/구조체 인스턴스의 프로퍼티에 접근할 수 있습니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="8c5f35e2-0433-44b4-b822-83c601e7c534" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">print(&quot;The width of someResolution is \(someResolution.width)&quot;)
+// &quot;The width of someResolution is 0&quot; 이 출력</code></pre><p id="5bff9701-6189-4960-8db0-984b7a0ac39c" class="" dir="auto">
+</p><p id="bfb99baa-f800-49af-8f64-93140d196eeb" class="" dir="auto">하위레벨 프로퍼티도 점(.)문법을 이용해 접근할 수 있습니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="84b2957c-6658-4326-b478-f3bb1e2bec1b" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">print(&quot;The width of someVideoMode is \(someVideoMode.resolution.width)&quot;)
+// Prints &quot;The width of someVideoMode is 0&quot; 이 출력</code></pre><p id="fa3f9ec0-eace-48da-886e-52f0e2827de9" class="" dir="auto">
+</p><p id="72a4db68-7b55-496f-af30-428ac26e80ee" class="" dir="auto">점문법을 이용해 값을 할당할 수 있습니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="7aafb2f0-d5ca-4832-9d1e-d6f3cf130f2d" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">someVideoMode.resolution.width = 1280
+
+print(&quot;The width of someVideoMode is now \(someVideoMode.resolution.width)&quot;)
+// &quot;The width of someVideoMode is now 1280&quot; 이 출력</code></pre><p id="44beb007-903f-434d-a3b2-af50e9965ea5" class="" dir="auto">
+</p><blockquote id="feeef478-b554-494f-b42a-e52bb7ccebeb" class="" dir="auto">NOTE<br/>Objective-C와 다르게 Swift에서는 하위레벨의 구조체 프로퍼티도 직접 설정할 수 있습니다. 위 예를 들면 <code>someVideoMode.resolution.width = 1280</code> 처럼 resolution 전체의 값을 설정하지 않고 width 프로퍼티만 직접 설정할 수 있었습니다.</blockquote><p id="cc49bda6-f0bd-4bda-900b-6d9a3a18b9b1" class="" dir="auto">
+</p><h2 id="73292efd-b96f-45ad-bb2e-d340b91a3be1" class="" dir="auto"><strong><strong>구조체형의 맴버 초기화 (Memberwise Initializers for Structure Types)</strong></strong></h2><p id="0d9d7681-a23d-49d6-b39e-970138aa72de" class="" dir="auto">모든 구조체는 초기화시 프로퍼티를 선언할 수 있는 초기자를 자동으로 생성해 제공합니다. 아래와 같은 맴버의 초기화는 구조체 안에 <code>width</code>와 <code>height</code>프로퍼티만 정의했다면 자동으로 사용 가능하다는 의미입니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="b5084fd9-826e-4ec5-8385-56b933e97dcf" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let vga = Resolution(width: 640, height: 480)</code></pre><p id="0e1c3a82-7eb0-4873-a6c2-d72f58039e86" class="" dir="auto">
+</p><h1 id="63be9139-4d63-4725-a4c0-3b74fee468e6" class="" dir="auto"><strong>구조체와 열거형은 값 타입 (Structures and Enumerations Are Value Types)</strong></h1><p id="6898ec1b-dc6a-4539-81cf-9fc4138f3d67" class="" dir="auto">값 타입이라는 뜻은, 이것이 함수에서 상수나 변수에 전달될 때 그 값이 <strong>복사되서 전달</strong> 된다는 의미입니다. Swift에서 모든 구조체와 열거형 타입은 값 타입입니다. 예제를 보시겠습니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="e2e91b63-8c56-4661-bf8b-01974e022e2d" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let hd = Resolution(width: 1920, height: 1080)
+
+var cinema = hd</code></pre><p id="5da8ed2d-6c60-4e5e-9067-799f3cc52b43" class="" dir="auto">
+</p><p id="8467feaa-939d-418f-91d6-e747e658eb46" class="" dir="auto">위 코드의 첫 줄에서 <code>Resolution</code>구조체의 인스턴스 <code>hd</code>를 선언합니다. 그리고 <code>hd</code>를 cinema라는 변수에 할당 했습니다. 그러면 이 <code>cinema</code>와 <code>hd</code>는 같을까요? 위에서 설명드린 것과 같이 할당하는 순간 복사(copy)되기 때문에 <code>cinema</code>와 <code>hd</code>는 같지 않고 완전히 다른 인스턴스입니다. 예제를 보시겠습니다.</p><p id="25de6464-97d9-4d23-baf3-508ab6d574b4" class="" dir="auto"><code>cinema</code>인스턴스의 <code>width</code>프로퍼티에 2048을 할당합니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="14a841a2-92c1-4c36-a966-82bcb76e5a5a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">cinema.width = 2048</code></pre><p id="74fedaa3-929f-4b9a-8d03-6f046d3a4631" class="" dir="auto"><code>cinema</code>의 <code>width</code> 값을 보니 2048입니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="94f6b987-0bcb-4df5-919c-dbc235b73d02" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">print(&quot;cinema is now \(cinema.width) pixels wide&quot;)
+// &quot;cinema is now 2048 pixels wide&quot; 출력</code></pre><p id="33affc53-4366-4e2f-a23b-7c6b231d95b4" class="" dir="auto">하지만 원본이었던 <code>hd</code>의 <code>width</code>값은 여전히 원래 값인 1920을 갖고 있는 것을 볼 수 있습니다. 이것은 두 인스턴스가 완전히 다른 개체로 다른 주소 공간에 저장되어 사용된다는 것을 보여줍니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="a4ab0349-2e73-4c17-b9e4-fc71e82b4d97" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">print(&quot;hd is still \(hd.width) pixels wide&quot;)
+// &quot;hd is still 1920 pixels wide&quot; 출력</code></pre><p id="8291bfc0-4d61-4990-874a-d45172b82fed" class="" dir="auto">
+</p><p id="ee7b2ac1-7a57-48b9-af66-336c836b4557" class="" dir="auto">열거형에서의 동작도 마찬가지 입니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="58297a4a-669c-46d9-abe5-dc0acfb6cd6a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">enum CompassPoint {
+		case north, south, east, west
+}
+
+var currentDirection = CompassPoint.west
+let rememberedDirection = currentDirection
+
+currentDirection = .east
+
+if rememberedDirection == .west {
+		print(&quot;The remembered direction is still .west&quot;)
+}
+// &quot;The remembered direction is still .west&quot; 출력</code></pre><p id="57b0bd86-2162-4f80-b5cb-8b574c8f9b81" class="" dir="auto">현재 방향 <code>currentDirection</code>에 <code>west</code>를 할당하고 기억한 방양<code>rememberedDirection</code>에 현재 방향 <code>currentDirection</code>을 저장합니다. 그리고 나서 현재 방향 <code>currentDirection</code>을 <code>east</code>로 변경합니다. 그리고 나서 기억하고 있는 인스턴스 <code>rememberedDirection</code>를 살펴보면 여전히 원본을 복사할 때의 값 <code>west</code>를 갖고 있는 것을 확인할 수 있습니다. 즉, 다른 인스턴스의 변화는 그 인스턴스에만 영향을 끼치고 그것과 가른 인스턴스에는 아무런 영향도 없다는 것을 알 수 있습니다.</p><h1 id="516c6299-2087-4158-9424-ff491d14395b" class="" dir="auto"><strong>클래스는 참조 타입 (Classes Are Reference Types)</strong></h1><p id="839c235c-b28d-48d0-b787-33f19f3046f2" class="" dir="auto">값 타입과 달리 참조 타입은 변수나 상수에 값을 할당을 하거나 함수에 인자로 전달할 때 그 값이 복사되지 않고 참조 됩니다. 참조된다는 의미는 그 값을 갖고 있는 메모리를 바라보고 있다는 뜻 입니다. 예제를 보겠습니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="d3ef329f-0177-4b64-b6aa-41b0f02fcb31" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let tenEighty = VideoMode()
+
+tenEighty.resolution = hd
+tenEighty.interlaced = true
+tenEighty.name = &quot;1080i&quot;
+tenEighty.frameRate = 25.0</code></pre><p id="8ebd3951-fd2e-4ac7-aa69-22b36a0e05c1" class="" dir="auto">
+</p><p id="d23da342-53e2-422e-b588-827a9f476950" class="" dir="auto"><code>tenEighty</code>라는 <code>VideoMode</code> 클래스 인스턴스를 생성하고 각 프로퍼티에 값을 할당합니다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="b8ea55a4-8ccd-4706-a786-c84ed4fbae91" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">let alsoTenEighty = tenEighty
+
+alsoTenEighty.frameRate = 30.0</code></pre><p id="de8c00f8-c425-4159-a85f-82f88f6d8c10" class="" dir="auto"><code>alsoTenEighty</code>라는 상수를 만들고 그것에 위에서 선언한 <code>tenEighty</code> 클래스 인스턴스를 할당합니다. 그리고 나서 <code>alsoTenEighty</code>의 <code>frameRate</code>값을 30으로 변경합니다. 위에서 이 값은 25로 선언 되었었습니다.</p><p id="b476318b-ab06-48b6-b20a-8e5ad25f560f" class="" dir="auto">
+</p><p id="d6de60bf-139e-4967-8ce3-284625a95753" class="" dir="auto">이제 최초에 할당한 <code>tenEight.frameRate</code>의 값을 한번 볼까요?</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="bef0c8a5-40ab-406f-a13a-1bcc5761793f" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">print(&quot;The frameRate property of tenEighty is now \(tenEighty.frameRate)&quot;)
+// &quot;The frameRate property of tenEighty is now 30.0&quot; 출력</code></pre><p id="ba16e114-2a58-48eb-bc50-e69623ea1660" class="" dir="auto">
+</p><p id="66ff5a03-bc23-4acd-9d11-769cbe87a91b" class="" dir="auto">가장 처음에 <code>tenEighty.frameRate = 25.0</code> 에서 할당한 25.0이 아니라 나중에 <code>alsoTenEighty.frameRate = 30.0</code>에서 변경한 30이 결과 값으로 출력되었습니다. 그 이유는 <code>let alsoTenEighty = tenEighty</code>코드에서 <code>alsoTenEighty</code>상수가 <code>tenEighty</code>인스턴스를 복사한 것이 아니라 참조한 것이기 때문입니다. 그래서 실제로 <code>alsoTenEighty</code>는 <code>tenEighty</code>가 바라보고 있는 메모리 주소를 동일하게 바라보고 참조하고 있는 것입니다. 여기서 한가지 더 의아하게 생각하실 수 있는 부분은 <code>let alsoTenEighty = tenEighty</code>로 <code>alsoTenEighty</code>를 상수로 선언했는데 어떻게 <code>alsoTenEighty.frameRate = 30.0</code> 같이 값을 변경할 수 있을까? 입니다. 이것은 <code>alsoTenEighty</code>자체를 변경하는 것이 아니라 그것이 바라보는 값을 변경하는 것이기 때문에 가능합니다.</p><h2 id="fa348dd0-4a94-4123-a69b-dc5fc6114990" class="" dir="auto"><strong><strong>식별 연산자 (Identity Operators)</strong></strong></h2><p id="5c2c4d8f-a1b0-4933-8f6b-36a56398f95e" class="" dir="auto">클래스는 참조 타입이기 때문에 여러 상수와 변수에서 같은 인스턴스를 참조할 수 있습니다. 상수와 변수가 같은 인스턴스를 참조하고 있는지 비교하기 위해 식별 연산자를 사용합니다.</p><ul id="2b70c3ba-e4bb-4614-adad-67aeb91e879d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">=== : 두 상수나 변수가 같은 인스턴스를 참조하고 있는 경우 참</li></ul><ul id="b4d63150-b666-4a1c-bb6e-5496722bc5cd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">!== : 두 상수나 변수가 다른 인스턴스를 참조하고 있는 경우 참</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="0c740ee7-85c9-49c3-bc0f-cb1e5dbd821a" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">if tenEighty === alsoTenEighty {
+		print(&quot;tenEighty and alsoTenEighty refer to the same VideoMode instance.&quot;)
+}
+// &quot;tenEighty and alsoTenEighty refer to the same VideoMode instance.&quot; 출력위 예제의 경우 tenEighty와 alsoTenEighty가 같은 인스턴스를 참조하고 있어서 print가 실행됩니다.</code></pre><p id="035d2aba-03cb-448c-9fc2-c2c950556172" class="" dir="auto">
+</p><p id="30980efe-df01-49b9-b130-6807358397ab" class="" dir="auto">식별 연산자(===)는 비교 연산자(==)와 같지 않습니다. 식별 연산자는 참조를 비교하는 것이고, 비교 연산자는 값을 비교합니다.</p><h2 id="0f108bb3-c7bd-49bf-91d8-c967fe87a011" class="" dir="auto"><strong><strong>포인터 (Pointers)</strong></strong></h2><p id="f8a43ce0-8674-4980-b912-e41037c5da5a" class="" dir="auto">C, C++ 혹은 Objective-C를 사용해 보신 분이라면 이 참조라는 것이 포인터라고 생각하실 수 있습니다. Swift에서 상수나 변수가 특정 타입의 인스턴스를 참조하고 있다는 것은 위 포인터와 유사합니다. 하지만 표현에는 다른 점이 있는데요 C, C++, Objective-C에서 포인터는 실제 메모리를 직접 가르키고 있고 <em>키워드로 표시하지만 Swift는 참조를 가르키기 위해</em> 를 사용하지 않고 대신 다른 상수와 변수처럼 정의해 사용합니다.</p><h1 id="fba460c1-a412-45d8-ac48-652d00d373c0" class="" dir="auto"><strong>클래스와 구조체의 선택 (Choosing Between Classes and Structures)</strong></h1><p id="846a248c-cc97-476c-bf43-7f11d020979c" class="" dir="auto">클래스와 구조체 모두 프로그램의 코드를 조직화 하고 특정 타입을 선언하는데 사용됩니다. 그리고 앞서 설명했던 것처럼 클래스 인스턴스가 인자로 사용될 때는 참조가 넘어가고 구조체는 값이 넘어간다고 했습니다. 그럼 언제 클래스를 사용하고 언제 구조체를 사용해야 할까요?</p><p id="f0b156dd-fa89-404a-9630-54ba11c999a6" class="" dir="auto">일반적으로 다음의 조건 중 1개 이상을 만족하면 구조체를 사용하는 것을 고려해 볼 수 있습니다.</p><ul id="7b8acb79-b259-4869-8d25-7bfddad3a79d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">구조체의 주 목적이 관계된 간단한 값을 캡슐화(encapsulate) 하기 위한 것인 경우</li></ul><ul id="fd32a165-18b6-4975-8f19-15d9220807a8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">구조체의 인스턴스가 참조되기 보다 복사되기를 기대하는 경우</li></ul><ul id="97a93337-0c53-4561-b24b-3f677f15a36f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">구조체에 의해 저장된 어떠한 프로퍼티가 참조되기 보다 복사되기를 기대하는 경우</li></ul><ul id="3afb6ae3-b4f2-4e76-9ead-a20f2746dab6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">구조체가 프로퍼티나 메소드 등을 상속할 필요가 없는 경우</li></ul><p id="4493bde9-282d-4acd-88e1-5d8f63472225" class="" dir="auto">실 “예”를 들면 다음과 같습니다.</p><ul id="10d15f7d-82dc-42c8-96a8-896861c25b1c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>double</code>형을 갖는 <code>width</code> 와 <code>height</code>를 캡슐화해 특정 지형의 크기로 사용하는 경우</li></ul><ul id="1e694d8e-d40c-4153-9488-b849e97b299c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>Int</code>형을 갖는 <code>start</code>와 <code>length</code>를 캡슐화해 특정 값의 범위를 나타내는 경우</li></ul><ul id="2fb8cde5-4e55-41a0-8b99-34c03adde832" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>Double</code>형으로 구성된 x, y, z를 캡슐화 해 3D 좌표 시스템의 point로 사용하는 경우</li></ul><p id="693b0168-9c3c-4ef8-a8ae-12fcf7703d82" class="" dir="auto">위에 기술된 경우를 제외한 다른 모든 경우에는 구조체가 아니라 클래스를 사용하면 됩니다.</p><h1 id="4b13f642-814b-46fa-9e8b-78769b99dc38" class="" dir="auto"><strong>String, Array, Dictionary의 할당과 복사 동작 (Assignment and Copy Behavior for Strings, Arrays, and Dictionaries)</strong></h1><p id="072911fb-498f-48ea-8e82-9e0708a49e45" class="" dir="auto">Swift에서는 <code>String</code>, <code>Array</code>, <code>Dictionary</code> 같은 기본 데이터 타입이 구조체로 구현 돼 있습니다. 그렇다는 의미는 이 값을 다른 상수나 변수에 할당하거나 함수나 메소드에 인자로 넘길 때 이 값이 복사 된다는 것입니다. 반면 <code>Foundation</code>의 <code>NSString</code>, <code>NSArray</code>, <code>NSDictionary</code>는 클래스로 구현 돼 있습니다. 그래서 이 데이터들은 항상 할당 되거나 전달될 때 복사 되지 않고 참조가 사용됩니다.</p><blockquote id="ef20505f-81c3-4f46-a004-c036dff03950" class="" dir="auto">NOTE<br/>위에서 <code>String</code>, <code>Array</code>, <code>Dictionary</code> 는 할당되거나 전달될 때 복사된다고 설명했습니다. 하지만 실제로 Swift에서는 최적의 성능을 위해 실제 필요할 때만 데이터가 복사됩니다.</blockquote><p id="913f98da-0939-4244-a9de-1dca196dd15c" class="" dir="auto">
+</p><figure id="3be870fb-3d7d-4d82-9af9-f9a2d0f96230" dir="ltr"><a href="https://jusung.gitbook.io/the-swift-language-guide/language-guide/09-classes-and-structures" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">클래스과 구조체 (Classes and Structures)</div></div><div class="bookmark-href"><img src="https://2506709490-files.gitbook.io/~/files/v0/b/gitbook-legacy-files/o/spaces%2F-LKLx6PA5iF3Uq2IzQsf%2Favatar.png?generation=1534776456059229&amp;alt=media" class="icon bookmark-icon"/>https://jusung.gitbook.io/the-swift-language-guide/language-guide/09-classes-and-structures</div></div><img src="https://app.gitbook.com/share/space/thumbnail/-LKLx6PA5iF3Uq2IzQsf/page/-Lm-i7C4CihKDCP9XYh7.png?color=%23e42c34&amp;logo=https%3A%2F%2F2506709490-files.gitbook.io%2F~%2Ffiles%2Fv0%2Fb%2Fgitbook-legacy-files%2Fo%2Fspaces%252F-LKLx6PA5iF3Uq2IzQsf%252Favatar.png%3Fgeneration%3D1534776456059229%26alt%3Dmedia&amp;theme=light" class="bookmark-image"/></a></figure><p id="8210cfd7-e4fe-444d-9daf-ccf409bf43cd" class="" dir="auto">
+</p><hr id="8f6bfeb8-a167-4cb6-bb58-804d958bd7e6" dir="auto"/><p id="40fa0056-66a8-4ad8-bd99-37a930d97440" class="" dir="auto">
+</p><p id="d628ed8c-d106-4775-ba9b-d750d9529fbb" class="" dir="auto"><strong>COW (Copy-on-Write)</strong></p><ul id="4f47f40e-1e2f-41db-8465-07c454b9a826" class="bulleted-list" dir="auto"><li style="list-style-type:disc">컴퓨터 프로그래밍에서 복사 동작을 할 때, 실제 원본이나 복사본이 수정되기 전까지는 복사를 하지 않고 원본 리소스를 공유함 원본이나 복사본에서 수정이 일어날 경우, 그때 복사하는 작업을 함</li></ul><figure id="5d1cfe8c-8401-44f8-9684-b1e84b982306" dir="ltr"><a href="https://babbab2.tistory.com/18" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">Swift) COW (Copy-on-Write)</div><div class="bookmark-description">안녕하세요 소들입니다 😞 오늘은 뭔가 축축 쳐지는 날이네요 며칠 째 계속되는 장마 탓도 있고.. (비 혐오자) 개발과는 참 애증의 관계인 것인지.. 공부할 건 너~~~~~~무 많고..ㅜㅜ 멋진 개발자가 되는 게 꿈인데 쩝.. 이러나 저러나.. 울적하다 해서 공부를 안할 순 없죠 :) 계속 옵셔널에 대해 공부를 해왔는데 이번엔 잠깐 쉬는 타임으로 흥미로운 내용을 갖고 왔어요 아실 분은 다 아시겠지만 저는 잘 몰랐던 내용이라 이렇게 포스팅을 합니다 👀 정말 간단한 개념입니다 :) 모든 포스팅은 편의 말투로 합니다~~ 1. COW 🐂 COW? COW가 뭐임? 소? 여러분 이 카테고리가 Swift에 있지만 COW는 원래 Swift를 포함한 모든 프로그래밍에서 쓰이는 기술 중 하나임 그래서 뭐냐고 COW (Cop..</div></div><div class="bookmark-href"><img src="https://t1.daumcdn.net/tistory_admin/favicon/tistory_favicon_32x32.ico" class="icon bookmark-icon"/>https://babbab2.tistory.com/18</div></div><img src="https://img1.daumcdn.net/thumb/R800x0/?scode=mtistory2&amp;fname=https%3A%2F%2Fblog.kakaocdn.net%2Fdn%2FcXwdyh%2FbtqNWgHdKeR%2FJwD3jeLyXadPb0TWgNCUjk%2Fimg.png" class="bookmark-image"/></a></figure><p id="1aec6c34-2931-4deb-98eb-279c9e221e9f" class="" dir="auto">
+</p><p id="68149432-210c-4b1f-8b8f-30931c23adbb" class="" dir="auto">
+</p><p id="936cbb8f-4e93-4e27-bdb6-d2efec4fbb04" class="" dir="auto">COW 구현 방법</p><ol type="1" id="22f37e15-e969-4ac0-ba0e-4f1a1e7760f4" class="numbered-list" start="1" dir="auto"><li>값을 저장하기 위한 내부 데이터 구조를 정의합니다. 이 내부 데이터 구조는 값의 실제 데이터를 저장하고 필요한 경우 복사되어 공유됩니다.</li></ol><ol type="1" id="109fd33e-03b0-494c-9bc2-f458b54e198a" class="numbered-list" start="2" dir="auto"><li>값 타입의 변경 가능성을 추적하기 위한 참조 카운트 또는 다른 유형의 상태 변수를 유지합니다. 이를 통해 현재 값이 공유 중인지 아니면 변경이 필요한 새로운 인스턴스를 만들어야 하는지를 판단할 수 있습니다.</li></ol><ol type="1" id="b9a5d8aa-cfb5-4c35-aea6-1ded9275c747" class="numbered-list" start="3" dir="auto"><li>값이 변경되는 시점에서 참조 카운트를 확인합니다. 현재 값이 공유 중이면 새로운 인스턴스를 생성하고 변경 사항을 적용합니다. 그렇지 않으면 기존 인스턴스의 데이터를 직접 수정합니다.</li></ol><ol type="1" id="beaf0440-76eb-47f0-aa44-5fd32b58b73c" class="numbered-list" start="4" dir="auto"><li>변경된 값을 반환하거나 적용하는 메소드를 제공합니다. 이 메소드는 Copy-on-Write 로직을 수행하고, 필요한 경우 새로운 인스턴스를 생성하여 변경 사항을 적용합니다.</li></ol><p id="0c5bd31a-c420-4e7d-a854-cddd98386d7c" class="" dir="auto">
+</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="8df5a9b7-9885-4b0b-906d-756d0b2b9538" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">struct CopyOnWriteArray&lt;Element&gt; {
+    private var storage: [Element]
+    private var isShared: Bool
+    
+    init(_ elements: [Element] = []) {
+        storage = elements
+        isShared = false
+    }
+    
+    mutating func append(_ element: Element) {
+        copyIfNeeded()
+        storage.append(element)
+    }
+    
+    private mutating func copyIfNeeded() {
+        if isShared {
+            storage = Array(storage)
+            isShared = false
+        }
+    }
+}
+
+// 사용 예시
+var array1 = CopyOnWriteArray([1, 2, 3])
+var array2 = array1 // 공유
+
+array2.append(4) // copyIfNeeded()가 호출되어 새로운 배열을 생성
+print(array1) // [1, 2, 3]
+print(array2) // [1, 2, 3, 4]</code></pre><p id="157b0171-f28d-474c-b6d5-0d8dca0570b2" class="" dir="auto">
+</p><p id="b22f654d-7670-4ce5-86cf-1a80f2c91eba" class="" dir="auto">
+</p><p id="c8cc4e45-ed61-4a1e-be66-dc6a237edea4" class="" dir="auto"><code><strong>mutating</strong></code>은 Swift에서 구조체나 열거형 내부에서 해당 메서드가 인스턴스의 내부 상태를 변경할 수 있다는 것을 나타내는 키워드입니다.</p><p id="fc7b393e-91b7-436c-8675-4f6e7fca650a" class="" dir="auto"><code><strong>mutating</strong></code> 키워드를 사용하면 해당 메서드 내부에서도 인스턴스의 속성을 변경할 수 있습니다.</p><p id="6992be2a-d5aa-4e71-8fca-a6dcb5ee6013" class="" dir="auto"><div class="indented"><ol type="1" id="e51be634-ffcb-4bfc-a5d6-69a33a385dbc" class="numbered-list" start="1" dir="auto"><li>해당 메서드가 인스턴스 내부의 속성을 수정할 수 있습니다.</li></ol><ol type="1" id="ae5f7311-bf55-47f4-941b-7ffe359987c0" class="numbered-list" start="2" dir="auto"><li>호출하는 쪽에서 해당 메서드를 사용하기 위해서는 가변(mutating)한 인스턴스여야 합니다.</li></ol><ol type="1" id="bb2c0970-7164-46f3-8f71-daa14d917d8a" class="numbered-list" start="3" dir="auto"><li><code><strong>mutating</strong></code> 키워드가 없는 메서드는 값 타입의 속성을 수정하지 않으며, 값 타입 인스턴스를 복사하여 변경한 새로운 인스턴스를 반환하는 것이 일반적입니다.</li></ol></div></p><p id="ba5f5a83-b289-452c-9d5e-4e10f9cbba45" class="" dir="auto">
+</p></div></article></body></html>

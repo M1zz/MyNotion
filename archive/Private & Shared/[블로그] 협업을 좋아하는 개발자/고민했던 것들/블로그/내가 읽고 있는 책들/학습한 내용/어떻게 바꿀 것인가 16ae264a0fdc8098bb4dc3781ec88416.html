@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>어떻게 바꿀 것인가</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="16ae264a-0fdc-8098-bb4d-c3781ec88416" class="page sans" data-notion-page-icon="🪡"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🪡"></span></div><h1 class="page-title" dir="auto">어떻게 바꿀 것인가</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/arrow-circle-down_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="selected-value select-value-color-purple">학습과 행동이론</span></td></tr><tr class="property-row property-row-select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/arrow-circle-down_gray.svg" style="width:14px;height:14px;display:block"/></span>카테고리</th><td><span class="selected-value select-value-color-yellow">훈련법</span></td></tr></tbody></table></header><div class="page-body"><p id="16ee264a-0fdc-8093-b1fc-ca810386abe3" class="" dir="auto">사람을 변화 시키는데 필요한 요건들은 무엇일까?</p><p id="16ee264a-0fdc-8076-929d-ecf46eda187a" class="" dir="auto">변화에 성공하는 사람들이 지키는 규칙은 무엇일까?</p><p id="16ee264a-0fdc-808c-9d30-ccf250d135f4" class="" dir="auto">
+</p><p id="16ee264a-0fdc-80c7-9db1-ca53a1a7b952" class="" dir="auto">
+</p><nav id="16ee264a-0fdc-8008-9012-d55547da0ce7" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#16ee264a-0fdc-80e5-b95c-d62312cf581e">의지력 함정에서 벗어나라</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#172e264a-0fdc-80c8-aa2a-cd5f46927fdd">무작정 참고 견디는게 답은 아니다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#176e264a-0fdc-8096-ab84-d5f1563e5906">똑바로 알면 보인다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#17ae264a-0fdc-80e6-8168-cb74027c9952">영향력을 통제한 아이</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#17ae264a-0fdc-80bf-9ab6-eb801bd784e7">스스로 과학자이자 실험대상이 되라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-805a-8ee8-f2d83ccff6c0">실패하는 이유를 찾아라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-8082-aee0-cf89e85fb57a">자기자신 분석하기</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-80f2-b5a9-f098fe171246">당신을 변화시킬 당신만의 사회과학</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-805c-b8d8-ef58a4cd86c0">과학적 전략 1: 결정적 순간을 확인하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-809b-872e-e2820a3143eb">과학적 전략 2: 핵심 행동을 결정하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-804b-b979-cd39abae3c3d">과학적 전략 3: 여섯 가지 영향력 요소를 모두 활용하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-80c6-b17f-f2a92a27913b">과학적 전략 4: 실패도 데이터로 활용하라</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#17ae264a-0fdc-80d7-8448-cb15e4552539">자기 변화를 이끌어내는 여섯 가지 영향력 요소</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#17ae264a-0fdc-80aa-bbe5-cc11b4459a06">하기 싫은 것을 좋아하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-80c7-a3f8-de92d3435b40">당신이 싫어하는 것을 좋아하는 사람도 있다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-809f-aab8-f4278371ec3e">미래를 보고 느끼고 믿어라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-801b-965a-e2d4f24e7350">불이행의 결과를 예측하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-809b-a027-e9efe894edd8">완전하고 생생한 스토리를 들려주라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-80bd-b015-d45bee6691ec">가치 있는 단어를 사용하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-80f9-b39b-cc8b35cef6fa">재미있는 게임으로 만들어라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-8029-8305-f551288de285">당신만의 동기부여 선언문을 작성하라</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#17ae264a-0fdc-80ca-b78a-f35264d694da">할 수 없는 것을 하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-8077-b572-d64fb5f44f4b">지식과 기술의 중요성</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-8098-b842-ebd8a4782ccb">어떤 기술을 가졌는지 점검하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-80aa-a5b2-e9f3644b55ee">의도적인 훈련을 도입하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-80ec-821d-d5fb845e5795">의지력 강화 기술을 배워라</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#17ae264a-0fdc-80ec-860e-f3bfd55fd5e3">방해자를 친구로 만들어라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-8085-bc54-ecd31aece88d">절대 당신 혼자만의 문제가 아니다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-8035-b25c-ca3801c23e89">친구와 방해자를 식별하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-8010-b80e-d4385a20df09">정상의 기준을 재정립하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-8053-9951-e0c8060e7a5e">변화 유발 대화를 나눠라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-80ef-a40c-ce51b7cb32e8">새로운 친구를 사귀어라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-806c-a99b-cdaedbdd4566">당신의 노력을 무시하는 이들과 거리를 두라</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#17ae264a-0fdc-803b-a809-e5e7f149587b">반경제적 사고를 하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-8075-b8cd-c35d4bb6b7fb">당근을 주라 그리고 당근을 빼앗겠다고 협박하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-80da-bef8-e644d717fb30">인센티브는 적절하게 조화롭게 사용하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-8024-88b0-cb1bfc7ec7ff">작은 승리를 거둘 때마다 작은 상을 줘라</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#17ae264a-0fdc-80a9-9733-c1d1887f2d79">공간을 관리하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-80cf-aba6-d35b2fb0afc2">주변환경을 적에서 친구로</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-8010-95b6-dbf7fe47c856">울타리를 쳐라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-8027-91fc-eea0dc337d14">거리를 조절하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-8008-a610-e620384fe609">일깨움 표시를 활용하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-8003-ab1f-ce83b0d3ada4">자동 반응 체계를 가동하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-80db-bcc0-f42c430ff134">도구를 사용하라</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#17ae264a-0fdc-8006-b46b-d9b139636404">새로운 나를 위한 실전 노하우</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#17ae264a-0fdc-8077-a075-cc7f7d1761ef">자신의 분야에서 최고가 되라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#17ae264a-0fdc-805d-8252-e2006cf54f58">최고의 직원과 그렇지 않은 이들의 차이점</a></div></nav><h1 id="16ee264a-0fdc-80e5-b95c-d62312cf581e" class="" dir="auto">의지력 함정에서 벗어나라</h1><p id="172e264a-0fdc-809f-a844-e4ae30513826" class="" dir="auto">더 나은 결과를 창출할 수 있는 원인을 오직 의지력에서 찾는 것</p><p id="172e264a-0fdc-800a-9b56-cc1f9289edc0" class="" dir="auto">유혹을 견뎌낸 아이들은 의지력이 강하기 때문이다</p><ul id="172e264a-0fdc-8002-b26e-e8dcadc3ab38" class="bulleted-list" dir="auto"><li style="list-style-type:disc">술을 못 끊었을 때</li></ul><ul id="172e264a-0fdc-8028-85d2-c4fe92fd277e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">신용카드를 긁을 때</li></ul><p id="172e264a-0fdc-809f-815b-c40c85eeffc9" class="" dir="auto">→ 난 정신력이 너무 약해</p><p id="172e264a-0fdc-80b1-b3db-ed2b06075a9b" class="" dir="auto">성공하면 나 자신의 의지력 자랑</p><p id="172e264a-0fdc-8000-b31a-e1ef91308cb5" class="" dir="auto">
+</p><p id="172e264a-0fdc-80b9-abf5-eacbff03656f" class="" dir="auto">의지력 함정은 변화를 일구고 싶다는 영웅적인 결심을 침식히켜 옛 버릇으로 되돌아가는 우울한 결과를 가져옴</p><p id="172e264a-0fdc-80a5-84df-ff24e96a2858" class="" dir="auto">아무리 힘겹게 노력해도 앞으로 나아갈 수가 없는 것 그 것인 의지력의 함정</p><p id="172e264a-0fdc-80c4-b396-cc64b6316a1c" class="" dir="auto">
+</p><p id="172e264a-0fdc-801b-905e-f8b7a60bbb81" class="" dir="auto">충동을 억제하는 능력은 선천적으로 타고나는 것 인가 아니면 기술인가?</p><p id="172e264a-0fdc-80ef-8342-cde6894ea850" class="" dir="auto">기술을 익히고 충동을 억제하는 방법이 존재함을 증명</p><p id="172e264a-0fdc-8012-8c13-d13e8ab35cc6" class="" dir="auto">
+</p><h3 id="172e264a-0fdc-80c8-aa2a-cd5f46927fdd" class="" dir="auto">무작정 참고 견디는게 답은 아니다</h3><p id="172e264a-0fdc-807a-963e-d48f7493dac0" class="" dir="auto">유혹을 이겨내는 것은 단순히 동기부여만으로는 부족</p><p id="172e264a-0fdc-808e-9677-d6e8b888d81c" class="" dir="auto">행동의 변화라는 측면에서 기술은 그에 못지않게 중요</p><p id="172e264a-0fdc-80d2-864f-eb79fdd08d9b" class="" dir="auto">참고 견디기 모델 → 우리에게 유리하게 또는 불리하게 작용하는 수많은 영향력 요소들을 무시</p><p id="172e264a-0fdc-80f1-bed4-ea4945847ac4" class="" dir="auto">
+</p><p id="172e264a-0fdc-808a-9f43-eeaa03f9cf29" class="" dir="auto">성취하기 위해서는 의지력이 제일 중요하지 → 참고 견뎌라 모델</p><p id="178e264a-0fdc-8033-95e0-fe12cf8b0f33" class="" dir="auto">
+</p><h3 id="176e264a-0fdc-8096-ab84-d5f1563e5906" class="" dir="auto">똑바로 알면 보인다</h3><table id="178e264a-0fdc-80f9-ab09-dc19f3e5fa90" class="simple-table" dir="ltr"><tbody><tr id="e40dd65c-ad97-4c29-b0a0-6d275a3c1ac5" dir="ltr"><td id="CqoZ" class="" style="width:57px"></td><td id="`L?`" class="" style="width:71px">동기부여</td><td id=";KOI" class="" style="width:50px">능력</td></tr><tr id="cc8c781f-a962-4045-bf56-e829f0fe52e6" dir="ltr"><td id="CqoZ" class="" style="width:57px">개인</td><td id="`L?`" class="" style="width:71px">1</td><td id=";KOI" class="" style="width:50px">2</td></tr><tr id="5ed59f5a-f696-4177-be8a-21dc76bc39dc" dir="ltr"><td id="CqoZ" class="" style="width:57px">사회</td><td id="`L?`" class="" style="width:71px">3</td><td id=";KOI" class="" style="width:50px">4</td></tr><tr id="178e264a-0fdc-80d7-b869-cd7d4046613f" dir="ltr"><td id="CqoZ" class="" style="width:57px">시스템</td><td id="`L?`" class="" style="width:71px">5</td><td id=";KOI" class="" style="width:50px">6</td></tr></tbody></table><p id="178e264a-0fdc-8004-a028-d43f40ab2a76" class="" dir="auto">1 - 개인의 동기를 부여해서 목적을 달성하게 함 → 의지력을 키워줌</p><p id="178e264a-0fdc-8097-9c51-e81f7b3e100d" class="" dir="auto">2 - 개인의 능력을 강화해서 목적을 달성하게 함 → 실제 유혹에서 벗어날 수 있는 능력을 키워 줌</p><p id="178e264a-0fdc-80a8-8e79-dc8574ce620c" class="" dir="auto">3 - 사회적 관계를 이용해서 목적을 달성하게 함 → 윤리나 도덕 평판과 같은 것들</p><p id="178e264a-0fdc-80a1-882d-d961548bb096" class="" dir="auto">4 - 사회적 능력을 강화해서 목적을 달성하게 함 → 능력있는 사람들과 한 팀이 됨</p><p id="178e264a-0fdc-8085-96dd-f5948321a39d" class="" dir="auto">5 - 시스템으로 동기를 부여해서 목적을 달성하게 함 → 관념적인 돈에서 실제 화폐를 사용하는 시스템으로 바꿈</p><p id="178e264a-0fdc-80a4-837a-c8a10f2ace65" class="" dir="auto">6 - 시스템의 능력을 강화해서 목적을 달성하게 함 → 구조적인 능력을 바꿈, 주변의 환경을 바꿈. 사탕 그림이 있는 곳과 없는 곳에서의 실험</p><p id="17ae264a-0fdc-8004-9c67-d8e936638789" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-80e6-8168-cb74027c9952" class="" dir="auto">영향력을 통제한 아이</h3><p id="17ae264a-0fdc-807c-b794-c06ad25c1f5b" class="" dir="auto">무슨일이 벌어지는지를 마주하고 그 것에 저항하는 전략을 세움</p><p id="17ae264a-0fdc-80cc-9d50-f88f4a717b36" class="" dir="auto">
+</p><p id="17ae264a-0fdc-80a7-858c-e1360ec94523" class="" dir="auto">개인성공의 과학원리</p><p id="17ae264a-0fdc-804b-a720-efb61bf8f914" class="" dir="auto">6가지 영향력을 골고루 결합하여 사용했기 때문</p><p id="17ae264a-0fdc-804b-8c89-df2d19f27851" class="" dir="auto">
+</p><h2 id="17ae264a-0fdc-80bf-9ab6-eb801bd784e7" class="" dir="auto">스스로 과학자이자 실험대상이 되라</h2><p id="17ae264a-0fdc-8074-8889-e9e1a94d34b6" class="" dir="auto">나의 문제를 해결하기 위해 스스로 실험을 하는 것</p><p id="17ae264a-0fdc-8038-83d3-e5fd6d8b696e" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-805a-8ee8-f2d83ccff6c0" class="" dir="auto">실패하는 이유를 찾아라</h3><ul id="17ae264a-0fdc-80fa-a018-c91fbda84849" class="bulleted-list" dir="auto"><li style="list-style-type:disc">결혼 상담을 통해 도움을 받는 부부는 1/5 이하</li></ul><ul id="17ae264a-0fdc-8033-8703-f89eb92ca6eb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">우리중 85%는 상사의 요구에 맞게 진행하다 실패</li></ul><ul id="17ae264a-0fdc-80a6-aa51-ec8f4b357783" class="bulleted-list" dir="auto"><li style="list-style-type:disc">우리중 98%는 습관을 바꾸려다 실패</li></ul><ul id="17ae264a-0fdc-8022-b506-edc25dc3ae55" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다이어트 성공률은 1/20 이하</li></ul><p id="17ae264a-0fdc-8071-91be-df76a15d2417" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-8082-aee0-cf89e85fb57a" class="" dir="auto">자기자신 분석하기</h3><ol type="1" id="17ae264a-0fdc-80be-920b-e54868a49e63" class="numbered-list" start="1" dir="auto"><li>성공을 거둔 사람은 그만큼 많은 실패와 좌절을 겪었다</li></ol><ol type="1" id="17ae264a-0fdc-80aa-a882-c6e7993d90aa" class="numbered-list" start="2" dir="auto"><li>그들의 성공 계획에는 그들에게만 해당되는 독특한 특색이 있다</li></ol><p id="17ae264a-0fdc-80cb-8829-e878e3fe6ae8" class="" dir="auto">
+</p><p id="17ae264a-0fdc-80ae-b813-f578c052f474" class="" dir="auto">시행착오라는 과학적 과정을 통해 발견</p><p id="17ae264a-0fdc-8035-afc2-dc0b0bfa67e4" class="" dir="auto">좋은 의도를 지닌 사람들이 적극적으로 권하는 충고들은 언제 어디선가 어떤 사람들에게는 좋은 결과를 가져올 수 있지만 나에게 딱 맞을 확률은 극히 드물다</p><p id="17ae264a-0fdc-80e2-96f6-f4d9b0e4c240" class="" dir="auto">
+</p><p id="17ae264a-0fdc-806e-aa8e-e2fcc9ab3fd1" class="" dir="auto">학자 → 과학적 논리 설명 </p><p id="17ae264a-0fdc-80f1-b824-ea8d34570fd6" class="" dir="auto">어떤 행동을 해야하는지는 설명 불가능</p><p id="17ae264a-0fdc-804d-adc1-c0a6816548d7" class="" dir="auto">
+</p><p id="17ae264a-0fdc-809d-a514-fbcde972c5b8" class="" dir="auto">나를 분석할 수 있는 것은 나 자신 뿐, 실험도 나 자신만이 가능함</p><p id="17ae264a-0fdc-8082-b1ae-edad76c6c3a2" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-80f2-b5a9-f098fe171246" class="" dir="auto">당신을 변화시킬 당신만의 사회과학</h3><p id="17ae264a-0fdc-80f9-81eb-f5d84fe3c72f" class="" dir="auto">어디서 충동에 굴복하고 말았는지 떠올려보기</p><p id="17ae264a-0fdc-8041-a7c9-f2ad44e8c08a" class="" dir="auto"><em><strong>특별한 도전을 분석하기도 전에 흥미롭고 재미있어 보이는 전략을 선택하는 실수를 저지름</strong></em></p><p id="17ae264a-0fdc-8048-af24-eeba3c2ccc59" class="" dir="auto">
+</p><p id="17ae264a-0fdc-80d3-bc98-e10b90c28960" class="" dir="auto">결정적 순간이라고 부르는 것을 검토했어야 한다</p><p id="17ae264a-0fdc-80b6-8d29-e42115ce1bf5" class="" dir="auto">그때의 선택이 결과에 있어 가장 중요한 영향을 미치는 상황이나 시간</p><p id="17ae264a-0fdc-8075-a380-d2e039ac8af4" class="" dir="auto">
+</p><p id="17ae264a-0fdc-8075-a60d-c6c76c123d58" class="" dir="auto">자동차 열쇠를 잃어버린 이후 단순히 가로등 아래가 더 밝기 때문에 가로등 아래에서 키를 찾다가 포기한 것과 같음</p><p id="17ae264a-0fdc-80b9-a68b-ed5f5d40d4c0" class="" dir="auto">효과적인 방법이 아니라 → 그럴싸하고 편리해 보이는 방법을 선택</p><p id="17ae264a-0fdc-80cc-9c85-f373ed6c9cb9" class="" dir="auto">
+</p><p id="17ae264a-0fdc-803e-8a8c-c45212cdee2c" class="" dir="auto">자신의 약점을 알아낸다 → 자신에게 가장 잘 맞는 변화계획 또는 가설을 세우기 → 변화계획은 결정적 순간에 충동에 저항하고 충동을 제고하고 또는 거긋을 다른 형태로 전환하기 위해 무엇을 할 것인지로 구성해야한다 →</p><p id="17ae264a-0fdc-80b8-95bc-f79f002aefd6" class="" dir="auto">계획을 실천하고 결과를 관찰하고 효과적인 것과 그렇지 못 한 것을 나누어 계획을 수정</p><p id="17ae264a-0fdc-806a-9c66-c6e45ff6115c" class="" dir="auto">성공을 거둘 때 까지 같은 과정을 반복</p><p id="17ae264a-0fdc-8071-a155-fafe6e6eb818" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-805c-b8d8-ef58a4cd86c0" class="" dir="auto">과학적 전략 1: 결정적 순간을 확인하라</h3><p id="17ae264a-0fdc-8083-b3ff-fe6bf3984e99" class="" dir="auto">어떠한 습관도 항상 모든 순간 동등하게 충동을 일으키지 않는다.</p><p id="17ae264a-0fdc-809c-b6a1-cfd2d3275b72" class="" dir="auto">언제나 결정적이지 않다</p><p id="17ae264a-0fdc-8009-bc19-e2c5b7cc6d13" class="" dir="auto">
+</p><p id="17ae264a-0fdc-8001-b905-f3e84e6b4a82" class="" dir="auto">그 중요한 순간을 돌아본다</p><p id="17ae264a-0fdc-8097-97ee-d3ced0fff4b4" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-809b-872e-e2820a3143eb" class="" dir="auto">과학적 전략 2: 핵심 행동을 결정하라</h3><p id="17ae264a-0fdc-8077-a6e6-e36d9c6d58fe" class="" dir="auto">결정적 순간에서의 핵심 행동 규칙을 결정하라</p><p id="17ae264a-0fdc-8061-aa15-c63929bb5d35" class="" dir="auto">
+</p><p id="17ae264a-0fdc-80a8-b966-cc19dc6bf792" class="" dir="auto">가설을 세우고 실험을 통해 정말 핵심 행동을  하지 않는지를 살펴보라</p><p id="17ae264a-0fdc-8046-bb39-d2e6b3a822de" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-804b-b979-cd39abae3c3d" class="" dir="auto">과학적 전략 3: 여섯 가지 영향력 요소를 모두 활용하라</h3><p id="17ae264a-0fdc-80d5-a2b8-e8167587ce0c" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-80c6-b17f-f2a92a27913b" class="" dir="auto">과학적 전략 4: 실패도 데이터로 활용하라</h3><p id="17ae264a-0fdc-808d-87f8-ead6c78874dd" class="" dir="auto">효과가 있는 것과 그렇지 않은 것을 구분하는 조정 과정 거치기</p><p id="17ae264a-0fdc-807f-8fa6-e694b0976ddd" class="" dir="auto">실패를 맛 보는 순간, 의기소침해지거나 좌절감을 느끼고 이전으로 돌아가는 선택을 하는게 아니라</p><p id="17ae264a-0fdc-8061-9990-f00d7b20b023" class="" dir="auto">호기심을 가지고 한 발짝 물러나 데이터를 검토하고 새로운 것을 배우며 그것을 이용해 계획을 변경하라</p><p id="17ae264a-0fdc-80cd-81d0-ede013df943a" class="" dir="auto">
+</p><p id="17ae264a-0fdc-80f2-8028-ef95c45146f8" class="" dir="auto">장애물에 부딪쳤을 때 나의 선택은 어디로 가는가?</p><p id="17ae264a-0fdc-8021-af72-f1a824135faa" class="" dir="auto">
+</p><p id="17ae264a-0fdc-8036-a807-d082b148a359" class="" dir="auto">
+</p><h1 id="17ae264a-0fdc-80d7-8448-cb15e4552539" class="" dir="auto">자기 변화를 이끌어내는 여섯 가지 영향력 요소</h1><h2 id="17ae264a-0fdc-80aa-bbe5-cc11b4459a06" class="" dir="auto">하기 싫은 것을 좋아하라</h2><p id="17ae264a-0fdc-80fe-a8e6-c8b96b3ba8d5" class="" dir="auto">개인적 동기부여가 주는 영향</p><p id="17ae264a-0fdc-8006-9c48-fefe8c18c73a" class="" dir="auto">우리는 언젠가는 옳은 일을 하고 싶어 한다</p><p id="17ae264a-0fdc-8036-bae2-d8d1b040caeb" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-80c7-a3f8-de92d3435b40" class="" dir="auto">당신이 싫어하는 것을 좋아하는 사람도 있다</h3><h3 id="17ae264a-0fdc-809f-aab8-f4278371ec3e" class="" dir="auto">미래를 보고 느끼고 믿어라</h3><p id="17ae264a-0fdc-803b-ad0e-f0b603376375" class="" dir="auto">싸울 때에도 지금 하고싶은 말을 다 쏟아내는 것과 꾹 참고 사과를 하는 것은 너무 멀리 떨어져 있어보인다</p><p id="17ae264a-0fdc-8010-8a62-dc8624d9c1bc" class="" dir="auto">현재 vs 미래</p><p id="17ae264a-0fdc-80c3-9a27-e9953b8bef99" class="" dir="auto">미래를 우리의 동맹군으로 바꾸는 다섯가지 전술</p><p id="17ae264a-0fdc-80dc-897a-e45240816732" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-801b-965a-e2d4f24e7350" class="" dir="auto">불이행의 결과를 예측하라</h3><p id="17ae264a-0fdc-8071-a04a-d585cbccfd99" class="" dir="auto">실현 가능한 최악의 시나리오 살펴보기</p><p id="17ae264a-0fdc-80ce-adc5-c6738d742853" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-809b-a027-e9efe894edd8" class="" dir="auto">완전하고 생생한 스토리를 들려주라</h3><p id="17ae264a-0fdc-8052-a26c-cd773740f8d8" class="" dir="auto">나 자신에게 생생한 스토리를 들려주라</p><p id="17ae264a-0fdc-8046-aba0-f05f9919d828" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-80bd-b015-d45bee6691ec" class="" dir="auto">가치 있는 단어를 사용하라</h3><p id="17ae264a-0fdc-804f-ad7a-d87a285f4777" class="" dir="auto">그 일의 가치에 초점을 맞추라</p><p id="17ae264a-0fdc-80ce-a9c3-ffb7fb053ba5" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-80f9-b39b-cc8b35cef6fa" class="" dir="auto">재미있는 게임으로 만들어라</h3><p id="17ae264a-0fdc-8081-a28c-fad1004c5916" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-8029-8305-f551288de285" class="" dir="auto">당신만의 동기부여 선언문을 작성하라</h3><p id="17ae264a-0fdc-8097-b9a3-f811d571e305" class="" dir="auto">
+</p><h2 id="17ae264a-0fdc-80ca-b78a-f35264d694da" class="" dir="auto">할 수 없는 것을 하라</h2><h3 id="17ae264a-0fdc-8077-b572-d64fb5f44f4b" class="" dir="auto">지식과 기술의 중요성</h3><h3 id="17ae264a-0fdc-8098-b842-ebd8a4782ccb" class="" dir="auto">어떤 기술을 가졌는지 점검하라</h3><h3 id="17ae264a-0fdc-80aa-a5b2-e9f3644b55ee" class="" dir="auto">의도적인 훈련을 도입하라</h3><h3 id="17ae264a-0fdc-80ec-821d-d5fb845e5795" class="" dir="auto">의지력 강화 기술을 배워라</h3><p id="17ae264a-0fdc-8026-8f4f-e0e6a398ada8" class="" dir="auto">결정적인 순간을 위함한 순서대로 나열하기</p><p id="17ae264a-0fdc-8057-a53f-cc04249ae51a" class="" dir="auto">주의 분산기술, 만족 지연 전략</p><p id="17ae264a-0fdc-801d-9beb-e78a0fe4c249" class="" dir="auto">위험한 순간에도 안전하고 의도적인 훈련이 가능하게 코치와 함께하라</p><p id="17ae264a-0fdc-80f8-bf1d-e726107feb2b" class="" dir="auto">
+</p><h2 id="17ae264a-0fdc-80ec-860e-f3bfd55fd5e3" class="" dir="auto">방해자를 친구로 만들어라</h2><h3 id="17ae264a-0fdc-8085-bc54-ecd31aece88d" class="" dir="auto">절대 당신 혼자만의 문제가 아니다</h3><h3 id="17ae264a-0fdc-8035-b25c-ca3801c23e89" class="" dir="auto">친구와 방해자를 식별하라</h3><p id="17ae264a-0fdc-80bd-a1fb-c5a44c065e08" class="" dir="auto">나의 목표를 달성하는데 반대의 영향을 주는 사람 → 악인이 아님</p><h3 id="17ae264a-0fdc-8010-b80e-d4385a20df09" class="" dir="auto">정상의 기준을 재정립하라</h3><p id="17ae264a-0fdc-8020-8cee-eca0a99b2015" class="" dir="auto">모두와 정상 이라는 단어의 의미를 왜곡하고 속지마라</p><p id="17ae264a-0fdc-807c-81e7-e3690f81c2aa" class="" dir="auto">바람직하지 않는, 현명하지 않은, 위험한 것 → 모두가 그렇게 한다?, 이것은 정상이다?</p><p id="17ae264a-0fdc-801f-9caa-c4487d868921" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-8053-9951-e0c8060e7a5e" class="" dir="auto">변화 유발 대화를 나눠라</h3><p id="17ae264a-0fdc-80d0-a315-f67a0a2051e3" class="" dir="auto">방해자를 코치와 팬으로 변화시킬 변화 유발 대화</p><p id="17ae264a-0fdc-8093-a455-f8ded8acf023" class="" dir="auto">나의 마음을 읽기를 기다리지마라 내 마음을 자세하게 이야기 해줘리</p><p id="17ae264a-0fdc-8087-8d8b-df7f2dce682a" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-80ef-a40c-ce51b7cb32e8" class="" dir="auto">새로운 친구를 사귀어라</h3><p id="17ae264a-0fdc-8077-b8c8-e6560a3b0ccb" class="" dir="auto">
+</p><h3 id="17ae264a-0fdc-806c-a99b-cdaedbdd4566" class="" dir="auto">당신의 노력을 무시하는 이들과 거리를 두라</h3><p id="17ae264a-0fdc-80b2-aacb-d5190c86fa7c" class="" dir="auto">
+</p><h2 id="17ae264a-0fdc-803b-a809-e5e7f149587b" class="" dir="auto">반경제적 사고를 하라</h2><h3 id="17ae264a-0fdc-8075-b8cd-c35d4bb6b7fb" class="" dir="auto">당근을 주라 그리고 당근을 빼앗겠다고 협박하라</h3><p id="17ae264a-0fdc-80ca-b009-ed73a603c806" class="" dir="auto">“손실 회피 경향”을 이용하라 이익보다는 손실에 민감하다</p><h3 id="17ae264a-0fdc-80da-bef8-e644d717fb30" class="" dir="auto">인센티브는 적절하게 조화롭게 사용하라</h3><h3 id="17ae264a-0fdc-8024-88b0-cb1bfc7ec7ff" class="" dir="auto">작은 승리를 거둘 때마다 작은 상을 줘라</h3><p id="17ae264a-0fdc-80de-92eb-ec60fa5c5db7" class="" dir="auto">
+</p><h2 id="17ae264a-0fdc-80a9-9733-c1d1887f2d79" class="" dir="auto">공간을 관리하라</h2><h3 id="17ae264a-0fdc-80cf-aba6-d35b2fb0afc2" class="" dir="auto">주변환경을 적에서 친구로</h3><h3 id="17ae264a-0fdc-8010-95b6-dbf7fe47c856" class="" dir="auto">울타리를 쳐라</h3><h3 id="17ae264a-0fdc-8027-91fc-eea0dc337d14" class="" dir="auto">거리를 조절하라</h3><h3 id="17ae264a-0fdc-8008-a610-e620384fe609" class="" dir="auto">일깨움 표시를 활용하라</h3><p id="17ae264a-0fdc-80cf-9875-e12b524bf5d4" class="" dir="auto">시간이 흐름에 따라 효과가 반감된다</p><h3 id="17ae264a-0fdc-8003-ab1f-ce83b0d3ada4" class="" dir="auto">자동 반응 체계를 가동하라</h3><p id="17ae264a-0fdc-8052-9a18-c232d2ca0dab" class="" dir="auto">자동화로 나의 사고가 저항하는걸 막아버려라</p><h3 id="17ae264a-0fdc-80db-bcc0-f42c430ff134" class="" dir="auto">도구를 사용하라</h3><p id="17ae264a-0fdc-80c9-a28c-f5a6829c1140" class="" dir="auto">적절한 도구를 사용하기</p><p id="17ae264a-0fdc-8031-8d38-e9aecf7713c7" class="" dir="auto">
+</p><h1 id="17ae264a-0fdc-8006-b46b-d9b139636404" class="" dir="auto">새로운 나를 위한 실전 노하우</h1><h2 id="17ae264a-0fdc-8077-a075-cc7f7d1761ef" class="" dir="auto">자신의 분야에서 최고가 되라</h2><h3 id="17ae264a-0fdc-805d-8252-e2006cf54f58" class="" dir="auto">최고의 직원과 그렇지 않은 이들의 차이점</h3><p id="17ae264a-0fdc-8003-9f8f-eadcc8dfa6a5" class="" dir="auto">내 일을 안다</p><p id="17ae264a-0fdc-8079-a095-df1fcb537b85" class="" dir="auto">올바른 것에 초점을 맞춘다</p><p id="17ae264a-0fdc-80e1-8c09-c1eae89041b7" class="" dir="auto">도움을 주는 사람이라는 평판을 쌓는다</p><p id="17ae264a-0fdc-8089-af88-dfbb0f42d40d" class="" dir="auto">
+</p><p id="17ae264a-0fdc-80fc-ab2f-e70f85b51915" class="" dir="auto">앞에서 이야기 한 내용으로 만드는 솔루션</p><ul id="17ae264a-0fdc-80e5-aebc-e2882f934fa2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다이어트에 관한 이야기</li></ul><ul id="17ae264a-0fdc-8008-b9e5-d8534f91b202" class="bulleted-list" dir="auto"><li style="list-style-type:disc">지출에 관한 이야기</li></ul><ul id="17ae264a-0fdc-8009-8cd1-e1ea530465ef" class="bulleted-list" dir="auto"><li style="list-style-type:disc">중독에 관한 이야기</li></ul><ul id="17ae264a-0fdc-8062-980e-fda925786a4e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">인간 관계에 관한 이야기</li></ul></div></article></body></html>

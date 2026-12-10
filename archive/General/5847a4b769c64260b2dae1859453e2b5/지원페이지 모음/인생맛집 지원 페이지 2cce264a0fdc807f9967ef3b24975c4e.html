@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>인생맛집 지원 페이지</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="2cce264a-0fdc-807f-9967-ef3b24975c4e" class="page sans"><header><h1 class="page-title" dir="auto">인생맛집 지원 페이지</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><h2 id="2cce264a-0fdc-81b3-8395-f62340ce4f44" class="" dir="auto">앱 소개</h2><p id="2cce264a-0fdc-81a5-ae10-f09e32958194" class="" dir="auto"><strong>식당 지도</strong>는 방문한 식당을 지도에 저장하고, 방문 기록과 메뉴를 관리할 수 있는 iOS 앱입니다.<br/>내가 방문한 맛집을 잊지 않고 기록하고, 사진과 함께 추억을 남기며, 언제든지 다시 찾아갈 수 있습니다.</p><hr id="2cce264a-0fdc-81ea-94ac-c9e88156b9b0" dir="auto"/><p id="2cce264a-0fdc-808e-80a2-d28822a038a0" class="" dir="auto">
+</p><figure id="2cce264a-0fdc-80ce-a421-ec4542571547" class="image" data-notion-image="../../../attachments/96f51942-0566-4181-8ed1-3cdc0ca5251e/1242_268871.png" dir="ltr"><a href="../../../attachments/96f51942-0566-4181-8ed1-3cdc0ca5251e/1242_268871.png"><img style="width:585.9915771484375px" src="../../../attachments/96f51942-0566-4181-8ed1-3cdc0ca5251e/1242_268871.png"/></a></figure><figure id="2cce264a-0fdc-8053-9878-c53c53dc4b22" class="image" data-notion-image="../../../attachments/02153dca-6f55-418c-b449-6c891bd35d94/1242_268872.png" dir="ltr"><a href="../../../attachments/02153dca-6f55-418c-b449-6c891bd35d94/1242_268872.png"><img style="width:585.9915771484375px" src="../../../attachments/02153dca-6f55-418c-b449-6c891bd35d94/1242_268872.png"/></a></figure><figure id="2cce264a-0fdc-80bd-b8ff-f4f9cc58c3b2" class="image" data-notion-image="../../../attachments/226faa26-f051-48d4-a62b-d58b15f3970c/1242_268873.png" dir="ltr"><a href="../../../attachments/226faa26-f051-48d4-a62b-d58b15f3970c/1242_268873.png"><img style="width:585.9915771484375px" src="../../../attachments/226faa26-f051-48d4-a62b-d58b15f3970c/1242_268873.png"/></a></figure><figure id="2cce264a-0fdc-8068-9418-f5ddd9cb0d88" class="image" data-notion-image="../../../attachments/ba3fe642-18e3-469b-bf1c-92c100ac71a6/1242_268874.png" dir="ltr"><a href="../../../attachments/ba3fe642-18e3-469b-bf1c-92c100ac71a6/1242_268874.png"><img style="width:585.9915771484375px" src="../../../attachments/ba3fe642-18e3-469b-bf1c-92c100ac71a6/1242_268874.png"/></a></figure><h2 id="2cce264a-0fdc-811e-abd4-e974f6afb11e" class="" dir="auto">주요 기능</h2><h3 id="2cce264a-0fdc-81c3-8d65-dfc629dd8c34" class="" dir="auto">📍 지도에서 식당 관리</h3><ul id="2cce264a-0fdc-811a-90f0-c9ca7d64a62c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">지도에서 저장된 식당 위치 확인</li></ul><ul id="2cce264a-0fdc-8113-8cf9-dcf3127f6fdf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">현재 위치 표시</li></ul><ul id="2cce264a-0fdc-81a6-aae4-f74c0a698125" class="bulleted-list" dir="auto"><li style="list-style-type:disc">두 가지 방법으로 식당 추가<ul id="2cce264a-0fdc-81e4-9873-c31199d9afd4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">현재 위치에 바로 추가</li></ul><ul id="2cce264a-0fdc-818d-be34-c3a37843d29a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">지도에서 원하는 위치 선택하여 추가</li></ul></li></ul><ul id="2cce264a-0fdc-81af-bcb5-c804396114b4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">저장된 식당 근처 방문 시 자동 알림 (스마트 위치 감지)</li></ul><h3 id="2cce264a-0fdc-8142-a561-e0cc31b3003d" class="" dir="auto">📝 식당 정보 기록</h3><ul id="2cce264a-0fdc-8103-8aa3-fac281376428" class="bulleted-list" dir="auto"><li style="list-style-type:disc">식당 이름, 주소, 전화번호</li></ul><ul id="2cce264a-0fdc-81b4-8059-f1b974d1ef5f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">카테고리 분류 (한식, 중식, 일식, 양식 등)</li></ul><ul id="2cce264a-0fdc-81c6-8bcb-c858f4ef5dd0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">커스텀 카테고리 추가 가능</li></ul><ul id="2cce264a-0fdc-8139-992e-e154b65e2648" class="bulleted-list" dir="auto"><li style="list-style-type:disc">방문 날짜 기록</li></ul><ul id="2cce264a-0fdc-81a8-8dcc-e6f241d022fc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">별점 평가 (1-5점)</li></ul><ul id="2cce264a-0fdc-81b6-a573-e7a926111735" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개인 메모 작성</li></ul><ul id="2cce264a-0fdc-8172-9894-d804738511c6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사진 추가 (카메라 촬영 또는 갤러리에서 선택)</li></ul><h3 id="2cce264a-0fdc-81bf-9157-e3742e298a6b" class="" dir="auto">🍽️ 방문 기록 관리</h3><ul id="2cce264a-0fdc-8165-a9c3-fdb975553166" class="bulleted-list" dir="auto"><li style="list-style-type:disc">식당별 여러 번 방문 기록 저장</li></ul><ul id="2cce264a-0fdc-8197-9152-e05e66adc316" class="bulleted-list" dir="auto"><li style="list-style-type:disc">방문 날짜, 메뉴, 사진, 메모 기록</li></ul><ul id="2cce264a-0fdc-81db-ad65-c3f961263470" class="bulleted-list" dir="auto"><li style="list-style-type:disc">방문별 별점 및 상세 평가</li></ul><ul id="2cce264a-0fdc-8153-be15-c20be3ecb5b0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사진 갤러리로 추억 보관</li></ul><h3 id="2cce264a-0fdc-81ce-8811-cea6eb991dc7" class="" dir="auto">🍜 메뉴 관리</h3><ul id="2cce264a-0fdc-81c9-985a-e57073dbfe67" class="bulleted-list" dir="auto"><li style="list-style-type:disc">식당별 메뉴 목록 작성</li></ul><ul id="2cce264a-0fdc-8157-a9ff-cfdf055b10ac" class="bulleted-list" dir="auto"><li style="list-style-type:disc">메뉴 이름, 가격, 설명, 사진 추가</li></ul><ul id="2cce264a-0fdc-81d1-bbfd-edd477e2feac" class="bulleted-list" dir="auto"><li style="list-style-type:disc">추천 메뉴 표시</li></ul><ul id="2cce264a-0fdc-81f6-af53-dc01d75cfbb1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">메뉴별 개인 평가 및 메모</li></ul><h3 id="2cce264a-0fdc-816d-8686-ef581574f2ef" class="" dir="auto">👅 입맛 프로필</h3><ul id="2cce264a-0fdc-8165-a56f-f50a7f6bc4c9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나만의 음식 취향 기록</li></ul><ul id="2cce264a-0fdc-81d4-bb53-dc72f40d1cd9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">선호하는 맛, 피해야 할 음식 정리</li></ul><ul id="2cce264a-0fdc-8135-8654-efc109a37100" class="bulleted-list" dir="auto"><li style="list-style-type:disc">알레르기 정보 관리</li></ul><ul id="2cce264a-0fdc-81d2-b21e-c18c53a7e12b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">식당 추천 시 참고 자료로 활용</li></ul><h3 id="2cce264a-0fdc-817b-9078-da530c78385d" class="" dir="auto">🔔 스마트 알림 (지역 모니터링)</h3><ul id="2cce264a-0fdc-818e-a49b-c0b225a55900" class="bulleted-list" dir="auto"><li style="list-style-type:disc">저장된 식당 근처 방문 시 자동 감지</li></ul><ul id="2cce264a-0fdc-819f-8f68-e389c7612caf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">방문 후 40분 뒤 리뷰 작성 알림</li></ul><ul id="2cce264a-0fdc-812e-a176-c6c5f386e667" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배터리 효율적인 위치 감지 기술 사용</li></ul><ul id="2cce264a-0fdc-81c0-a7ec-d77f77da9176" class="bulleted-list" dir="auto"><li style="list-style-type:disc">최대 20개 식당 동시 모니터링</li></ul><h3 id="2cce264a-0fdc-818b-a498-f267ab104acd" class="" dir="auto">📋 목록으로 한눈에 보기</h3><ul id="2cce264a-0fdc-81c9-a6f9-d332c853b945" class="bulleted-list" dir="auto"><li style="list-style-type:disc">저장된 모든 식당 목록</li></ul><ul id="2cce264a-0fdc-8151-b620-ea7d5ca1f99f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">식당별 요약 정보 확인</li></ul><ul id="2cce264a-0fdc-8164-a56a-e2f48be67f3d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스와이프로 간편하게 삭제</li></ul><ul id="2cce264a-0fdc-8164-88ae-d2f95b8e7574" class="bulleted-list" dir="auto"><li style="list-style-type:disc">최근 방문 순 정렬</li></ul><h3 id="2cce264a-0fdc-8113-94a4-ebd87f206481" class="" dir="auto">🗺️ 편리한 연동 기능</h3><ul id="2cce264a-0fdc-81eb-824c-f8e26886c912" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Apple 지도로 바로 길 찾기</li></ul><ul id="2cce264a-0fdc-811f-b378-d571df1b0087" class="bulleted-list" dir="auto"><li style="list-style-type:disc">카카오맵, 네이버 지도 연동</li></ul><ul id="2cce264a-0fdc-81d8-a34a-ed8e29f41b5e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">전화번호 탭으로 바로 전화 걸기</li></ul><h3 id="2cce264a-0fdc-81d9-8cdc-d6e60ef4410b" class="" dir="auto">☁️ 데이터 백업</h3><ul id="2cce264a-0fdc-81ec-85fd-caa276bb9183" class="bulleted-list" dir="auto"><li style="list-style-type:disc">iCloud를 통한 데이터 백업 및 복원</li></ul><ul id="2cce264a-0fdc-8100-bcfe-c7758dc6517d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">기기 간 데이터 동기화</li></ul><ul id="2cce264a-0fdc-8160-acbb-e9ca51245fbc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">안전한 데이터 보관</li></ul><hr id="2cce264a-0fdc-812b-b592-c3fba0b9b6e3" dir="auto"/><h2 id="2cce264a-0fdc-8181-9bc9-cc7794467664" class="" dir="auto">사용 방법</h2><h3 id="2cce264a-0fdc-812e-a804-f4b7b54b6e8f" class="" dir="auto">식당 추가하기</h3><p id="2cce264a-0fdc-81b9-a2e8-e2ca66bb5bbe" class="" dir="auto"><strong>방법 1: 지도 탭에서</strong><br/>1. 지도 화면 하단의 플로팅 버튼 중 선택<br/>- 파란색 버튼: 현재 위치에 식당 추가<br/>- 초록색 버튼: 지도에서 위치 선택하여 추가<br/>2. 식당 정보 입력 (이름, 카테고리, 별점, 메모 등)<br/>3. ‘저장’ 버튼 탭</p><p id="2cce264a-0fdc-81c8-9300-c1840e38409e" class="" dir="auto"><strong>방법 2: 목록 탭에서</strong><br/>1. 목록 화면 우측 상단 + 버튼 탭<br/>2. 식당 정보 입력<br/>3. 지도에서 위치 선택<br/>4. ‘저장’ 버튼 탭</p><h3 id="2cce264a-0fdc-813f-9eb0-edb84e35917d" class="" dir="auto">식당 정보 보기</h3><ul id="2cce264a-0fdc-8187-a524-f00ad719dfb2" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>지도에서</strong>: 식당 핀을 탭하여 간단한 정보 확인 → ‘자세히 보기’</li></ul><ul id="2cce264a-0fdc-81d3-a4cf-e40f0848c386" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>목록에서</strong>: 식당을 탭하여 상세 정보 확인</li></ul><h3 id="2cce264a-0fdc-8166-8fa3-d247c24883b6" class="" dir="auto">식당 정보 수정하기</h3><ol type="1" id="2cce264a-0fdc-812c-956b-faa68e1029a4" class="numbered-list" start="1" dir="auto"><li>식당 상세 정보 화면 열기</li></ol><ol type="1" id="2cce264a-0fdc-811f-af86-fc5e592cea50" class="numbered-list" start="2" dir="auto"><li>우측 상단 ‘편집’ 버튼 탭</li></ol><ol type="1" id="2cce264a-0fdc-81c4-95c4-e4cc06fafa0e" class="numbered-list" start="3" dir="auto"><li>정보 수정 후 ‘저장’</li></ol><h3 id="2cce264a-0fdc-819a-a38b-cfb1343d73e8" class="" dir="auto">식당 삭제하기</h3><p id="2cce264a-0fdc-8157-8405-d37960d44d0e" class="" dir="auto"><strong>방법 1: 목록에서</strong><br/>- 식당 항목을 좌측으로 스와이프 → ‘삭제’ 버튼</p><p id="2cce264a-0fdc-81b5-9bd9-c034515f388c" class="" dir="auto"><strong>방법 2: 상세 정보에서</strong><br/>- 상세 정보 화면 하단 ‘식당 삭제’ 버튼 탭</p><hr id="2cce264a-0fdc-817f-9f6e-de318b359276" dir="auto"/><h2 id="2cce264a-0fdc-8125-ac75-e475c7ac457c" class="" dir="auto">권한 안내</h2><p id="2cce264a-0fdc-816a-a18d-ff51499c1758" class="" dir="auto">앱은 다음 권한을 요청합니다:</p><h3 id="2cce264a-0fdc-81c7-adac-dbd87e9ad9d1" class="" dir="auto">필수 권한</h3><ul id="2cce264a-0fdc-8154-b2b8-c931ece38ab2" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>위치 정보 (사용 중)</strong>: 지도에서 현재 위치를 표시하고 저장된 가게 근처인지 확인하기 위해 필요합니다.</li></ul><h3 id="2cce264a-0fdc-81d9-b95b-ff9684d099db" class="" dir="auto">선택 권한</h3><ul id="2cce264a-0fdc-8176-a5ff-cb353816dac3" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>위치 정보 (항상 허용)</strong>: 저장된 가게 방문 후 리뷰 요청 알림을 보내기 위해 백그라운드에서도 위치 정보가 필요합니다.</li></ul><ul id="2cce264a-0fdc-8197-b92e-d48744e94c45" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>사진 라이브러리</strong>: 사진을 방문 기록에 추가하기 위해 필요합니다.</li></ul><ul id="2cce264a-0fdc-8131-804d-fe1daa89c065" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>카메라</strong>: 방문 기록에 추가할 사진을 촬영하기 위해 필요합니다.</li></ul><blockquote id="2cce264a-0fdc-81f6-8b7b-ca788d18df44" class="" dir="auto">위 권한은 앱의 기능을 위해서만 사용되며, 절대 외부로 전송되지 않습니다.</blockquote><hr id="2cce264a-0fdc-81f0-8806-e7fcba5790fe" dir="auto"/><h2 id="2cce264a-0fdc-8181-b1ab-d0b6d72aadb6" class="" dir="auto">자주 묻는 질문 (FAQ)</h2><h3 id="2cce264a-0fdc-819b-a6c5-cee2de593462" class="" dir="auto">Q. 저장한 식당 데이터는 어디에 저장되나요?</h3><p id="2cce264a-0fdc-81fb-bdf5-d09b0db7c3db" class="" dir="auto">A. 모든 데이터는 사용자의 기기에만 로컬로 저장됩니다. 서버로 전송되지 않으며, 사용자만 접근할 수 있습니다.</p><h3 id="2cce264a-0fdc-811b-ba38-f0a114c45f7b" class="" dir="auto">Q. 다른 기기와 데이터를 동기화할 수 있나요?</h3><p id="2cce264a-0fdc-81d2-926e-cd90d3dda365" class="" dir="auto">A. 현재 버전에서는 동기화 기능을 지원하지 않습니다. 향후 업데이트에서 iCloud 동기화 기능을 추가할 예정입니다.</p><h3 id="2cce264a-0fdc-8169-baae-cb5edea105c7" class="" dir="auto">Q. 식당 검색 기능이 있나요?</h3><p id="2cce264a-0fdc-81f5-a805-eab11d423f6c" class="" dir="auto">A. 현재는 목록에서 스크롤하여 찾으실 수 있습니다. 검색 기능은 향후 업데이트에서 추가될 예정입니다.</p><h3 id="2cce264a-0fdc-814f-9ef3-db3302a094f1" class="" dir="auto">Q. 카테고리별로 필터링할 수 있나요?</h3><p id="2cce264a-0fdc-8188-ad29-e8c0d18aefb6" class="" dir="auto">A. 현재 버전에서는 필터링 기능을 지원하지 않습니다. 향후 업데이트에서 추가될 예정입니다.</p><h3 id="2cce264a-0fdc-8162-bac2-fcfa79020cf7" class="" dir="auto">Q. 위치 권한을 거부하면 앱을 사용할 수 없나요?</h3><p id="2cce264a-0fdc-81d6-a92c-efbe4ed1bd36" class="" dir="auto">A. 위치 권한이 없어도 수동으로 위치를 선택하여 식당을 추가할 수 있습니다. 단, 현재 위치 표시 기능은 사용할 수 없습니다.</p><h3 id="2cce264a-0fdc-8190-a0f8-ff0fe079e64c" class="" dir="auto">Q. 앱이 작동하지 않아요.</h3><p id="2cce264a-0fdc-8183-875b-f6df13c3f743" class="" dir="auto">A. 다음 방법을 시도해보세요:<br/>1. 앱을 완전히 종료하고 다시 실행<br/>2. 기기 재시작<br/>3. 앱 삭제 후 재설치 (데이터가 삭제될 수 있으니 주의하세요)</p><h3 id="2cce264a-0fdc-8141-a4da-e95ebff7eff2" class="" dir="auto">Q. 데이터를 백업하려면 어떻게 하나요?</h3><p id="2cce264a-0fdc-817b-a11d-da395a5728aa" class="" dir="auto">A. 현재는 별도의 백업 기능이 없습니다. iPhone 전체 백업(iCloud 또는 iTunes)을 통해 데이터가 함께 백업됩니다.</p><hr id="2cce264a-0fdc-81be-9ae6-cd4dc824af3a" dir="auto"/><h2 id="2cce264a-0fdc-8147-83c2-c3c2dfe82c31" class="" dir="auto">문의하기</h2><p id="2cce264a-0fdc-818a-b1fb-f8232db4f403" class="" dir="auto">앱 사용 중 문제가 발생하거나 건의사항이 있으시면 아래로 연락해주세요.</p><p id="2cce264a-0fdc-8183-99bf-ccd7543999f5" class="" dir="auto"><strong>이메일</strong>: your-email@example.com</p><p id="2cce264a-0fdc-813c-8dbb-f372149b9682" class="" dir="auto">문의 시 다음 정보를 함께 보내주시면 더 빠른 답변이 가능합니다:<br/>- iOS 버전<br/>- 앱 버전<br/>- 발생한 문제 상황 설명<br/>- 스크린샷 (가능한 경우)</p><hr id="2cce264a-0fdc-8131-aa35-da34cbb2d6ed" dir="auto"/><h2 id="2cce264a-0fdc-81bd-a24f-ed5b3157efb3" class="" dir="auto">개인정보 처리방침</h2><p id="2cce264a-0fdc-817b-b51c-f622e596f16b" class="" dir="auto"><strong>식당 지도</strong>는 사용자의 개인정보를 소중히 여깁니다.</p><h3 id="2cce264a-0fdc-810c-92cd-fd1075a7990c" class="" dir="auto">수집하는 정보</h3><ul id="2cce264a-0fdc-810e-b413-f33576fff351" class="bulleted-list" dir="auto"><li style="list-style-type:disc">위치 정보: 지도 표시 및 식당 위치 저장 목적으로만 사용</li></ul><ul id="2cce264a-0fdc-81ca-827b-cb3fbc07ce34" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사진: 사용자가 직접 추가한 식당 사진만 저장</li></ul><h3 id="2cce264a-0fdc-815b-b7c9-e40623f46f85" class="" dir="auto">정보의 보관 및 이용</h3><ul id="2cce264a-0fdc-81bb-a6e8-d4a516d4e2da" class="bulleted-list" dir="auto"><li style="list-style-type:disc">모든 데이터는 사용자의 기기에만 저장됩니다</li></ul><ul id="2cce264a-0fdc-8140-9950-ce96afa14347" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어떠한 개인정보도 외부 서버로 전송되지 않습니다</li></ul><ul id="2cce264a-0fdc-817f-a428-fc76c300116a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">제3자와 정보를 공유하지 않습니다</li></ul><h3 id="2cce264a-0fdc-816d-9e49-f50afd9912f2" class="" dir="auto">정보의 삭제</h3><ul id="2cce264a-0fdc-819d-98e4-c5f8719fe152" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱 삭제 시 모든 데이터가 함께 삭제됩니다</li></ul><ul id="2cce264a-0fdc-8198-80ad-eb487b5b3058" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사용자가 앱 내에서 직접 데이터를 삭제할 수 있습니다</li></ul><hr id="2cce264a-0fdc-8166-855d-da85eb2b9582" dir="auto"/><h2 id="2cce264a-0fdc-81ff-a79b-c931e6b70bfa" class="" dir="auto">버전 정보</h2><h3 id="2cce264a-0fdc-81ed-b23c-f950764a6c06" class="" dir="auto">최신 버전</h3><ul id="2cce264a-0fdc-81d3-9a84-e0312e0956ff" class="bulleted-list" dir="auto"><li style="list-style-type:disc">최소 지원 버전: iOS 17.0</li></ul><ul id="2cce264a-0fdc-811e-af89-fe7d353ebab5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개발 언어: SwiftUI</li></ul><ul id="2cce264a-0fdc-81e1-bbf4-d5c06899098b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">데이터 저장: SwiftData</li></ul><hr id="2cce264a-0fdc-81bc-b1e2-f4d81d910ca5" dir="auto"/><h2 id="2cce264a-0fdc-8127-8384-d510dacff11b" class="" dir="auto">향후 업데이트 계획</h2><ul id="2cce264a-0fdc-8188-8ebf-fe88b931ea9c" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">사진 추가 기능</span><div class="indented"></div></li></ul><ul id="2cce264a-0fdc-81d6-a43e-c207e499c34e" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">식당 검색 기능</span><div class="indented"></div></li></ul><ul id="2cce264a-0fdc-81ef-9968-f8733c151074" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">카테고리별 필터링</span><div class="indented"></div></li></ul><ul id="2cce264a-0fdc-81b9-bcc8-c70dee23a75e" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">방문 기록 통계</span><div class="indented"></div></li></ul><ul id="2cce264a-0fdc-816c-abae-eeb1cb8be08f" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">iCloud 동기화</span><div class="indented"></div></li></ul><ul id="2cce264a-0fdc-810b-82ac-e6bd67bdfeb1" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">식당 공유 기능</span><div class="indented"></div></li></ul><hr id="2cce264a-0fdc-81d1-aa99-ecd4d312dc0f" dir="auto"/><p id="2cce264a-0fdc-8177-aa18-fe81418e5776" class="" dir="auto"><strong>© 2024 식당 지도. All rights reserved.</strong></p><hr id="2cce264a-0fdc-8102-9ab3-d8d0eae49737" dir="auto"/><h2 id="2cce264a-0fdc-8175-a225-c2c653ebfe00" class="" dir="auto">라이선스</h2><p id="2cce264a-0fdc-8172-8e83-fbb5d9ddd383" class="" dir="auto">MIT License</p><p id="2cce264a-0fdc-8116-a2b8-c8a7e8db461e" class="" dir="auto">본 앱은 오픈소스 라이선스를 따릅니다.</p></div></article></body></html>

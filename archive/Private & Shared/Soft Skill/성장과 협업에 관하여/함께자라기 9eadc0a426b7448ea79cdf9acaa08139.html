@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>함께자라기</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="9eadc0a4-26b7-448e-a79c-df9acaa08139" class="page sans"><header><h1 class="page-title" dir="auto">함께자라기</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><p id="9a796ca6-9917-4b54-be6e-1e49ecf625fc" class="" dir="auto">
+</p><nav id="9761dd8f-2adf-49a6-a736-90efb2ac111e" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#e407e37b-36c3-4ffc-8168-1a3bf6086837">야생학습과 기관학습</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#2784c1b7-931b-4e4e-95eb-5e98c4283939"><strong>야생학습 / 현실학습 (Experiential Learning)</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#08c68190-f6aa-4dbb-8060-f049a93f6d09"><strong><strong>교육기관학습 (Traditional Institutional Learning)</strong></strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#6422c824-e0a9-4b98-b437-6137840fa642">비교</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#15df04f0-a82c-41ef-a9ab-254197cbde70"><em>학습이라는 것이 같이 진행된다는 것은 어떤의미일까? → 답 찾아오기</em></a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#a2a59385-dd05-41a4-850f-478da1b44a75">그룹과 팀</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#f0dfafbf-042f-4829-9faf-6c0eb4e0124e">더하기의 그룹 (Additive Group)</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#4f3b7515-d6fe-4816-898c-1d05dd0937f6">곱하기의 팀 (Multiplicative Team)</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#bc7b14d0-f4be-44a4-9a48-d283631aa2a2">팀으로 일한다는 것</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#f9f329e0-b23e-48e5-8693-68dfed65952a">학습프레임과 실행프레임</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#43af10d0-00dc-4956-8f17-be125c5d6cc8">차이점</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#4aee32b6-ac5b-46f4-a7a2-2ead2dec4df0">코더와 디벨로퍼의 차이</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#3f012a18-fc0c-45a8-8f3a-0cf931a6bb02">무엇을 잘하기위해 필요한 것</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#9fa88c09-f0e0-49ef-a779-e67cf403d1bc">몰입과 의도적 수련을 위한 조건</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#694659e1-512b-4791-b527-25dc948caaf8">달인이 되는 방법 배우기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#3cf8e512-d2a3-4a45-9b7d-82803346e5d7">실수를 관리하는 것</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#2f4cdbec-cc78-4271-ac54-fcbc570838f4">좋은 선생님</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#e62b895c-3923-4572-8c49-7ce16f30ce3e">추상화</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#f12d0029-37da-4800-b748-1c510248f5f0">신뢰</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#5eebaa0b-2aa3-4e34-ac9b-b374ff2685d5">공유의 종류</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#97c3697f-29db-4f70-9712-02464ea198c8">객관성의 주관성</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#ac03ff77-e13f-46c7-bd2d-162afa3cd6c7">행동</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#bb111f05-633e-422c-8d9c-ffd59fd85b09">빠르고 빈번한 바통터치를 위한 조직</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#634511cc-1b02-408a-814d-090d46d152b8">좋은 팀</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#d538be5b-0e8d-4902-91a1-e4496b3838e1">빠른 학습</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#c463cacc-deda-4ec9-b6c0-aba0b849f355">내가 할 수 있는 일</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#25937ac4-7d18-4440-bd1a-a37fc14160b3">불확실한 현실</a></div></nav><h1 id="e407e37b-36c3-4ffc-8168-1a3bf6086837" class="" dir="auto">야생학습과 기관학습</h1><p id="3eae6091-4886-4604-a7ad-12e9b896a2db" class="" dir="auto">현실에서의 학습과 교육기관에서의 학습과는 다르다. </p><p id="a0d23469-44b3-479a-bda9-c6a517958f5c" class="" dir="auto">현실에서의 학습은 순서가 존재하지 않고 범위가 존재하지 않는다. 그렇기에 스스로 범위를 정할 힘이 있어야한다.  학습은 혼자서진행하는 것이 아닌 협력으로 진행한다.</p><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.25em;line-height:1.3;margin:0"><h3 id="2784c1b7-931b-4e4e-95eb-5e98c4283939" style="display:inline-block"><strong>야생학습 / 현실학습 (Experiential Learning)</strong></h3></summary><div class="indented"><p id="6ecd3cf2-c5de-4d83-841e-00391a75cdc5" class="" dir="auto">현실학습은 실제 경험을 바탕으로 한 학습 방식. 학습자가 실제 상황에서 직접 경험하고, 그 경험을 통해 배운 내용을 실제 상확에 적용하는 것을 중시한다.</p><ul id="11f6cc40-2bf8-4a58-8c2b-203e633063ae" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>실제 경험 중심</strong>: 실제 상황에서의 학습과 실습에 중점두기.</li></ul><ul id="23a3ca16-944c-4366-8ae4-c76714ce5532" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>반성적 사고</strong>: 경험 후에는 학습자가 회고를 통해 지식을 체화함.</li></ul><ul id="00a731dd-21b5-4639-aee5-b46a7bf0cfea" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>자기 주도적 학습</strong>: 학습자의 자기주도성과 개인적인 관심사에 초점을 맞추어진행(해야하는 것이 아닌 하고 싶은 것, 필요한 것).</li></ul><ul id="cac69e8b-1045-4fe9-95fa-34f963578b69" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>적용 및 문제 해결</strong>: 이론을 실제 문제 해결에 바로 적용가능해야 함.</li></ul></div></details><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.25em;line-height:1.3;margin:0"><h3 id="08c68190-f6aa-4dbb-8060-f049a93f6d09" style="display:inline-block"><strong><strong>교육기관학습 (Traditional Institutional Learning)</strong></strong></h3></summary><div class="indented"><p id="44531e43-7670-4110-9cb1-54ad9b0f0172" class="" dir="auto">전통적인 교육기관학습은 학교, 대학과 같은 교육 기관에서 이루어지는 구조화된 학습 방식을 말한다. 이는 주로 교사 주도의 강의와 표준화된 교육 과정을 통한 학습에 중점을 둔다.</p><ul id="68639bd1-537f-494e-b8c9-3d2871799d43" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>구조화된 커리큘럼</strong>: 표준화된 교육 과정과 평가를 진행.</li></ul><ul id="2a1d1db9-566e-4d79-a491-b2d3df49b3a4" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>교사 주도의 학습</strong>: 교사가 정보를 제공하고 학습의 방향을 이끌어 줌(수동적).</li></ul><ul id="38fac47b-d4a2-4d0f-88af-228b5bfdc0e5" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>이론 중심</strong>: 학습은 주로 이론적 지식과 개념의 이해. 실제 해보지 않음.</li></ul><ul id="9b6db97a-0135-401d-9c5c-88f590f42eb4" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>교실 기반</strong>: 학습 활동은 대부분 교실 내에서 이루어짐.</li></ul></div></details><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.25em;line-height:1.3;margin:0"><h3 id="6422c824-e0a9-4b98-b437-6137840fa642" style="display:inline-block">비교</h3></summary><div class="indented"><ul id="9f1fb84b-6966-4699-a145-6215b14a4c66" class="bulleted-list" dir="auto"><li style="list-style-type:disc">야생의 학습은 실제 환경에서 이루어지는 반면, 교육기관학습은 주로 교실 내에서 이루어진다. 환경의 차이가 존재해야 한다.</li></ul><ul id="7889a6da-9212-4b58-85b1-7a0feff4d135" class="bulleted-list" dir="auto"><li style="list-style-type:disc">야생의 학습은 경험을 통한 학습에 중점을 두고 자기 주도적이며, 교육기관학습은 이론 중심이고 교사 주도적이다.</li></ul><ul id="d5b4b3d5-d6b5-47a4-808a-65e64e997244" class="bulleted-list" dir="auto"><li style="list-style-type:disc">야생의 학습에서 학습자는 더 활동적이고 탐색적인 역할을 하며, 교육기관학습에서는 수동적으로 지식을 습득하는 경향이 있다(밸런스는?).</li></ul><p id="d3e44899-f61c-4ed3-8477-e7f910f14d07" class="" dir="auto">
+</p><ul id="1247866c-bc44-456e-8aee-76ac7782fd3e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">현실학습은 이론을 실생활에 적용하는 데 중점을 두고, 교육기관학습은 이론적 지식과 개념의 이해에 더 초점을 맞춤.</li></ul><ul id="0fb347e0-c91f-475f-bafb-5b1697b9e349" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습을 진행할 때 참고할 수 있는 자료의 범위가 매우 광범위하고 어떤 것들이 정확한 정보일지도 알기가 여럽다. 평가가 없고, 학습 목표가 계속 바뀐다. 그러므로 교육기관의 학습에서 부터 현실에서의 학습에 익숙해져야 하고 연습해야한다.</li></ul></div></details><h3 id="15df04f0-a82c-41ef-a9ab-254197cbde70" class="" dir="auto"><em>학습이라는 것이 같이 진행된다는 것은 어떤의미일까? → 답 찾아오기</em></h3><h1 id="a2a59385-dd05-41a4-850f-478da1b44a75" class="" dir="auto">그룹과 팀</h1><p id="03765b27-db36-462e-a1a5-db402e480cf4" class="" dir="auto">&quot;더하기의 그룹(Additive Group)&quot;과 &quot;곱하기의 팀(Multiplicative Team)&quot;은 팀워크와 협업에 대한 비유. 이 두 개념은 팀 구성원들이 어떻게 상호작용하고 결과를 내는지에 대한 다른 접근 방식을 나타내어줌.</p><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.25em;line-height:1.3;margin:0"><h3 id="f0dfafbf-042f-4829-9faf-6c0eb4e0124e" style="display:inline-block">더하기의 그룹 (Additive Group)</h3></summary><div class="indented"><p id="e5c28ee7-0af7-40b1-bf7d-fc11d3262a71" class="" dir="auto">이 개념에서, 각 구성원은 독립적으로 작업하고, 그 결과는 단순히 모든 개인의 기여도의 합을 계산함</p><ul id="dce8a63b-05e5-4df6-a077-b1c8763352ef" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>독립적 작업</strong>: 구성원들은 각자의 업무를 수행.</li></ul><ul id="83534beb-bb1e-4740-ad28-ec9dbd6aed0f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>합산된 결과</strong>: 최종 결과는 개별 기여도의 합으로 측정.</li></ul><ul id="009de382-d339-4196-9cf6-cb4cbd786018" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>개별 역량 중시</strong>: 각 구성원의 개별 기술과 능력이 중요.</li></ul><ul id="cf7b728f-796c-4048-a400-2ba1d7859b53" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>협동보다는 협력</strong>: 구성원들은 서로 협력하기보다는 각자의 일에 집중.</li></ul></div></details><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.25em;line-height:1.3;margin:0"><h3 id="4f3b7515-d6fe-4816-898c-1d05dd0937f6" style="display:inline-block">곱하기의 팀 (Multiplicative Team)</h3></summary><div class="indented"><p id="91845ecb-630f-4147-b8d6-adadf5a7a071" class="" dir="auto">이 개념은 팀 구성원들이 서로 긴밀하게 협력하고, 그들의 기술과 노력이 서로에게 영향을 주어 전체적인 성과를 증폭시킨다는 것을 의미. 서로의 케미가 있다. 시너지가 발생한다라는 표현과 같은 의미</p><ul id="bf206e9c-5dd7-4af3-b9eb-c89856049206" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>상호 의존성</strong>: 구성원들은 서로 의존하며 협력합니다.</li></ul><ul id="85655ebd-fb8a-4307-b8e9-3bb47019d609" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>시너지 효과</strong>: 개별 기여가 결합되어 전체적인 성과가 개별 성과의 합보다 큽니다.</li></ul><ul id="7f456fbc-0467-4981-adea-b81ba2356c27" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>팀워크 중시</strong>: 팀워크와 협업 능력이 중요합니다.</li></ul><ul id="b858fdd1-13bf-4900-a567-6b36fb88a350" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>상호 보완적 역량</strong>: 구성원들의 강점이 서로를 보완합니다.</li></ul></div></details><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.25em;line-height:1.3;margin:0"><h3 id="bc7b14d0-f4be-44a4-9a48-d283631aa2a2" style="display:inline-block">팀으로 일한다는 것</h3></summary><div class="indented"><p id="29b6fdd5-cdde-4134-b671-a26844df55fe" class="" dir="auto">팀으로 일하는 것은 개별적인 노력을 넘어서 서로의 강점을 활용하고, 공동의 목표를 향해 노력하는 과정이 있어야한다. 이를 통해 구성원 개개인의 기여가 곱해져 전체 팀의 성과를 극대화할 수 있지 않을까?</p></div></details><h1 id="f9f329e0-b23e-48e5-8693-68dfed65952a" class="" dir="auto">학습프레임과 실행프레임</h1><p id="1d2b34dd-c4fb-4c39-8bd6-7a6e6852fc92" class="" dir="auto"><strong>실행프레임</strong> : 주어진 일을 좋은 성과를 내는 것 이라는 틀 </p><p id="9c069161-fe87-4705-9107-c7eba201a825" class="" dir="auto">단기적인 목표 달성과 구체적인 결과에 중점을 두고있다. 가장 효율적이고 실용적인 해결책을 찾는데 초점을 둡니다. </p><p id="e66dad46-cc4c-43f9-8b85-1ac1d74f08d0" class="" dir="auto">
+</p><p id="93a0e434-691a-4d4f-a0ab-5ec6683cd596" class="" dir="auto"><strong>학습프레임</strong> : 주어진 일을 얼마나 배웠는 것 이라는 틀 </p><p id="009cdbdf-9f04-4ced-b5d2-23aa54e0bd0a" class="" dir="auto">단기적인 결과보다는 장기적인 학습과 발전에 초점을 맞추어야 합니다. 경험을 통해 학습 학습하고 회고를통해 지식을 내면화 합니다</p><p id="e169eaba-5593-4835-8e24-90a881e053ed" class="" dir="auto">
+</p><h3 id="43af10d0-00dc-4956-8f17-be125c5d6cc8" class="" dir="auto">차이점</h3><p id="81e4d0b3-99f5-4fd5-b8fe-d63a0e6a766d" class="" dir="auto">실행 프레임을 가진 사람이 학습을 통해 성장한다는 관점을 보면 매우 비합리적인 것 처럼 보일 것</p><p id="f78c3b9e-025f-445a-9c77-d78df4640f7c" class="" dir="auto">같은 프레임을 가졌을 때 누가 더 많이 성장할 것 인가?</p><ul id="758cc1a8-5eeb-4ea2-a975-7e9a0438aed6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">아카테미 러너의 프레임은?</li></ul><h1 id="4aee32b6-ac5b-46f4-a7a2-2ead2dec4df0" class="" dir="auto">코더와 디벨로퍼의 차이</h1><ul id="6c1680f3-99e9-4b4b-a12a-fafc59501e2b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">코더 : 요구사항만 구현하면 되는 것 상위 개발자나 관리자의 지시에 따라 작업</li></ul><ul id="2503a7bc-6486-44f8-8d9a-e5f4ee84fd05" class="bulleted-list" dir="auto"><li style="list-style-type:disc">디벨로퍼 : 문제를 해결하기 위해 구현에 대한 설득과 협상의 필요. 전체적인 프로세스에 참여하면서 다양한 문제를 해결</li></ul><h1 id="3f012a18-fc0c-45a8-8f3a-0cf931a6bb02" class="" dir="auto">무엇을 잘하기위해 필요한 것</h1><ul id="d3b6efed-61ea-4e3c-b6a8-5820dae7d404" class="bulleted-list" dir="auto"><li style="list-style-type:disc">동기</li></ul><ul id="b4fd46ac-78ef-4345-8b0c-d3c4a58c3858" class="bulleted-list" dir="auto"><li style="list-style-type:disc">적절한 시기의 피드백</li></ul><p id="b3f5f38b-d9ad-405d-a3a5-0edde79eb4e2" class="" dir="auto">외적동기 내적동기 모두 상관없지만 동기는 반드시 있어야 한다</p><p id="4e4cfdcd-ea22-4f2f-8afd-402694988dd2" class="" dir="auto">
+</p><ul id="179bc883-3ae9-4f13-b586-a95d06200187" class="bulleted-list" dir="auto"><li style="list-style-type:disc">타당성이 미치는 영향<ul id="b704a9be-9e09-4876-90a5-ce9191f07d54" class="bulleted-list" dir="auto"><li style="list-style-type:circle">타당성이 적은 영역은 운의 작용이 크다 → 주식, 주사위<ul id="8c0d4d37-34f4-4e62-a368-1a37b4b445ab" class="bulleted-list" dir="auto"><li style="list-style-type:square">잘해지기가 어려운 분야</li></ul></li></ul><ul id="574b2666-e2ce-4ad5-9094-cd5949d544bc" class="bulleted-list" dir="auto"><li style="list-style-type:circle">타당성이 존재하는 것 만으로 전문의 영역으로 진입 가능 → 포커<ul id="b0546526-042a-4665-8bbe-df6c09121e94" class="bulleted-list" dir="auto"><li style="list-style-type:square">잘해질 수 있는 분야</li></ul></li></ul></li></ul><p id="2c2f6122-192d-4366-9475-43986159ce00" class="" dir="auto"><em>에릭손 - 최적의 퍼포먼스는 경험으로 자연발생하지 않는다</em><div class="indented"><p id="71e205d7-055f-490f-8fef-f31a4e2c2928" class="" dir="auto">
+</p><p id="d61c11c0-a5b5-47e0-afb4-44faf926d914" class="" dir="auto">
+</p></div></p><h1 id="9fa88c09-f0e0-49ef-a779-e67cf403d1bc" class="" dir="auto">몰입과 의도적 수련을 위한 조건</h1><ul id="6c118ec9-c9aa-44d7-ab84-4ada603109bd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">적절한 난이도<ul id="ed53163a-552e-4358-a801-b84666b6785d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">실력과 작업의 난이도</li></ul></li></ul><ul id="ef75004e-a7df-47f7-98bc-cde1631b3204" class="bulleted-list" dir="auto"><li style="list-style-type:disc">메타인지 전략이 적절하지 않으면 유효한 의도를 만들어 내기 어렵겠다<ul id="a33448c7-8bda-4460-adba-862e89831cad" class="bulleted-list" dir="auto"><li style="list-style-type:circle">나의 상태를 잘 아는 것이 실력향상의 가장 첫 단</li></ul></li></ul><h1 id="694659e1-512b-4791-b527-25dc948caaf8" class="" dir="auto">달인이 되는 방법 배우기</h1><ul id="c21d22a1-a1ff-49c8-8daa-14ec5c4bac43" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어떻게 달인이 되는지에 대한 질문은 의미없음<ul id="5f31a4c5-83b2-420e-8280-78c6c48fa07c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">일반적인 답변이 돌아오기 때문</li></ul></li></ul><ul id="84c7cef6-8447-4249-be04-d72fea541e16" class="bulleted-list" dir="auto"><li style="list-style-type:disc">달인이 쓰는 방법을 관찰하고 그 요소들을 뽑아내보자</li></ul><p id="6996f91c-8a35-439e-95ca-ab1db29439b1" class="" dir="auto">
+</p><h1 id="3cf8e512-d2a3-4a45-9b7d-82803346e5d7" class="" dir="auto">실수를 관리하는 것</h1><ul id="3fe0b86f-382b-4d4f-b017-e43939997914" class="bulleted-list" dir="auto"><li style="list-style-type:disc">예방을 하는 것이 최고의 방법은 아니다</li></ul><ul id="60e82a6f-afeb-4384-9d09-6e453fc6d33a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실수예방 vs 실수관리</li></ul><ul id="352c7d80-36a6-441d-bce4-7e74bffc7c01" class="bulleted-list" dir="auto"><li style="list-style-type:disc">행동 - 실수예방 - 실수 - 실수관리 - 결과</li></ul><ul id="4e8063a3-30b9-4b62-981f-7df931086131" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실수가 줄어드는 방향은 학습이 줄어드는 방향</li></ul><ul id="c1fd56e8-109b-42b3-b841-0db313c15067" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습은 실수에서 배움</li></ul><ul id="7b0e6114-02ee-4edb-9b93-240dda92416e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실수에서 배우고 다음에 같은 실수를 하지 않도록 연습하는 실수 관리</li></ul><p id="d55e2ad3-56a7-454c-8983-dd8b5dc7155d" class="" dir="auto">
+</p><h1 id="2f4cdbec-cc78-4271-ac54-fcbc570838f4" class="" dir="auto">좋은 선생님</h1><ul id="a515462a-364d-4b86-8040-24ba4181c740" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그 분야의 지식이 많은 전문가는 아님</li></ul><ul id="0803e1f8-3308-449b-8572-7d2399254052" class="bulleted-list" dir="auto"><li style="list-style-type:disc">선생 스스로 내가 이 문제를 해결할 때 어떤 생각을 거치는가를 잘 할 수록</li></ul><ul id="084f7936-460d-4267-b04d-b58960a1066a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">좋은 학생은 자신의 정보를 선생에게 전달한다</li></ul><ul id="715f3458-c3c4-4904-8dfe-546c373ad008" class="bulleted-list" dir="auto"><li style="list-style-type:disc">신뢰는 좋은 사회적 자본</li></ul><ul id="56dba4f4-b945-4208-a09c-11bb7c91971e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">전문가는 지식이 뛰어날까?<ul id="eca78df2-37df-458f-a2ea-a1d0b8be4d0a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">사회적 자본과 사회적 기술이 뛰어남</li></ul></li></ul><p id="f27fc094-72e3-4aff-a69b-96cfe862067f" class="" dir="auto">
+</p><h1 id="e62b895c-3923-4572-8c49-7ce16f30ce3e" class="" dir="auto">추상화</h1><ul id="9c32c289-2bc0-46aa-a274-114e2cf66b76" class="bulleted-list" dir="auto"><li style="list-style-type:disc">소프트웨어의 발전의 방향</li></ul><ul id="7624f78e-b196-424d-9c36-af9976313e98" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다른 시각을 가진 사람이 협력하는데 필요한 추상화</li></ul><ul id="e1cc1c94-cd06-4c30-a8aa-c0d40eed4e08" class="bulleted-list" dir="auto"><li style="list-style-type:disc">시각이 다르면 둘을 연결해줄 추상화가 필요</li></ul><p id="304da350-ec0d-4d04-954a-ee503d4a815a" class="" dir="auto">
+</p><h1 id="f12d0029-37da-4800-b748-1c510248f5f0" class="" dir="auto">신뢰</h1><ul id="f9b597d3-74e4-4cdc-b4ff-001dcbbb8559" class="bulleted-list" dir="auto"><li style="list-style-type:disc">투명성과 공유 그리고 인터랙션</li></ul><ul id="61d3b06e-6e5b-4b0d-882a-9b749dc8e4e5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">소통신뢰, 상대가 나에게 가진 생각을 솔직하게 말 해 줄 것이라는 믿음</li></ul><p id="bc4145d7-f4cf-4871-9e4d-7639e72149c0" class="" dir="auto">
+</p><h1 id="5eebaa0b-2aa3-4e34-ac9b-b374ff2685d5" class="" dir="auto">공유의 종류</h1><ul id="e43f7532-63e4-4096-a33b-592e3efca2e1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">신뢰를 깎는 공유와 쌓는 공유</li></ul><ul id="9ab441d3-85ba-4d17-b705-4bd978226968" class="bulleted-list" dir="auto"><li style="list-style-type:disc">하나공유 최고공유 복수공유<ul id="1a966b5b-88fa-4f68-8544-7628f4d41acb" class="bulleted-list" dir="auto"><li style="list-style-type:circle">같이 작업물을 만들 때 공유하는 방법에 따른 신뢰도영향</li></ul></li></ul><ul id="e8335224-38a0-44a4-acc5-32216d43985b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">“상대가 이걸보고 흉을보면 어쩌지?”</li></ul><ul id="4e77d14d-9500-484d-bbd0-bfa1c262a5a6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">복수공유 후 피드백이 상대방의 마음을 편하게 만든다</li></ul><p id="c2d9737c-e9f8-41fe-b8ef-989223902571" class="" dir="auto">
+</p><h1 id="97c3697f-29db-4f70-9712-02464ea198c8" class="" dir="auto">객관성의 주관성</h1><ul id="84c84647-0244-46cc-80fc-092a25191016" class="bulleted-list" dir="auto"><li style="list-style-type:disc">결국 객관적인 것도 주관적으로 판단한다</li></ul><ul id="f70a4852-6830-4023-9ec9-4a7fbe539acc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사람이 빠질 수 없으니 사람과 신뢰를 쌓아야한다</li></ul><ul id="b8eadab9-62d8-488c-93c9-3569a63cf29d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그 사람과 얼마나 이야기 해봤고 얼마나 이해하고 있습니까?</li></ul><ul id="6d662b4b-5abc-41d8-9ac7-81b9daccae0d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">상대방을 이해하고 그에 맞는 언어를 구사할 수 있는 힘이 바로 소프트 스킬</li></ul><p id="a261e7c2-b237-4ed7-93ea-a8f386a1d294" class="" dir="auto">
+</p><h1 id="ac03ff77-e13f-46c7-bd2d-162afa3cd6c7" class="" dir="auto">행동</h1><ul id="081d9139-4851-4b6e-ad2b-f6de441c1a5f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어떤 사람이 문제를 만났을 때</li></ul><ul id="882aab5e-43f5-4ada-9bfb-f8f598967ce4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그 사람이 세상을 어떻게 보고있는지 파악하고</li></ul><ul id="5e9e297c-c6d3-451d-b96a-8da26639ba16" class="bulleted-list" dir="auto"><li style="list-style-type:disc">행동까지 이어질 수 있게 하자</li></ul><p id="a025de77-fa29-4760-876a-fdd60c616cb1" class="" dir="auto">
+</p><p id="ee24fbb6-1864-412b-9071-6d825acb0fe9" class="" dir="auto">상호 참조 전략</p><ul id="99150c7f-6139-4885-b44c-ec7ca4e8a69a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">프로그램 → 도메인</li></ul><ul id="b9f97065-92d2-4890-8c4e-f0fb8ad5ef94" class="bulleted-list" dir="auto"><li style="list-style-type:disc">도메인 → 프로그램 양쪽으로 시도</li></ul><p id="f9af747a-14f4-4a4d-85b5-5aaf0c14040c" class="" dir="auto">
+</p><h1 id="bb111f05-633e-422c-8d9c-ffd59fd85b09" class="" dir="auto">빠르고 빈번한 바통터치를 위한 조직</h1><ul id="b8e07544-2fd9-45ca-879d-9a8178380143" class="bulleted-list" dir="auto"><li style="list-style-type:disc">물리적 거리가 가까워서 베어들게</li></ul><ul id="fd2d171c-5208-4130-b4f8-7c76ac4aa66c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">한 번에 처리되는 일의 양을 줄이고</li></ul><ul id="30b39f73-307e-46c2-b02a-cd1f855a6590" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배치 사이즈를 줄여 지속적인 흐름만들기</li></ul><p id="bfd41da0-3968-4d2d-8b3b-527e83487a6b" class="" dir="auto">
+</p><h1 id="634511cc-1b02-408a-814d-090d46d152b8" class="" dir="auto">좋은 팀</h1><ul id="de7a5807-4d39-4cfe-b49e-53bf49c0a0a4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">누가 있는지 보다는 팀원들이 서로 어떻게 상호작용하고 자신의 일을 어떻게 바라보는지</li></ul><ul id="db08213b-5695-40cd-8d1a-49e39001e6a9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">팀 안에 심리적 안정감이 있는 팀</li></ul><ul id="fc92e1ad-aa5e-4b10-8606-d63153485f40" class="bulleted-list" dir="auto"><li style="list-style-type:disc">팀 토론에서의 안정감이 있는 팀</li></ul><ul id="c0e9ab5e-1c21-415b-9f1a-b99e071849f0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">참고할 만한 링크 : <a href="https://rework.withgoogle.com/jp/">https://rework.withgoogle.com/jp/</a></li></ul><ul id="aa7969f2-147b-4cfd-8507-aa1664cdaacb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내 생각이나 의견, 질문, 걱정 혹은 실수가 드러났을 때 처벌받거나 놀림받지 않을거라는 믿음<ul id="adbb4279-67e7-4599-9b06-fd874be03f05" class="bulleted-list" dir="auto"><li style="list-style-type:circle">실수를 했을 때 비난 받은 경우가 많다</li></ul><ul id="3b5632b1-8a39-4c5c-aac1-fc61f1655211" class="bulleted-list" dir="auto"><li style="list-style-type:circle">남들에게 도움을 구하기가 어렵다</li></ul><ul id="c628c2bc-fad5-47cd-8c1a-8218c603e157" class="bulleted-list" dir="auto"><li style="list-style-type:circle">나의 관리자는 내가 한 번도 해보지 않을 것을 해보거나 배우는 것에 대한 격려를 한다</li></ul><ul id="bd5b173f-7e3d-4540-af77-db61cbbbcdbd" class="bulleted-list" dir="auto"><li style="list-style-type:circle">내가 회사를 떠날 때 관리자와 상의 할 것이다</li></ul><ul id="624abc20-e278-4549-a967-9039cc585e18" class="bulleted-list" dir="auto"><li style="list-style-type:circle">관리자에게 문제를 제기하면 내가 해결책을 찾도록 도와주는 일에 관심을 보인다</li></ul></li></ul><p id="95d8cdca-d608-46a5-b905-663948d06acc" class="" dir="auto">
+</p><h1 id="d538be5b-0e8d-4902-91a1-e4496b3838e1" class="" dir="auto">빠른 학습</h1><ul id="40c3c4bd-4899-4584-a6e8-c5ae88e73b8e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">독재자가 아니라 파트너가 될 수 있는 것이 핵심</li></ul><ul id="0bad3a06-7f56-4213-afe4-be0acc34a47f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">리더가 끼치는 영향</li></ul><ul id="52087147-cee4-4bc5-b5f4-3bddf7873ae2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습할 수 있는 환경을 만드는 것</li></ul><ul id="3e237e48-5e1f-4e29-aac8-3a425f5cbed1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">구성원의 선발<ul id="65647c5c-0f48-4445-af52-bdaba642f2a4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">선발자체가 협동적</li></ul><ul id="7b72a57e-b0ec-4ac2-a489-deb9978988f2" class="bulleted-list" dir="auto"><li style="list-style-type:circle">업무수행능력은 기본</li></ul><ul id="00b078e3-3cff-4c45-afe0-764536a96128" class="bulleted-list" dir="auto"><li style="list-style-type:circle">협력을 잘한다</li></ul><ul id="6ea81124-e38a-4047-a0d7-ed85d43d6d41" class="bulleted-list" dir="auto"><li style="list-style-type:circle">새롭고 애매모호한 상황을 즐긴다</li></ul><ul id="e0dd65f7-4edd-4ddd-b543-18b100a8aa5c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">자기보다 지위가 높은 사람에게 의견을 제안할 수 있다</li></ul></li></ul><ul id="0a010f43-8d52-4db9-89b0-426a1081529e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">새로운 기술보다는 새로운 문화/방법</li></ul><ul id="802c28fb-bd99-49bc-8415-af3d4cd5fb7b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">심리적으로 보호됨<ul id="211cff4b-0ecd-478a-96cc-f93e3577e49a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">새로운 시도제안</li></ul><ul id="6c431fde-0328-4ef4-ae52-57a031d97ce9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">실패에 관대</li></ul><ul id="6de46e65-fbce-439a-ad9f-a90c7a439179" class="bulleted-list" dir="auto"><li style="list-style-type:circle">잠재적 문제를 지적하고 인정하는 문화</li></ul><ul id="0d7ae0e7-ede5-46b0-b40a-c1e00689096b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">퍼포먼스를 높이기 위해 새로운 것을 적용</li></ul><ul id="d1e29250-f18b-43e5-987d-a4a2c78e9c9a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">학습과 실행이 동시에</li></ul></li></ul><p id="110698eb-cee2-4524-b545-c5f0557969a2" class="" dir="auto">
+</p><h1 id="c463cacc-deda-4ec9-b6c0-aba0b849f355" class="" dir="auto">내가 할 수 있는 일</h1><ul id="b9ce1564-9a72-46c7-991a-6b68f2bffd1c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">자신의 학습환경부터 만들기</li></ul><ul id="e6945d97-ba51-4307-9994-5344e67f8267" class="bulleted-list" dir="auto"><li style="list-style-type:disc">일하는 방식에 대한 실험<ul id="8731edb2-11be-40dc-b15f-3ee070773266" class="bulleted-list" dir="auto"><li style="list-style-type:circle">실험에 실패는 없다 학습할 수만 있다면</li></ul></li></ul><ul id="440b45a4-5dfa-450f-b8dc-b547eb4c6280" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습과 일을 동체로 만들기</li></ul><ul id="8379bf45-7a16-4c69-89c2-3f4fb1de0660" class="bulleted-list" dir="auto"><li style="list-style-type:disc">작지만 유용한 것들을 매일 만들어보기</li></ul><p id="28ff4703-1c1b-4da4-a1f3-58e299cfec70" class="" dir="auto">
+</p><h1 id="25937ac4-7d18-4440-bd1a-a37fc14160b3" class="" dir="auto">불확실한 현실</h1><ul id="a7c83407-6c7e-4926-8767-38a4ac417f5b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습과 협력으로 불확실성을 극복<ul id="2ea4bc41-3917-46b2-a044-44dc8901b87a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">이동할 때 목표점이 이동하는 것을 따라가기</li></ul><ul id="5b34d457-bc00-445d-a64d-9af83d1b3c18" class="bulleted-list" dir="auto"><li style="list-style-type:circle">목표점과 나의 위치 확인하기</li></ul><ul id="bb9da197-0f73-426f-8841-8a6abe16b10b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">한명이라도 실수하면 구멍에서 모두가 실수해야 구멍으로</li></ul></li></ul><ul id="caba538c-9483-4786-93a2-758a220db90f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">고객에게 매일 가치를 전해라<ul id="cab24b30-da3f-4d0e-b67e-8c6fe2f5308e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">고객은 누구인가</li></ul><ul id="7e582b7c-38b6-4b7d-be90-02773f80244b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">점진적으로 일찍 자주</li></ul><ul id="0a32aa72-69ee-4836-9453-e4f6fabff96f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">무엇이 가치인가</li></ul><ul id="65530fba-7003-400d-bccb-8f917b04dca9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">전달이 되는가</li></ul></li></ul></div></article></body></html>

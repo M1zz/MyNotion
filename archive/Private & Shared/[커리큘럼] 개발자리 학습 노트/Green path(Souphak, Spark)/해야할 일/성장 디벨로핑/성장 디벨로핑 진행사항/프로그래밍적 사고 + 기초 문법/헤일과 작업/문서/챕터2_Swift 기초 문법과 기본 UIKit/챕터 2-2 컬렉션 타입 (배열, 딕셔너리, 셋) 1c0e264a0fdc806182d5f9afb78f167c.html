@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>챕터 2-2: 컬렉션 타입 (배열, 딕셔너리, 셋)</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="1c0e264a-0fdc-8061-82d5-f9afb78f167c" class="page sans" data-notion-page-icon="📕"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="📕"></span></div><h1 class="page-title" dir="auto"><strong>챕터 2-2: 컬렉션 타입 (배열, 딕셔너리, 셋)</strong></h1><p class="page-description" dir="auto"></p></header><div class="page-body"><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-800e-9fb0-e80b30f35a72" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/94dbaed9-349c-449d-bc43-25de3ae5a780/SpartaIconScale9.png"/></div><div style="width:100%"><strong>수업 목표</strong><ul id="1c2e264a-0fdc-80fa-b4f1-cdc031919d2a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배열(<code>Array</code>), 딕셔너리(<code>Dictionary</code>), 셋(<code>Set</code>)의 개념과 필요성을 이해합니다.</li></ul><ul id="1c2e264a-0fdc-8057-ac8d-daadad94e840" class="bulleted-list" dir="auto"><li style="list-style-type:disc">각 컬렉션 타입의 기본 사용법을 익힙니다.</li></ul><ul id="1c2e264a-0fdc-80e0-88c5-d1e58119e605" class="bulleted-list" dir="auto"><li style="list-style-type:disc">컬렉션 타입의 주요 메서드를 활용하여 데이터를 처리합니다.</li></ul><ul id="1c2e264a-0fdc-806a-af4e-d2ab8c55dfb9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실습을 통해 컬렉션 타입을 효과적으로 활용하는 능력을 기릅니다.</li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-8056-98fd-ccf055bdb02e" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/393cd135-1603-4797-8fa6-42abcfedd782/SpartaIconS24.png"/></div><div style="width:100%"><strong>목차</strong><nav id="1c2e264a-0fdc-80b6-ba38-f848be79413d" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c2e264a-0fdc-806f-8c40-f2e818d50b49"><strong>배열 (Array)</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c2e264a-0fdc-80c6-bc5e-c225f4f6cd17"><strong>배열이 필요한 이유</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c2e264a-0fdc-8072-86bf-ea22492b4dcc"><strong>개념과 설명</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c2e264a-0fdc-8084-961c-f07b7943bbd8"><strong>실제 예제 코드</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c2e264a-0fdc-8006-b57b-d767dc76dfea"><strong>문제 풀어보기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c2e264a-0fdc-80fa-9e22-d5991abcc284"><strong>딕셔너리 (Dictionary)</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c2e264a-0fdc-8071-b13d-cf1dc8f281fe"><strong>딕셔너리(Dictionary) 필요한 이유</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c2e264a-0fdc-80bf-9549-e14910a2785e"><strong>개념과 설명</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c2e264a-0fdc-8054-9f34-f2bf7625bffa"><strong>실제 예제 코드</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c2e264a-0fdc-80fc-8d28-cbcdfad8c2b7"><strong>문제 풀어보기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c2e264a-0fdc-8088-be91-e45a5462e699"><strong>셋(Set) 활용</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c2e264a-0fdc-8094-ade2-c04f41bd2b07"><strong>셋(Set) 필요한 이유</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c2e264a-0fdc-8057-a359-ec882fea91c5"><strong>개념과 설명</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c2e264a-0fdc-80b7-81b1-d2260ac5a2cb">실제 예제 코드</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c2e264a-0fdc-80ae-b76d-e28bcc304f0e"><strong>문제 풀어보기</strong></a></div></nav></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="/icons/code_red.svg" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-8059-946e-c19edfae1282" dir="ltr"><div style="font-size:1.5em"><img class="icon notion-static-icon" src="https://app.notion.com/icons/code_red.svg"/></div><div style="width:100%">모든 토글을 열고 닫는 단축키<br/>Windows : <code>Ctrl</code> + <code>alt</code> + <code>t</code> <br/>Mac : <code>⌘</code> + <code>⌥</code> + <code>t</code> </div></aside><p id="1c2e264a-0fdc-8082-b23c-c0aa5e7f42bc" class="" dir="auto">
+</p><hr id="1c2e264a-0fdc-8062-8fc2-dcd9c391fdfc" dir="auto"/><h2 id="1c2e264a-0fdc-806f-8c40-f2e818d50b49" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>배열 (Array)</strong></h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-80af-b51c-f41473f530e8" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c2e264a-0fdc-80ea-827b-fe317cf811e9" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] Array 실제 예제 코드</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c2e264a-0fdc-805e-bd58-c6778549cce0" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 배열 선언과 초기화
+var numbers: [Int] = [1, 2, 3, 4, 5]
+
+// 배열에 값 추가
+numbers.append(6)  // 배열 끝에 6 추가
+
+// 배열의 첫 번째 값에 접근
+print(numbers[0])  // 1
+
+// 배열에서 특정 값 제거
+numbers.remove(at: 2)  // 인덱스 2의 값(3)을 제거
+
+// 배열의 값 정렬
+let sortedNumbers = numbers.sorted()  // 오름차순 정렬
+print(sortedNumbers)  // [1, 2, 4, 5, 6]</code></pre></div></details></div></aside><h3 id="1c2e264a-0fdc-80c6-bc5e-c225f4f6cd17" class="" dir="auto"><strong>배열이 필요한 이유</strong></h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-80f6-87dc-e9e67db0d3e1" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c2e264a-0fdc-8064-a423-e270239d18c4" class="" dir="auto">배열은 동일한 데이터 타입을 여러 개 저장할 때 필요해요.<br/>예를 들어, 한 명의 학생이 여러 과목에 대한 성적을 가지고 있을 때 사용해요.</p><p id="1c2e264a-0fdc-8003-af09-c97c5166e3aa" class="" dir="auto">
+</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-808c-9931-d196511ae8b0" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c2e264a-0fdc-80b7-9c79-c51cd7e13476" class="" dir="auto"><strong>예제 상황</strong></p><ul id="1c2e264a-0fdc-8020-b3b6-dbf40cbd60c4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">쇼핑몰에서 여러 상품의 가격을 관리할 때</li></ul><ul id="1c2e264a-0fdc-8080-a3f4-fd1e00c865f6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학생들의 시험 성적을 한 번에 처리할 때</li></ul><ul id="1c2e264a-0fdc-80e8-8e10-fbf83f4fbe42" class="bulleted-list" dir="auto"><li style="list-style-type:disc">하루 동안의 날씨 데이터를 기록할 때</li></ul></div></aside></div></aside><p id="1c2e264a-0fdc-8012-ad5b-f84667ccc76a" class="" dir="auto">
+</p><h3 id="1c2e264a-0fdc-8072-86bf-ea22492b4dcc" class="" dir="auto"><strong>개념과 설명</strong></h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-80f7-adf2-d4ff56d44677" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c2e264a-0fdc-80aa-980d-f6acf7d4b3b2" class="" dir="auto">배열은 같은 데이터 타입의 여러 값을 <strong>순차적</strong>으로 저장하는 자료형이에요.</p><p id="1c2e264a-0fdc-80e4-88de-c01368280129" class="" dir="auto">배열의 요소들은 인덱스를 통해 접근할 수 있으며,<br/>배열의 크기는 고정되어 있지 않고 동적으로 변경할 수 있습니다.</p><table id="1c2e264a-0fdc-8079-a549-d00802839442" class="simple-table" dir="ltr"><tbody><tr id="1c2e264a-0fdc-80b3-98ee-f7caf8ee05fa" dir="ltr"><td id="Meou" class="">특징</td><td id="a_s@" class="" style="width:286px">설명</td></tr><tr id="1c2e264a-0fdc-8057-a5bc-f516829c043e" dir="ltr"><td id="Meou" class="">선언</td><td id="a_s@" class="" style="width:286px"><code>var numbers: [Int]</code></td></tr><tr id="1c2e264a-0fdc-80e2-ae14-f0559d4fc0f9" dir="ltr"><td id="Meou" class="">초기화</td><td id="a_s@" class="" style="width:286px"><code>let numbers = [1, 2, 3, 4]</code></td></tr><tr id="1c2e264a-0fdc-801c-976f-ca8dc2539461" dir="ltr"><td id="Meou" class="">요소 접근</td><td id="a_s@" class="" style="width:286px"><code>numbers[0]</code> (첫 번째 요소)</td></tr><tr id="1c2e264a-0fdc-8079-b9f1-ede686acea64" dir="ltr"><td id="Meou" class="">메서드</td><td id="a_s@" class="" style="width:286px"><code>append()</code>, <code>remove(at:)</code>, <code>sorted()</code> 등</td></tr></tbody></table><p id="1c2e264a-0fdc-8082-844f-c55d7b64f09c" class="" dir="auto">배열을 만들 때는 <code>[]</code>를 사용하여 값들을 넣어요.</p></div></aside><p id="1c2e264a-0fdc-80e9-9633-f7f37a406a7b" class="" dir="auto">
+</p><h3 id="1c2e264a-0fdc-8084-961c-f07b7943bbd8" class="" dir="auto"><strong>실제 예제 코드</strong></h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c2e264a-0fdc-80d0-b679-f749ae7b3ba0" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 배열 선언과 초기화
+var numbers: [Int] = [1, 2, 3, 4, 5]
+
+// 배열에 값 추가
+numbers.append(6)  // 배열 끝에 6 추가
+
+// 배열의 첫 번째 값에 접근
+print(numbers[0])  // 1
+
+// 배열에서 특정 값 제거
+numbers.remove(at: 2)  // 인덱스 2의 값(3)을 제거
+
+// 배열의 값 정렬
+let sortedNumbers = numbers.sorted()  // 오름차순 정렬
+print(sortedNumbers)  // [1, 2, 4, 5, 6]</code></pre><details id="1c2e264a-0fdc-8066-a7d1-e3fc08c1e20c" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] Array 실제 예제 코드</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c2e264a-0fdc-8044-a992-e11a88f2a9c1" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 배열 선언과 초기화
+var numbers: [Int] = [1, 2, 3, 4, 5]
+
+// 배열에 값 추가
+numbers.append(6)  // 배열 끝에 6 추가
+
+// 배열의 첫 번째 값에 접근
+print(numbers[0])  // 1
+
+// 배열에서 특정 값 제거
+numbers.remove(at: 2)  // 인덱스 2의 값(3)을 제거
+
+// 배열의 값 정렬
+let sortedNumbers = numbers.sorted()  // 오름차순 정렬
+print(sortedNumbers)  // [1, 2, 4, 5, 6]</code></pre></div></details><p id="1c2e264a-0fdc-8064-b58a-fc82bea0d6c0" class="" dir="auto">
+</p><h3 id="1c2e264a-0fdc-8006-b57b-d767dc76dfea" class="" dir="auto"><strong>문제 풀어보기</strong></h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💬" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-802d-8627-ff05448da9db" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💬"></span></div><div style="width:100%"><ol type="1" id="1c2e264a-0fdc-8026-b925-d91f4e642220" class="numbered-list" start="1" dir="auto"><li><strong>다음 배열의 선언과 값 추가, 첫 번째 요소 출력이 잘 이루어지는지 확인해 보세요.</strong></li></ol><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-802d-8f4b-f649c95a64be" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c2e264a-0fdc-8057-80ae-f4aa065523bc" class="" dir="auto"><strong>요구사항</strong></p><ul id="1c2e264a-0fdc-808b-9a35-ea31e454f1ab" class="bulleted-list" dir="auto"><li style="list-style-type:disc">정수 배열을 선언하고 <code>10</code>, <code>20</code>, <code>30</code>을 넣으세요.</li></ul><ul id="1c2e264a-0fdc-80b0-87c5-ed8265cca125" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배열에 <code>40</code>을 추가하고 첫 번째 요소를 출력하세요.</li></ul></div></aside></div></aside><details id="1c2e264a-0fdc-8005-abdc-fbaa3ea13d13" open="" class="toggle" dir="auto"><summary><strong>정답</strong></summary><div class="indented"><aside class="block-color-teal_background callout" data-notion-callout="" data-notion-callout-icon="✅" data-notion-callout-background="teal_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-80cc-ab7d-f4324666d4ec" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="✅"></span></div><div style="width:100%"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c2e264a-0fdc-805b-b4df-dfb73442eb3e" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var numbers: [Int] = [10, 20, 30]
+numbers.append(40)
+print(numbers[0])  // 10</code></pre><p id="1c2e264a-0fdc-80c8-97e5-d02c6be08857" class="" dir="auto">로 만들 수 있습니다.</p></div></aside></div></details><p id="1c2e264a-0fdc-804e-a587-d90a649171c7" class="" dir="auto">
+</p><hr id="1c2e264a-0fdc-8056-ac18-eea664694d03" dir="auto"/><h2 id="1c2e264a-0fdc-80fa-9e22-d5991abcc284" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>딕셔너리 (Dictionary)</strong></h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-80e5-8607-f4cc03954cf9" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c2e264a-0fdc-80cc-8547-df52041a787d" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] Dictionary 실제 예제 코드</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c2e264a-0fdc-8000-9894-cbdee881ea03" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 딕셔너리 선언과 초기화
+var student: [Int: String] = [101: &quot;John&quot;, 102: &quot;Alice&quot;]
+
+// 딕셔너리에서 값 접근
+print(student[101])  // John
+
+// 딕셔너리는 없는 키 값에 값을 넣으면 새로운 딕셔너리 값이 추가돼요
+student[103] = &quot;Bob&quot;
+
+// 딕셔너리에서 값 수정
+student[102] = &quot;Charlie&quot;
+
+// 딕셔너리에서 키에 해당하는 값 삭제
+student.removeValue(forKey: 101)
+
+print(student)  // [102: &quot;Charlie&quot;, 103: &quot;Bob&quot;]</code></pre></div></details></div></aside><h3 id="1c2e264a-0fdc-8071-b13d-cf1dc8f281fe" class="" dir="auto"><strong>딕셔너리(Dictionary) 필요한 이유</strong></h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-80ae-b6e1-c58d5818dac5" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c2e264a-0fdc-8029-8dae-d5080070e2b2" class="" dir="auto">딕셔너리는 <code>키-값</code> 쌍으로 데이터를 저장할 수 있는 자료형이에요.</p><p id="1c2e264a-0fdc-807e-8e0e-cd314d0028d9" class="" dir="auto">딕셔너리는 데이터를 구분할 수 있는 키를 통해 값을 빠르게 찾아낼 수 있어요.</p><p id="1c2e264a-0fdc-80cd-abea-fbfcff486230" class="" dir="auto">여러 데이터 중 특정 값을 키로 쉽게 접근하고자 할 때 딕셔너리를 사용해요.</p><p id="1c2e264a-0fdc-80d2-86f3-cf989c949122" class="" dir="auto">
+</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-8008-b921-d2b15500764c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c2e264a-0fdc-8008-927d-f7974088a414" class="" dir="auto"><strong>예제 상황</strong></p><ul id="1c2e264a-0fdc-80a9-9e77-dcb353fd84cb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학생들의 학번과 이름을 매칭하는 경우</li></ul><ul id="1c2e264a-0fdc-805e-86d0-d89df1fac083" class="bulleted-list" dir="auto"><li style="list-style-type:disc">쇼핑몰에서 상품의 ID와 이름을 매칭하는 경우</li></ul><ul id="1c2e264a-0fdc-8027-bd16-cae64786d2bf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">서버에서 사용자 정보를 키로 구분하여 빠르게 데이터를 조회하는 경우</li></ul></div></aside></div></aside><p id="1c2e264a-0fdc-80a2-a06f-ccde9d2fa2da" class="" dir="auto">
+</p><h3 id="1c2e264a-0fdc-80bf-9549-e14910a2785e" class="" dir="auto"><strong>개념과 설명</strong></h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-8085-8410-fcef8e37bdd2" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c2e264a-0fdc-80b2-82ae-c4dcad324f34" class="" dir="auto">딕셔너리는 <strong>키(Key)</strong>와 <strong>값(Value)</strong>의 쌍으로 데이터를 저장해요.</p><p id="1c2e264a-0fdc-80b0-b333-e7ad55561a1e" class="" dir="auto">딕셔너리에서 각 키는 고유해야 하고,<br/>하나의 키에 하나의 값이 대응돼요. 값은 중복될 수 있지만,<br/>키는 중복될 수 없어요. 딕셔너리는 데이터를 빠르게 찾고 관리할 때 유용해요.</p><table id="1c2e264a-0fdc-80eb-a140-cf1763fef515" class="simple-table" dir="ltr"><tbody><tr id="1c2e264a-0fdc-8085-996b-c193db402dea" dir="ltr"><td id="{^sN" class="">특징</td><td id="|Srb" class="" style="width:420px">설명</td></tr><tr id="1c2e264a-0fdc-80e4-9fb3-ed64dd1b432b" dir="ltr"><td id="{^sN" class="">선언</td><td id="|Srb" class="" style="width:420px"><code>var student: [Int: String]</code> (학번: 이름)</td></tr><tr id="1c2e264a-0fdc-80da-8b68-d2d190a91919" dir="ltr"><td id="{^sN" class="">초기화</td><td id="|Srb" class="" style="width:420px"><code>let student = [101: &quot;John&quot;, 102: &quot;Alice&quot;]</code></td></tr><tr id="1c2e264a-0fdc-8094-b2c5-e3fff663943f" dir="ltr"><td id="{^sN" class="">값 접근</td><td id="|Srb" class="" style="width:420px"><code>student[101]</code> (키를 이용해 값 접근)</td></tr><tr id="1c2e264a-0fdc-80d7-8e55-d4225fff7ded" dir="ltr"><td id="{^sN" class="">메서드</td><td id="|Srb" class="" style="width:420px"><code>updateValue()</code>, <code>removeValue(forKey:)</code>, <code>keys</code>, <code>values</code> 등</td></tr></tbody></table></div></aside><p id="1c2e264a-0fdc-80c5-b5ad-d4c5cf9da8b8" class="" dir="auto">
+</p><h3 id="1c2e264a-0fdc-8054-9f34-f2bf7625bffa" class="" dir="auto"><strong>실제 예제 코드</strong></h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c2e264a-0fdc-80ed-bba1-e807eb645545" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 딕셔너리 선언과 초기화
+var student: [Int: String] = [101: &quot;John&quot;, 102: &quot;Alice&quot;]
+
+// 딕셔너리에서 값 접근
+print(student[101])  // John
+
+// 딕셔너리는 없는 키 값에 값을 넣으면 새로운 딕셔너리 값이 추가돼요
+student[103] = &quot;Bob&quot;
+
+// 딕셔너리에서 값 수정
+student[102] = &quot;Charlie&quot;
+
+// 딕셔너리에서 키에 해당하는 값 삭제
+student.removeValue(forKey: 101)
+
+print(student)  // [102: &quot;Charlie&quot;, 103: &quot;Bob&quot;]</code></pre><details id="1c2e264a-0fdc-80f1-ae61-f1378c55f0fa" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] Dictionary 실제 예제 코드</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c2e264a-0fdc-8025-8d4f-e8903875a5ee" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 딕셔너리 선언과 초기화
+var student: [Int: String] = [101: &quot;John&quot;, 102: &quot;Alice&quot;]
+
+// 딕셔너리에서 값 접근
+print(student[101])  // John
+
+// 딕셔너리는 없는 키 값에 값을 넣으면 새로운 딕셔너리 값이 추가돼요
+student[103] = &quot;Bob&quot;
+
+// 딕셔너리에서 값 수정
+student[102] = &quot;Charlie&quot;
+
+// 딕셔너리에서 키에 해당하는 값 삭제
+student.removeValue(forKey: 101)
+
+print(student)  // [102: &quot;Charlie&quot;, 103: &quot;Bob&quot;]</code></pre></div></details><p id="1c2e264a-0fdc-8005-888a-dc6470e4d6ca" class="" dir="auto">
+</p><h3 id="1c2e264a-0fdc-80fc-8d28-cbcdfad8c2b7" class="" dir="auto"><strong>문제 풀어보기</strong></h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💬" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-80e4-81e3-d562ab83f96b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💬"></span></div><div style="width:100%"><ol type="1" id="1c2e264a-0fdc-807a-b6d6-d713ade54f56" class="numbered-list" start="1" dir="auto"><li><strong>딕셔너리에 기존 학생의 정보를 수정하고, 새로운 학생 정보를 추가해 보세요.</strong></li></ol><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-8089-a0ec-cb51d8aac44f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c2e264a-0fdc-800e-84ef-db4919f3dd82" class="" dir="auto"><strong>요구사항</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c2e264a-0fdc-8075-8b11-e6dbedbdb504" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var students: [Int: String] = [201: &quot;David&quot;, 202: &quot;Eva&quot;]</code></pre><ul id="1c2e264a-0fdc-8078-8433-c2c2594ac429" class="bulleted-list" dir="auto"><li style="list-style-type:disc">ID 202의 이름을 <code>Emma</code>로 변경하세요.</li></ul><ul id="1c2e264a-0fdc-80f8-a443-f2180712b79b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다음의 <code>students</code> 딕셔너리에 학생 ID: <strong>203</strong>과 이름: &quot;<strong>Frank</strong>&quot;를 추가하세요.</li></ul></div></aside></div></aside><details id="1c2e264a-0fdc-80ff-acb2-cb6d4427fde1" open="" class="toggle" dir="auto"><summary><strong>정답</strong></summary><div class="indented"><aside class="block-color-teal_background callout" data-notion-callout="" data-notion-callout-icon="✅" data-notion-callout-background="teal_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-802d-b97f-d17c79c04f42" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="✅"></span></div><div style="width:100%"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c2e264a-0fdc-8059-ac58-de48c86405e6" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var students: [Int: String] = [201: &quot;David&quot;, 202: &quot;Eva&quot;]
+students[202] = &quot;Emma&quot;  // 기존 학생 정보 수정
+students[203] = &quot;Frank&quot;  // 새 학생 추가
+print(students)  // [201: &quot;David&quot;, 202: &quot;Emma&quot;, 203: &quot;Frank&quot;]</code></pre><p id="1c2e264a-0fdc-8015-b110-d824617d573a" class="" dir="auto"><code>students</code> 딕셔너리에 이미 값이 있는 학생 ID 202의 경우에는 students[202]에 &quot;Emma&quot; 값을 넣어 수정해줍니다.</p><p id="1c2e264a-0fdc-8093-845a-dc17602347bb" class="" dir="auto"> <code>students</code> 딕셔너리에 학생 ID: <strong>203, </strong>이름:<strong> &quot;Frank&quot; 의 </strong>새로운 값을 추가해주려면 값을 수정하는 것과 같이<strong> students[203]</strong>에 &quot;Frank&quot;를 추가해주면 됩니다.</p></div></aside></div></details><p id="1c2e264a-0fdc-807c-9df8-e5e5aa7d9974" class="" dir="auto">
+</p><hr id="1c2e264a-0fdc-803d-8ef3-d8b9d1a8d6f9" dir="auto"/><h2 id="1c2e264a-0fdc-8088-be91-e45a5462e699" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>셋(Set) 활용</strong></h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-80e3-b64b-dab981046bd3" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c2e264a-0fdc-8094-929d-d0e8d5b26eeb" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] Set 활용</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c2e264a-0fdc-80b8-812b-e0676b232e87" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 셋 선언과 초기화
+var fruits: Set&lt;String&gt; = [&quot;Apple&quot;, &quot;Banana&quot;, &quot;Cherry&quot;]
+
+// 셋에 값 추가
+fruits.insert(&quot;Orange&quot;)
+
+// 셋에서 값 제거
+fruits.remove(&quot;Banana&quot;)
+
+// 셋에 특정 값이 포함되어 있는지 확인
+if fruits.contains(&quot;Apple&quot;) {
+    print(&quot;Apple이 셋에 포함되어 있어요.&quot;)
+}
+
+// 셋 출력
+print(fruits)  // [&quot;Apple&quot;, &quot;Orange&quot;, &quot;Cherry&quot;]</code></pre></div></details></div></aside><h3 id="1c2e264a-0fdc-8094-ade2-c04f41bd2b07" class="" dir="auto"><strong>셋(Set) 필요한 이유</strong></h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-8015-adcd-c150693a6b0b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c2e264a-0fdc-80bc-b67a-dd0fe7c282dc" class="" dir="auto">셋은 중복을 허용하지 않고, 순서가 없는 데이터 집합을 저장할 때 사용해요.<br/>데이터를 추가할 때 중복을 자동으로 제거해줘요. </p><p id="1c2e264a-0fdc-80e9-aa87-ee8a1f26abad" class="" dir="auto">
+</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-80cb-b438-fbd0535a740d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c2e264a-0fdc-80d8-934f-caaea345c13c" class="" dir="auto"><strong>예제 상황</strong></p><ul id="1c2e264a-0fdc-80f8-ae70-e24ca1cbe9b6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학생들의 고유한 ID를 저장하는 경우</li></ul><ul id="1c2e264a-0fdc-80de-9bc6-f405c8923640" class="bulleted-list" dir="auto"><li style="list-style-type:disc">쇼핑몰에서 사용자들이 좋아요를 누른 상품 목록을 저장하는 경우</li></ul></div></aside></div></aside><p id="1c2e264a-0fdc-8086-8fff-ce9c025ff6cb" class="" dir="auto">
+</p><h3 id="1c2e264a-0fdc-8057-a359-ec882fea91c5" class="" dir="auto"><strong>개념과 설명</strong></h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-8039-97b9-f9adabdc96ea" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%"><p id="1c2e264a-0fdc-8064-98aa-ca7495d8b722" class="" dir="auto">셋은 <strong>순서가 없고</strong>, <strong>중복을 허용하지 않는</strong> 자료형이에요. 인덱스를 사용해 값에 접근할 수 없어요.</p><p id="1c2e264a-0fdc-8042-8df1-d8b81d2aeb4a" class="" dir="auto">셋은 데이터를 효율적으로 관리하고, 중복 제거가 필요한 경우에 유용해요.</p><table id="1c2e264a-0fdc-8039-8e63-c22d845445fe" class="simple-table" dir="ltr"><tbody><tr id="1c2e264a-0fdc-8065-b247-e2aef532c068" dir="ltr"><td id="ZJ{^" class="">특징</td><td id="SoRp" class="">설명</td></tr><tr id="1c2e264a-0fdc-8032-8611-e296f1ae738d" dir="ltr"><td id="ZJ{^" class="">선언</td><td id="SoRp" class=""><code>var uniqueNumbers: Set&lt;Int&gt;</code></td></tr><tr id="1c2e264a-0fdc-80da-b50b-d77eb8357068" dir="ltr"><td id="ZJ{^" class="">초기화</td><td id="SoRp" class=""><code>let fruits: Set = [&quot;Apple&quot;, &quot;Banana&quot;, &quot;Cherry&quot;]</code></td></tr><tr id="1c2e264a-0fdc-80b0-a6c3-c154817d6631" dir="ltr"><td id="ZJ{^" class="">값 추가</td><td id="SoRp" class=""><code>uniqueNumbers.insert(10)</code></td></tr><tr id="1c2e264a-0fdc-80e5-bf7c-ede727cf5a0d" dir="ltr"><td id="ZJ{^" class="">값 삭제</td><td id="SoRp" class=""><code>uniqueNumbers.remove(10)</code></td></tr><tr id="1c2e264a-0fdc-807f-a519-d05c405384b4" dir="ltr"><td id="ZJ{^" class="">포함 여부</td><td id="SoRp" class=""><code>uniqueNumbers.contains(10)</code></td></tr></tbody></table></div></aside><p id="1c2e264a-0fdc-807e-b316-c03302791edb" class="" dir="auto">
+</p><h3 id="1c2e264a-0fdc-80b7-81b1-d2260ac5a2cb" class="" dir="auto">실제 예제 코드</h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c2e264a-0fdc-80fc-8176-e6ac0908e150" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 셋 선언과 초기화
+var fruits: Set&lt;String&gt; = [&quot;Apple&quot;, &quot;Banana&quot;, &quot;Cherry&quot;]
+
+// 셋에 값 추가
+fruits.insert(&quot;Orange&quot;)
+
+// 셋에서 값 제거
+fruits.remove(&quot;Banana&quot;)
+
+// 셋에 특정 값이 포함되어 있는지 확인
+if fruits.contains(&quot;Apple&quot;) {
+    print(&quot;Apple이 셋에 포함되어 있어요.&quot;)
+}
+
+// 셋 출력
+print(fruits)  // [&quot;Apple&quot;, &quot;Orange&quot;, &quot;Cherry&quot;]</code></pre><details id="1c2e264a-0fdc-80fa-b2b7-dbdc554de71c" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><mark class="highlight-default_background" data-notion-highlight="default_background"><strong>[코드스니펫] Set 활용</strong></mark></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c2e264a-0fdc-80a0-8ad6-d30507148a25" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">// 셋 선언과 초기화
+var fruits: Set = [&quot;Apple&quot;, &quot;Banana&quot;, &quot;Cherry&quot;]
+
+// 셋에 값 추가
+fruits.insert(&quot;Orange&quot;)
+
+// 셋에서 값 제거
+fruits.remove(&quot;Banana&quot;)
+
+// 셋에 특정 값이 포함되어 있는지 확인
+if fruits.contains(&quot;Apple&quot;) {
+    print(&quot;Apple이 셋에 포함되어 있어요.&quot;)
+}
+
+// 셋 출력
+print(fruits)  // [&quot;Apple&quot;, &quot;Orange&quot;, &quot;Cherry&quot;]</code></pre></div></details><p id="1c2e264a-0fdc-8026-8a3d-dcb7ac2c2f5f" class="" dir="auto">
+</p><h3 id="1c2e264a-0fdc-80ae-b76d-e28bcc304f0e" class="" dir="auto"><strong>문제 풀어보기</strong></h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💬" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-80b0-a534-c15b6d948cf5" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💬"></span></div><div style="width:100%"><ol type="1" id="1c2e264a-0fdc-80a1-ac80-c9fe4c499e3a" class="numbered-list" start="1" dir="auto"><li><strong>다음 셋을 선언하고, </strong><code><strong>Banana</strong></code><strong>를 추가한 후 셋을 출력해 보세요.</strong></li></ol><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-8013-87dd-cf260179775e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c2e264a-0fdc-80fb-bbf7-e5edebe80c74" class="" dir="auto"><strong>요구사항</strong></p><ul id="1c2e264a-0fdc-8047-bb5c-f1fd186d8709" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>fruits</code> 셋에 <code>&quot;Apple&quot;</code>, <code>&quot;Grapes&quot;</code>, <code>&quot;Orange&quot;</code>를 추가하세요.</li></ul><ul id="1c2e264a-0fdc-8046-afe5-d5d88d700020" class="bulleted-list" dir="auto"><li style="list-style-type:disc">셋에 <code>&quot;Banana&quot;</code>를 추가하고, 그 결과를 출력하세요.</li></ul></div></aside></div></aside><details id="1c2e264a-0fdc-8077-ad36-cf3d2332a3f1" open="" class="toggle" dir="auto"><summary><strong>정답</strong></summary><div class="indented"><aside class="block-color-teal_background callout" data-notion-callout="" data-notion-callout-icon="✅" data-notion-callout-background="teal_background" style="white-space:pre-wrap;display:flex" id="1c2e264a-0fdc-80d1-bdae-c4dfe6a08599" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="✅"></span></div><div style="width:100%"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c2e264a-0fdc-80d9-9750-ccbd014b2a2b" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var fruits: Set&lt;String&gt; = [&quot;Apple&quot;, &quot;Grapes&quot;, &quot;Orange&quot;]
+fruits.insert(&quot;Banana&quot;)
+print(fruits)  // [&quot;Apple&quot;, &quot;Banana&quot;, &quot;Grapes&quot;, &quot;Orange&quot;]</code></pre></div></aside></div></details><p id="1c2e264a-0fdc-80be-9a56-f6148d00ae94" class="" dir="auto">
+</p><p id="1c2e264a-0fdc-8077-9850-d2b87084d1db" class="" dir="auto">
+</p><hr id="1c2e264a-0fdc-80aa-a478-d199d5145d7b" dir="auto"/><p id="1c2e264a-0fdc-809c-bf24-cd19f037bf67" class="" dir="auto"><mark class="highlight-gray" data-notion-highlight="gray">Copyright ⓒ TeamSparta All rights reserved.</mark></p></div></article></body></html>

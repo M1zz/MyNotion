@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>[5주차] 모바일 환경에서의 게임은 어떻게 바라볼 수 있을까</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="244e264a-0fdc-8037-be47-f6ea27ae740f" class="page sans"><header><h1 class="page-title" dir="auto">[5주차] 모바일 환경에서의 게임은 어떻게 바라볼 수 있을까</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="status-value"><div class="status-dot"></div>Not started</span></td></tr><tr class="property-row property-row-person"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/friends_gray.svg" style="width:14px;height:14px;display:block"/></span>Assign</th><td><span class="user"><img src="../../../attachments/9e015bf3-d073-46c8-a01f-466539eec67d/Won_v1.png" class="icon user-icon"/>Woowon Kang</span></td></tr></tbody></table></header><div class="page-body"><h2 id="244e264a-0fdc-8014-a588-e8c1c1b3947d" class="" dir="auto">들어가며</h2><figure id="244e264a-0fdc-80b8-b8fe-d3b5106710c3" class="image" data-notion-image="../../../attachments/dedb423a-39f1-4f17-bdcc-d04f76f81e1e/image.png" dir="ltr"><a href="../../../attachments/dedb423a-39f1-4f17-bdcc-d04f76f81e1e/image.png"><img style="width:681.9921875px" src="../../../attachments/dedb423a-39f1-4f17-bdcc-d04f76f81e1e/image.png"/></a></figure><p id="244e264a-0fdc-8066-8fef-cf9247c13157" class="" dir="auto">모바일 게임 또한 앱의 장르 중 하나입니다. </p><p id="244e264a-0fdc-8098-96b4-fcbd52b649ab" class="" dir="auto">앱스토어 기준 탭바에는 게임과 관련된 카테고리가 2개나 있는만큼 구분이 되는데요.</p><p id="244e264a-0fdc-80d2-b784-cad8c6c62ba8" class="" dir="auto">다른 앱 장르에 비해<strong> &#x27;게임&#x27;</strong>은 도움을 주거나 문제를 해결해주는 방식보다는, 그 장르가 좀 더 <strong>쾌락에 포커스</strong>에 맞춰있습니다. 색이 강하고 뚜렷하기에 따로 파보고 싶었습니다.</p><p id="244e264a-0fdc-8092-a172-db36a6a8446e" class="" dir="auto">물론 유튜브나 SNS 같이 쾌락-도파민을 소비하는 것도 있지만, </p><p id="244e264a-0fdc-8044-9fe5-d689c8658c6e" class="" dir="auto">게임은 <strong>직접 플레이하는, 더 직접적으로 사용자가 행위를 수행한다</strong>는 점에서 차별화됩니다.</p><p id="244e264a-0fdc-8052-8a28-e5e4917a4979" class="" dir="auto">
+</p><p id="244e264a-0fdc-80e2-9e64-cbe6f01c521a" class="" dir="auto">어찌보면 앱의 범위내에 게임이 들어가있는 관점으로 볼 수도 있고</p><p id="244e264a-0fdc-80d4-96f1-e956ca4536b6" class="" dir="auto">앱과 게임은 아예 다른 장르로도 볼 수 있을 것 같습니다. (게임이라는 장르도 엄청 넓기에)(앱은 툴, 게임은 오락..?)</p><p id="244e264a-0fdc-8071-b360-c62cfbff2f86" class="" dir="auto">모바일 앱 속에서의 게임이라는 앱을 중점적으로 보도록해보겠습니다.</p><p id="244e264a-0fdc-8021-9146-c6d81e8b311a" class="" dir="auto">
+</p><h2 id="244e264a-0fdc-809b-859f-cc3a1c831c47" class="" dir="auto">스마트폰 환경이 가져온 게임의 변화</h2><p id="244e264a-0fdc-8059-b707-e43bf373bd13" class="" dir="auto">피쳐폰 시절의 게임을 넘어, 스마트폰이 등장하면서 게임 환경이 완전히 바뀌었습니다.</p><h3 id="244e264a-0fdc-8035-8313-cb504036ac7a" class="" dir="auto">하드웨어적 변화</h3><ul id="244e264a-0fdc-802d-8600-f7b131305389" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>넓고도 터치가 되는 화면</strong></li></ul><ul id="244e264a-0fdc-803d-898c-c0a5c32635a1" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>고성능 프로세서</strong></li></ul><ul id="244e264a-0fdc-80a3-9279-dc5e8b45d8c3" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>인터넷 연결의 수월함</strong></li></ul><p id="244e264a-0fdc-804a-9db2-ffb226f090e3" class="" dir="auto">이런 변화에 힘입어 다양한 장르의 게임이 등장했습니다.</p><p id="244e264a-0fdc-805d-a8c1-f0a9b45f0714" class="" dir="auto">직관적으로 넓은 화면, 터치스크린을 잘 활용했다고 생각하는 초기 게임들:</p><ul id="244e264a-0fdc-80a9-bd64-ca2830d993b4" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>앵그리버드</strong>: 터치와 드래그를 활용한 직관적 조작</li></ul><ul id="244e264a-0fdc-80ec-92e1-dd966eb4ac3f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>후르츠 닌자</strong>: 터치스크린의 즉각적 반응성 활용</li></ul><p id="244e264a-0fdc-8067-8f0f-e1de63a82201" class="" dir="auto">점차 디바이스 성능이 좋아지면서, 그래픽 좋은 레이싱 게임, FPS 게임들도 나오기 시작했습니다.</p><h2 id="244e264a-0fdc-80ba-ba88-f8bd3eb6494e" class="" dir="auto">소셜 게임의 붐</h2><p id="244e264a-0fdc-8037-875d-c68673e3b1d5" class="" dir="auto">지난 시절을 살펴봤을 때, 스마트폰이라는 디바이스 환경을 가장 잘 활용한 게임 시스템 중 하나는 <strong>소셜 게임</strong>이라고 생각합니다.</p><h3 id="244e264a-0fdc-8036-a042-d34f02d77dd6" class="" dir="auto">대표적인 소셜 게임들</h3><ul id="244e264a-0fdc-805c-b513-d66e352ad919" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>아이러브커피</strong></li></ul><ul id="244e264a-0fdc-8008-8d59-f509d3216a7c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>스머프빌리지</strong></li></ul><ul id="244e264a-0fdc-80d7-aa04-e03a8fbeb51d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">우파루마운틴</li></ul><ul id="244e264a-0fdc-8061-b575-d691278c6dcd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">심슨 스프링필드</li></ul><ul id="244e264a-0fdc-8002-aea6-fc779ca6ff21" class="bulleted-list" dir="auto"><li style="list-style-type:disc">기타 마을 운영 게임들</li></ul><h3 id="244e264a-0fdc-8048-aa32-cb9cabb88b89" class="" dir="auto">소셜 게임의 핵심 특징</h3><p id="244e264a-0fdc-8042-8fe9-f3492aad25f9" class="" dir="auto">SNS가 확산되면서, 많은 사람들이 연결될 때 게임 속에서도:</p><ul id="244e264a-0fdc-809a-a2f3-f907f3fe3180" class="bulleted-list" dir="auto"><li style="list-style-type:disc">서로 친구를 맺고</li></ul><ul id="244e264a-0fdc-80a8-a950-f9c5d7c43291" class="bulleted-list" dir="auto"><li style="list-style-type:disc">서로의 마을이나 계정에 방문</li></ul><ul id="244e264a-0fdc-808d-b95d-dc105d3e626a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">방문록을 남기거나 재화를 주고받는 행위</li></ul><p id="244e264a-0fdc-80df-a1bc-c0474a19f396" class="" dir="auto">이런 상호작용이 게임의 핵심 재미 요소가 되었습니다.</p><p id="244e264a-0fdc-80b6-9078-d9b09eb60e30" class="" dir="auto">
+</p><p id="244e264a-0fdc-8039-9ebc-df4e1d6a742b" class="" dir="auto">애니팡, 쿠키런, 수많은 for Kakao 게임들.. 처럼 간편하게 하면서도 서로의 친구들과 점수 경쟁을 하는 게임들도 있죠.</p><p id="244e264a-0fdc-80d5-b69f-f9314bfec0e8" class="" dir="auto">
+</p><h2 id="244e264a-0fdc-8038-9c8b-ea5478cfd8f6" class="" dir="auto">모바일 기기 특성을 활용한 게임의 패러다임</h2><h3 id="244e264a-0fdc-8077-b9b4-c612109ffd4d" class="" dir="auto">1. 접근성의 혁명</h3><p id="244e264a-0fdc-8058-a42a-dc92055b31bd" class="" dir="auto">스마트폰 고유의 특성을 가장 잘 활용한 것은 <strong>매일 들고다니는 인터넷 기기</strong>라는 점입니다.</p><p id="244e264a-0fdc-807d-9c4d-c0d8eedfb7be" class="" dir="auto">게임을 위해서만 들고다닐 수 있는 닌텐도나 PSP 같은 휴대용 게임기들에 비해 더욱 접근성이 쉬워졌죠.</p><p id="244e264a-0fdc-8013-8177-c28edccb1dd0" class="" dir="auto"><strong>기존 휴대용 게임기 vs 스마트폰</strong></p><ul id="244e264a-0fdc-803a-ae16-ec2362063dbe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">닌텐도/PSP: 콘솔게임기에서 뻗어져 나온 가지, 게임에 몰입해서 플레이</li></ul><ul id="244e264a-0fdc-8025-9616-cb47ee80247e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스마트폰: 더 빠르고 가볍게 게임을 즐기거나, 잠깐 확인만 하는 행위가 자연스러움</li></ul><h3 id="244e264a-0fdc-804f-a372-e653d9792422" class="" dir="auto">2. 새로운 게임 장르의 탄생</h3><blockquote id="244e264a-0fdc-807e-accd-eb9211621a79" class="" dir="auto">스마트폰에서 나온 게임 장르들</blockquote><p id="244e264a-0fdc-809d-a50b-e2eb97089678" class="" dir="auto">
+</p><h3 id="244e264a-0fdc-80d7-8580-f562b31d57a3" class="" dir="auto">방치형 게임</h3><ul id="244e264a-0fdc-8007-8253-cbce28363a1e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">정말 가볍게 접속했다가 확인만 하고 넘어가는 게임</li></ul><ul id="244e264a-0fdc-80ed-840b-d2f2876a1c24" class="bulleted-list" dir="auto"><li style="list-style-type:disc">매일 들고 다니는 기기라는 특성을 극대화</li></ul><h3 id="244e264a-0fdc-809f-a9a1-c5a3ae496191" class="" dir="auto">AR 게임</h3><p id="244e264a-0fdc-806e-aa13-ee607fab7de7" class="" dir="auto">카메라와 GPS, 충분한 하드웨어 성능으로:</p><ul id="244e264a-0fdc-8036-8d27-f7523902f2bd" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>포켓몬 GO</strong>: 현실 공간과 게임 공간의 결합</li></ul><ul id="244e264a-0fdc-80c5-b639-e338e961395a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">게임을 단순히 화면에서만 플레이하는 게 아닌, 어떤 장소에 직접 가야 하고</li></ul><ul id="244e264a-0fdc-8023-8697-e49184621530" class="bulleted-list" dir="auto"><li style="list-style-type:disc">카메라를 비춰서 현실과 연결시킬 수 있는 형태</li></ul><h3 id="244e264a-0fdc-8002-a738-fa4bc8302a46" class="" dir="auto">수면 연계 게임</h3><p id="244e264a-0fdc-8067-9489-fb7ae7b873cf" class="" dir="auto">몇 년 전에는 <strong>잠자면서도 하는 게임</strong>의 형태도 등장했습니다.</p><p id="244e264a-0fdc-80f3-aff5-cf430fad7dd5" class="" dir="auto">닌텐도는 제가 생각하는 게임회사 중 가장 게임성을 추구하고 재미를 추구하는 대형 게임 회사인데, <br/>콘솔을 고집하다가 점차 모바일 게임앱도 하나둘씩 내놓더니 포켓몬이라는 강력한 IP로:</p><p id="244e264a-0fdc-80df-890c-d48109c03748" class="" dir="auto"><strong>포켓몬 GO</strong>를 넘어서</p><ul id="244e264a-0fdc-80fd-a21f-c39562c3adeb" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>포켓몬 슬립</strong>: 잘 때 켜놔야만 포켓몬을 수집할 수 있는 로직</li></ul><p id="244e264a-0fdc-80b1-bd55-d283c6fa8339" class="" dir="auto">매일 같이 있는 기기에서 해볼 수 있는 또 다른 신기한 방향으로 발전하고 있습니다.</p><p id="244e264a-0fdc-8097-bd16-ccd64f48b6e2" class="" dir="auto">
+</p><h2 id="244e264a-0fdc-8089-9ba1-c89cdf0ebbf1" class="" dir="auto">불편한 시선들</h2><h3 id="244e264a-0fdc-8002-93f5-c46a1f629838" class="" dir="auto">도파민 중독형 게임들</h3><p id="244e264a-0fdc-8088-848a-f304b58d7193" class="" dir="auto">매일 들고다니는 기기라는 점, 도파민을 빠르게 충전할 수 있는 점에서 <strong>정말 그 도파민만으로 하게 되는 게임들</strong>도 나타나게 되었습니다.</p><h3 id="244e264a-0fdc-801e-81c7-f2e00f912018" class="" dir="auto">문제가 되는 마케팅과 수익 모델들</h3><h3 id="244e264a-0fdc-80fb-a2d8-e3bf8f829991" class="" dir="auto">가짜 광고</h3><ul id="244e264a-0fdc-80af-8f46-f48a4aece309" class="bulleted-list" dir="auto"><li style="list-style-type:disc">SNS에서 일부러 못하는 척하면서 사람들을 어그로 끌어서</li></ul><ul id="244e264a-0fdc-807f-b5b6-d11242c48304" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실제로 다운받아보면 또 다른 게임인 경우</li></ul><h3 id="244e264a-0fdc-806c-89b1-ea9bb3a1acee" class="" dir="auto">강제 광고 시청</h3><ul id="244e264a-0fdc-80bf-9207-c36cc0c07e4c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">게임 내에 한 스테이지가 끝날 때마다 광고를 넣어서 불편함을 느끼게 하는 게임들</li></ul><ul id="244e264a-0fdc-803a-aff2-cda683953898" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그걸 제거하려면 결제를 해야 하는 구조</li></ul><p id="244e264a-0fdc-80e6-83ed-e14767e3cc4b" class="" dir="auto">
+</p><p id="244e264a-0fdc-8098-adf1-ed21cabfeab0" class="" dir="auto">그 외 퀄리티도 떨어지고 찍어내는 듯한 양산형 게임들..</p><h2 id="244e264a-0fdc-8080-b3c1-db09f3bda3c9" class="" dir="auto">마무리: 모바일 게임의 이중성</h2><p id="244e264a-0fdc-8029-8436-e5a89244f673" class="" dir="auto">모바일 게임은 스마트폰이라는 플랫폼의 특성을 가장 창의적으로 활용한 영역 중 하나라고 생각합니다.</p><p id="244e264a-0fdc-8079-8295-de328da347a5" class="" dir="auto"><strong>긍정적 측면:</strong></p><ul id="244e264a-0fdc-806e-8b0f-f50a65cdb855" class="bulleted-list" dir="auto"><li style="list-style-type:disc">접근성의 혁명적 개선</li></ul><ul id="244e264a-0fdc-8089-b261-ff5eafcd3bbe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">새로운 게임 장르와 경험의 창조</li></ul><ul id="244e264a-0fdc-80a4-b726-e4aef1364cf4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">소셜 요소의 자연스러운 통합</li></ul><ul id="244e264a-0fdc-800d-a29b-c33803e8232a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">현실과 가상의 경계를 허무는 혁신</li></ul><p id="244e264a-0fdc-80fc-a714-c10ae157d245" class="" dir="auto"><strong>부정적 측면:</strong></p><ul id="244e264a-0fdc-80a1-9e74-faaf0330e6c2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">과도한 도파민 의존성</li></ul><ul id="244e264a-0fdc-80e3-8689-c094af75cb3a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">불건전한 마케팅과 수익 모델</li></ul><ul id="244e264a-0fdc-8058-ac09-fbe174dc1ab0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">중독성 있는 구조의 남용</li></ul><p id="244e264a-0fdc-8066-bb17-e3a6328ad2b4" class="" dir="auto">
+</p></div></article></body></html>

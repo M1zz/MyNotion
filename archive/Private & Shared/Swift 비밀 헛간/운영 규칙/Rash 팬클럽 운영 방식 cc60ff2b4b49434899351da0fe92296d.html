@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Rash 팬클럽: 운영 방식</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="cc60ff2b-4b49-4348-9935-1da0fe92296d" class="page sans" data-notion-page-icon="🐣"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🐣"></span></div><h1 class="page-title" dir="auto">Rash 팬클럽: 운영 방식</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><p id="0270ef03-c4f7-4477-aeb4-52d84a37126b" class="" dir="auto">
+</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="0b848568-b8d1-4a5b-a0c4-2e31468bcfda" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><strong>기본 정보</strong></div></aside><blockquote id="03bd05a5-3c5d-4162-be5d-b17d106a81f5" class="" dir="auto"><strong>시간:</strong> 매주 월요일 오후 2시</blockquote><blockquote id="a7704389-920d-4b70-9830-90bb748d7c56" class="" dir="auto"><strong>주기:</strong> 일주일 1회</blockquote><blockquote id="ed9e419a-5ac1-422a-a5b6-7c1214fd83ce" class="" dir="auto"><strong>장소:</strong> C5</blockquote><hr id="6ae720c8-8c28-4072-9111-0444fd64ac78" dir="auto"/><p id="0e89e557-8088-4753-aa5b-2e6a2be62402" class="" dir="auto">
+</p><p id="be6e7b2b-855b-4999-9e8e-297aeb68b193" class="" dir="auto">
+</p><p id="55f9a21c-4166-4e49-8321-737dda359c9b" class="" dir="auto">
+</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="75dea0a8-49d3-412d-bf6b-6850e5b489a0" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><strong>목적</strong></div></aside><blockquote id="576e8e85-4e6a-4b38-a9b0-4c4915f9cb49" class="" dir="auto">Swift, SwiftUI를 기초부터 !! (3 weeks)</blockquote><blockquote id="de3b32b8-7450-4767-83e9-5708a0a5a5a5" class="" dir="auto">WWDC 전원 우승 !! (3 weeks)</blockquote><blockquote id="6d23a4b7-a7b8-46f4-90ee-55010879ddbe" class="" dir="auto">iOS App 화면 클론 코딩 !! (8 weeks)</blockquote><blockquote id="6bd458c2-3278-47b7-8b42-0cb7c15e88ed" class="" dir="auto">Leeo의 미션, 혹은 새로운 프로젝트를 함께 만들어 나가기 !!</blockquote><hr id="8c04a6d0-762d-46dc-99ef-50365243d4dc" dir="auto"/><p id="9f03e1d4-7d2a-4900-9df5-5809e2941082" class="" dir="auto">
+</p><p id="0e8871fb-eb22-4c7e-a04a-09440a077f4e" class="" dir="auto">
+</p><p id="136e5112-ea89-4bc3-a896-7ab51f74f6e3" class="" dir="auto">
+</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="034970d2-6925-469d-9a9c-041a2b15e8fc" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><strong>활동 방식</strong></div></aside><div id="6fd8946e-d1fa-4b9f-a321-7956536168ec" class="collection-content" dir="ltr"><h4 class="collection-title">각 주차별 타임라인을 클릭 → 학습 자료 확인</h4><a href="Rash%20%ED%8C%AC%ED%81%B4%EB%9F%BD%20%EC%9A%B4%EC%98%81%20%EB%B0%A9%EC%8B%9D/%EA%B0%81%20%EC%A3%BC%EC%B0%A8%EB%B3%84%20%ED%83%80%EC%9E%84%EB%9D%BC%EC%9D%B8%EC%9D%84%20%ED%81%B4%EB%A6%AD%20%E2%86%92%20%ED%95%99%EC%8A%B5%20%EC%9E%90%EB%A3%8C%20%ED%99%95%EC%9D%B8%206fd8946ed1fa4b9fa3217956536168ec_all.csv"><code>Rash 팬클럽 운영 방식/각 주차별 타임라인을 클릭 → 학습 자료 확인 6fd8946ed1fa4b9fa3217956536168ec_all.csv</code></a><br/></div><p id="3dd1ed40-f3c2-45d1-94fb-91f97643a0c1" class="" dir="auto">
+</p><hr id="be8631bd-ce51-4d03-9ebe-14eb0ef081a4" dir="auto"/><p id="04ab5450-1eba-47ae-beb9-31db44775c4c" class="" dir="auto">
+</p><p id="76004ae4-c490-48c1-9345-23a66d36f5fd" class="" dir="auto">
+</p><p id="dd5ce28b-e447-4832-8f9c-d97b5ddcf815" class="" dir="auto">
+</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="🍎" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="0b066200-9cc9-43c1-82f0-2a6dfd0cc780" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="🍎"></span></div><div style="width:100%"><strong>진행 중인 과제</strong></div></aside><details id="66fd04c4-acf3-4a2a-ae8b-bf5b8833b899" open="" class="toggle" dir="auto"><summary><mark class="highlight-gray" data-notion-highlight="gray"><del>Swift, SwiftUI를 기초부터</del></mark></summary><div class="indented"><ol type="1" id="28672c71-6920-4884-b6ff-a0fea2ccb0e2" class="numbered-list" start="1" dir="auto"><li>정해진 분량의 강의 수강</li></ol><ol type="1" id="7a77c675-261f-451a-a6ec-918d7e0dcbca" class="numbered-list" start="2" dir="auto"><li>매주 발표자를 선정하여 발표 + 질답 형식으로 진행</li></ol><ol type="1" id="3819fa2f-ce78-46b6-9cc9-fb9f583de830" class="numbered-list" start="3" dir="auto"><li>발표 자료 준비X</li></ol><ol type="1" id="d37b7acc-c9f2-4cef-8831-96d1fbc55539" class="numbered-list" start="4" dir="auto"><li>발표의 수준: 전혀 기초가 없는 학생에게 가르쳐주듯이 차근차근🥰</li></ol><ol type="1" id="63af7e5b-cbf8-42ea-98df-bcddfe9af0fe" class="numbered-list" start="5" dir="auto"><li>공부하다가 궁금한 점은<mark class="highlight-gray" data-notion-highlight="gray"><em> 각 주차별 캘린더</em></mark>에 기록하기</li></ol><ol type="1" id="36f384ad-74d6-4004-aa69-1e8c27754ee1" class="numbered-list" start="6" dir="auto"><li>새롭게 학습한 내용은 <em><a href="../1%20Swift%EB%A5%BC%20SwiftUI%EB%A1%9C%20%EB%B0%B0%EC%9B%8C%20%EB%B3%B4%EA%B8%B0%20c7a32738b23c4f33aba3006bcdf5b601.html"><strong>헛간위키</strong></a></em>에 기록하기</li></ol></div></details><hr id="9ce7852a-8faf-4566-a5c3-d9cf9bd11a18" dir="auto"/><p id="135099d9-7441-4024-9187-dc651c041709" class="" dir="auto">
+</p><blockquote id="d89ec187-c553-435a-ad3b-d9d72c97f039" class="" dir="auto"><strong>SwiftUI로 iOS App 클론 코딩</strong></blockquote><p id="f329ea2c-a511-429f-a304-eacb5f3e19d4" class="" dir="auto">
+</p><p id="6a2f2036-abad-49fa-8cfa-5dd0e4866552" class="" dir="auto"><strong>목적:</strong> </p><ol type="1" id="7f3da237-27f9-45df-a28d-5d1711dc0453" class="numbered-list" start="1" dir="auto"><li>SwiftUI로 화면 그리는 실력 쑥쑥 키우기<br/></li></ol><p id="b4f505dd-e006-4a29-adb3-58ff2769c34b" class="" dir="auto"><strong>방식:</strong> </p><ol type="1" id="df3ad938-ad7c-4729-8e85-2ef16ebe1bcc" class="numbered-list" start="1" dir="auto"><li>앱 하나 선정 → 매주 변경</li></ol><ol type="1" id="2b0ad94d-67f7-4571-9347-0245a269a217" class="numbered-list" start="2" dir="auto"><li>일주일 동안 그릴 화면 1 ~ 2개 선정</li></ol><ol type="1" id="abc90179-efbc-4fa1-92a2-28efd4453df3" class="numbered-list" start="3" dir="auto"><li>말선생님께서 피그마로 레이아웃을 만들어줌</li></ol><ol type="1" id="e6f975b1-5b50-46e6-a52c-eee1e5cf91ad" class="numbered-list" start="4" dir="auto"><li>피그마 레이아웃을 참고하여, SwiftUI로 ‘똑같이’ 화면 만들기</li></ol><ol type="1" id="da796f27-bd27-4056-b956-0ad15e6510d9" class="numbered-list" start="5" dir="auto"><li>다음 모임 때, 본인이 작성한 코드와 화면을 설명해 주기</li></ol><ol type="1" id="4760459b-3355-450c-9967-ca80d0f77b99" class="numbered-list" start="6" dir="auto"><li>발표자는 2명으로 정하고, <mark class="highlight-gray_background" data-notion-highlight="gray_background"><strong>발표 당일에 뽑는다</strong></mark> ㅋㅋ</li></ol><p id="79ea462a-c335-4058-829d-1aa9478db18d" class="" dir="auto">
+</p><p id="1595094a-4dd1-4865-907c-8214426fe21a" class="" dir="auto"><strong>규칙: </strong></p><ol type="1" id="ed929da7-cd87-4661-9467-11ff1b714934" class="numbered-list" start="1" dir="auto"><li>chatGPT로 코딩 금지 (질문 O, 코드 짜줘 X) → 공식 문서, 구글링 적극 활용</li></ol><ol type="1" id="fab6cb73-fd7b-4a2c-b43a-161ba4d40fc2" class="numbered-list" start="2" dir="auto"><li>발표는 구현한 모든 과정을 한 줄 한 줄 설명할 수 있어야 함 → 따라서 작성한 코드에 대한 깊은 이해 필요</li></ol><ol type="1" id="f714086f-dc31-415b-8ebd-57f410ebbf00" class="numbered-list" start="3" dir="auto"><li>피그마를 참고하여 px 단위로 정확히 맞춰야 함 → 현업에서 사용하는 방식이라고 함</li></ol><p id="29d89640-9642-49c3-80eb-a0c17c5c60ad" class="" dir="auto">
+</p><p id="7a2427e7-c044-43fa-ae86-767fd27846d7" class="" dir="auto"><strong>약속:</strong></p><ol type="1" id="31d1d3d9-fd0b-41dc-a41d-05b8ffd26345" class="numbered-list" start="1" dir="auto"><li>구현이 어려운 부분은 충분히 고민해본 뒤, 팀원에게 물어보기</li></ol><ol type="1" id="e658d562-7a70-4be8-ac79-486f91419f2e" class="numbered-list" start="2" dir="auto"><li><strong>질문 받은 팀원은, 최선을 다해 가르쳐주거나 함께 공부하기</strong></li></ol><ol type="1" id="811fc800-ef1b-4146-bb0d-65f6a07214f0" class="numbered-list" start="3" dir="auto"><li>이렇게 깨달은 것들은, 문서로 정리해서 공유하기</li></ol><p id="3e7bae53-ee53-4eb7-bb4f-a999883ee1a0" class="" dir="auto">
+</p><hr id="d09d326e-2edd-45de-b102-b48c0578a17f" dir="auto"/><p id="09b2febe-a42d-47af-82a1-d092ab37b670" class="" dir="auto">
+</p><p id="514bd3a9-48b0-430d-a24c-15d59f740cee" class="" dir="auto">
+</p><p id="ffe6f48a-a7f7-481f-9cf2-18167704ef30" class="" dir="auto">
+</p><p id="3af3e962-5ef2-49bc-a3f5-008779457605" class="" dir="auto">
+</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="52897828-7a92-4264-8a8e-7193a3507361" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><strong>참고 자료</strong></div></aside><details id="6b13f585-701a-47f4-8ef6-b30632bdc56f" open="" class="toggle" dir="auto"><summary><mark class="highlight-gray" data-notion-highlight="gray"><del>과거</del></mark></summary><div class="indented"><ul id="9dac4eae-7a08-434a-b2f8-bd1a48fe771c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Swift 뉴스레터</li></ul><figure id="fa5befed-5cba-41a7-87fb-d84cffb0a041" dir="ltr"><a href="https://github.com/letswiftconf/newsletter" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">GitHub - letswiftconf/newsletter: 레츠스위프트 뉴스레터 아카이브</div><div class="bookmark-description">레츠스위프트 뉴스레터 아카이브. Contribute to letswiftconf/newsletter development by creating an account on GitHub.</div></div><div class="bookmark-href"><img src="https://github.com/fluidicon.png" class="icon bookmark-icon"/>https://github.com/letswiftconf/newsletter</div></div><img src="https://opengraph.githubassets.com/4afab3222ce8f9b9ecf19ec24137bb9c8f36b97d33512f2bb3991f242786348f/letswiftconf/newsletter" class="bookmark-image"/></a></figure><p id="7c2395d2-66fb-4bf6-a77f-6c0c3809c46b" class="" dir="auto">
+</p><ul id="d651f51f-e80a-4d21-af89-f051ce599d45" class="bulleted-list" dir="auto"><li style="list-style-type:disc">WWDC 우승자 인터뷰</li></ul><figure id="b3f29a13-a353-43c2-9893-df652474b842" dir="ltr"><a href="https://www.youtube.com/watch?v=UqRAakRb4j8" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">와글와글 2회차 - WWDC 위너들이랑 수다떨기</div></div><div class="bookmark-href"><img src="https://www.youtube.com/s/desktop/f8ad2d78/img/favicon_144x144.png" class="icon bookmark-icon"/>https://www.youtube.com/watch?v=UqRAakRb4j8</div></div><img src="https://i.ytimg.com/vi/UqRAakRb4j8/maxresdefault.jpg" class="bookmark-image"/></a></figure><figure id="2266c5a8-b10c-4a2b-bc62-fcece0a421b4" dir="ltr"><a href="https://youtu.be/uprqtftMpW4" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">[adiOS 2022 ASAP🥄] WWDC winner 되는 법</div><div class="bookmark-description">[adiOS 2022 ASAP🥄] WWDC winner 되는 법
+
+발표자: 변진하님</div></div><div class="bookmark-href"><img src="https://www.youtube.com/s/desktop/7a427f25/img/favicon_144x144.png" class="icon bookmark-icon"/>https://youtu.be/uprqtftMpW4</div></div><img src="https://i.ytimg.com/vi/uprqtftMpW4/maxresdefault.jpg" class="bookmark-image"/></a></figure><p id="188f4ca0-0915-4367-9cc3-a7eb81d0ccdc" class="" dir="auto">
+</p><ul id="f1ef2e3d-b68b-440f-a700-bf27076a42b8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">iOS 학습 가이드라인</li></ul><figure id="23a82da0-8638-4fcc-b4c3-274106af2886" dir="ltr"><a href="https://www.opentutorials.org/course/5022" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">생활 iOS</div></div><div class="bookmark-href"><img src="https://www.opentutorials.org/static/img/common/favicon/android-icon-192x192.png" class="icon bookmark-icon"/>https://www.opentutorials.org/course/5022</div></div></a></figure><figure id="ae60c175-eb52-46a8-b911-410200c2d6b4" dir="ltr"><a href="https://youtu.be/R2Bws3S0QAM" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">iOS 여행을 위한 지도 챙겨가세요 Ver.2.0.0</div><div class="bookmark-description">독학을 도와줄 지도 입니다. :)
+이미지 링크 : https://drive.google.com/file/d/1joBgc-5rKRgB1xNWGAE5cb1Tpq5FKEV3/view?usp=share_link</div></div><div class="bookmark-href"><img src="https://www.youtube.com/s/desktop/7a427f25/img/favicon_144x144.png" class="icon bookmark-icon"/>https://youtu.be/R2Bws3S0QAM</div></div><img src="https://i.ytimg.com/vi/R2Bws3S0QAM/maxresdefault.jpg" class="bookmark-image"/></a></figure><p id="fbe3a43c-7d17-4445-9808-e5f66102f338" class="" dir="auto">
+</p><ul id="2ae025f8-aeb0-4d00-9826-3bee6d260517" class="bulleted-list" dir="auto"><li style="list-style-type:disc">컴퓨터 기본 지식</li></ul><figure id="117ed1da-db50-4f13-8d98-f828deeacca7" dir="ltr"><a href="https://m.boostcourse.org/cs112/lectures/41485" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">모두를 위한 컴퓨터 과학 (CS50 2019)</div><div class="bookmark-description">부스트코스(boostcourse)는 모두 함께 배우고 성장하는 비영리 SW 온라인 플랫폼입니다.</div></div><div class="bookmark-href"><img src="https://ssl.pstatic.net/static/m/mooc/p/partner/boostcrs/favicon_new.ico" class="icon bookmark-icon"/>https://m.boostcourse.org/cs112/lectures/41485</div></div><img src="https://cphinf.pstatic.net/mooc/20201217_207/1608193040608UGyni_PNG/boostcourse_cs50_720_426.png" class="bookmark-image"/></a></figure><hr id="899ff6a0-4666-4801-967d-5beb9cb951e7" dir="auto"/><p id="7a667848-e3ab-4b4a-aa9e-1253a4463054" class="" dir="auto">
+</p><h2 id="5aa52536-dc18-4793-9be7-eb98afb426f6" class="" dir="auto">리이오가 남긴 선물 </h2><figure id="20b3d999-a6df-4b1c-a8c2-32c88e255189" class="image" data-notion-image="../../../attachments/4605b530-2870-4117-8c99-8fbfe4f01764/Untitled.png" dir="ltr"><a href="../../../attachments/4605b530-2870-4117-8c99-8fbfe4f01764/Untitled.png"><img style="width:1182px" src="../../../attachments/4605b530-2870-4117-8c99-8fbfe4f01764/Untitled.png"/></a></figure><p id="8bb98cf6-36b5-4d53-a2b4-c6af6fa94476" class="" dir="auto">
+</p><p id="6d573dfa-830e-472e-8e1e-6b08d1522745" class="" dir="auto">
+</p></div></details><hr id="2c98bf8e-b73e-4217-aa53-b8e019212e75" dir="auto"/></div></article></body></html>

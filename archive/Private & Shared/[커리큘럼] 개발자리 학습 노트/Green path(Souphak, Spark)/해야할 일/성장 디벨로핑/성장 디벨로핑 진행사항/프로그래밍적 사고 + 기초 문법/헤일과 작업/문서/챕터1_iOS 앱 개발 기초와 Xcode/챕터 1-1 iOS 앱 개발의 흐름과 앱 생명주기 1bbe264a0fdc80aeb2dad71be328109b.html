@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>챕터 1-1  : iOS 앱 개발의 흐름과 앱 생명주기</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="1bbe264a-0fdc-80ae-b2da-d71be328109b" class="page sans" data-notion-page-icon="📕"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="📕"></span></div><h1 class="page-title" dir="auto">챕터 1-1  : <strong>iOS 앱 개발의 흐름과 앱 생명주기</strong></h1><p class="page-description" dir="auto"></p></header><div class="page-body"><p id="1bbe264a-0fdc-81b4-9aee-c65d2379dd6f" class="" dir="auto">
+</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1bbe264a-0fdc-81f1-9bf2-ebbf0a6cda18" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/94dbaed9-349c-449d-bc43-25de3ae5a780/SpartaIconScale9.png"/></div><div style="width:100%"><strong>수업 목표</strong><ul id="1bbe264a-0fdc-818b-8459-e3f7c901fea3" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>iOS 앱 개발 개요</strong></li></ul><ul id="1bce264a-0fdc-80df-99c0-fd882278f87a" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>iOS 앱 개발에 필요한 기본 개념</strong></li></ul><ul id="1bce264a-0fdc-8086-a6c1-f29e0eb1d37b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>앱 생명주기 (App Life Cycle)</strong></li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1bbe264a-0fdc-812f-999d-cb6f5d837c43" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1bbe264a-0fdc-814e-bbc8-c2b0a4adfadb" class="" dir="auto"><strong>목차</strong></p><nav id="1bbe264a-0fdc-81f6-af66-dbd875ec3afe" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1bbe264a-0fdc-817d-87e4-c6fa2a0963d3"><strong>이번에 배울 것</strong></a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1bbe264a-0fdc-80d3-a694-e39201d3c291"><strong>1-1. iOS 앱 개발 개요</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bbe264a-0fdc-8007-a487-d2c5b2f96cdd">iOS 개발을 위해 필요한 기술 스택</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#1bce264a-0fdc-8050-b5fc-dc2a0dd04b12">시작하기 전에 알아두고 가면 좋을 단어들</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bbe264a-0fdc-8030-a1fd-e1769de63f03">iOS 개발의 기본 프로세스 (기획 → 개발 → 테스트 → 배포)</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#1bce264a-0fdc-805d-921f-c4b7454a1abb">기획</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#1bce264a-0fdc-8062-bd7b-e4c35543f881">개발 </a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#1bce264a-0fdc-80f4-a35d-c06cf0d535de">테스트 </a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#1bce264a-0fdc-80ef-aee0-f85593e8effb">배포 </a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1bce264a-0fdc-80da-93ed-c5955ebe5e61"><strong>1-2. iOS 앱 개발에 필요한 기본 개념</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bce264a-0fdc-80f1-8995-f1afb7264de6">Storyboard vs 코드 UI</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#1bce264a-0fdc-8045-afc0-e6b01e3f4fe3"><strong>Storyboard (스토리보드 기반 UI 개발)</strong></a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#1bce264a-0fdc-8076-b3d2-ddac90084b3b"><strong>코드 UI (Swift 코드로 UI 구성)</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bce264a-0fdc-80fc-a879-e6200dc54deb">Model-View-Controller(MVC) 패턴</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1bbe264a-0fdc-8087-ac16-cf952275cea8"><strong>1-3. 앱 생명주기 (App Life Cycle)</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bbe264a-0fdc-8015-83eb-fffe5e4732bc">iOS 앱의 실행 흐름 이해하기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bbe264a-0fdc-80db-8607-ee4c2f215d81">앱이 실행될 때의 주요 단계 (Foreground, Background, Suspended)</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#1bbe264a-0fdc-80c7-8d0e-f44e82415260">아래는 버리는 곳</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bbe264a-0fdc-811d-a43e-c59a4ba78d7a"><strong>iOS가 뭔가요?</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bbe264a-0fdc-8148-b158-ca9cdf0aea58"><strong>iOS 앱 개발 흐름</strong></a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#1bbe264a-0fdc-8197-8860-e66018350e48">iOS 개발 과정</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#1bbe264a-0fdc-8108-88de-cd2bd0c8a381">주요 기술 스택</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bbe264a-0fdc-8043-a695-c465422bb712">iOS 앱 개발을 위한 필수 개념 소개</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1bbe264a-0fdc-8121-b851-f575e77b631e"><strong>앱 생명주기 (App Lifecycle)</strong></a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#1bbe264a-0fdc-818e-ba70-c9de4c2b34dc">iOS 앱 개발에서 생명주기의 중요성</a></div></nav></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1bbe264a-0fdc-8121-b0f7-ed2234b651f1" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/11965e36-5cde-4d10-b470-06dfbe247327/scc%EC%BA%90%EB%A6%AD%ED%84%B0_%EC%95%84%ED%95%98_280x280.png"/></div><div style="width:100%"><strong>필수 프로그램 설치</strong><p id="1bbe264a-0fdc-81e8-8cd7-ed9dd118d0bd" class="" dir="auto"><strong>✅ Google Chrome version. x.x.x</strong></p></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="/icons/code_red.svg" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1bbe264a-0fdc-8174-8a46-d3f24c7f0df8" dir="ltr"><div style="font-size:1.5em"><img class="icon notion-static-icon" src="https://app.notion.com/icons/code_red.svg"/></div><div style="width:100%">모든 토글을 열고 닫는 단축키<br/>Windows : <code>Ctrl</code> + <code>alt</code> + <code>t</code> <br/>Mac : <code>⌘</code> + <code>⌥</code> + <code>t</code> </div></aside><p id="1bbe264a-0fdc-8177-9979-c2d5db50306c" class="" dir="auto">
+</p><hr id="1bbe264a-0fdc-8155-afd1-d47bd9001876" dir="auto"/><h2 id="1bbe264a-0fdc-817d-87e4-c6fa2a0963d3" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>이번에 배울 것</strong></h2><aside class="block-color-default callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default" style="white-space:pre-wrap;display:flex" id="1bbe264a-0fdc-8182-a9a2-c9e109061210" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%">iOS 그리고 iOS 앱 개발 흐름을 배울 건데요! <p id="1bbe264a-0fdc-818f-ad95-eb6f5b289e06" class="" dir="auto">앱이 만들어지는 과정부터 실제로 동작하는 원리까지 알아볼 거예요.</p><p id="1bbe264a-0fdc-8116-a519-dadda2d42e08" class="" dir="auto">또, 앱이 실행되고 종료될 때 내부에서 무슨 일이 일어나는지, 그리고 백그라운드에서도 앱이 어떻게 돌아가는지도 배울 거예요. </p><figure id="1bbe264a-0fdc-81ad-ae66-e8dece292a85" class="image" data-notion-image="../../../../../../../../../../attachments/50272573-7aa4-4cd7-82c3-d00812d738b6/image.png" dir="ltr"><a href="../../../../../../../../../../attachments/50272573-7aa4-4cd7-82c3-d00812d738b6/image.png"><img style="width:643.9921875px" src="../../../../../../../../../../attachments/50272573-7aa4-4cd7-82c3-d00812d738b6/image.png"/></a></figure><p id="1bbe264a-0fdc-81b1-9569-e177d486fbd5" class="" dir="auto"><mark class="highlight-gray" data-notion-highlight="gray">출처: </mark><mark class="highlight-gray" data-notion-highlight="gray"><a href="https://developer.apple.com/documentation/uikit/managing-your-app-s-life-cycle">https://developer.apple.com/documentation/uikit/managing-your-app-s-life-cycle</a></mark></p><p id="1bbe264a-0fdc-818e-bfb0-dbaeb1cb86ea" class="" dir="auto">이걸 알면 앱을 더 효율적으로 만들고, 사용자가 끊김 없이 사용할 수 있도록 관리하는 법을 익힐 수 있어요!</p></div></aside><p id="1bbe264a-0fdc-8150-9c84-d651c21cc0f8" class="" dir="auto">
+</p><p id="1bbe264a-0fdc-810f-9900-c7d1c3545754" class="" dir="auto"><strong>앱과 웹은 뭐가 다를까?</strong></p><aside class="block-color-default callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default" style="white-space:pre-wrap;display:flex" id="1bbe264a-0fdc-812c-8af3-cf775bb8a1b3" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%">앱과 웹의 가장 큰 차이는 설치 여부와 기기 기능 활용에 있어요.<br/><br/>앱은 스마트폰이나 태블릿에 직접 설치해서 사용하는 프로그램이라 카메라, GPS, 푸시 알림 같은 기능을 자유롭게 활용할 수 있어요. 대신 앱스토어나 플레이스토어에서 다운로드해야 하고, 업데이트도 필요하죠. 반면에 웹은 별도로 설치할 필요 없이 브라우저에서 주소만 입력하면 바로 사용할 수 있어서 접근성이 훨씬 좋아요. <br/><br/>하지만 네트워크가 없으면 이용이 어렵고, 기기 기능을 활용하는 데도 제한이 많아요. 요즘은 앱과 웹의 장점을 결합한 PWA(Progressive Web App) 같은 기술도 있어서, 굳이 앱을 깔지 않아도 알림을 받거나 오프라인에서도 사용할 수 있는 웹 서비스가 생기고 있어요. <br/><br/>결국, 어떤 방식을 선택할지는 사용자의 환경과 필요에 따라 다르기 때문에, 목적에 맞게 잘 결정하는 게 중요해요.</div></aside><p id="1bbe264a-0fdc-810e-b16f-fe2776bbef1f" class="" dir="auto">
+</p><hr id="1bbe264a-0fdc-8173-b451-eb303b9dd651" dir="auto"/><p id="1bbe264a-0fdc-80a8-94af-ee6c2d04b70a" class="" dir="auto">
+</p><h1 id="1bbe264a-0fdc-80d3-a694-e39201d3c291" class="" dir="auto"><strong>1-1. iOS 앱 개발 개요</strong></h1><h2 id="1bbe264a-0fdc-8007-a487-d2c5b2f96cdd" class="" dir="auto">iOS 개발을 위해 필요한 기술 스택</h2><h3 id="1bce264a-0fdc-8050-b5fc-dc2a0dd04b12" class="" dir="auto">시작하기 전에 알아두고 가면 좋을 단어들</h3><details id="1bce264a-0fdc-8084-a21d-dfe76713ed48" open="" class="toggle" dir="auto"><summary>iOS, iPadOS, macOS → Apple의 운영체제(OS)로, 각각 iPhone, iPad, Mac에서 실행돼요.</summary><div class="indented"><p id="1bce264a-0fdc-80e9-b964-de8e6541e2ae" class="" dir="auto">운영체제: 운영체제(OS, Operating System)는 <strong>컴퓨터나 스마트폰을 움직이게 해주는 뇌 같은 것</strong>이에요</p><p id="1bce264a-0fdc-8048-9381-d397deb9db41" class="" dir="auto">
+</p><p id="1bce264a-0fdc-80e9-bbd8-d9f2912da2b0" class="" dir="auto"><strong>iOS - iPhone에서 동작하는 운영체제</strong></p><ul id="1bce264a-0fdc-8090-8fe4-fae291bf94df" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Apple이 개발한 <strong>모바일 운영체제</strong>로, iPhone 및 일부 iPod Touch에서 사용돼요.</li></ul><ul id="1bce264a-0fdc-80df-a4ea-eb88afa5842e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>UIKit 프레임워크</strong>를 기반으로 앱을 개발하며, 터치 기반 인터페이스(터치스크린, 스와이프 등)를 제공해요.</li></ul><ul id="1bce264a-0fdc-80c5-a96d-daccb726fc9d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">2007년 iPhone과 함께 등장했으며, 이후 지속적으로 발전해왔어요.</li></ul><ul id="1bce264a-0fdc-80d0-b6b1-f0e9f64d6834" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>앱스토어</strong>를 통해 앱을 설치하며, <strong>App Sandbox</strong>(앱 샌드박스) 시스템으로 보안이 강화되어 있음.</li></ul><p id="1bce264a-0fdc-801b-9e52-d1d7224823a5" class="" dir="auto">
+</p><p id="1bce264a-0fdc-805d-a294-e4be324c8b0f" class="" dir="auto"><strong>iPadOS - iPad에 최적화된 iOS</strong></p><ul id="1bce264a-0fdc-80d7-a65f-c9386073c7bd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">원래 iOS를 사용했지만, 2019년 iPadOS로 분리되면서 <strong>태블릿 전용 기능</strong>이 추가됨.</li></ul><ul id="1bce264a-0fdc-802b-a831-fae99f3e112d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">iOS와 기본 구조는 같지만, <strong>더 넓은 화면과 멀티태스킹 기능</strong>을 지원하는 점이 차이점.</li></ul><ul id="1bce264a-0fdc-8033-b287-f9e63bf607cc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Apple Pencil, 외부 키보드, 트랙패드 등의 <strong>입력 장치 지원</strong>이 강화됨.</li></ul><p id="1bce264a-0fdc-8042-92a9-ed283fb7fd00" class="" dir="auto">
+</p><p id="1bce264a-0fdc-80ce-a9bf-cec1cd45784e" class="" dir="auto"><strong>macOS  - Mac 컴퓨터에서 동작하는 운영체제</strong></p><ul id="1bce264a-0fdc-805b-9e50-e6cde9940263" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>데스크톱 &amp; 노트북 전용 OS</strong>로, iOS 및 iPadOS보다 더 자유로운 환경을 제공해요.</li></ul><ul id="1bce264a-0fdc-805e-9eb0-ee58d45d31d6" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>UNIX 기반</strong>으로 안정성이 뛰어나며, 개발자들이 많이 사용하는 운영체제.</li></ul><ul id="1bce264a-0fdc-8039-b8e8-ca2fad41635c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>멀티태스킹 &amp; 창 관리 시스템</strong>이 강력해서, 여러 개의 앱을 동시에 사용할 수 있음</li></ul></div></details><details id="1bce264a-0fdc-80cd-a1a9-e11004f57c3b" open="" class="toggle" dir="auto"><summary>Swift</summary><div class="indented"><p id="1bce264a-0fdc-80e4-9ce2-f32fd4cc1e92" class="" dir="auto">Swift란? <strong>iPhone, iPad, Mac 등의 Apple 기기에서 동작하는 앱을 만들 때 사용하는 프로그래밍 언어</strong>예요!</p><p id="1bce264a-0fdc-8024-a6b8-ee65319fcc5f" class="" dir="auto">
+</p><p id="1bce264a-0fdc-80e4-9894-f0cddc4ff3ca" class="" dir="auto"><strong>쉽게 말하면? </strong>Swift는 <strong>앱을 만드는 &quot;레고 블록&quot; 같은 언어</strong>예요! </p><p id="1bce264a-0fdc-80bd-9721-d18f9b102fba" class="" dir="auto">운영체제(iOS, macOS)가 스마트폰과 컴퓨터를 움직이게 해주는 <strong>뇌</strong>라면,</p><p id="1bce264a-0fdc-8023-80a9-ca5a2441c186" class="" dir="auto">Swift는 그 위에서 <strong>앱을 만드는 도구</strong>예요!</p><p id="1bce264a-0fdc-8079-926c-f3c505fc7f8c" class="" dir="auto">예를 들면,</p><ul id="1bce264a-0fdc-807a-a52b-c495787f37ef" class="bulleted-list" dir="auto"><li style="list-style-type:disc">게임을 만들고 싶다면? → Swift로 개발! </li></ul><ul id="1bce264a-0fdc-805c-b553-e93420e37bd7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">카메라 앱을 만들고 싶다면? → Swift로 개발! </li></ul><ul id="1bce264a-0fdc-80d4-8d8a-f339391fee88" class="bulleted-list" dir="auto"><li style="list-style-type:disc">계산기 앱을 만들고 싶다면? → Swift로 개발! </li></ul><p id="1bce264a-0fdc-802b-861a-dca5839fb904" class="" dir="auto">Swift는 <strong>빠르고, 안전하고, 배우기 쉬운 언어</strong>라서 iOS 개발자들이 많이 사용해요. </p><p id="1bce264a-0fdc-80a7-b8c4-f733227eaa89" class="" dir="auto">
+</p></div></details><details id="1bce264a-0fdc-8060-a42a-da8e779d69be" open="" class="toggle" dir="auto"><summary><strong>iOS 앱을 만드는 두 가지 방법: UIKit vs SwiftUI</strong></summary><div class="indented"><p id="1bce264a-0fdc-8035-b069-e063b9575ade" class="" dir="auto"><strong>UIKit이란? UIKit</strong>은 <strong>iOS 앱 개발에서 가장 오래된 UI 프레임워크</strong>예요!</p><p id="1bce264a-0fdc-80e3-ab90-c75e4ddf01ed" class="" dir="auto">iOS 2부터 도입되어, 현재까지 널리 사용되고 있어요.</p><ul id="1bce264a-0fdc-8093-a997-efb0ce991159" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>스토리보드 + 코드 기반</strong> UI 구성 가능 </li></ul><ul id="1bce264a-0fdc-80d8-8aad-d6d7f29bd3d9" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>UIViewController</code>와 같은 클래스를 사용 </li></ul><ul id="1bce264a-0fdc-8040-924f-e73d2fba75df" class="bulleted-list" dir="auto"><li style="list-style-type:disc">터치 이벤트, 화면 전환 등을 세밀하게 제어 가능 </li></ul><ul id="1bce264a-0fdc-80c8-8461-d27e2c279280" class="bulleted-list" dir="auto"><li style="list-style-type:disc">코드가 많아질 수 있음 </li></ul><p id="1bce264a-0fdc-8091-b9df-ff7f3a2a6640" class="" dir="auto"><strong>SwiftUI란? </strong>SwiftUI는 <strong>Apple이 2019년에 발표한 새로운 UI 프레임워크</strong>예요.</p><p id="1bce264a-0fdc-80c4-a421-e2ac39516bf8" class="" dir="auto">더 적은 코드로 <strong>UIKit보다 쉽게 UI를 만들 수 있음</strong>.</p><ul id="1bce264a-0fdc-8084-b6f4-d8404e5c2735" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>코드만으로 UI를 설계</strong> (스토리보드 없음)</li></ul><ul id="1bce264a-0fdc-8027-9d59-fc302f381f0f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>데이터와 UI가 자동으로 연결됨</strong> (State-driven UI)</li></ul><ul id="1bce264a-0fdc-805a-aab6-ebcef95eeab2" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>@State</code>, <code>@Binding</code> 같은 기능으로 UI 상태 관리 가능</li></ul><ul id="1bce264a-0fdc-8001-910c-f18ac2035788" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>iOS, iPadOS, macOS, watchOS, tvOS에서 모두 사용 가능</strong></li></ul></div></details><details id="1bce264a-0fdc-80f0-918a-c63a796e1524" open="" class="toggle" dir="auto"><summary>Xcode</summary><div class="indented"><p id="1bce264a-0fdc-8042-8106-da028e65df41" class="" dir="auto"><strong>Xcode란?</strong> Xcode(엑스코드)는 <strong>iPhone, iPad, Mac 앱을 만들 때 사용하는 개발 도구</strong>예요! </p><p id="1bce264a-0fdc-805c-aa43-e1917ccfdbab" class="" dir="auto">Apple이 만든 공식 통합 개발 환경(IDE, Integrated Development Environment)으로, <strong>Swift, Objective-C</strong> 등을 사용해 앱을 개발할 수 있어요.</p><p id="1bce264a-0fdc-809f-ad79-d8753aa269b0" class="" dir="auto">
+</p><p id="1bce264a-0fdc-808a-8ba6-fee6c9f2bfd7" class="" dir="auto">Xcode로는 iOS, iPadOS, macOS, watchOS, tvOS 앱 개발</p><p id="1bce264a-0fdc-80bf-b3ed-f61e3982952a" class="" dir="auto">앱 화면(UI) 디자인을 할 수 있습니다.</p><p id="1bce264a-0fdc-8026-b8a6-ee096c6d5ee1" class="" dir="auto">Swift 코딩 &amp; 디버깅을 합니다</p><p id="1bce264a-0fdc-8086-af86-c8e748b89911" class="" dir="auto">앱을 실행하고 테스트도 합니다</p><p id="1bce264a-0fdc-80fc-88fc-fc9ffc08fa1b" class="" dir="auto">앱스토어에 앱 올리기까지 할 수 있는 One tool 입니다!</p></div></details><p id="1bce264a-0fdc-80b0-a6b1-f71c831196b9" class="" dir="auto">
+</p><h2 id="1bbe264a-0fdc-8030-a1fd-e1769de63f03" class="" dir="auto">iOS 개발의 기본 프로세스 (기획 → 개발 → 테스트 → 배포)</h2><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.25em;line-height:1.3;margin:0"><h3 id="1bce264a-0fdc-805d-921f-c4b7454a1abb" style="display:inline-block">기획</h3></summary><div class="indented"><p id="1bce264a-0fdc-801e-82af-ce57da93e1f0" class="" dir="auto">앱을 개발하기 전에 무엇을 만들 것인지 정하는 단계예요.</p><p id="1bce264a-0fdc-80b9-9cdd-d17301dbfea3" class="" dir="auto"><strong>주요 활동</strong></p><ul id="1bce264a-0fdc-80cb-bce1-e9c38f188a88" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>목적 정의</strong> → 앱이 해결하려는 문제와 목표를 정해요.</li></ul><ul id="1bce264a-0fdc-80f2-804c-e63152123dd5" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>타겟 사용자 분석</strong> → 주 사용자층(예: 학생, 직장인, 어린이 등)을 분석해요.</li></ul><ul id="1bce264a-0fdc-8024-913b-e5ba126ad2c0" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>핵심 기능 정하기</strong> → 앱이 제공할 주요 기능을 선정해요.</li></ul><ul id="1bce264a-0fdc-808f-9498-d320db17fa34" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>와이어프레임(화면 설계) 제작</strong> → 앱의 기본적인 화면 구조를 설계해요.</li></ul><ul id="1bce264a-0fdc-80d2-8254-ca93758f74cf" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>디자인 초안 작업</strong> → 앱의 색상, 아이콘, 버튼 스타일을 정리해요.</li></ul><p id="1bce264a-0fdc-8096-b558-e14697a31dc4" class="" dir="auto"><strong>기획이 중요한 이유</strong></p><ul id="1bce264a-0fdc-8085-b7aa-c70f7de4c3fa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개발 전에 명확한 목표를 설정하면 불필요한 수정이 줄어들어요.</li></ul><ul id="1bce264a-0fdc-8097-af34-e6107e06bb4c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱의 기능과 흐름을 미리 정리하면 개발 속도가 빨라져요.</li></ul></div></details><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.25em;line-height:1.3;margin:0"><h3 id="1bce264a-0fdc-8062-bd7b-e4c35543f881" style="display:inline-block">개발 </h3></summary><div class="indented"><p id="1bce264a-0fdc-80cb-b7b5-f560ce148b4b" class="" dir="auto">기획한 내용을 바탕으로 실제 앱을 개발하는 단계예요.</p><p id="1bce264a-0fdc-802a-9469-f1edbd071646" class="" dir="auto"><strong>주요 활동</strong></p><ol type="1" id="1bce264a-0fdc-803f-a092-ce68cdbd4975" class="numbered-list" start="1" dir="auto"><li><strong>Xcode 프로젝트 생성</strong> → iOS 앱을 개발할 환경을 설정해요.</li></ol><ol type="1" id="1bce264a-0fdc-8000-bdd4-e4f6b33d2c9c" class="numbered-list" start="2" dir="auto"><li><strong>UI 구현</strong><ul id="1bce264a-0fdc-8035-8c01-cf3fc0b01e3e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">UIKit 사용 → 스토리보드 또는 코드로 화면을 구성해요.</li></ul><ul id="1bce264a-0fdc-80f8-b45e-cc60d1455555" class="bulleted-list" dir="auto"><li style="list-style-type:disc">SwiftUI 사용 → 코드 기반으로 UI를 개발해요.</li></ul></li></ol><ol type="1" id="1bce264a-0fdc-80f9-8cc8-eafb5a0d3575" class="numbered-list" start="3" dir="auto"><li><strong>기능 개발</strong><ul id="1bce264a-0fdc-80cf-ab1f-d1bb2fbf5c2d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Swift로 버튼 클릭, 네트워크 요청, 데이터 저장 등의 기능을 구현해요.</li></ul><ul id="1bce264a-0fdc-80a9-845b-ed7fc66b73bd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">MVC, MVVM 등의 아키텍처를 적용해요.</li></ul></li></ol><ol type="1" id="1bce264a-0fdc-8049-8c35-eae955ee206b" class="numbered-list" start="4" dir="auto"><li><strong>백엔드 연동</strong> (필요한 경우)<ul id="1bce264a-0fdc-80db-b9d0-d265741351dd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Firebase, REST API, GraphQL 등을 이용해 서버와 데이터 통신을 해요.</li></ul></li></ol><p id="1bce264a-0fdc-8017-b458-fedaf960c43c" class="" dir="auto"><strong>개발할 때 사용하는 도구</strong></p><ul id="1bce264a-0fdc-80ac-b26a-e9634142294f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Xcode</strong> → iOS 앱을 개발하는 공식 도구예요.</li></ul><ul id="1bce264a-0fdc-807d-ac5b-e4cfa32044fb" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Swift</strong> → iOS 앱 개발에 사용하는 프로그래밍 언어예요.</li></ul><ul id="1bce264a-0fdc-800b-964b-e4891135e2c8" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>UIKit / SwiftUI</strong> → 화면(UI)을 구성해요.</li></ul><ul id="1bce264a-0fdc-80ad-8b4d-da1db0ae27f2" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Alamofire</strong> → 네트워크 통신 (API 요청)을 할 때 사용해요.</li></ul><ul id="1bce264a-0fdc-8049-a518-fccae10cf185" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>CoreData / Realm</strong> → 로컬 데이터를 저장할 때 사용해요.</li></ul></div></details><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.25em;line-height:1.3;margin:0"><h3 id="1bce264a-0fdc-80f4-a35d-c06cf0d535de" style="display:inline-block">테스트 </h3></summary><div class="indented"><p id="1bce264a-0fdc-80c3-bc65-e462ec45ee0d" class="" dir="auto">앱이 정상적으로 동작하는지 확인하고 버그를 수정하는 단계예요.</p><p id="1bce264a-0fdc-80fe-9ea9-f61b6073785c" class="" dir="auto">주요 활동</p><ul id="1bce264a-0fdc-8001-a0f8-e217d64a53db" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>시뮬레이터 테스트</strong> → Xcode에서 iPhone 시뮬레이터로 실행 후 테스트해요.</li></ul><ul id="1bce264a-0fdc-80cd-a6b1-e8874573e627" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>실제 기기 테스트</strong> → iPhone/iPad에서 직접 실행하여 테스트해요.</li></ul><ul id="1bce264a-0fdc-8050-a2c4-e7b4ee39abaa" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>버그 수정 및 최적화</strong> → 크래시 발생 여부, UI 깨짐, 속도 개선 등을 확인해요.</li></ul><ul id="1bce264a-0fdc-80fb-ad77-f06212185a88" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>QA(품질 테스트)</strong> → 다른 사용자가 테스트하면서 피드백을 제공해요.</li></ul><p id="1bce264a-0fdc-8046-8050-ee7aab90f66f" class="" dir="auto">테스트 유형</p><ul id="1bce264a-0fdc-801a-9e41-da3fb767241e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>기능 테스트</strong> → 버튼, 입력폼, 화면 전환 등이 정상 작동하는지 확인해요.</li></ul><ul id="1bce264a-0fdc-801c-9fd6-cb8e57ac3820" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>UI 테스트</strong> → 화면 디자인이 올바르게 표시되는지 확인해요.</li></ul><ul id="1bce264a-0fdc-80fd-8f6b-ee1896024d8b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>네트워크 테스트</strong> → API 호출이 정상적으로 이루어지는지 확인해요.</li></ul><ul id="1bce264a-0fdc-804b-b44e-edad723865b1" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>배터리 및 성능 테스트</strong> → 앱이 과도한 전력을 소모하지 않는지 확인해요.</li></ul><p id="1bce264a-0fdc-80c2-98d0-f7662f28155d" class="" dir="auto">테스트할 때 사용하는 도구</p><ul id="1bce264a-0fdc-8081-b5b1-dbefc9609ad5" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Xcode 시뮬레이터</strong> → 다양한 iPhone 기종에서 실행해볼 수 있어요.</li></ul><ul id="1bce264a-0fdc-8047-a896-c27d2303891c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>TestFlight</strong> → 베타 테스트를 진행할 때 사용해요.</li></ul><ul id="1bce264a-0fdc-8096-bbc7-ef8df326e1a9" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Firebase Crashlytics</strong> → 앱의 크래시 데이터를 분석할 때 유용해요.</li></ul></div></details><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.25em;line-height:1.3;margin:0"><h3 id="1bce264a-0fdc-80ef-aee0-f85593e8effb" style="display:inline-block">배포 </h3></summary><div class="indented"><p id="1bce264a-0fdc-802c-93f5-cdf7a40d3910" class="" dir="auto">앱을 사용자가 다운로드할 수 있도록 앱스토어에 출시하는 단계예요.</p><p id="1bce264a-0fdc-80c6-924f-f0d8a1ceaab2" class="" dir="auto"><strong>주요 활동</strong></p><ul id="1bce264a-0fdc-8020-a4bd-f134c117adad" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Apple Developer 계정 등록</strong> → 앱을 배포하려면 연간 99달러의 개발자 계정이 필요해요.</li></ul><ul id="1bce264a-0fdc-8037-b62b-cc0cb613b005" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>앱스토어에 업로드 (App Store Connect 사용)</strong> → 앱을 앱스토어에 등록해요.</li></ul><ul id="1bce264a-0fdc-806f-b01c-d5889c193a45" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>앱 심사(Review) 요청</strong> → Apple이 앱이 규칙을 준수하는지 심사해요.</li></ul><ul id="1bce264a-0fdc-8068-9068-e36dfa7d257b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>출시 &amp; 마케팅</strong> → 앱을 홍보하고 사용자들에게 알려요.</li></ul><ul id="1bce264a-0fdc-8039-b94d-ed4355e48f9c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>업데이트 &amp; 유지보수</strong> → 사용자의 피드백을 반영하여 지속적으로 개선해요.</li></ul><p id="1bce264a-0fdc-80a4-905b-fe28d6a763b5" class="" dir="auto"><strong>배포할 때 사용하는 도구</strong></p><ul id="1bce264a-0fdc-80a2-93d5-f54f50ee161f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>App Store Connect</strong> → 앱스토어에 앱을 올릴 때 사용하는 공식 플랫폼이에요.</li></ul><ul id="1bce264a-0fdc-80ca-95e8-eb3ea68db1e7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>TestFlight</strong> → 앱 출시 전에 베타 테스트를 진행할 수 있어요.</li></ul><ul id="1bce264a-0fdc-80de-b6fd-eb82acc6636e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Firebase Analytics</strong> → 사용자 데이터를 분석하는 데 도움을 줘요.</li></ul></div></details><p id="1bce264a-0fdc-8038-b43d-d508e62a796b" class="" dir="auto">
+</p><p id="1bce264a-0fdc-8076-8eba-e99ab44742d3" class="" dir="auto">
+</p><h1 id="1bce264a-0fdc-80da-93ed-c5955ebe5e61" class="" dir="auto"><strong>1-2. iOS 앱 개발에 필요한 기본 개념</strong></h1><h2 id="1bce264a-0fdc-80f1-8995-f1afb7264de6" class="" dir="auto">Storyboard vs 코드 UI</h2><p id="1bce264a-0fdc-80be-9bbf-f44046bb62dc" class="" dir="auto">
+</p><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.25em;line-height:1.3;margin:0"><h3 id="1bce264a-0fdc-8045-afc0-e6b01e3f4fe3" style="display:inline-block"><strong>Storyboard (스토리보드 기반 UI 개발)</strong></h3></summary><div class="indented"><p id="1bce264a-0fdc-806a-9904-ff9be9d65bf6" class="" dir="auto"><strong>특징</strong></p><ul id="1bce264a-0fdc-80cc-a88f-c1a896602f9c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Xcode의 <strong>Interface Builder</strong>에서 화면을 드래그 &amp; 드롭 방식으로 만들어요.</li></ul><ul id="1bce264a-0fdc-8042-848f-ea084816b5dd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">버튼, 라벨 등의 UI 요소를 마우스로 배치하고 속성을 설정할 수 있어요.</li></ul><ul id="1bce264a-0fdc-805f-b99f-f56ebf3f44bb" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Auto Layout</strong>을 시각적으로 조정할 수 있어요.</li></ul><ul id="1bce264a-0fdc-809f-8b0e-d440aff3e820" class="bulleted-list" dir="auto"><li style="list-style-type:disc">UI 변경 사항을 즉시 확인할 수 있어요.</li></ul><p id="1bce264a-0fdc-8043-b1da-ca36801747e6" class="" dir="auto"><strong>장점</strong></p><p id="1bce264a-0fdc-8017-99b3-dabefa2b0c09" class="" dir="auto"><strong>빠르고 직관적</strong> → 마우스로 UI를 배치하므로 초보자도 쉽게 사용 가능</p><p id="1bce264a-0fdc-807f-973d-d456a8092c3f" class="" dir="auto"><strong>시각적인 피드백</strong> → UI를 직접 보면서 조정할 수 있음</p><p id="1bce264a-0fdc-8016-ba63-fa59fab3a2a8" class="" dir="auto"><strong>Storyboard Segue 지원</strong> → 화면 간 이동(전환)을 쉽게 설정 가능</p><p id="1bce264a-0fdc-8026-8b65-f8eedc1f2b8b" class="" dir="auto"><strong>단점</strong></p><p id="1bce264a-0fdc-80d9-828c-f93603692080" class="" dir="auto"><strong>대형 프로젝트에서 관리가 어려움</strong> → 여러 개발자가 동시에 작업하면 충돌이 발생할 가능성이 높음</p><p id="1bce264a-0fdc-8040-a9c7-dcb1a5a62d91" class="" dir="auto"><strong>성능 이슈</strong> → Storyboard 크기가 커지면 Xcode가 느려질 수 있음</p><p id="1bce264a-0fdc-801c-bb95-e3cb5c9ca4ba" class="" dir="auto"><strong>버전 관리 어려움</strong> → Git에서 충돌이 발생하면 수정하기 까다로움</p></div></details><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.25em;line-height:1.3;margin:0"><h3 id="1bce264a-0fdc-8076-b3d2-ddac90084b3b" style="display:inline-block"><strong>코드 UI (Swift 코드로 UI 구성)</strong></h3></summary><div class="indented"><p id="1bce264a-0fdc-8046-a0d0-e9779c6b028c" class="" dir="auto"><strong>특징</strong></p><ul id="1bce264a-0fdc-801b-95e0-fc17ef790676" class="bulleted-list" dir="auto"><li style="list-style-type:disc">모든 UI를 Swift 코드로 작성해요.</li></ul><ul id="1bce264a-0fdc-80cd-82a4-d416b12ba3ca" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>UIView</code>, <code>UILabel</code>, <code>UIButton</code> 등을 코드로 생성하고 배치해요.</li></ul><ul id="1bce264a-0fdc-80c4-bdb8-ce3c169caaec" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>NSLayoutConstraint</code> 또는 <code>Auto Layout Anchors</code>를 사용해 레이아웃을 설정해요.</li></ul><ul id="1bce264a-0fdc-8039-9fb0-ec02ebab8f48" class="bulleted-list" dir="auto"><li style="list-style-type:disc">UIKit과 함께 SwiftUI처럼 코드 기반으로 화면을 구성할 수 있어요.</li></ul><p id="1bce264a-0fdc-8060-b9e8-e09e5b0e60ac" class="" dir="auto"><strong>장점</strong></p><p id="1bce264a-0fdc-808a-aabe-ce8198f10579" class="" dir="auto"><strong>유지보수 &amp; 협업이 용이</strong> → Git에서 충돌이 거의 발생하지 않음</p><p id="1bce264a-0fdc-8017-b409-ca5d615c98a5" class="" dir="auto"><strong>반복적인 UI 생성 가능</strong> → 코드로 컴포넌트를 재사용하기 쉬움</p><p id="1bce264a-0fdc-80db-bfac-eeb9920a5e9b" class="" dir="auto"><strong>더 나은 성능</strong> → 불필요한 Storyboard 로딩 과정이 없음</p><p id="1bce264a-0fdc-80cf-8f14-f4cf9adc92f1" class="" dir="auto"><strong>단점</strong></p><p id="1bce264a-0fdc-807e-ab81-c6257c730a56" class="" dir="auto"><strong>초보자에게 어려울 수 있음</strong> → 코드로 레이아웃을 잡는 것이 처음엔 복잡할 수 있음</p><p id="1bce264a-0fdc-80d7-bbfa-c4de2bf1606b" class="" dir="auto"><strong>UI 변경 시 시간이 더 걸릴 수 있음</strong> → 작은 수정도 코드를 직접 변경해야 함</p><p id="1bce264a-0fdc-80c5-b7d0-ec2f095ba37e" class="" dir="auto"><strong>즉각적인 피드백 부족</strong> → 화면 구성을 직접 보면서 수정하기 어려움</p></div></details><p id="1bce264a-0fdc-8069-91b0-eaba9f3a8420" class="" dir="auto">
+</p><h2 id="1bce264a-0fdc-80fc-a879-e6200dc54deb" class="" dir="auto">Model-View-Controller(MVC) 패턴</h2><p id="1bce264a-0fdc-807e-8e25-e553eee972e4" class="" dir="auto">MVC 패턴은 iOS 앱 개발에서 가장 기본적인 아키텍처 패턴이에요.</p><p id="1bce264a-0fdc-8010-9460-ec623de83bf1" class="" dir="auto">앱의 코드 구조를</p><p id="1bce264a-0fdc-80e2-a0af-c88aefec1212" class="" dir="auto"><strong>Model(모델), View(뷰), Controller(컨트롤러)</strong></p><p id="1bce264a-0fdc-8000-ae62-fa7e6d5dfdb2" class="" dir="auto">세 가지 역할로 나누어 관리하는 방식이에요.</p><p id="1bce264a-0fdc-802a-ba15-f00dc4e1c092" class="" dir="auto">이렇게 나누면 코드가 정리되며, 유지보수와 확장이 쉬워져요.</p><p id="1bce264a-0fdc-800b-b950-e56fbcbc8ca1" class="" dir="auto">
+</p><details id="1bce264a-0fdc-803e-99a2-d48afd150ca0" open="" class="toggle" dir="auto"><summary><strong>Model (모델) - 데이터와 로직을 관리하는 부분</strong></summary><div class="indented"><p id="1bce264a-0fdc-8044-96aa-e599316003ef" class="" dir="auto">Model은 앱에서 사용하는 <strong>데이터와 비즈니스 로직</strong>을 담당해요.</p><p id="1bce264a-0fdc-800c-8a27-eabdab078997" class="" dir="auto">사용자가 입력한 정보를 저장하거나, 네트워크에서 받아온 데이터를 가공하는 역할을 해요.</p><p id="1bce264a-0fdc-80cc-aad7-ccd50e90deb5" class="" dir="auto">
+</p></div></details><details id="1bce264a-0fdc-8076-99e9-db6d29a3ed80" open="" class="toggle" dir="auto"><summary><strong>View (뷰) - 사용자에게 보이는 화면(UI) 부분</strong></summary><div class="indented"><p id="1bce264a-0fdc-80b3-915c-cd2dd56882ea" class="" dir="auto">View는 <strong>화면을 구성하는 요소(UI)</strong> 를 담당해요.</p><p id="1bce264a-0fdc-8042-95df-cec33f405999" class="" dir="auto">텍스트, 버튼, 이미지 등의 UI 요소를 표시하고, 사용자 입력을 받을 수 있어요.</p><p id="1bce264a-0fdc-8092-95e7-f3fbe45dc4ac" class="" dir="auto">하지만, View 자체는 데이터를 직접 처리하지 않아요.</p><p id="1bce264a-0fdc-80d9-be25-c9423ef799f3" class="" dir="auto">
+</p></div></details><details id="1bce264a-0fdc-808c-a027-c38e5c5afa03" open="" class="toggle" dir="auto"><summary><strong>Controller (컨트롤러) - Model과 View를 연결하는 부분</strong></summary><div class="indented"><p id="1bce264a-0fdc-803c-8dd8-dc4692d0a8d4" class="" dir="auto">Controller는 <strong>사용자의 입력을 처리하고, Model과 View를 연결하는 역할</strong>을 해요.</p><p id="1bce264a-0fdc-808d-bf62-c233dd18b987" class="" dir="auto">Model에서 데이터를 받아 View에 전달하거나, View에서 발생한 이벤트를 Model로 넘겨요.</p><p id="1bce264a-0fdc-80ff-b0db-fb8d6efb4668" class="" dir="auto">
+</p></div></details><h1 id="1bbe264a-0fdc-8087-ac16-cf952275cea8" class="" dir="auto"><strong>1-3. 앱 생명주기 (App Life Cycle)</strong></h1><h2 id="1bbe264a-0fdc-8015-83eb-fffe5e4732bc" class="" dir="auto">iOS 앱의 실행 흐름 이해하기</h2><p id="1bce264a-0fdc-80b1-b078-ed8beed906ce" class="" dir="auto"><strong>앱이 실행될 때 (App Launch)</strong></p><ul id="1bce264a-0fdc-80fa-bfdb-d40ea71605eb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사용자가 앱 아이콘을 눌러 실행하면 iOS가 앱을 메모리에 로드해요.</li></ul><p id="1bce264a-0fdc-807b-8359-fd041e3bd189" class="" dir="auto"><strong>앱이 활성화될 때 (Foreground &amp; Active State)</strong></p><ul id="1bce264a-0fdc-8078-9f4e-ed7eac838470" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱이 <code>Inactive</code> 상태에서 <code>Active</code> 상태로 전환되면 사용자의 입력을 받을 수 있어요.</li></ul><p id="1bce264a-0fdc-80cc-b6be-e051e59a0454" class="" dir="auto"><strong>앱이 백그라운드로 이동할 때 (Background State)</strong></p><ul id="1bce264a-0fdc-8050-95de-ef63a17161be" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사용자가 홈 버튼을 누르거나 다른 앱으로 전환하면 앱이 백그라운드 상태가 돼요.</li></ul><p id="1bce264a-0fdc-8082-a432-d490c2c5ee20" class="" dir="auto">앱이 다시 활성화될 때 (Returning to Foreground)</p><ul id="1bce264a-0fdc-8005-b015-ceb2f2cb4cbb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이전에 중단된 작업을 다시 시작할 수 있어요.</li></ul><p id="1bce264a-0fdc-80d1-afa8-ec26d9f8586f" class="" dir="auto">
+</p><h2 id="1bbe264a-0fdc-80db-8607-ee4c2f215d81" class="" dir="auto">앱이 실행될 때의 주요 단계 (Foreground, Background, Suspended)</h2><table id="1bce264a-0fdc-8008-b8ac-f5f3036f974b" class="simple-table" dir="ltr"><tbody><tr id="1bce264a-0fdc-80c2-966b-e30604e0abd4" dir="ltr"><td id="QCe&lt;" class="">상태</td><td id="LCNx" class="" style="width:386px">설명</td></tr><tr id="1bce264a-0fdc-806f-a363-f6105a52db0e" dir="ltr"><td id="QCe&lt;" class=""><strong>Not Running</strong></td><td id="LCNx" class="" style="width:386px">앱이 실행되지 않은 상태</td></tr><tr id="1bce264a-0fdc-80c0-95a3-e6a05e15b7b3" dir="ltr"><td id="QCe&lt;" class=""><strong>Inactive</strong></td><td id="LCNx" class="" style="width:386px">실행 중이지만 사용자 입력을 받지 않는 상태</td></tr><tr id="1bce264a-0fdc-8029-bc85-e302b3efc551" dir="ltr"><td id="QCe&lt;" class=""><strong>Active</strong></td><td id="LCNx" class="" style="width:386px">실행 중이며 사용자 입력을 받을 수 있는 상태</td></tr><tr id="1bce264a-0fdc-80dd-a725-f4ec6b205abe" dir="ltr"><td id="QCe&lt;" class=""><strong>Background</strong></td><td id="LCNx" class="" style="width:386px">백그라운드에서 실행되는 상태</td></tr><tr id="1bce264a-0fdc-80ac-9fba-dee4d77bc5ce" dir="ltr"><td id="QCe&lt;" class=""><strong>Suspended</strong></td><td id="LCNx" class="" style="width:386px">백그라운드에 있지만 실행이 멈춘 상태</td></tr></tbody></table><p id="1bbe264a-0fdc-808e-ac52-fbe5cfcb1d32" class="" dir="auto">
+</p><p id="1bce264a-0fdc-80ca-bd4f-db07d95da3b7" class="" dir="auto">
+</p><p id="1bce264a-0fdc-8035-90d0-d1d66e903e9d" class="" dir="auto">
+</p><p id="1bbe264a-0fdc-808f-b7af-dfd12bdecb71" class="" dir="auto">
+</p><p id="1bbe264a-0fdc-804c-8888-e38fec412ff8" class="" dir="auto">
+</p><p id="1bbe264a-0fdc-80d4-b050-f591169bac26" class="" dir="auto">
+</p><h3 id="1bbe264a-0fdc-80c7-8d0e-f44e82415260" class="" dir="auto">아래는 버리는 곳</h3><h2 id="1bbe264a-0fdc-811d-a43e-c59a4ba78d7a" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>iOS가 뭔가요?</strong></h2><aside class="block-color-yellow_background callout" data-notion-callout="" data-notion-callout-icon="/icons/thought-dialogue_red.svg" data-notion-callout-background="yellow_background" style="white-space:pre-wrap;display:flex" id="1bbe264a-0fdc-8124-aa7d-ed080abe15c5" dir="ltr"><div style="font-size:1.5em"><img class="icon notion-static-icon" src="https://app.notion.com/icons/thought-dialogue_red.svg"/></div><div style="width:100%">아이폰과 관련있다는 것은 알겠는데, 그래서 이게 도대체 뭔가요?</div></aside><aside class="block-color-teal_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="teal_background" style="white-space:pre-wrap;display:flex" id="1bbe264a-0fdc-816b-8a37-e8728714681a" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%">애플의 모바일 운영체제 입니다. iPhone Operating System의 줄임말입니다.</div></aside><figure id="1bbe264a-0fdc-8128-8418-d9da8185ab07" class="image" data-notion-image="../../../../../../../../../../attachments/ea68c491-ba72-48a4-ba0d-efbddeff68ba/image.png" dir="ltr"><a href="../../../../../../../../../../attachments/ea68c491-ba72-48a4-ba0d-efbddeff68ba/image.png"><img style="width:709.9921875px" src="../../../../../../../../../../attachments/ea68c491-ba72-48a4-ba0d-efbddeff68ba/image.png"/></a></figure><p id="1bbe264a-0fdc-8103-b107-e65809f9dc88" class="" dir="auto">
+</p><aside class="block-color-default callout" data-notion-callout="" data-notion-callout-icon="📚" data-notion-callout-background="default" style="white-space:pre-wrap;display:flex" id="1bbe264a-0fdc-812d-8315-ecbc9a063dcc" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📚"></span></div><div style="width:100%">애플 제품에는 다양한 운영체제가 있습니다.<br/><br/>그 중에 아이폰에 들어가는 운영체제가 iOS이고, iOS 운영체제에서 동작하는 어플리케이션이 iOS 앱 입니다.</div></aside><p id="1bbe264a-0fdc-81e2-9b0d-c6af1be6bb87" class="" dir="auto">
+</p><p id="1bbe264a-0fdc-8155-b08b-fc7d32a3c3ed" class="" dir="auto">
+</p><p id="1bbe264a-0fdc-817a-9cb1-ee1d246e8c46" class="" dir="auto">
+</p><h2 id="1bbe264a-0fdc-8148-b158-ca9cdf0aea58" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>iOS 앱 개발 흐름</strong></h2><p id="1bbe264a-0fdc-81f7-86fe-f37696ccdd20" class="" dir="auto">큰 그림부터 잡아갑시다. 전반적인 iOS 앱 개발의 흐름으로부터 시작해서 </p><h3 id="1bbe264a-0fdc-8197-8860-e66018350e48" class="" dir="auto">iOS 개발 과정</h3><h3 id="1bbe264a-0fdc-8108-88de-cd2bd0c8a381" class="" dir="auto">주요 기술 스택</h3><h2 id="1bbe264a-0fdc-8043-a695-c465422bb712" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">iOS 앱 개발을 위한 필수 개념 소개</h2><h2 id="1bbe264a-0fdc-8121-b851-f575e77b631e" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>앱 생명주기 (App Lifecycle)</strong></h2><h3 id="1bbe264a-0fdc-818e-ba70-c9de4c2b34dc" class="" dir="auto">iOS 앱 개발에서 생명주기의 중요성</h3><figure id="1bbe264a-0fdc-81b2-a175-f48357c26189" class="image" data-notion-image="../../../../../../../../../../attachments/50272573-7aa4-4cd7-82c3-d00812d738b6/image.png" dir="ltr"><a href="../../../../../../../../../../attachments/50272573-7aa4-4cd7-82c3-d00812d738b6/image.png"><img style="width:528px" src="../../../../../../../../../../attachments/50272573-7aa4-4cd7-82c3-d00812d738b6/image.png"/></a></figure><figure id="1bbe264a-0fdc-814d-a0af-fe92c90855e8" class="image" data-notion-image="../../../../../../../../../../attachments/7a77aef0-0dd7-4ffe-8346-830d92377419/image.png" dir="ltr"><a href="../../../../../../../../../../attachments/7a77aef0-0dd7-4ffe-8346-830d92377419/image.png"><img style="width:528px" src="../../../../../../../../../../attachments/7a77aef0-0dd7-4ffe-8346-830d92377419/image.png"/></a></figure><figure id="1bbe264a-0fdc-81fb-a45a-d5564ce9eba5" class="image" data-notion-image="../../../../../../../../../../attachments/f3408e76-0ad1-49d6-84fa-5e0e2c9601d3/image.png" dir="ltr"><a href="../../../../../../../../../../attachments/f3408e76-0ad1-49d6-84fa-5e0e2c9601d3/image.png"><img style="width:528px" src="../../../../../../../../../../attachments/f3408e76-0ad1-49d6-84fa-5e0e2c9601d3/image.png"/></a></figure><p id="1bbe264a-0fdc-818f-9a36-e2e15ae29b27" class="" dir="auto">
+</p><hr id="1bbe264a-0fdc-817b-82ff-c67d0e622bbc" dir="auto"/><p id="1bbe264a-0fdc-81b5-9701-cab6261ccd03" class="" dir="auto"><mark class="highlight-gray" data-notion-highlight="gray">Copyright ⓒ TeamSparta All rights reserved.</mark></p><p id="1bbe264a-0fdc-818d-9dce-ef12618bc7e8" class="" dir="auto">
+</p><p id="1bbe264a-0fdc-81f3-be2b-d895a85aef61" class="" dir="auto">
+</p></div></article></body></html>

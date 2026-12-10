@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>목표 (goal)</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="137e264a-0fdc-8074-a995-d5078ad49101" class="page sans" data-notion-page-icon="🥅"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🥅"></span></div><h1 class="page-title" dir="auto">목표 (goal)</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="status-value select-value-color-green"><div class="status-dot status-dot-color-green"></div>Done</span></td></tr><tr class="property-row property-row-multi_select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/list_gray.svg" style="width:14px;height:14px;display:block"/></span>읽었던 책</th><td></td></tr></tbody></table></header><div class="page-body"><nav id="137e264a-0fdc-8005-bb36-dd66f2ed11eb" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#137e264a-0fdc-80e5-9cea-efd32c820100">목표란?</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#137e264a-0fdc-8014-b38b-e6b144cc7763">성장에서 목표가 가지는 의미는?</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#137e264a-0fdc-8054-b899-facaede86220">목표가 부여하는 동기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#137e264a-0fdc-8084-80b9-ec8cf518eed4">내적동기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#137e264a-0fdc-8001-8f28-f49c020673ce">외적동기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#137e264a-0fdc-8080-aede-cb1983b44cfc">목표의 종류</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#137e264a-0fdc-8086-9e97-f1b4e9b3809f">증명목표 (Performance Goal)</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#137e264a-0fdc-80da-b9cb-e173d9a55d8b">성장목표 (Mastery Goal)</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#137e264a-0fdc-8012-ae52-c3a47fbce53e">증명목표와 성장목표의 비교</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#137e264a-0fdc-80fe-bebe-fbcd751ada5d">예시로 확인하는 목표의 차이</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#137e264a-0fdc-802c-9621-c0cbff5f0955">특징의 차이</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#137e264a-0fdc-809a-87cb-ce73cec0689e">목표설정 전략</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#137e264a-0fdc-8046-b7f6-c8fad750325b">방법1: SMART</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#137e264a-0fdc-805e-a7c7-c8ac6c7fd4c7">멘토링 가이드</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#137e264a-0fdc-804d-98f3-edf9938dc296">What is a Goal?</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#137e264a-0fdc-805b-ba70-d393639f5df9">The Meaning of a Goal in Growth</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#137e264a-0fdc-802b-9f94-c045703e4c0d">Motivation from Goals</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#137e264a-0fdc-8079-a098-f954684e0762">Intrinsic Motivation</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#137e264a-0fdc-80ec-bda6-e8a9cc514884">Extrinsic Motivation</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#137e264a-0fdc-8091-9117-ee93a8e09031">Types of Goals</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#137e264a-0fdc-800b-a568-d1b2fea3e92d">Performance Goals</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#137e264a-0fdc-8060-804b-c4c1cd895386">Mastery Goals</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#137e264a-0fdc-8079-87db-fb2f0a5c1e01">Comparison of Performance and Mastery Goals</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#137e264a-0fdc-80ef-9735-f7c11e9d023e">Example Comparison</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#137e264a-0fdc-800c-a676-c3cd8ae408fd">Differences in Characteristics</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#137e264a-0fdc-80a2-bb6f-c0a6c7345f82">Goal-Setting Strategies</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#137e264a-0fdc-80db-be0c-c299451d328c">Method 1: SMART</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#138e264a-0fdc-8016-921a-d376a586e0cf">Mentoring Guide</a></div></nav><h1 id="137e264a-0fdc-80e5-9cea-efd32c820100" class="" dir="auto">목표란?</h1><p id="137e264a-0fdc-80b1-a112-c80c6836325e" class="" dir="auto">일정한 과정을 거쳐 마지막에 이루려고 하는 일이나 상태</p><h1 id="137e264a-0fdc-8014-b38b-e6b144cc7763" class="" dir="auto">성장에서 목표가 가지는 의미는?</h1><p id="137e264a-0fdc-802a-be51-f35f2df8f76a" class="" dir="auto"><strong>방향성과 집중력 제공</strong><br/>개인의 목표는 성장에 명확한 방향성을 부여합니다. 구체적인 목표를 설정함으로써 무엇이 가장 중요한지 파악할 수 있게 됩니다. 이는 일상의 방해 요소에 흔들리지 않고 목표를 향해 꾸준히 나아갈 수 있게 해줍니다.</p><p id="137e264a-0fdc-80ba-9143-fff7016f020a" class="" dir="auto">
+</p><p id="137e264a-0fdc-80b7-ab05-edb3316eaa94" class="" dir="auto"><strong>동기 부여와 자신감 향상</strong><br/>개인적 목표달성은 지속적인 동기 부여의 원천이 됩니다. 목표를 향한 진행 상황을 평가하고 작은 성과를 축하하는 과정에서 자신감이 생기고 성장 마인드가 형성됩니다. 이는 앞으로의 도전을 극복하는 데 필요한 정신적 강인함을 키워줍니다.</p><p id="137e264a-0fdc-8086-bf43-dcae5bd20d1b" class="" dir="auto">
+</p><p id="137e264a-0fdc-8096-995f-ffe6020a74fe" class="" dir="auto"><strong>현재의 모습을 구체적으로 보게함</strong></p><p id="137e264a-0fdc-805a-82c0-da3f55f72eaa" class="" dir="auto">목표를 달성하기 위해서 필요한 것이 무엇인지, 지금의 상황을 구체적으로 볼 수 있게해줍니다.</p><p id="137e264a-0fdc-80c1-a944-eda693339efc" class="" dir="auto">
+</p><p id="137e264a-0fdc-805d-94e9-d9ebf117f399" class="" dir="auto"><strong>목표의 상실은 동기의 상실</strong></p><p id="137e264a-0fdc-803c-921a-da7ab51b799c" class="" dir="auto">목표가 움직일 수 있는 에너지를 제공한다는 것은 목표를 상실한다는 것은 에너지를 잃는다는 의미를 가집니다. 어떤 것을 이루기 위해서 에너지가 필요하기에 이를 위한 목표도 꼭 필요합니다.</p><h1 id="137e264a-0fdc-8054-b899-facaede86220" class="" dir="auto">목표가 부여하는 동기</h1><p id="137e264a-0fdc-800c-9831-f0d140a9cc17" class="" dir="auto">목표는 앞으로 나아갈 동기를 부여합니다. 이 때 부여되는 동기들에는 두 가지가 있습니다. 하나는 외적동기 나머지 하나는 내적동기입니다.</p><p id="137e264a-0fdc-8054-8c7f-e75c15d9db82" class="" dir="auto">
+</p><h2 id="137e264a-0fdc-8084-80b9-ec8cf518eed4" class="" dir="auto">내적동기</h2><p id="137e264a-0fdc-80b2-b794-f156154360e9" class="" dir="auto">내적 동기는 개인 내부에서 생겨나는 동기로, 특정 행동이 스스로에게 의미가 있거나 만족감을 줄 때 발생합니다. 외부 보상 없이도 자신이 흥미를 느끼고 즐길 수 있는 활동에 몰입하게 만드는 동기입니다.</p><ul id="137e264a-0fdc-807d-8a7f-dd152802b32b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>취미 활동</strong>: 누군가가 그림을 그리는 일을 좋아해서 매일 시간이 날 때마다 그림을 그린다면, 이는 내적 동기에서 비롯된 것입니다. 이 활동 자체가 즐겁고 만족을 주기 때문에 계속해서 하게 됩니다.</li></ul><ul id="137e264a-0fdc-801e-8b9a-c68dd90c86f4" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>자기 계발</strong>: 외부적인 보상이 없이 새로운 언어를 배우거나, 개인적인 성장을 위해 책을 읽는 사람의 경우도 내적 동기에 의해 행동하는 예시입니다.</li></ul><p id="137e264a-0fdc-80c0-ae1c-ffc64dabaf2c" class="" dir="auto">
+</p><h2 id="137e264a-0fdc-8001-8f28-f49c020673ce" class="" dir="auto">외적동기</h2><p id="137e264a-0fdc-80ef-9484-c7e15dce945d" class="" dir="auto">외적 동기는 외부에서 주어지는 보상이나 벌에 의해 행동하게 만드는 동기입니다. 이 경우 행동 자체보다 결과에 따른 외부의 반응이 더 중요하게 작용합니다. 주로 보상, 인정을 얻거나 처벌을 피하기 위해 나타납니다.</p><ul id="137e264a-0fdc-80c1-8aa1-c17090623ee7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>성적</strong>: 시험에서 좋은 성적을 받기 위해 공부하는 경우가 이에 해당합니다. 성적을 통해 부모님이나 선생님으로부터 칭찬을 받고 싶거나, 반대로 낮은 성적으로 인해 혼나는 것을 피하고 싶은 동기가 작용합니다.</li></ul><ul id="137e264a-0fdc-80f0-b0f3-f554c00fa236" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>직장 보너스</strong>: 직장에서 열심히 일하는 이유가 보너스와 같은 금전적 보상이나 승진 같은 외부적 인정 때문이라면, 이는 외적 동기에 의해 행동하는 것입니다.</li></ul><p id="137e264a-0fdc-809d-a1d8-cf8d0857ffa5" class="" dir="auto">
+</p><h1 id="137e264a-0fdc-8080-aede-cb1983b44cfc" class="" dir="auto">목표의 종류</h1><p id="137e264a-0fdc-807d-af35-ea2a48d60f04" class="" dir="auto">목표는 다양한 기준에 따라 다양한 목표로 분류됩니다.</p><ul id="137e264a-0fdc-802e-831e-f24ec13cd855" class="bulleted-list" dir="auto"><li style="list-style-type:disc">성격에 따른 목표<ul id="137e264a-0fdc-804c-bb45-e4f60938473b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">결과 목표, 과정 목표</li></ul></li></ul><ul id="137e264a-0fdc-80d6-843a-e7c3b71605a2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">기간에 따른 목표<ul id="137e264a-0fdc-804a-9532-c42ccdca8597" class="bulleted-list" dir="auto"><li style="list-style-type:circle">단기 목표, 중기 목표, 장기 목표</li></ul></li></ul><ul id="137e264a-0fdc-806d-81b5-dc387bd2e18a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">적용 분야에 따른 목표<ul id="137e264a-0fdc-80af-8f4e-d914cffb1188" class="bulleted-list" dir="auto"><li style="list-style-type:circle">학습 목표, 직업 목표, 건강 목표</li></ul></li></ul><ul id="137e264a-0fdc-80fd-9c84-d44e07fd46cf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">목표 지향성에 따른 목표<ul id="137e264a-0fdc-8033-93c4-f2deb14714b5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">성장 목표, 증명 목표</li></ul></li></ul><p id="137e264a-0fdc-8025-a923-fc63f389445d" class="" dir="auto">
+</p><p id="137e264a-0fdc-80bc-ac7b-d119da3d6a69" class="" dir="auto">그 중에 목표 지향성에 따른 목표인 성장목표와 증명목표가 어떤 것인지 그리고 어떻게 영향을 미치는지 알아보겠습니다.</p><p id="137e264a-0fdc-80c0-8ce4-f190509fe355" class="" dir="auto">
+</p><h2 id="137e264a-0fdc-8086-9e97-f1b4e9b3809f" class="" dir="auto">증명목표 (Performance Goal)</h2><p id="137e264a-0fdc-80be-9912-e0cf7835bd32" class="" dir="auto">증명 목표는 자신의 능력을 다른 사람에게 보여주고, 좋은 평가를 받으려는 목표입니다. 자신의 능력을 증명하고, 다른 사람에게 인정받으려는 욕구가 강하게 작용하며, 주로 비교와 경쟁을 중시합니다. 이 목표를 가진 사람들은 주로 자신이 능력이 있는 사람으로 인식되기를 원하고, 실패를 두려워하는 경향이 있습니다</p><h2 id="137e264a-0fdc-80da-b9cb-e173d9a55d8b" class="" dir="auto">성장목표 (Mastery Goal)</h2><p id="137e264a-0fdc-801a-a5c9-e6856e9731d1" class="" dir="auto">성장 목표는 특정 과제나 분야에서 자신의 능력을 향상시키고, 개인적으로 발전하기 위한 목표입니다. 주로 학습 자체에 의미를 두며, 자신의 성장을 중심에 둡니다. 이 목표를 가진 사람들은 실수나 실패를 학습의 기회로 받아들이고, 끊임없이 발전하려는 경향이 있습니다.</p><p id="137e264a-0fdc-8059-90ad-c1acc8acce62" class="" dir="auto">
+</p><h2 id="137e264a-0fdc-8012-ae52-c3a47fbce53e" class="" dir="auto">증명목표와 성장목표의 비교</h2><h3 id="137e264a-0fdc-80fe-bebe-fbcd751ada5d" class="" dir="auto">예시로 확인하는 목표의 차이</h3><p id="137e264a-0fdc-8001-9dd3-c21fb4b4e2d6" class="" dir="auto">
+</p><p id="137e264a-0fdc-8091-9979-fc9ec7d54e41" class="" dir="auto"><strong>시험에서 만점 받기</strong></p><p id="137e264a-0fdc-8025-985d-f05a6f0866b1" class="" dir="auto">증명목표 - 학기 말까지 모든 과목에서 만점을 받는 것을 목표로 설정.</p><p id="137e264a-0fdc-80b9-a7f7-d8f372005432" class="" dir="auto">성장목표 - 각 과목의 개념을 깊이 이해하고, 매주 학습한 내용을 복습하여 이해도를 높이는 것을 목표로 설정</p><p id="137e264a-0fdc-8013-be81-ddfea4d5d392" class="" dir="auto">
+</p><p id="137e264a-0fdc-8096-a737-f911e6a3b301" class="" dir="auto"><strong>대회 우승하기</strong></p><p id="137e264a-0fdc-8052-8d19-e4cb3e14e078" class="" dir="auto">증명 목표 - 다음 달 열리는 피아노 콩쿠르에서 우승하는 것을 목표로 설정.</p><p id="137e264a-0fdc-802c-a4f9-f0d6c1211a6f" class="" dir="auto">성장 목표 - 매일 피아노 연습 시간을 확보하고, 다양한 곡을 연주하며 음악적 표현력과 기술을 향상시키는 것을 목표로 설정</p><p id="137e264a-0fdc-803f-abc8-c2de2f8aa88f" class="" dir="auto">
+</p><p id="137e264a-0fdc-8055-b62d-c0c3c7d3b838" class="" dir="auto"><strong>연구논문 게재</strong></p><p id="137e264a-0fdc-8028-92e2-e5c2e4ec8d93" class="" dir="auto">증명 목표 - 올해 안에 국제 학술지에 연구 논문을 게재하는 것을 목표로 설정.</p><p id="137e264a-0fdc-80c4-aaaf-ef4ab7dfc5e3" class="" dir="auto">성장 목표 - 연구 과정에서 새로운 지식과 기술을 습득하고, 꾸준히 연구를 진행하며 연구의 깊이를 더하는 것을 목표로 설정.</p><p id="137e264a-0fdc-80fc-a846-cdef670b8c43" class="" dir="auto">
+</p><h3 id="137e264a-0fdc-802c-9621-c0cbff5f0955" class="" dir="auto">특징의 차이</h3><p id="137e264a-0fdc-8077-bc3c-d021deebf88a" class="" dir="auto"><strong>증명목표</strong></p><ul id="137e264a-0fdc-80a7-ae35-c0242a8d8cac" class="bulleted-list" dir="auto"><li style="list-style-type:disc">목표의 결과로 과정을 판단합니다.</li></ul><ul id="137e264a-0fdc-809e-9829-ec39798a6cf2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">타인의 평가나 인정의 유무가 중요합니다.</li></ul><ul id="137e264a-0fdc-80a8-a707-dc3c73dccae8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실패에 대한 두려움이 증가할 수 있습니다.</li></ul><ul id="137e264a-0fdc-804d-bb97-dbf4f12c4654" class="bulleted-list" dir="auto"><li style="list-style-type:disc">목표를 달성하기 위해서 자아를 보호하기 위해 후회할 만한 행동을 할 수 있습니다</li></ul><ul id="137e264a-0fdc-8014-962c-d2d06f7b3678" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실패했을 때 자신을 보호하기 위해서 고정 마인드셋으로 변할 수 있습니다.</li></ul><p id="137e264a-0fdc-80c0-a52c-de52983615b2" class="" dir="auto"><strong>성장목표</strong></p><ul id="137e264a-0fdc-805e-8a37-d4fddbbc1c5e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">과정과 개인의 발전을 중시합니다.</li></ul><ul id="137e264a-0fdc-8031-9a44-ddc7cffac941" class="bulleted-list" dir="auto"><li style="list-style-type:disc">자기 개선에 중점을 둡니다.</li></ul><ul id="137e264a-0fdc-8053-a5d3-fed3c96b420f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실패를 학습의 기회로 인식하게 합니다.</li></ul><ul id="137e264a-0fdc-8065-9378-c0e726454fb8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">장기적인 동기 부여와 만족감을 제공합니다.</li></ul><ul id="137e264a-0fdc-80f4-9560-f816507c32fa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">단기적인 성과가 즉시 나타나지 않을 수 있습니다.</li></ul><p id="137e264a-0fdc-808e-812d-d14bbc2f357c" class="" dir="auto">
+</p><p id="137e264a-0fdc-8025-aee0-c9fd788036db" class="" dir="auto">
+</p><h1 id="137e264a-0fdc-809a-87cb-ce73cec0689e" class="" dir="auto">목표설정 전략</h1><p id="137e264a-0fdc-802b-8ef6-c2117fcc701f" class="" dir="auto">연구에 따르면 성장목표와 증명목표는 뇌의 다른 영역을 활성화시킵니다. 성장목표는 전두엽과 해마를 포함한 인지 제어와 기억 형성에 관여하는 영역을 활성화시킵니다. 이는 각 목표 유형이 서로 다른 인지 과정을 수반한다는 것을 시사합니다.</p><p id="137e264a-0fdc-80d7-b926-f73bbbc14aa1" class="" dir="auto"><a href="https://www.brainfirstinstitute.com/blog/learning-goals-vs-performance-goals-neuroscience-and-real-world-application?t">https://www.brainfirstinstitute.com/blog/learning-goals-vs-performance-goals-neuroscience-and-real-world-application?t</a></p><p id="137e264a-0fdc-805a-80f7-f3a9e5b0099f" class="" dir="auto">또한 의미 또한 상호배타적이지 않기 때문에, 목표를 설정할 때 증명 목표와 성장 목표가 적절하게 설정되어야합니다. 하지만 장기적인 성장을 위해 성장목표에 더 큰 비중을 두어 학업 성취도와 삶의 만족도를 높일 수 있습니다.<br/>결과뿐만 아니라 학습 과정에도 가치를 부여할 수 있는 목표를 세워야합니다. 또한 상황에 따라 목표를 조정하고 적응할 수 있는 유연성이 필요합니다. 하나의 목표를 달성하는 것도 중요하지만, 상황이 변함에 따라서 목표도 변할 수 있어야 합니다.<br/>목표가 달성되었는지 평가를 통해서 다음 목표설정과 개선을 해야합니다.</p><h2 id="137e264a-0fdc-8046-b7f6-c8fad750325b" class="" dir="auto">방법1: SMART</h2><ul id="137e264a-0fdc-80a4-adb9-fbb6c71cefb3" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Specific (구체적)</strong>: 목표를 명확하고 구체적으로 정의합니다. <em>누가</em>, <em>무엇을</em>, <em>어디서</em>, <em>언제</em>, <em>왜</em>에 대한 질문에 답할 수 있어야 합니다. 예를 들어, &quot;운동을 하고 싶다&quot; 대신 &quot;매일 아침 3km를 뛰어서 체력을 키우고 싶다&quot;와 같은 구체적인 목표가 됩니다.</li></ul><ul id="137e264a-0fdc-8030-bfbc-cd007a643597" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Measurable (측정 가능)</strong>: 목표는 진척 상황을 추적할 수 있도록 수치화된 기준이 있어야 합니다. 목표 달성 여부를 판단할 수 있는 기준을 포함합니다. 예를 들어, &quot;3개월 안에 50만 원을 저축하고 싶다&quot;와 같은 목표입니다.</li></ul><ul id="137e264a-0fdc-80ad-97bc-fd777a180916" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Achievable (달성 가능)</strong>: 목표는 현실적이고 실현 가능한 것이어야 하며, 자원과 제약을 고려해야 합니다. 자신의 능력을 최대한 발휘하게 하면서도 가능해야 합니다. 예를 들어, 한 달에 책 50권을 읽는 대신, &quot;한 달에 2권의 책을 읽고 싶다&quot;와 같이 달성 가능한 목표를 설정합니다.</li></ul><ul id="137e264a-0fdc-8036-bfea-c94cdb10bbf8" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Realistic (현실적)</strong>: 목표는 현재 상황과 장기 목표에 맞아야 하며, 실질적이고 현실성이 있어야 합니다. 자신의 우선순위와 제약 내에서 설정하는 것이 중요합니다. 예를 들어, &quot;연말까지 하나의 프로그래밍 언어를 배우고 싶다&quot;는 목표는 학습할 시간이 있다면 현실적입니다.</li></ul><ul id="137e264a-0fdc-80b7-83e7-cb1b8f2c714a" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Time-bound (기한이 있는)</strong>: 목표는 명확한 기한이나 일정이 있어야 하며, 이는 집중력과 헌신을 높여줍니다. 일정이 있으면 목표를 향해 집중하고 진행 상황을 추적할 수 있습니다. 예를 들어, &quot;다음 주 말까지 프로젝트 제안서를 완성하겠다&quot;와 같은 목표입니다.</li></ul><p id="138e264a-0fdc-80f9-85ef-cec557f724c4" class="" dir="auto">
+</p><h1 id="137e264a-0fdc-805e-a7c7-c8ac6c7fd4c7" class="" dir="auto">멘토링 가이드</h1><ul id="138e264a-0fdc-8075-a4d7-ea4c4fb783c8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">멘티의 목표가 있는지 어떻게 확인할 수 있는가?</li></ul><ul id="138e264a-0fdc-8067-a691-fbbb9812c112" class="bulleted-list" dir="auto"><li style="list-style-type:disc">멘티의 목표에 따라서 어떤 변화를 기대할 수 있는가?</li></ul><ul id="138e264a-0fdc-8015-8991-d8971e7a1b4e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">각자의 개인에게 어느정도의 성장목표를 잡아야 하는가?</li></ul><p id="137e264a-0fdc-805d-a784-f1740751214d" class="" dir="auto">
+</p><hr id="137e264a-0fdc-80e6-bd70-eeb52cbbe6a1" dir="auto"/><h1 id="137e264a-0fdc-804d-98f3-edf9938dc296" class="" dir="auto">What is a Goal?</h1><p id="137e264a-0fdc-804e-8ead-ed25d793e5aa" class="" dir="auto">A goal is something that one intends to achieve through a defined process, resulting in a desired state or outcome.</p><h1 id="137e264a-0fdc-805b-ba70-d393639f5df9" class="" dir="auto">The Meaning of a Goal in Growth</h1><p id="137e264a-0fdc-8091-8ad8-ccb339528cd3" class="" dir="auto"><strong>Providing Direction and Focus</strong></p><p id="137e264a-0fdc-80eb-a11c-fdd9bd797912" class="" dir="auto">Personal goals give clear direction to growth. By setting specific goals, one can identify what is most important. This helps maintain focus on goals without getting sidetracked by daily distractions.</p><p id="137e264a-0fdc-804d-9e61-fd588706e924" class="" dir="auto"><strong>Motivation and Confidence Enhancement</strong></p><p id="137e264a-0fdc-808a-b306-d68084911b38" class="" dir="auto">Personal goal achievement serves as a continuous source of motivation. Evaluating progress toward a goal and celebrating small achievements builds confidence and nurtures a growth mindset, fostering the resilience needed to overcome future challenges.</p><p id="137e264a-0fdc-80d8-be7a-d5c0e3407879" class="" dir="auto"><strong>Clarifying the Current State</strong></p><p id="137e264a-0fdc-80cc-93f4-f0b08268f90d" class="" dir="auto">Goals allow individuals to see what they need to achieve them, enabling a more concrete view of the current situation.</p><p id="137e264a-0fdc-809f-8de3-cbd821e7eb5e" class="" dir="auto"><strong>Loss of Goal Equals Loss of Motivation</strong></p><p id="137e264a-0fdc-80b5-a26e-eea1cc808855" class="" dir="auto">Goals provide energy to move forward, so the absence of a goal means losing that energy. Since energy is essential to achieving something, having goals is also essential.</p><h1 id="137e264a-0fdc-802b-9f94-c045703e4c0d" class="" dir="auto">Motivation from Goals</h1><p id="137e264a-0fdc-80f2-93d5-c72e71e77d8d" class="" dir="auto">Goals provide motivation for moving forward. This motivation can be categorized into two types: extrinsic motivation and intrinsic motivation.</p><h2 id="137e264a-0fdc-8079-a098-f954684e0762" class="" dir="auto">Intrinsic Motivation</h2><p id="137e264a-0fdc-80ef-9578-fbf8061b482e" class="" dir="auto">Intrinsic motivation arises internally and is fueled by finding meaning or satisfaction in an activity itself. This motivation doesn’t depend on external rewards; instead, it comes from an interest or passion for the task.</p><ul id="137e264a-0fdc-8054-bb4f-e3981fb9d3fe" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Hobbies</strong>: If someone enjoys drawing and does it daily just for the pleasure it brings, this is intrinsic motivation at work.</li></ul><ul id="137e264a-0fdc-80e0-b09a-f9be5fb8ce00" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Self-Development</strong>: Someone who learns a new language or reads books for personal growth, without any external rewards, is motivated intrinsically.</li></ul><h2 id="137e264a-0fdc-80ec-bda6-e8a9cc514884" class="" dir="auto">Extrinsic Motivation</h2><p id="137e264a-0fdc-80e3-b08c-dc4405374837" class="" dir="auto">Extrinsic motivation is driven by external rewards or avoidance of punishment. Here, the focus is more on the result and external responses rather than the action itself.</p><ul id="137e264a-0fdc-80ad-8e05-e714fd76a430" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Grades</strong>: Studying to achieve high grades for praise from teachers or to avoid punishment is an example of extrinsic motivation.</li></ul><ul id="137e264a-0fdc-809d-be77-f4a696c0adb2" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Work Bonus</strong>: Working hard at a job for a bonus or a promotion rather than for personal satisfaction is an example of extrinsic motivation.</li></ul><h1 id="137e264a-0fdc-8091-9117-ee93a8e09031" class="" dir="auto">Types of Goals</h1><p id="137e264a-0fdc-80d6-a5f0-cde8992f2a16" class="" dir="auto">Goals can be classified into various types based on different criteria:</p><ul id="137e264a-0fdc-8078-b68e-e16abce04354" class="bulleted-list" dir="auto"><li style="list-style-type:disc">By nature:<ul id="137e264a-0fdc-80dd-ab20-cb3620b6f2a1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Outcome goals, process goals</li></ul></li></ul><ul id="137e264a-0fdc-808d-b304-d92628762c99" class="bulleted-list" dir="auto"><li style="list-style-type:disc">By timeframe:<ul id="137e264a-0fdc-809c-a9b8-d4010d1e40e6" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Short-term goals, medium-term goals, long-term goals</li></ul></li></ul><ul id="137e264a-0fdc-80d0-90cf-c432f6a2e31c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">By application area:<ul id="137e264a-0fdc-80ed-aa84-c910f3df8ce0" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Academic goals, career goals, health goals</li></ul></li></ul><ul id="137e264a-0fdc-809b-993f-e363b86b1fbe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">By orientation:<ul id="137e264a-0fdc-80a9-a5a5-ec8a882043f9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Mastery goals, performance goals</li></ul></li></ul><p id="137e264a-0fdc-80ab-92c4-f9180548d198" class="" dir="auto">Among these, mastery goals and performance goals, classified by orientation, impact an individual in different ways.</p><h2 id="137e264a-0fdc-800b-a568-d1b2fea3e92d" class="" dir="auto">Performance Goals</h2><p id="137e264a-0fdc-8025-a382-c09052311328" class="" dir="auto">Performance goals focus on demonstrating one’s abilities to others and receiving positive evaluations. Individuals with performance goals tend to emphasize competition and comparison, often desiring to be seen as competent and fearing failure.</p><h2 id="137e264a-0fdc-8060-804b-c4c1cd895386" class="" dir="auto">Mastery Goals</h2><p id="137e264a-0fdc-8053-8d78-cb0362d4aa81" class="" dir="auto">Mastery goals focus on improving one’s skills in a specific area or task. The emphasis is on personal development and learning, with a tendency to view mistakes as learning opportunities and continually strive for growth.</p><h2 id="137e264a-0fdc-8079-87db-fb2f0a5c1e01" class="" dir="auto">Comparison of Performance and Mastery Goals</h2><h3 id="137e264a-0fdc-80ef-9735-f7c11e9d023e" class="" dir="auto">Example Comparison</h3><p id="137e264a-0fdc-80a8-bd99-f421c46d07ab" class="" dir="auto"><strong>Scoring Perfectly on an Exam</strong></p><ul id="137e264a-0fdc-80d6-86ac-e883e1455481" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Performance Goal: Setting a goal to score perfectly in all subjects by the end of the semester.</li></ul><ul id="137e264a-0fdc-80a5-98a5-c5a000a17bdf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Mastery Goal: Setting a goal to deepen understanding in each subject and regularly review material to increase comprehension.</li></ul><p id="137e264a-0fdc-80d9-85e1-ce614cb871fc" class="" dir="auto"><strong>Winning a Competition</strong></p><ul id="137e264a-0fdc-80f7-914a-e403ec7b2155" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Performance Goal: Setting a goal to win the upcoming piano competition next month.</li></ul><ul id="137e264a-0fdc-800f-a4c0-d9b5d94aff11" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Mastery Goal: Dedicating daily practice time to piano, exploring various pieces, and improving musical expression and technique.</li></ul><p id="137e264a-0fdc-8012-a71a-f5a4d535048e" class="" dir="auto"><strong>Publishing a Research Paper</strong></p><ul id="137e264a-0fdc-8059-bf38-f1626e21977e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Performance Goal: Aiming to publish a research paper in an international journal by the end of the year.</li></ul><ul id="137e264a-0fdc-8033-877d-d1d840fb32b0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Mastery Goal: Developing knowledge and skills through research, continually progressing, and adding depth to the study.</li></ul><h3 id="137e264a-0fdc-800c-a676-c3cd8ae408fd" class="" dir="auto">Differences in Characteristics</h3><p id="137e264a-0fdc-805f-af6c-f4a9d1e4f9bb" class="" dir="auto"><strong>Performance Goals</strong></p><ul id="137e264a-0fdc-80a1-b3bd-e4c44af153dd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Judging the process by the outcome</li></ul><ul id="137e264a-0fdc-8080-8d6c-f66108599aaa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Focusing on external evaluation and recognition</li></ul><ul id="137e264a-0fdc-80ef-b7bb-c668c6bada49" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Increased fear of failure</li></ul><ul id="137e264a-0fdc-80c7-9fd3-d3645cb143c8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Possible tendency to engage in actions to protect one’s self-image</li></ul><ul id="137e264a-0fdc-80eb-ae59-d709e223fa87" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Possible shift to a fixed mindset when failing, as a self-protective measure</li></ul><p id="137e264a-0fdc-805d-9d55-f5b7b3290038" class="" dir="auto"><strong>Mastery Goals</strong></p><ul id="137e264a-0fdc-8000-8187-f8a4a2e08561" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Emphasizing process and personal improvement</li></ul><ul id="137e264a-0fdc-8055-8a26-c3126e6a2423" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Focusing on self-improvement</li></ul><ul id="137e264a-0fdc-8085-a1af-e66141a3445f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Viewing failure as a learning opportunity</li></ul><ul id="137e264a-0fdc-8030-a1ff-ca7eb9775e93" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Providing long-term motivation and satisfaction</li></ul><ul id="137e264a-0fdc-80a8-8681-d33f5945d0a2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Short-term success may not be immediately visible</li></ul><h1 id="137e264a-0fdc-80a2-bb6f-c0a6c7345f82" class="" dir="auto">Goal-Setting Strategies</h1><p id="137e264a-0fdc-8090-8897-e8c7d159ea44" class="" dir="auto">Research shows that performance and mastery goals activate different brain regions. Mastery goals engage areas associated with cognitive control and memory formation, such as the prefrontal cortex and hippocampus, suggesting that these goal types involve distinct cognitive processes.</p><p id="137e264a-0fdc-8061-9e71-fa33737ea803" class="" dir="auto">Also, since these goals aren’t mutually exclusive, it’s beneficial to balance performance and mastery goals. For long-term growth, placing more emphasis on mastery goals can enhance academic achievement and life satisfaction. Goals should add value to both the outcome and the learning process. Flexibility to adapt goals to changing situations is also crucial. It’s important to assess goal achievement, which helps in setting and improving future goals.</p><h2 id="137e264a-0fdc-80db-be0c-c299451d328c" class="" dir="auto">Method 1: SMART</h2><ul id="137e264a-0fdc-80fb-aa84-ff643c6c20b8" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Specific</strong>: Clearly define the goal, making it precise and unambiguous. A specific goal answers the questions of <em>who</em>, <em>what</em>, <em>where</em>, <em>when</em>, and <em>why</em>. For example, instead of &quot;I want to exercise,&quot; a specific goal would be &quot;I want to run 3 kilometers every morning to improve my fitness.&quot;</li></ul><ul id="137e264a-0fdc-807b-8800-e468742e3cb6" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Measurable</strong>: Ensure that the goal can be tracked with quantifiable indicators, so progress can be monitored and assessed. A measurable goal includes criteria to know when it&#x27;s achieved. For example, &quot;I want to save $500 in the next three months.&quot;</li></ul><ul id="137e264a-0fdc-8010-a65d-efccfe49fd1e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Achievable</strong>: Set a goal that is realistic and within reach, considering available resources and constraints. It should stretch your abilities but still remain possible. For example, instead of setting a goal to read 50 books in a month, a more achievable goal might be &quot;I want to read 2 books a month.&quot;</li></ul><ul id="137e264a-0fdc-802e-8e47-e3d659176e60" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Realistic</strong>: The goal should be relevant and practical, aligning with current circumstances and long-term objectives. It should also fit within your priorities and constraints. For instance, &quot;I want to improve my coding skills by learning one programming language by the end of the year&quot; would be realistic if you have time to dedicate to learning.</li></ul><ul id="137e264a-0fdc-8074-8a3c-d11eee0de20b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Time-bound</strong>: The goal should have a clear deadline or timeframe, creating urgency and encouraging commitment. Setting a specific timeframe helps you stay focused and track progress. For example, &quot;I will complete my project proposal by the end of next week.&quot;</li></ul><p id="138e264a-0fdc-8028-9391-f9fa6d2cef7c" class="" dir="auto">
+</p><h1 id="138e264a-0fdc-8016-921a-d376a586e0cf" class="" dir="auto">Mentoring Guide</h1><ul id="138e264a-0fdc-801e-8d5c-c8cb4b699a14" class="bulleted-list" dir="auto"><li style="list-style-type:disc">How can you check if the mentee has set specific goals?</li></ul><ul id="138e264a-0fdc-80b6-b6b1-e859f277a391" class="bulleted-list" dir="auto"><li style="list-style-type:disc">What changes can be expected based on the mentee’s goals?</li></ul><ul id="138e264a-0fdc-808f-a961-d4b94484265c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">To what extent should growth targets be set individually for each person?</li></ul></div></article></body></html>

@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>의도적 수련</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="a9f0c3ed-b988-49bc-bc26-0565e128ce61" class="page sans"><header><img class="page-cover-image" src="https://app.notion.com/images/page-cover/met_frederic_edwin_church_1871.jpg" style="object-position:center 30.000000000000004%"/><h1 class="page-title" dir="auto">의도적 수련</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><h1 id="70b4098c-719e-4e8f-b20d-a22bdf6db9c7" class="" dir="auto">내가 잘하고 싶은 것</h1><p id="23777971-ab43-46b5-b29e-78084c9274f1" class="" dir="auto">원-원을 잘하고 싶다</p><p id="7f5ec7d7-0d84-4c73-b85d-9015c531651e" class="" dir="auto">러너와의 원-원을 잘하고 싶다<div class="indented"><p id="e40031ab-a3c7-4257-895c-3acff9264fec" class="" dir="auto">내 조언이 유의미 했으면 좋겠다</p><p id="dc5a113d-4c8b-48d3-964b-51d29946802f" class="" dir="auto">
+</p></div></p><p id="e15cf1ec-48a3-4da0-9753-616f53bc288b" class="" dir="auto">스포츠와 음악 쪽에서 연구가 많이 되어있다</p><p id="dac7f12a-dd83-4f6b-a91f-e2ac21d674cc" class="" dir="auto">
+</p><h2 id="e4e33315-5342-45a3-bdc8-88f5d62c1db5" class="" dir="auto">갖춰야 할 요소</h2><ul id="a16d1222-2d4f-4c25-88c9-b751778ec318" class="bulleted-list" dir="auto"><li style="list-style-type:disc">well defined task 잘 정의된 작업 → 습관 설계랑 이어짐 / 했나 못 했나 판단이 가능함<ul id="66ee2b02-1854-4039-a7ce-a2e3796c98ca" class="bulleted-list" dir="auto"><li style="list-style-type:circle">도메인 전문성이 필요함, 쓸데없는 테스크를 구분</li></ul></li></ul><ul id="2d4a6253-0183-407d-b8b7-c3ed1810d2f1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">appropriate difficulty 적당한 난이도 / </li></ul><ul id="163ca8a0-fb0f-43fe-91e5-4f2fed6fc3d8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Informative feedback 의미있는 피드백 / <ul id="c4622ba2-6f07-4844-b441-f2a743f4bc82" class="bulleted-list" dir="auto"><li style="list-style-type:circle">이걸 받을 때가 없다 라면 어떨까?</li></ul><ul id="b4745faf-548c-43ea-b098-1200a399ece5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">내 주변에 피드백 받을 수가 없어<ul id="7f738118-3820-42cf-a102-6f4a80e291f7" class="bulleted-list" dir="auto"><li style="list-style-type:square">다른 여러 방법이 있어</li></ul><ul id="438c1e1e-aab7-48c4-9d4f-b08b5361fe06" class="bulleted-list" dir="auto"><li style="list-style-type:square">타이머 셋팅 → 책 덮고 → 코드를 써 → 비교해보기 → 피드백 → 내 근처에 고수가 없어도</li></ul><ul id="d7d03246-1355-43c9-bdf8-cefb4ddbf47e" class="bulleted-list" dir="auto"><li style="list-style-type:square">우리 주변에 많다</li></ul></li></ul></li></ul><ul id="1673af2e-16f5-4f1f-aae9-6e4b11eb2e17" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Opportunity for Correction of error 에러를 수정할 수 있는 기회 / 다시 해볼 수 있는 기회</li></ul><p id="8dfb9fce-b359-42ce-805d-c6e224dcbd99" class="" dir="auto">
+</p><p id="cf10b995-4244-43f9-b5b6-9dd50efa208c" class="" dir="auto">
+</p><p id="3d0b75b3-edf8-4d2e-b5f6-0f0227912a31" class="" dir="auto">실제 어떤 의도로 그렸는지 물어보기<div class="indented"><p id="0724ebf7-5ad8-497c-8938-1278cd0a230d" class="" dir="auto">최대한 사실적으로 그려보기 / 하나하나 그리고 싶었다 + 뭉쳐놓으니까 어색하다</p></div></p><p id="f1419cc8-2920-452e-a883-7d3017659d6e" class="" dir="auto">어떤 방식으로 그리고 싶은지 → 목표</p><p id="52ef743c-463c-407a-aa5e-20b4da3991ba" class="" dir="auto">어떤 것을 모르고 있는 것 같은지를 이야기 해보기 → 어떻게 하면 더 잘그릴 것이라고 생각하는지 이야기 나누고 피드백<div class="indented"><p id="8e42cf02-a3a9-40b7-a3a6-80ae83195431" class="" dir="auto">음영이 있으면 좋겠다 </p></div></p><p id="e6ece14d-7f02-473f-8451-d036a8fc3bb7" class="" dir="auto">같이 목표를 정하고 <br/>→ 기혁님이 의도한 방식으로 손을 다시그리기</p><p id="c36c882f-1f85-4cdc-9dbb-94487d991b2f" class="" dir="auto">형태감을 지킨다 → 큰거부터 그리고 그 다음에 조각을 낸다</p><p id="9c58131e-278d-4c92-9ff2-1ac3e559b076" class="" dir="auto">
+</p><p id="b207ff62-6082-4080-b0b5-057a4f2494d3" class="" dir="auto">원으로 형태감을 잡는다</p><p id="91f15135-34b0-42f8-b9c9-b2851d0d6ece" class="" dir="auto">레이어에서 디테일을 잡아서 비율감을 맞춘다</p><p id="7d60e760-95bc-43bf-b45a-80eb5f06caa0" class="" dir="auto">음영을 넣어본다</p><p id="b2c1e91c-c3c7-4165-9887-a5743834d7df" class="" dir="auto">마디를 그려본다</p><p id="44737ce8-5f58-4bd9-9e4d-62d7e0ac370c" class="" dir="auto">
+</p><p id="9916f837-76d1-4374-baa4-3fef942738cb" class="" dir="auto">
+</p><p id="ce40cad5-6f94-4bcb-9965-b6d2947dc843" class="" dir="auto">스키너의 상자<div class="indented"><p id="bb991f3c-f8d1-401f-8820-87987cff1eb7" class="" dir="auto">학습의 텀</p></div></p><p id="9545eee1-dee1-42e6-bfee-6d4c28c4b2e2" class="" dir="auto">
+</p><p id="9742d881-e78c-4ec7-a1a4-830d2d528931" class="" dir="auto">
+</p><h1 id="e6ef2692-c9f2-4190-8871-6bfb1ee895a7" class="" dir="auto">내가 잘하고 싶은 것 설계하기</h1><p id="4f9b8657-9b40-4fa2-87cd-1014780bfdbd" class="" dir="auto">원-원을 잘하고 싶다</p><p id="23d54f3b-5942-408f-9a01-ca9a40c2ae03" class="" dir="auto">러너와의 원-원을 잘하고 싶다<div class="indented"><p id="197005c5-bc49-480d-ac03-f81da9fb05b2" class="" dir="auto">내 조언이 유의미 했으면 좋겠다</p></div></p><p id="28f07aef-4c1d-49b4-92d8-0a34df2f98d8" class="" dir="auto">
+</p><p id="2d0431da-d230-434b-8b6f-3214786e2286" class="" dir="auto">습관 설계를 일단 해야함</p><p id="3b97b6bd-73dd-49b0-be76-2cf0352a8086" class="" dir="auto">
+</p><ul id="574801b3-3075-4d2b-b92a-a5d66ba7ec8c" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">요청이 온 원오원을 해보고 스스로 목표를 정한다</span><div class="indented"></div></li></ul><ul id="1fecdeec-12fe-4152-978f-23d88feb7cb2" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">실제로 얼마나 좋은 멘토링이 었다는 평가를 받아본다 SRS 등</span><div class="indented"><ul id="b80fc8ef-c67b-441c-b3ec-f79a0168d355" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">그리고 나는 그게 여럽다고 느끼는지 쉽다고 느끼는지 확인한다</span><div class="indented"></div></li></ul></div></li></ul><ul id="6456cc03-b90e-4d74-ae6a-86181df7a1d2" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 잘한다고 생각하는 사람에게 피드백을 받는다 / 좋은 멘토링을 적어보고 비교해본다</span><div class="indented"></div></li></ul><ul id="8f795ac6-4031-40e9-abde-cdcdeb763870" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">같은 사람에게 다시 멘토링을 해 볼 수 있을까? 잘 못한 멘토링을 하고도? → 내가 더 잘해졌는지 물어본다</span><div class="indented"></div></li></ul><ul id="9e238b9a-dfb5-40e3-8109-ad2adbe16e30" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">내가 잘 못했다고 생각한 것을 </span><div class="indented"></div></li></ul><p id="bf70a234-cd09-47c2-85f8-c034f0a0532c" class="" dir="auto">
+</p><p id="bf4f9017-0b7e-4e94-96f9-8c417e487d34" class="" dir="auto">
+</p><p id="d72db18a-38d1-4f41-a37d-f8b06e684e7f" class="" dir="auto">
+</p><p id="9b5eadbe-5d33-480b-ad69-2470ad137205" class="" dir="auto">
+</p><p id="1ca572e0-5c42-4662-84c3-77148b7c078c" class="" dir="auto">일/훈련/노는시간</p><p id="94d5694b-1684-4c09-8273-2f36742c1438" class="" dir="auto">
+</p><p id="82b4cc29-7f3a-406b-b49d-e4e44273af3e" class="" dir="auto">
+</p><p id="6423ae2c-1d60-479a-a65d-b414beb980e7" class="" dir="auto">
+</p><p id="b8159d0e-030b-4f94-92e5-e947478cda77" class="" dir="auto">그냥 찾은 링크 : <a href="https://paradise7.tistory.com/52">https://paradise7.tistory.com/52</a></p><p id="6a08b2cc-3309-46d9-ab38-1da9e05982a2" class="" dir="auto">
+</p><p id="d6bd40b1-3592-4ddc-b38f-6d23743fc643" class="" dir="auto">인지 심리학</p><ul id="b09e4376-52b0-4d73-a610-6cd53b481449" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Daniel Kahneman</li></ul><ul id="383409f7-cbb7-4781-b1ea-632485f30bb4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">gary klein</li></ul><p id="cbe19785-3f97-4a11-9246-a20b839775bb" class="" dir="auto">
+</p><p id="aca65880-d2f9-4f9b-becd-45ae658f95b7" class="" dir="auto">피드백이 없다면 내가 하는 것을 늘릴 수 있을까</p><ul id="9fdec4ee-daba-4521-93ac-7233e787d5d5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">피드백 → 없으면 잘 할 수 없어</li></ul><ul id="d9acf049-8358-4b94-b628-ee29165f5db4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">validity → 인과관계 성립</li></ul><p id="6b58d097-8488-42eb-97ec-99ae92d5ffc7" class="" dir="auto">
+</p></div></article></body></html>

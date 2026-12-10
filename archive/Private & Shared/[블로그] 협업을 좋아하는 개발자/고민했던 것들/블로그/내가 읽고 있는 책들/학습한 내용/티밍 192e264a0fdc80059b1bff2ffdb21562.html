@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>티밍</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="192e264a-0fdc-8005-9b1b-ff2ffdb21562" class="page sans" data-notion-page-icon="🎊"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🎊"></span></div><h1 class="page-title" dir="auto">티밍</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/arrow-circle-down_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="selected-value select-value-color-yellow">협업</span></td></tr></tbody></table></header><div class="page-body"><nav id="192e264a-0fdc-8069-b575-c2390a5d561c" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#192e264a-0fdc-8034-a5b3-f349236c7a90">새로운 일하는 방식</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#27ce264a-0fdc-80da-88da-d5e17b427f12">2. 티밍하기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#27ce264a-0fdc-8082-b27a-cba15c841ba7">Part 2 학습하기 위해 조직하기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#27ce264a-0fdc-809f-9a6e-c144db7e2ac6">3. 프레임 만들기의 힘</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#27ce264a-0fdc-802e-8b9f-f82724c4da02">프레임 구축</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#27ce264a-0fdc-80d3-9e93-e34efc5ab58b">꼭 액션 아이템으로 만들어야지</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#27ce264a-0fdc-8043-94ed-ea817b1f1d7a">4. 마음 편하게 만들기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#27ce264a-0fdc-8010-8a8b-fce9a3fe9cf7">직장에서 느끼는 이미지 리스크</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#27ce264a-0fdc-80e7-999f-fd43236c7c15">유익한 방해</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#27ce264a-0fdc-8065-9f0b-f8c795b84f71">심리적 안정감이 주는 이점</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#27ce264a-0fdc-803e-8237-c13887202ade">심리적으로 안정되었다는 신호</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#27ce264a-0fdc-80ac-8b2d-e3cc4e1842e0">빠르게 성공하기 위해 제대로 실패하기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#27ce264a-0fdc-80fd-8417-d384e52feb4c">실패를 통해 학습하는 것이 힘든 이유</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#27ce264a-0fdc-80d3-a989-e31d623bf65e">프로세스 지식 스펙트럼과 실패</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#27ce264a-0fdc-80c1-a965-d641d48b127f">실패의 유형</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#27ce264a-0fdc-801d-bcb2-e36f300b0c96">실패로부터 학습하는 방법 개발하기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#27ce264a-0fdc-80b7-b388-fe988aceae2b">6. 경계를 허물다</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#27ce264a-0fdc-800a-867b-de107a2b861f">7. 일터에 티밍과 학습하기 구축하기</a></div></nav><p id="192e264a-0fdc-80fb-b3f2-e2a0116479b7" class="" dir="auto">
+</p><h1 id="192e264a-0fdc-8034-a5b3-f349236c7a90" class="" dir="auto">새로운 일하는 방식</h1><p id="1dce264a-0fdc-8086-b27f-d6b088e63374" class="" dir="auto">모든 곳에 학습은 반드시 필요하다</p><ol type="1" id="27ce264a-0fdc-809e-bc10-ca5d95530f24" class="numbered-list" start="1" dir="auto"><li>불확실하고 예측할 수 없는 환경</li></ol><ol type="1" id="27ce264a-0fdc-80e0-94a9-ebbc88eaebca" class="numbered-list" start="2" dir="auto"><li>불확실 속에서의 번창</li></ol><ol type="1" id="27ce264a-0fdc-801b-a454-c885249b8970" class="numbered-list" start="3" dir="auto"><li>복잡 적응계 - 사려깊은 리더쉽 필요<ol type="a" id="27ce264a-0fdc-8072-a23f-d89efd433dc5" class="numbered-list" start="1" dir="auto"><li>일하는 방식에 학습을 강제화 시키기 위해서는 궁극적으로 통제를 포기하는것을 목표로 해야한다</li></ol></li></ol><p id="27ce264a-0fdc-80a2-99e8-fb2bd54b7754" class="" dir="auto">
+</p><p id="27ce264a-0fdc-809e-8bff-e5e152546a41" class="" dir="auto">팀이 되기 위해 배우고 배우기 위해 티밍한다</p><p id="27ce264a-0fdc-80e3-9e2f-dcaf66031905" class="" dir="auto">사람들을 모아 새로운 아이디어를 내고 답을 찾으며 문제를 해결하면서 일하는 방식</p><p id="27ce264a-0fdc-8071-8aba-f62f142e4baf" class="" dir="auto">
+</p><p id="27ce264a-0fdc-80c6-aee5-e23bf890ee5e" class="" dir="auto">팀이 되기 위해서 무엇을 어떻게 해야하는지 배워야한다</p><p id="27ce264a-0fdc-80c2-9526-df9a60ad8e55" class="" dir="auto">
+</p><p id="27ce264a-0fdc-801b-8e5c-d38091405c2f" class="" dir="auto">다음과 같은 상황의 조직에게 티밍은 성공 요인이 된다</p><ul id="27ce264a-0fdc-807b-ba91-ee78fc507cb3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실수를 최소화시키며 복수 목적을 갖는 업무를 추진해야 할 때</li></ul><ul id="27ce264a-0fdc-80c8-95d6-ed78ff9affaf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">기한이 빡빡한 업무를 처리하기 위해 끊임없이 의사소통하면서 조율하고 이 상황에서 저 상황으로 옮겨 다녀야 할 때 이 상황은 티밍 그 자체</li></ul><ul id="27ce264a-0fdc-80e5-aa31-fd9ae5db949a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여러 분야의 관점을 통합시켜야 할 때</li></ul><ul id="27ce264a-0fdc-80dd-ac8b-c6de7221bd8b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여러 지역에 흩어져 있는 사람이 협업해야 할 때</li></ul><ul id="27ce264a-0fdc-80ed-9113-ca556d0843ff" class="bulleted-list" dir="auto"><li style="list-style-type:disc">상황이 계속 변화하여 사전에 계획되었던 조율작업을 계획대로 수행하기가 힘들 때</li></ul><ul id="27ce264a-0fdc-80f4-a012-e59ec99bc9e8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다양한 정보를 빠르고 적절하게 사용하거나 통합시켜야 할 때</li></ul><p id="27ce264a-0fdc-8061-8350-eee658d29a91" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8063-b9f9-d1c8fa6d3e60" class="" dir="auto">특정 타입의 리더십이 없아면 불확실성과 애매모함을 극복하는데 필요한 태도가 나타나지 않는 경향이 있다</p><p id="27ce264a-0fdc-80a6-a8b2-c6b89d202452" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8041-8991-ce7b7aa1499c" class="" dir="auto"><strong>자신의 의견을 말하고 질문을 하며 생각을 공유하는 것을 장려하는 리더십을 필요로 한다</strong></p><p id="27ce264a-0fdc-80f4-937c-fab995961edb" class="" dir="auto">
+</p><p id="27ce264a-0fdc-80a7-9c4a-ec2244e54179" class="" dir="auto">경쟁력을 유지하기 위해서는 학습해야만 한다</p><p id="27ce264a-0fdc-8085-9b92-e14abf8ae104" class="" dir="auto">집단학습을 촉진시키는 티밍이 장려되어야 한다</p><p id="27ce264a-0fdc-802a-95c7-dc0cc99e096a" class="" dir="auto">실험정신이나 다양성보다 안정성과 성공이 중시되는 조직이라면 구성원이 불투명한 상황에 무엇을 할 수 있겠는가?</p><p id="27ce264a-0fdc-8091-bcad-e68e4ea0ab77" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8094-bb30-ce257284080b" class="" dir="auto">개별 그룹이 지식에 접근할 수 있어야 하며</p><p id="27ce264a-0fdc-80ea-996d-e2f24b549eeb" class="" dir="auto">그것을 적용하는 최적의 방법에 대해 함꼐 이해하고 새로운 통찰에 대해 심사 숙고한 후에 반영하기 위해 차이를 조정해야함</p><p id="27ce264a-0fdc-808e-9944-d6c34b9fc3e8" class="" dir="auto">
+</p><p id="27ce264a-0fdc-80b9-ad56-dfac7cb6e25c" class="" dir="auto">집단학습은 다음과 같은 활동을 포함한다</p><ul id="27ce264a-0fdc-80a8-bf93-ed12e334f72e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">질문하기</li></ul><ul id="27ce264a-0fdc-8015-badb-f4c2035a5281" class="bulleted-list" dir="auto"><li style="list-style-type:disc">정보 공유하기</li></ul><ul id="27ce264a-0fdc-805b-88af-c9b5201f5ef4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">도움 요청하기</li></ul><ul id="27ce264a-0fdc-803e-9db3-c88d171bdb9a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">증명되지 않은 활동에 대해 실험하기</li></ul><ul id="27ce264a-0fdc-8082-a79c-f834a5e9f1c1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실수에 대해 얘기하기</li></ul><ul id="27ce264a-0fdc-8089-95a2-dd76c7bac476" class="bulleted-list" dir="auto"><li style="list-style-type:disc">피드백 요청하기</li></ul><p id="27ce264a-0fdc-8029-917d-c6a0ed9889a3" class="" dir="auto">
+</p><figure id="27ce264a-0fdc-803f-b725-e2122c5f61b9" class="image" data-notion-image="../../../../../../attachments/becd38da-e999-49f3-a2ad-5ca2d3d7c08d/IMG_2152.jpg" dir="ltr"><a href="../../../../../../attachments/becd38da-e999-49f3-a2ad-5ca2d3d7c08d/IMG_2152.jpg"><img style="width:3024px" src="../../../../../../attachments/becd38da-e999-49f3-a2ad-5ca2d3d7c08d/IMG_2152.jpg"/></a></figure><p id="27ce264a-0fdc-80d7-97da-e425f9ba5e78" class="" dir="auto">
+</p><p id="27ce264a-0fdc-803a-9e70-cb1de81b9284" class="" dir="auto">성과를 측정할 때 실수로 부터 얼마나 배웠는가 / 다음에 또 그 실수가 일어나지 않게 하기위해서 어떤 것을 했는가</p><p id="27ce264a-0fdc-80ad-ade0-e47cf9ec589b" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8080-b1b5-eac28ea964da" class="" dir="auto">학습하며 실행하다</p><ul id="27ce264a-0fdc-8076-a674-e053b9f30408" class="bulleted-list" dir="auto"><li style="list-style-type:disc">눈에 띄지 않을 정도의 작은 규모의 학습이 꾸준히 포함된다는 것</li></ul><p id="27ce264a-0fdc-80bb-b736-fee8d09609f9" class="" dir="auto">일하는 방식 → 티밍하기</p><p id="27ce264a-0fdc-8040-8af8-e2eb25d9890b" class="" dir="auto">리딩하는 방식 → 학습하기 위해서 조직하기</p><p id="27ce264a-0fdc-8076-988d-f0aafba348cf" class="" dir="auto">운영하는 방식 → 학습하면서 실행하기</p><p id="27ce264a-0fdc-80bd-9ad1-e07902d7b69e" class="" dir="auto">
+</p><p id="27ce264a-0fdc-80f1-979c-e37b21b5c2d3" class="" dir="auto">불확실성이 높아질 수록</p><p id="27ce264a-0fdc-808a-931f-e95f4e7a8eae" class="" dir="auto">루틴 운영(콜 센터, 공장) → 복합 운영 → 혁신 운영(희귀 암 치료) 으로 넘어가야 한다</p><p id="27ce264a-0fdc-80d2-bed4-df88e4a9ae47" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8002-9efe-cdd4b1f9323a" class="" dir="auto">혁신 운영 → 새로운 가능성을 발견하는 것 - 실험, 시행착오, 브레인스토밍을 해야만 달성 가능한 의욕적이지만 모호한 목표를 가진다</p><p id="27ce264a-0fdc-80d3-924a-ea0e96de47f3" class="" dir="auto">
+</p><p id="27ce264a-0fdc-80d9-b3ad-d195348a919b" class="" dir="auto">
+</p><h1 id="27ce264a-0fdc-80da-88da-d5e17b427f12" class="" dir="auto">2. 티밍하기</h1><p id="27ce264a-0fdc-80bb-8be8-ea76b1203528" class="" dir="auto">티밍 프로세스</p><ul id="27ce264a-0fdc-809f-a83e-e61573f2783f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">티밍의 필요성 인식하기</li></ul><ul id="27ce264a-0fdc-80e8-a31d-fbc17ac231a2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개인간에 의사소통하기</li></ul><ul id="27ce264a-0fdc-8056-932c-d8bbb5b10a12" class="bulleted-list" dir="auto"><li style="list-style-type:disc">작업단계와 인수인계 지점 조정하기</li></ul><ul id="27ce264a-0fdc-8033-a0f7-fb85c246480e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">상호의존적인 활동 수행하기</li></ul><ul id="27ce264a-0fdc-803a-b343-f9980524110f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">심사숙고 / 피드백 반영하기</li></ul><ul id="27ce264a-0fdc-8031-972e-d7643ee33992" class="bulleted-list" dir="auto"><li style="list-style-type:disc">티밍 마인드셋 수용하기 → 다시 1번</li></ul><p id="27ce264a-0fdc-80bf-a250-e91df4c5e2fd" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8074-9ebc-fd7c0ebb7c23" class="" dir="auto">기본적으로 </p><ul id="27ce264a-0fdc-80fe-91ff-de142c296328" class="bulleted-list" dir="auto"><li style="list-style-type:disc">질문 호기심 경청</li></ul><ul id="27ce264a-0fdc-8031-9122-fd3374d5ce38" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습에관한스킬 의사소통 인간관계 맺기</li></ul><ul id="27ce264a-0fdc-8069-97e0-e902c2e87204" class="bulleted-list" dir="auto"><li style="list-style-type:disc">요점을 확실히 말하기</li></ul><ul id="27ce264a-0fdc-80ed-ad30-dd1f64966a8c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">가르치기 스킬</li></ul><p id="27ce264a-0fdc-80cd-8cf1-db6b3a1e43b1" class="" dir="auto">
+</p><p id="27ce264a-0fdc-806a-b806-eaf4a85d8d9c" class="" dir="auto">성공적인 티밍을 이끄는 행동</p><ul id="27ce264a-0fdc-8047-904d-ca1c1595b231" class="bulleted-list" dir="auto"><li style="list-style-type:disc">제 목소리 내기<ul id="27ce264a-0fdc-805c-aaa7-c2ddd5b785dc" class="bulleted-list" dir="auto"><li style="list-style-type:circle">질문하고 피드백을 구하고 오류를 의논하는 개인간의 솔직하고 직설적인 대화에 성공여부가 달려있다</li></ul><ul id="27ce264a-0fdc-80a1-ace1-db279a7bbc37" class="bulleted-list" dir="auto"><li style="list-style-type:circle">생각보다 드문 제 목소리 내기<ul id="27ce264a-0fdc-8080-a688-f39809ee9dc5" class="bulleted-list" dir="auto"><li style="list-style-type:square">현실이 솔직함을 저해시킴 → 생존력 향상</li></ul><ul id="27ce264a-0fdc-8082-b450-ed286e3f2fe4" class="bulleted-list" dir="auto"><li style="list-style-type:square">상사를 불쾌하지 않게 만드는 행동</li></ul></li></ul></li></ul><ul id="27ce264a-0fdc-8050-b811-ca401d90115b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">협업하기<ul id="27ce264a-0fdc-80ae-b386-c7de792dc162" class="bulleted-list" dir="auto"><li style="list-style-type:circle">함꼐 일하는 협업 마인드셋</li></ul><ul id="27ce264a-0fdc-8050-a515-ee9e95ac51c4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">협조 상호존중 공동의 목표</li></ul></li></ul><ul id="27ce264a-0fdc-8068-801b-d6f7f2842aeb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실험하기<ul id="27ce264a-0fdc-80b0-b18f-e2a879a0c924" class="bulleted-list" dir="auto"><li style="list-style-type:circle">불확실성을 알아차리고 잠재적이고 반복적으로 추진</li></ul><ul id="27ce264a-0fdc-8076-ae24-c2ab07451d33" class="bulleted-list" dir="auto"><li style="list-style-type:circle">단 한번으로는 원하는 결과를 만들어내지 못 함</li></ul></li></ul><ul id="27ce264a-0fdc-80a4-be0b-f48167b0694b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">성찰하기<ul id="27ce264a-0fdc-8034-bff1-d4d31bff27bb" class="bulleted-list" dir="auto"><li style="list-style-type:circle">일관성을 가지고 수행되어야 한다</li></ul><p id="27ce264a-0fdc-80aa-9260-c9f78c503771" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8077-85cc-d0859f14ff88" class="" dir="auto">
+</p></li></ul><p id="27ce264a-0fdc-8074-ba2f-f40e23ddbbde" class="" dir="auto">티밍이 불가능한 요소 찾기</p><ol type="1" id="27ce264a-0fdc-8073-98fe-ebff424fc86f" class="numbered-list" start="1" dir="auto"><li>위중한 업무는 높은 긴장감을 만든다</li></ol><ol type="1" id="27ce264a-0fdc-8054-a754-ebd4f1290224" class="numbered-list" start="2" dir="auto"><li>구성원 사이가 항상 원만해야 하는 것은 아니다 (모두가 공유하는 명확한 목표가 없는 것)</li></ol><ol type="1" id="27ce264a-0fdc-80b8-8446-eafc7e9ce2b5" class="numbered-list" start="3" dir="auto"><li>말하기보다 침묵하기가 쉽다<ol type="a" id="27ce264a-0fdc-805d-868a-f83ee7066af4" class="numbered-list" start="1" dir="auto"><li>구성원들이 제 목소리를 내도록 촉진시키는 방법이 있다</li></ol><ol type="a" id="27ce264a-0fdc-8085-811c-c2c6172858df" class="numbered-list" start="2" dir="auto"><li>팀원들을 존중하고 있다는 것을 직접적으로 표현<ol type="i" id="27ce264a-0fdc-80e7-864f-cbd93abc9ac4" class="numbered-list" start="1" dir="auto"><li>실수를 지적하거나 의논하기 위해서는 더 큰 격려가 필요</li></ol></li></ol></li></ol><ol type="1" id="27ce264a-0fdc-8040-9343-fdb9c89d99f7" class="numbered-list" start="4" dir="auto"><li>의견 불일치</li></ol><p id="27ce264a-0fdc-8023-95eb-ccf7cbc8829e" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8013-8a64-d15aceb0b680" class="" dir="auto">기본적 귀인 오류</p><p id="27ce264a-0fdc-8095-86ff-ce565cc3248b" class="" dir="auto">내가 실수하면 어쩔 수 없는 남이 실수하면 게으른</p><p id="27ce264a-0fdc-8050-bab1-fbd6d752fb84" class="" dir="auto">뭔가 잘 못 되었을 때 상대방을 탓하면 문제를 논할 수 없다</p><p id="27ce264a-0fdc-8074-b740-f7ff73f3a3fe" class="" dir="auto">그것이 문제의 원인이라고 믿으면 게임 끝</p><p id="27ce264a-0fdc-80af-a96f-da97bc1e524a" class="" dir="auto">무시하기 시작하면 티밍을 할 의욕을 잃어버리게 됨</p><p id="27ce264a-0fdc-8034-9e51-fbf6aa53fcc0" class="" dir="auto">
+</p><p id="27ce264a-0fdc-808b-8248-d3558119e700" class="" dir="auto">&#x27;뜨거운 체계&#x27;와 &#x27;냉정한 체계&#x27;는 심리학 분야, 특히 행동과 자기 통제에 관한 이론에서 중요한 개념입니다. 심리학자 월터 미셸(Walter Mischel)이 1999년에 발표한 논문에서 처음 제안된 이 개념은, 인간의 의지력과 자기 통제 능력을 설명하기 위해 두 개의 상호작용하는 시스템을 가정합니다</p><p id="27ce264a-0fdc-8061-970e-fd16658105c9" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8008-b3cc-ec88654f33c3" class="" dir="auto">갈등을 감소시키고 효과적으로 티밍할 수 있게 하는 네 가지 전략</p><p id="27ce264a-0fdc-8038-a3cd-cbe4d90d6d23" class="" dir="auto">리더가 갈등을 해소하는 법</p><ul id="27ce264a-0fdc-8025-ba5c-f37cf2c5be2d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">갈등의 본질 파악하기<ul id="27ce264a-0fdc-801f-a24e-c21093b10d10" class="bulleted-list" dir="auto"><li style="list-style-type:circle">갈등이 발생한 이유와 그 차이를 이해하면 통제하기가 쉬워짐</li></ul></li></ul><ul id="27ce264a-0fdc-800d-8242-e2ecca91befe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">바람직한 의사소통 방식 만들기<ul id="27ce264a-0fdc-80f8-b694-c5f3dcc42a61" class="bulleted-list" dir="auto"><li style="list-style-type:circle">사려 깊은 설명과 질문을 적당히 섞어 사람들이 반대하는 진짜 이유를 이해하고 각 입장이 갖는 견해를 이해하는 것</li></ul></li></ul><ul id="27ce264a-0fdc-8076-85db-e2d364a30c49" class="bulleted-list" dir="auto"><li style="list-style-type:disc">공통 목표 만들기<ul id="27ce264a-0fdc-80aa-b471-feb3622a18ae" class="bulleted-list" dir="auto"><li style="list-style-type:circle">공통 목표를 정립하고 맏아들임으로써 상대에 대한 존경심을 갉아먹는 기본귀속 오류를 극복</li></ul></li></ul><ul id="27ce264a-0fdc-8061-abe3-d16b6cbe6f87" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어려운 대화 장려하기<ul id="27ce264a-0fdc-8054-a6c5-cb067e4ea01a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">더 많은 대화를 나눔으로써 이념이나 개인적인 차이를 뒤로하고 강한 유대관계를 구축</li></ul></li></ul><p id="27ce264a-0fdc-8064-abaf-dd10cfab1b16" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8010-80b0-f1b697428d22" class="" dir="auto">리더십 행동</p><ul id="27ce264a-0fdc-8022-ad65-f8e66394e892" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습을 위해 상황에 대한 프레임 만들기<ul id="27ce264a-0fdc-801e-8179-e477e1e3a560" class="bulleted-list" dir="auto"><li style="list-style-type:circle">협업하도록 프로젝트 만들기</li></ul><ul id="27ce264a-0fdc-8069-b919-e56facaee546" class="bulleted-list" dir="auto"><li style="list-style-type:circle">보통은 자기보호를 위한 것</li></ul></li></ul><ul id="27ce264a-0fdc-802a-b787-ced2fff3b183" class="bulleted-list" dir="auto"><li style="list-style-type:disc">티밍이 가능하도록 심리적으로 안정된 환경조성하기<ul id="27ce264a-0fdc-8065-b95b-d95f0e2c89ab" class="bulleted-list" dir="auto"><li style="list-style-type:circle">동료들이 보는 앞에서 질문하고 도움을 요청하고 실수를 용인하는 행동은 의외로 어렵다</li></ul></li></ul><ul id="27ce264a-0fdc-80d7-bb78-c2fcccc4c8f9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실패로부터 교훈을 얻는 방법을 연습해보기</li></ul><ul id="27ce264a-0fdc-8091-8a57-fd9f9279ec97" class="bulleted-list" dir="auto"><li style="list-style-type:disc">직업적 조직문화적 경계 넓히기</li></ul><p id="27ce264a-0fdc-804a-aa48-edda6397f2ab" class="" dir="auto">
+</p><h1 id="27ce264a-0fdc-8082-b27a-cba15c841ba7" class="" dir="auto">Part 2 학습하기 위해 조직하기</h1><h1 id="27ce264a-0fdc-809f-9a6e-c144db7e2ac6" class="" dir="auto">3. 프레임 만들기의 힘</h1><p id="27ce264a-0fdc-809e-aa6a-c49e5bd11efc" class="" dir="auto">멘탈모델, 당연시 여겨지는 가정, 프레임이 더 이해하기 좋음</p><p id="27ce264a-0fdc-8073-b720-e5a867e8f168" class="" dir="auto">실행 상황으로 프레임 시키면 리스크 회피적</p><p id="27ce264a-0fdc-807e-8aab-c5b083815994" class="" dir="auto">학습 상황으로 프레임 시키면 장애물을 극목하기 위해서 심적으로 여유를 가짐</p><p id="27ce264a-0fdc-8064-8ac3-e88dbd3f576e" class="" dir="auto">승진주의와 예방주의 → 어떻게 행동할까 과연</p><p id="27ce264a-0fdc-807a-8e23-efd771a01e7d" class="" dir="auto">
+</p><p id="27ce264a-0fdc-80f6-850f-ccec9cb1c345" class="" dir="auto">해야하는 일이 새로운 문제를 해결하는 것 이라면 학습기회/</p><p id="27ce264a-0fdc-809f-8360-c90b04266568" class="" dir="auto">해야 하는 일 전부가 루틴하다면 실행 </p><p id="27ce264a-0fdc-80dd-b0c8-e98ab57af4f0" class="" dir="auto">
+</p><p id="27ce264a-0fdc-80d7-8a96-cc7e384d7ec1" class="" dir="auto">리더의 역할 → 자신을 팀의 일원으로 혹은 독립적인 전문가 중에 어느 쪽으로 프레임 했는가</p><p id="27ce264a-0fdc-801b-874f-ea09bcf703d0" class="" dir="auto">팀원의 역할 → 권한 위임된 파트너 또는 숙련된 스텝 중에서 어느 쪽으로 프레임 했는가</p><p id="27ce264a-0fdc-80b3-8ad4-fafb3ae1a106" class="" dir="auto">프로젝트의 목적 → 목적을 열망지향적 혹은 방어적 중에서 어느 쪽으로 의사소통했는가</p><p id="27ce264a-0fdc-8096-a298-e319d3bb0186" class="" dir="auto">
+</p><h2 id="27ce264a-0fdc-802e-8b9f-f82724c4da02" class="" dir="auto">프레임 구축</h2><p id="27ce264a-0fdc-805d-ad0b-f99d9d4c5f7c" class="" dir="auto">등재 - 팀원으로 선발된 이유를 알려줌 → 회사에 큰 영향을 미칠 것임 → 팀의 일부라고 느낌</p><p id="27ce264a-0fdc-8065-a06d-fbf2adc1d115" class="" dir="auto">준비 - 오프라인 회의 주체, 새로운 행동연습 → 함꼐 일하는 방법을 알아감 → 참여의지를 증가</p><p id="27ce264a-0fdc-80fa-96ae-e60876befd2e" class="" dir="auto">시도 - 새로운 컨습, 프로세스, 도구 사용 → 첫 시도에 성공하는 것이 목적이 아님 → 배울 기회를 살피게 됨</p><p id="27ce264a-0fdc-8092-a5a4-ec4d9d29997d" class="" dir="auto">성찰 - 실험 결과 의논 → 내가 놓친 것을 동료가 알아차림 → 상황이 주는 의미가 무엇이었는지 배움</p><h1 id="27ce264a-0fdc-80d3-9e93-e34efc5ab58b" class="" dir="auto">꼭 액션 아이템으로 만들어야지</h1><p id="27ce264a-0fdc-80df-b52e-e2bd282a38a3" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8022-82cb-cff536272458" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8017-ac90-e59262495d10" class="" dir="auto">
+</p><h1 id="27ce264a-0fdc-8043-94ed-ea817b1f1d7a" class="" dir="auto">4. 마음 편하게 만들기</h1><p id="27ce264a-0fdc-8075-bcb9-f191ecb2c16d" class="" dir="auto">심리적 안정감 → 자신의 감정이나 생각을 표현해도 된다고 느끼는 상태</p><p id="27ce264a-0fdc-80d3-8308-cced19fc2ab4" class="" dir="auto">신뢰 그리고 존중</p><p id="27ce264a-0fdc-805c-b0c5-d8c1f757581a" class="" dir="auto">집단 사고</p><p id="27ce264a-0fdc-802a-927c-dac08d5b51c9" class="" dir="auto">많은 사람들이 직장에서 침묵해야 하는 상황 때문에 실망하고 고통스러워 함</p><p id="27ce264a-0fdc-8071-8601-d66fbe7cd6a5" class="" dir="auto">직장에서 이미지를 좋게 만드는 쉬운 방법은 내가 100프로 옳을 때만 이야기 하는 것</p><h3 id="27ce264a-0fdc-8010-8a8b-fce9a3fe9cf7" class="" dir="auto">직장에서 느끼는 이미지 리스크</h3><ul id="27ce264a-0fdc-80d5-822a-ea9e0efd1113" class="bulleted-list" dir="auto"><li style="list-style-type:disc">무지하다는 취급을 받음</li></ul><ul id="27ce264a-0fdc-8057-bf4e-d14d635ccb7e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">무능하다는 취급을 받음</li></ul><ul id="27ce264a-0fdc-803d-80f7-f546123e172d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">부정적인 생각을 한다는 취급을 받음</li></ul><ul id="27ce264a-0fdc-8063-9ef7-e77ff6113511" class="bulleted-list" dir="auto"><li style="list-style-type:disc">물의를 빚는다는 취급을 받음</li></ul><h2 id="27ce264a-0fdc-80e7-999f-fd43236c7c15" class="" dir="auto">유익한 방해</h2><p id="27ce264a-0fdc-802b-a850-f70b51fa2415" class="" dir="auto">방해가 학습에 도움이 된다는 연구결과 - 메리 젤버 브룬</p><p id="27ce264a-0fdc-800f-b984-ddfa84b2a968" class="" dir="auto">
+</p><h3 id="27ce264a-0fdc-8065-9f0b-f8c795b84f71" class="" dir="auto">심리적 안정감이 주는 이점</h3><ul id="27ce264a-0fdc-80c7-b416-cb022f0fb956" class="bulleted-list" dir="auto"><li style="list-style-type:disc">제 목소리를 내는 것을 돕는다</li></ul><ul id="27ce264a-0fdc-8005-9a6d-cbc174b7fb73" class="bulleted-list" dir="auto"><li style="list-style-type:disc">생각을 가다듬을 수 있다</li></ul><ul id="27ce264a-0fdc-8095-adec-de5ad05885cf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">생산적인 갈등을 지지한다</li></ul><ul id="27ce264a-0fdc-8043-9f8e-c48c1cb8bf9a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실패를 완화시킨다</li></ul><ul id="27ce264a-0fdc-80e5-a5f9-e7ac3fcdf717" class="bulleted-list" dir="auto"><li style="list-style-type:disc">혁신을 장려한다</li></ul><ul id="27ce264a-0fdc-8084-8121-fd5a5e1b52b3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">성과를 성취할 수 있도록 막는 장애물 제거</li></ul><ul id="27ce264a-0fdc-803b-be1a-cb378c376c67" class="bulleted-list" dir="auto"><li style="list-style-type:disc">책임감 증가</li></ul><p id="27ce264a-0fdc-8051-81d6-cb52c83952bb" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8038-9741-d3690c324e0c" class="" dir="auto">심리적 안정감과 책임감</p><p id="27ce264a-0fdc-80af-96e2-c4b414e0efcb" class="" dir="auto">안전 학습</p><p id="27ce264a-0fdc-8006-a76a-dce6fc9d846d" class="" dir="auto">무관심 긴장감 </p><p id="27ce264a-0fdc-80dd-a07b-e59573140e7f" class="" dir="auto">
+</p><p id="27ce264a-0fdc-80e3-a7a1-fda972006254" class="" dir="auto">서열의 두려움</p><p id="27ce264a-0fdc-80c1-948a-f9be38f37372" class="" dir="auto">심리적 안정감을 조성하기 위한 리더의 역할</p><ul id="27ce264a-0fdc-80e4-a664-e0ee65fc1408" class="bulleted-list" dir="auto"><li style="list-style-type:disc">쉽게 다가갈 수 있는 사람이 되기</li></ul><ul id="27ce264a-0fdc-80fa-98fb-c038aef1f98d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">지식에 한계가 있다는 것을 인정하기</li></ul><ul id="27ce264a-0fdc-80e5-aa21-c5a59239cc4c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">한계를 보이기</li></ul><ul id="27ce264a-0fdc-8053-91c4-e4080ae9970f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">참여를 유도하기</li></ul><ul id="27ce264a-0fdc-8051-81fc-e6fda42e4642" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실패를 학습의 기회로 만들기</li></ul><ul id="27ce264a-0fdc-8003-8a93-ecfc7ba27c04" class="bulleted-list" dir="auto"><li style="list-style-type:disc">직접적으로 말하기</li></ul><ul id="27ce264a-0fdc-8045-b43d-d4349b1ce71a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">경계 정하기</li></ul><ul id="27ce264a-0fdc-8032-b88e-e5b69372c0cd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">경계를 위반한 사람에게 책임 묻기</li></ul><p id="27ce264a-0fdc-8015-b579-f4ce60364f2e" class="" dir="auto">
+</p><h3 id="27ce264a-0fdc-803e-8237-c13887202ade" class="" dir="auto">심리적으로 안정되었다는 신호</h3><ul id="27ce264a-0fdc-8095-a1e5-d08fb8f0dc44" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이런 말을 할 때<ul id="27ce264a-0fdc-80ad-8705-e2017c6e57d2" class="bulleted-list" dir="auto"><li style="list-style-type:circle">우리는 모두 서로를 존중해요</li></ul><ul id="27ce264a-0fdc-8047-adc2-eb12af3caef1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">뭔가 내 맘에 들지 않을 때 상대방에게 말할 수 있어요</li></ul><ul id="27ce264a-0fdc-8040-927a-d3b42ff460b5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">모두가 자신이 한 일에 책임을 져요</li></ul><ul id="27ce264a-0fdc-80ea-ac48-eeca62a1063f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">가면을 쓸 필요가 없어요</li></ul></li></ul><ul id="27ce264a-0fdc-80ac-97eb-ccb14a79f8ec" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실패담과 문제에 대해서도 말할 때</li></ul><ul id="27ce264a-0fdc-80d5-b3b0-fba5b0b53c67" class="bulleted-list" dir="auto"><li style="list-style-type:disc">직장에 유머와 웃음이 가득할 때</li></ul><p id="27ce264a-0fdc-8008-8ed1-e692c7dbe8d8" class="" dir="auto">
+</p><p id="27ce264a-0fdc-80b0-a1e2-efaa4f48ab34" class="" dir="auto">
+</p><h1 id="27ce264a-0fdc-80ac-8b2d-e3cc4e1842e0" class="" dir="auto">빠르게 성공하기 위해 제대로 실패하기</h1><p id="27ce264a-0fdc-807f-b067-f89641fe6918" class="" dir="auto">피할 수 없는 실패</p><p id="27ce264a-0fdc-80a9-903e-e7a7ad9215d3" class="" dir="auto">기술적인 문제</p><p id="27ce264a-0fdc-8005-ab53-c5cd7bf3e240" class="" dir="auto">대인관계 때문</p><p id="27ce264a-0fdc-8017-bb51-d1f3b3c7522e" class="" dir="auto">사소한 실패의 중요성</p><ul id="27ce264a-0fdc-80e6-bd9b-f93f131f40b5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제가 생긴 부분을 얼버무려 실패를 덮음</li></ul><ul id="27ce264a-0fdc-8028-b0ad-c5f07aa5d3a0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">성과가 나쁨을 공개하고 실패로부터 기회를 찾음</li></ul><p id="27ce264a-0fdc-80c5-839b-c81cc184e018" class="" dir="auto">
+</p><h3 id="27ce264a-0fdc-80fd-8417-d384e52feb4c" class="" dir="auto">실패를 통해 학습하는 것이 힘든 이유</h3><p id="27ce264a-0fdc-80e1-979e-dff7375ad95f" class="" dir="auto">다른 사람의 실패에 관대한 사람도 자신의 실패를 인정하고 드러내는 것을 피함</p><p id="27ce264a-0fdc-803b-8592-e04aab100e24" class="" dir="auto">실패는 대화하기 어려운 주제</p><p id="27ce264a-0fdc-804f-bd47-d1a020e2794b" class="" dir="auto">조짃은 실패를 처벌한다</p><p id="27ce264a-0fdc-8086-aeeb-c03dbc838dd7" class="" dir="auto">탁하기 게임</p><p id="27ce264a-0fdc-8007-95ab-dac5df019f89" class="" dir="auto">
+</p><p id="27ce264a-0fdc-80f9-821b-daf9b90e5d80" class="" dir="auto">실패와 잘못을 구분하지 못 하는 리더</p><p id="27ce264a-0fdc-80c0-8ae0-db758a9c34cb" class="" dir="auto">비난 ↔ 칭찬</p><p id="27ce264a-0fdc-80b0-982a-db67392f5cb2" class="" dir="auto">일탈</p><p id="27ce264a-0fdc-80ce-ae63-dabd4d02263a" class="" dir="auto">부주의</p><p id="27ce264a-0fdc-8048-973a-d30a0b30fb1a" class="" dir="auto">능력 부족</p><p id="27ce264a-0fdc-80a9-b0c7-c06299b108ea" class="" dir="auto">프로세스 부적합</p><p id="27ce264a-0fdc-80ec-9708-f7ee8fbf3f90" class="" dir="auto">업무 난이도</p><p id="27ce264a-0fdc-805a-ae19-ee41b4e3e878" class="" dir="auto">불학실성</p><p id="27ce264a-0fdc-80f7-a876-c85de2109088" class="" dir="auto">가설 테스트</p><p id="27ce264a-0fdc-80e6-8da9-d4e22b6ddfae" class="" dir="auto">탐구적 테스트</p><p id="27ce264a-0fdc-8086-9d60-dad4c0fc8a44" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8067-88e1-fed9b77e2f8f" class="" dir="auto">
+</p><p id="27ce264a-0fdc-80c9-8ab7-e97f922ce280" class="" dir="auto">비난 받아야 하는 실패와 그렇지 않은 실패</p><p id="27ce264a-0fdc-8068-a84d-f64265f94935" class="" dir="auto">
+</p><h3 id="27ce264a-0fdc-80d3-a989-e31d623bf65e" class="" dir="auto">프로세스 지식 스펙트럼과 실패</h3><ol type="1" id="27ce264a-0fdc-80c7-99ac-df9e9f3c2c80" class="numbered-list" start="1" dir="auto"><li>루틴 운영에서의 실패 비난</li></ol><ol type="1" id="27ce264a-0fdc-8017-aa63-e269770826b4" class="numbered-list" start="2" dir="auto"><li>복합 운영에서의 실패</li></ol><ol type="1" id="27ce264a-0fdc-801f-b29c-ee52231ef3b5" class="numbered-list" start="3" dir="auto"><li>혁신 운영에서의 실패 칭찬</li></ol><p id="27ce264a-0fdc-8054-b85b-d554e341bdbf" class="" dir="auto">
+</p><h3 id="27ce264a-0fdc-80c1-a965-d641d48b127f" class="" dir="auto">실패의 유형</h3><p id="27ce264a-0fdc-8029-a7c4-e2e5ec51c212" class="" dir="auto">예방 가능한 실패 → 루틴</p><p id="27ce264a-0fdc-80a1-a463-c04023f2a5c7" class="" dir="auto">복합적 실패 → 복합</p><p id="27ce264a-0fdc-80c9-a6e3-d5e994717665" class="" dir="auto">지식적 실패 → 혁신</p><p id="27ce264a-0fdc-804e-839d-f353ec5ff27c" class="" dir="auto">
+</p><h3 id="27ce264a-0fdc-801d-bcb2-e36f300b0c96" class="" dir="auto">실패로부터 학습하는 방법 개발하기</h3><p id="27ce264a-0fdc-803b-8da6-e31a52383726" class="" dir="auto">연구적 성향과 변호적 성향</p><p id="27ce264a-0fdc-80f2-9ce2-eee64248523c" class="" dir="auto">리더가 어떻게 해야 팀원이 연구적 성향을 가지게될까? → 탐색적 반응과 확정적 반응</p><p id="27ce264a-0fdc-8028-8012-f0e83f18cd64" class="" dir="auto">확정반응 → 변호적  성향</p><p id="27ce264a-0fdc-806a-91e8-f82ae24a7d80" class="" dir="auto">탐색적 반응 → 연구적 성향</p><p id="27ce264a-0fdc-8089-91c8-e43cf37e9593" class="" dir="auto">
+</p><p id="27ce264a-0fdc-805b-b363-c79df90e9d27" class="" dir="auto">실패를 누가 만들었는가? → 무슨일이 일어났는가?</p><p id="27ce264a-0fdc-80dd-be1c-ccef55028986" class="" dir="auto">
+</p><p id="27ce264a-0fdc-806e-ba72-ca6135aeaacc" class="" dir="auto">실패로부터 학습하기 위한 전략</p><figure id="27ce264a-0fdc-805c-9a4e-df8855f76c93" class="image" data-notion-image="../../../../../../attachments/a0e2ce60-0472-46a3-b939-a0d5211f16bc/IMG_2153.jpg" dir="ltr"><a href="../../../../../../attachments/a0e2ce60-0472-46a3-b939-a0d5211f16bc/IMG_2153.jpg"><img style="width:3024px" src="../../../../../../attachments/a0e2ce60-0472-46a3-b939-a0d5211f16bc/IMG_2153.jpg"/></a></figure><p id="27ce264a-0fdc-80d4-9255-f77d17402bde" class="" dir="auto">실패 감지: 실패를 규명하는 지원체계 </p><ul id="27ce264a-0fdc-8060-8827-d34eeee7c5d6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">메신저를 포용하라</li></ul><ul id="27ce264a-0fdc-80f3-8a41-f5b0ff162327" class="bulleted-list" dir="auto"><li style="list-style-type:disc">데이터와 피드백을 취합하라</li></ul><ul id="27ce264a-0fdc-801b-93a1-ee509ad1ff36" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실패 감지를 보상하라</li></ul><p id="27ce264a-0fdc-8015-a77e-d0fbd3eb0cf6" class="" dir="auto">실패 분석: 실패 분석과 논의를 위한 지원 체계 </p><ul id="27ce264a-0fdc-8008-8427-d06c1f5b166f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">종합적 품질 경영을 위한 체계를 만들어라</li></ul><ul id="27ce264a-0fdc-8066-9a88-ebdac36482b6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">CFT(크로스 펑서널 팀)를 가동하라</li></ul><ul id="27ce264a-0fdc-800e-877f-fcf36a526016" class="bulleted-list" dir="auto"><li style="list-style-type:disc">체계적으로 데이터를 분석하라</li></ul><p id="27ce264a-0fdc-80f4-b764-e57f6f1dcace" class="" dir="auto">실패 장려: 의도적 실험을 위한 체계를 구축하고 지원하기</p><ul id="27ce264a-0fdc-80f6-b43e-cb2dbd8f6efb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실험과 그로인한 실패에 대해서 보상하기</li></ul><ul id="27ce264a-0fdc-809a-bcfb-cb5960de95d3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">말이 중요하다</li></ul><ul id="27ce264a-0fdc-80c8-975e-cdd7d9b640b4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습을 위해 지식적 실패를 디자인하기</li></ul><p id="27ce264a-0fdc-8032-a4fa-c652774d1bf3" class="" dir="auto">
+</p><p id="27ce264a-0fdc-80a8-9a5f-d354510b5343" class="" dir="auto">
+</p><h1 id="27ce264a-0fdc-80b7-b388-fe988aceae2b" class="" dir="auto">6. 경계를 허물다</h1><p id="27ce264a-0fdc-8003-8b57-ce43a2f42784" class="" dir="auto">경계를 허물고 티밍하기</p><p id="27ce264a-0fdc-8083-bdc9-cd013f40a324" class="" dir="auto">
+</p><h1 id="27ce264a-0fdc-800a-867b-de107a2b861f" class="" dir="auto">7. 일터에 티밍과 학습하기 구축하기</h1><p id="27ce264a-0fdc-8018-adf8-d9f525148647" class="" dir="auto">학습하면서 실행하기</p><p id="27ce264a-0fdc-8024-8013-c8c72656491c" class="" dir="auto">
+</p><ol type="1" id="27ce264a-0fdc-802e-8ce2-c17e26c02cf6" class="numbered-list" start="1" dir="auto"><li>팀 중심 업무 중심의 학습</li></ol><ol type="1" id="27ce264a-0fdc-8011-96e7-d4f799efd423" class="numbered-list" start="2" dir="auto"><li>상류로 거슬러 올라가기</li></ol><ol type="1" id="27ce264a-0fdc-8043-a110-f0d828466855" class="numbered-list" start="3" dir="auto"><li>학습하면서 실행하기 vs 효율적으로 실행하기</li></ol><ol type="1" id="27ce264a-0fdc-8099-bea9-f89b62b75137" class="numbered-list" start="4" dir="auto"><li>베스트 프랙티스는 움직이는 표적</li></ol><p id="27ce264a-0fdc-80e2-acf4-c31c4a805c56" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8057-9632-f1874ae1f939" class="" dir="auto">학습이 살아남을 수 있도록 만들기</p><p id="27ce264a-0fdc-8082-8460-e9f785902f1c" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8006-a0bb-d7731522c33f" class="" dir="auto">
+</p><p id="27ce264a-0fdc-8043-a14b-c07043c4f1c9" class="" dir="auto">
+</p></div></article></body></html>

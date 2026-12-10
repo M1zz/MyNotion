@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>좋은 앱은 왜 눈에 잘 들어올까?</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="251e264a-0fdc-80ca-a05e-ea19c2123a8c" class="page sans" data-notion-page-icon="📣"><header><img class="page-cover-image" src="https://app.notion.com/images/page-cover/woodcuts_13.jpg" style="object-position:center 100%"/><div class="page-header-icon page-header-icon-with-cover"><span class="icon" data-emoji="📣"></span></div><h1 class="page-title" dir="auto"><strong>좋은 앱은 왜 눈에 잘 들어올까?</strong></h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="status-value"><div class="status-dot"></div>Not started</span></td></tr><tr class="property-row property-row-person"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/friends_gray.svg" style="width:14px;height:14px;display:block"/></span>Assign</th><td><span class="user"><img src="https://lh3.googleusercontent.com/-0QisLW2XxMo/AAAAAAAAAAI/AAAAAAAAXHc/4T3pQ5oUEO4/photo.jpg" class="icon user-icon"/>Leeo</span></td></tr></tbody></table></header><div class="page-body"><p id="251e264a-0fdc-8099-b63a-ed4eb4d08fa9" class="" dir="auto">앱을 쓰다 보면 처음 보는 기능이 있어도 금세 이해하고 바로 사용할 수 있는 앱이 있죠. 이런 앱이 직관적이라고 하는데, 그 직관성을 만들어주는 중요한 요소 중 하나가 바로 가시성(Visibility)이에요. </p><p id="251e264a-0fdc-8067-8935-d4951dd644c8" class="" dir="auto">
+</p><h1 id="251e264a-0fdc-803d-a7a9-d1e49320e904" class="" dir="auto"><strong>가시성이란 무엇일까?</strong></h1><p id="251e264a-0fdc-804a-9e18-c72d4a5c52d4" class="" dir="auto">가시성은 쉽게 말해, 사용자가 앱을 사용할 때 “지금 무엇을 할 수 있는지, 어떤 버튼을 눌러야 하는지, 현재 앱이 어떤 상태인지”를 한눈에 알아볼 수 있도록 보여주는 것을 의미합니다.</p><p id="251e264a-0fdc-80dd-ba01-c166f2317cb0" class="" dir="auto">
+</p><p id="251e264a-0fdc-809a-9b96-f16c24f40995" class="" dir="auto">가시성이란 쉽게 말해, 사용자가 앱을 사용할 때 “지금 무엇을 할 수 있는지, 어떤 버튼을 눌러야 하는지, 현재 앱이 어떤 상태인지”를 한눈에 알아볼 수 있도록 보여주는 것을 의미합니다. 버튼, 아이콘, 메뉴, 진행 상황 등이 숨겨져 있지 않고 바로 눈에 들어와야 하며, 사용자는 별도의 설명이나 학습 없이도 자연스럽게 앱을 이해하고 사용할 수 있어야 합니다.</p><p id="25be264a-0fdc-802b-8fa4-ddef2a2ea38b" class="" dir="auto">
+</p><blockquote id="25be264a-0fdc-8006-aca3-ca3839536a59" class="" dir="auto">가시성이 부족하면 사용자는 불안해하고, 잘못된 조작을 하거나 앱을 이탈하게 됩니다. 반대로 가시성이 좋으면 앱을 ‘학습하지 않고도’ 바로 사용할 수 있고, 자연스럽게 다시 앱을 찾게 됩니다.</blockquote><h1 id="251e264a-0fdc-8071-a06e-f24b31ff72a7" class="" dir="auto">일상 속 예시로 이해하기</h1><h2 id="251e264a-0fdc-80a4-8afc-db89f31aac7b" class="" dir="auto"><strong>1. 애플 카메라 앱</strong></h2><p id="25be264a-0fdc-80e4-9805-f0b380739f4f" class="" dir="auto"><strong>직관적인 메인 버튼</strong></p><p id="25be264a-0fdc-80da-ad45-e459a64001ef" class="" dir="auto">애플의 카메라 앱을 열면 화면 가운데 아래쪽에 <strong>크고 둥근 촬영 버튼</strong>이 있습니다. 버튼만 보고도 “아, 이걸 누르면 사진이 찍히겠구나” 하고 누구나 직관적으로 이해할 수 있습니다.</p><p id="25be264a-0fdc-806a-b0e8-c168970e9dbc" class="" dir="auto">
+</p><p id="25be264a-0fdc-80c8-8f4b-fb27ca2e5364" class="" dir="auto"><strong>보조 기능의 명확한 배치</strong></p><p id="25be264a-0fdc-80d5-b158-ff7cd1f7b5c2" class="" dir="auto">화면 위쪽에는 플래시, 필터, 전면/후면 카메라 전환 버튼이 눈에 잘 보이게 배열되어 있습니다. 사용자는 한눈에 “여기에서 기능을 바꿀 수 있구나” 하고 알 수 있죠.</p><p id="25be264a-0fdc-80a5-be34-c554a9818e47" class="" dir="auto">
+</p><p id="25be264a-0fdc-8060-be4b-d136f93a5b6b" class="" dir="auto"><strong>중복 경로보다 가시성 우선</strong></p><p id="25be264a-0fdc-802f-9ff5-c3027d80ba16" class="" dir="auto">실제로 같은 기능을 엄지손가락으로 화면을 쓸어올려서 실행할 수도 있지만, 애플은 사용자가 바로 볼 수 있도록 주요 기능을 첫 화면에 배치했습니다.</p><p id="25be264a-0fdc-8095-9249-ec9f9a94f400" class="" dir="auto">
+</p><p id="25be264a-0fdc-80fb-9452-e30c09ef6305" class="" dir="auto"><strong>촬영 결과 확인 경로가 명확함</strong></p><p id="25be264a-0fdc-80f3-a422-fb10fb67a590" class="" dir="auto">찍은 사진이 어디로 저장됐는지, 바로 확인할 수 있는 썸네일이 제공되면서 카메라 화면에서 바로 보입니다. 사용자는 “방금 찍은 사진이 저장된 게 맞나?” 하고 불안해하며 갤러리를 따로 열어 확인할 필요가 없습니다.</p><div id="252e264a-0fdc-8033-afc6-e8fe01dedfaa" class="column-list" data-notion-column-list="" dir="auto"><div id="252e264a-0fdc-804b-8ade-edca3879471c" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="252e264a-0fdc-802d-b440-cf1caee67970" class="image" data-notion-image="../../../attachments/60dbbe09-c47f-46b9-a03c-a56434738f49/IMG_1831.png" dir="ltr"><a href="../../../attachments/60dbbe09-c47f-46b9-a03c-a56434738f49/IMG_1831.png"><img style="width:192px" src="../../../attachments/60dbbe09-c47f-46b9-a03c-a56434738f49/IMG_1831.png"/></a></figure></div><div id="252e264a-0fdc-80d8-819e-fb93d3383fde" style="width:50.000000000000014%" class="column" data-notion-column-ratio="0.5000000000000001" dir="auto"><figure id="252e264a-0fdc-80be-ba75-de828de34c44" class="image" data-notion-image="../../../attachments/8e8fcde0-1dca-4bea-a7c3-7904328ec691/IMG_1832.png" dir="ltr"><a href="../../../attachments/8e8fcde0-1dca-4bea-a7c3-7904328ec691/IMG_1832.png"><img style="width:192px" src="../../../attachments/8e8fcde0-1dca-4bea-a7c3-7904328ec691/IMG_1832.png"/></a></figure></div></div><p id="25be264a-0fdc-80fe-93e8-fe6f884b1f15" class="" dir="auto">이처럼 <strong>중요한 버튼과 기능이 숨겨져 있지 않고, 화면에서 바로 확인 가능하게 보여지는 것</strong>이 바로 가시성이 좋은 예입니다. 앱을 처음 써보는 사람도 별도의 설명 없이 자연스럽게 사진을 찍고, 필요한 설정을 바꿀 수 있습니다.</p><p id="25be264a-0fdc-8037-93fb-c637fac529b8" class="" dir="auto">
+</p><h3 id="25be264a-0fdc-8095-80c9-ce7f3ae2e11a" class="" dir="auto"><strong>가시성이 부족한 카메라 앱</strong></h3><p id="25be264a-0fdc-808e-be52-fe8d9c77d61c" class="" dir="auto"><strong>촬영 버튼이 너무 작거나 눈에 띄지 않는 경우</strong></p><p id="25be264a-0fdc-803e-9acf-d0af04420d9e" class="" dir="auto">어떤 앱들은 촬영 버튼을 작게 디자인해 화면 구석에 배치합니다. 처음 쓰는 사람은 “여기가 찍는 버튼 맞나?” 하고 망설이게 되고, 눌러도 반응이 약해 혼란스러울 수 있습니다.</p><p id="25be264a-0fdc-804d-a685-e64663458bc3" class="" dir="auto">
+</p><p id="25be264a-0fdc-80cc-a5a9-f0e04a7bf0f0" class="" dir="auto"><strong>기능 버튼이 숨겨져 있는 경우</strong></p><p id="25be264a-0fdc-80ec-a6e7-d8cab2ea1f2b" class="" dir="auto">플래시, 타이머, 필터 같은 핵심 기능이 메뉴 속에 숨어 있는경우가 있습니다. 사용자는 메뉴를 열기 전까지 기능이 있는지도 몰라서, 원하는 순간에 활용하지 못 하는 경우가 있습니다.</p><p id="25be264a-0fdc-8058-9788-e7edd1a98790" class="" dir="auto">
+</p><p id="25be264a-0fdc-8041-98ca-cd5c43d775e5" class="" dir="auto"><strong>상태 표시가 불분명한 경우</strong></p><p id="25be264a-0fdc-804b-bb9b-cc0c51e9fb52" class="" dir="auto">사진이 찍혔는지, 동영상 녹화가 시작됐는지 명확히 보이지 않는다면 사용자는 당황할 것 입니다. 예를 들어, 녹화 중임을 나타내는 빨간 점이 너무 작거나 눈에 띄지 않으면 사용자가 촬영 상태를 놓칠 수 있습니다.</p><p id="25be264a-0fdc-80fc-8b47-d354f9bb0181" class="" dir="auto">
+</p><h2 id="252e264a-0fdc-802a-aea0-c36a7a2bc2af" class="" dir="auto"><strong>2. 애플의 메모 앱</strong></h2><p id="25be264a-0fdc-80c9-9495-c21701a9eff3" class="" dir="auto"><strong>저장 동작이 분명하게 드러남</strong></p><p id="25be264a-0fdc-80f0-8bda-cb8bc29e2a21" class="" dir="auto">애플 메모 앱은 작성한 내용이 자동으로 저장됩니다. 사용자는 “내 글이 제대로 저장됐을까?”라는 걱정을 할 필요가 없죠. 또, 상단에 ‘완료’ 버튼이 있어 저장이 되었음을 직관적으로 확인할 수 있습니다.</p><p id="25be264a-0fdc-8021-b1bc-d049645ae73c" class="" dir="auto">
+</p><p id="25be264a-0fdc-8003-8173-db82d2027137" class="" dir="auto"><strong>새 메모 작성 버튼이 눈에 잘 띔</strong></p><p id="25be264a-0fdc-8045-b9b1-cfbda83345f2" class="" dir="auto">화면 하단 오른쪽에 연필 모양의 큰 버튼이 고정돼 있습니다. 이 버튼만 봐도 “새 메모를 쓸 수 있구나” 하고 바로 이해할 수 있어, 사용자가 메뉴를 찾아 헤맬 필요가 없습니다.</p><p id="25be264a-0fdc-8042-974a-ecf6c4a7cfae" class="" dir="auto">
+</p><p id="25be264a-0fdc-8046-b530-e4922976d2cc" class="" dir="auto"><strong>작성한 메모의 상태가 명확하게 보임</strong></p><p id="25be264a-0fdc-80cd-8be4-e25a72d68c71" class="" dir="auto">작성 후 목록으로 돌아가면 제목, 본문 일부, 작성 시간이 바로 표시됩니다. 사용자는 “방금 쓴 메모가 여기 있네” 하고 앱 상태를 쉽게 파악할 수 있습니다.</p><div id="252e264a-0fdc-801a-9ee7-e73f77e3ec2d" class="column-list" data-notion-column-list="" dir="auto"><div id="252e264a-0fdc-80c9-9c8d-e321b11e5a63" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="252e264a-0fdc-80da-b886-eed1fb6c6b0e" class="image" data-notion-image="../../../attachments/59f7ec1f-1dba-4d06-9dd3-fc68a281a6ed/IMG_1835.png" dir="ltr"><a href="../../../attachments/59f7ec1f-1dba-4d06-9dd3-fc68a281a6ed/IMG_1835.png"><img style="width:192px" src="../../../attachments/59f7ec1f-1dba-4d06-9dd3-fc68a281a6ed/IMG_1835.png"/></a></figure></div><div id="252e264a-0fdc-804d-9c5f-e387a4ef476a" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="252e264a-0fdc-80ef-9c76-da12aea91e79" class="image" data-notion-image="../../../attachments/d2ae84ae-3337-4cf0-86d2-eb90df9527df/IMG_1834.png" dir="ltr"><a href="../../../attachments/d2ae84ae-3337-4cf0-86d2-eb90df9527df/IMG_1834.png"><img style="width:545.3203125px" src="../../../attachments/d2ae84ae-3337-4cf0-86d2-eb90df9527df/IMG_1834.png"/></a></figure></div></div><p id="25be264a-0fdc-801e-a532-d2779b7765d6" class="" dir="auto">
+</p><h3 id="25be264a-0fdc-8057-8979-f9a8f947d0a7" class="" dir="auto"><strong>가시성이 부족한 메모 앱</strong></h3><p id="25be264a-0fdc-8071-9630-f219ea757e97" class="" dir="auto"><strong>저장 동작이 모호한 경우</strong></p><p id="25be264a-0fdc-8043-b97f-d854e2811e43" class="" dir="auto">일부 메모 앱은 저장 버튼이 화면 구석에 숨겨져 있거나, 아이콘이 추상적이어서 저장 동작을 알기 어렵습니다. 이 경우 사용자는 “내가 쓴 글이 사라지지 않았을까?” 하고 불안해합니다.</p><p id="25be264a-0fdc-803d-9fd0-c1bd85ee7b6e" class="" dir="auto">
+</p><p id="25be264a-0fdc-8047-b756-dcf22ed18b1d" class="" dir="auto"><strong>새 메모 작성 경로가 숨겨져 있는 경우</strong></p><p id="25be264a-0fdc-802e-87bf-e22f6b8c9be4" class="" dir="auto">메인 기능인 새 메모 작성 버튼이 메뉴 속에 숨어 있다면, 사용자는 “어디서 새 글을 쓰지?” 하고 혼란스러워집니다. 직관적인 버튼이 없는 앱은 처음 사용할 때 학습을 필요로합니다.</p><p id="25be264a-0fdc-80b3-bbca-cd5145d7058f" class="" dir="auto">
+</p><p id="25be264a-0fdc-8062-8819-f84210d30814" class="" dir="auto"><strong>목록에서 상태 확인이 어려운 경우</strong></p><p id="25be264a-0fdc-804b-a0ad-c4d774288c65" class="" dir="auto">메모 목록에서 제목만 보이고 작성 시간이나 본문 일부가 보이지 않으면, 사용자는 자신이 방금 작성한 메모를 확인하기 위해 하나씩 열어봐야 합니다. 이는 흐름을 끊고 불편을 만듭니다.</p><p id="25be264a-0fdc-8032-8fff-e139522ca30a" class="" dir="auto">
+</p><p id="25be264a-0fdc-8029-9497-c000519b08f4" class="" dir="auto"><strong>취소·되돌리기 기능이 숨겨져 있는 경우</strong></p><p id="25be264a-0fdc-80ff-a5fb-d31e90df181f" class="" dir="auto">실수했을 때 되돌리기 버튼이 잘 보이지 않거나 숨겨져 있으면, 사용자는 다시 작성해야 하는 불편을 겪습니다. 되돌리기·재실행 버튼은 쉽게 찾을 수 있어야 합니다.</p><p id="25be264a-0fdc-80cf-b663-e47461a3d59d" class="" dir="auto">
+</p><p id="25be264a-0fdc-8096-99c1-f09299463498" class="" dir="auto">
+</p><h2 id="25be264a-0fdc-80da-ad91-db08bf408733" class="" dir="auto"><strong>가시성을 높이는 구체적 원칙</strong></h2><p id="25be264a-0fdc-8062-828c-c6438aa625a4" class="" dir="auto">위 예제들을 살펴보면서 느낀 가시성을 좋게 만들기 위해 고려하면 좋을만한 원칙들을 정리해보았습니다. </p><ul id="25be264a-0fdc-807e-8c0e-f7dcb923d090" class="bulleted-list" dir="auto"><li style="list-style-type:disc">중요한 버튼은 <strong>크고 중심적인 위치</strong>에 둘 것</li></ul><ul id="25be264a-0fdc-80aa-a002-e30bc94fc058" class="bulleted-list" dir="auto"><li style="list-style-type:disc">핵심 기능은 <strong>여러 단계 안 거치고 바로 접근</strong> 가능하게 할 것</li></ul><ul id="25be264a-0fdc-80d8-b8b5-cb87121256dc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">현재 상태(저장됨/진행 중/완료)를 <strong>명확히 시각적으로 보여줄 것</strong></li></ul><ul id="25be264a-0fdc-8099-8155-cf44d039da1f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">되돌아가기 같은 <strong>안전망</strong>을 눈에 잘 보이게 제공할 것</li></ul><p id="25be264a-0fdc-8069-9e4f-fe6459a72555" class="" dir="auto">
+</p><h1 id="252e264a-0fdc-80a8-8703-f4535b82b3cd" class="" dir="auto">토론하고 싶은 주제</h1><p id="25ae264a-0fdc-800e-84e4-c7dad4c3fcd5" class="" dir="auto">오늘 공유했던 것을 바탕으로 조사/토론을 했으면 하는 주제는 다음과 같습니다</p><ul id="25ae264a-0fdc-800d-af31-f9218dc407bf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">특정 앱에서 메인 기능이 바로 보이지 않아서 불편했던 것 혹은 특정 앱의 메인기능이 너무 잘 보여서 편리했던 것은 무엇인가? -&gt; 카메라 앱의 촬영 버튼</li></ul><ul id="25ae264a-0fdc-8054-80d6-dde3b5e3dfe9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">눈에 바로바로 들어오기 위해서 고려해야 하는 조건들은 무엇인가? -&gt; 크기, 직관적요소, 위치, 멘탈모델 등</li></ul><ul id="25ae264a-0fdc-8050-abb0-d235c3c7424a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 앱이 가시성이 떨어진다는 것을 눈치채거나 판단할 수 있는 기준은 무엇인가?</li></ul><ul id="25be264a-0fdc-80db-85d1-df5d6b12ac41" class="bulleted-list" dir="auto"><li style="list-style-type:disc">기능이 잘 보여야 하지만 너무 많아서 방해 요소가 된 적은 없었는지?</li></ul><ul id="25be264a-0fdc-80e6-afd5-ce1315d3c264" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱을 쓰다 보면 “저장됨” 같은 상태 표시가 너무 빈약하거나 과한 경우는 없었는지?</li></ul><ul id="25be264a-0fdc-80c0-bd7e-fe939cf80588" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내가 쓰는 앱에서 가장 안심되는 순간 / 불안한 순간은 언제인지?</li></ul><p id="261e264a-0fdc-80b4-a939-d53a44e092b9" class="" dir="auto">
+</p><h1 id="261e264a-0fdc-80c9-889a-edd8d11d6434" class="" dir="auto">눈에 잘 들어오는 기능 구현해보기</h1><figure id="261e264a-0fdc-8014-88b2-d7fe3a589b61" class="link-to-page"><a href="%EC%A2%8B%EC%9D%80%20%EC%95%B1%EC%9D%80%20%EC%99%9C%20%EB%88%88%EC%97%90%20%EC%9E%98%20%EB%93%A4%EC%96%B4%EC%98%AC%EA%B9%8C/%EA%B8%80%20%EC%9E%91%EC%84%B1%20%EC%A4%91%EC%97%90%20%EC%99%84%EB%A3%8C%20%EB%B2%84%ED%8A%BC%20%EB%85%B8%EC%B6%9C%20261e264a0fdc801488b2d7fe3a589b61.html" data-notion-page-id="261e264a-0fdc-8014-88b2-d7fe3a589b61" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">글 작성 중에 완료 버튼 노출</a></figure><figure id="261e264a-0fdc-80c5-bdc3-f8aa606ea25b" class="link-to-page"><a href="%EC%A2%8B%EC%9D%80%20%EC%95%B1%EC%9D%80%20%EC%99%9C%20%EB%88%88%EC%97%90%20%EC%9E%98%20%EB%93%A4%EC%96%B4%EC%98%AC%EA%B9%8C/%EC%A0%80%EC%9E%A5%20%EC%99%84%EB%A3%8C%20%ED%94%BC%EB%93%9C%EB%B0%B1%20261e264a0fdc80c5bdc3f8aa606ea25b.html" data-notion-page-id="261e264a-0fdc-80c5-bdc3-f8aa606ea25b" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">저장 완료 피드백</a></figure><figure id="261e264a-0fdc-8006-899c-e90366defd1b" class="link-to-page"><a href="%EC%A2%8B%EC%9D%80%20%EC%95%B1%EC%9D%80%20%EC%99%9C%20%EB%88%88%EC%97%90%20%EC%9E%98%20%EB%93%A4%EC%96%B4%EC%98%AC%EA%B9%8C/%EC%83%81%ED%83%9C%20%EB%B3%80%ED%99%94%20%ED%91%9C%EC%8B%9C%20(%EB%85%B9%ED%99%94%20%EC%9E%AC%EC%83%9D%20%ED%86%A0%EA%B8%80)%20261e264a0fdc8006899ce90366defd1b.html" data-notion-page-id="261e264a-0fdc-8006-899c-e90366defd1b" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">상태 변화 표시 (녹화/재생 토글)</a></figure><figure id="261e264a-0fdc-80cc-bba9-e703bab15fef" class="link-to-page"><a href="%EC%A2%8B%EC%9D%80%20%EC%95%B1%EC%9D%80%20%EC%99%9C%20%EB%88%88%EC%97%90%20%EC%9E%98%20%EB%93%A4%EC%96%B4%EC%98%AC%EA%B9%8C/Undo(%EB%90%98%EB%8F%8C%EB%A6%AC%EA%B8%B0)%20%EC%95%8C%EB%A6%BC%20261e264a0fdc80ccbba9e703bab15fef.html" data-notion-page-id="261e264a-0fdc-80cc-bba9-e703bab15fef" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1">Undo(되돌리기) 알림</a></figure><p id="273e264a-0fdc-8070-8339-e9b45c20fb55" class="" dir="auto">
+</p><h1 id="273e264a-0fdc-8096-b3a6-d5eddd3f77ad" class="" dir="auto">관련 리소스</h1><ul id="273e264a-0fdc-8008-8ae2-c1b2b8aa85c8" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>UI Design Dos and Don’ts — Hit Targets</strong><p id="273e264a-0fdc-8019-8cea-f636fac7e200" class="" dir="auto"><a href="https://developer.apple.com/design/tips/?utm_source=chatgpt.com">https://developer.apple.com/design/tips/?utm_source=chatgpt.com</a></p><p id="273e264a-0fdc-80c3-aa3a-d3a57dfb71cb" class="" dir="auto">애플은 모든 인터랙티브 요소의 터치 영역을 최소 <strong>44×44pt</strong> 이상으로 만들 것을 권장합니다. 이는 카메라 앱의 <strong>크고 중심적인 촬영 버튼</strong>처럼, 사용자가 “여기가 눌러야 할 곳”임을 직관적으로 알 수 있게 보장하는 가이드입니다.</p></li></ul><ul id="273e264a-0fdc-80d8-88e4-fe766253b1cc" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Human Interface Guidelines — Feedback</strong><p id="273e264a-0fdc-80ff-967d-fcbb4f57b671" class="" dir="auto"><a href="https://developer.apple.com/design/human-interface-guidelines/feedback?utm_source=chatgpt.com">https://developer.apple.com/design/human-interface-guidelines/feedback?utm_source=chatgpt.com</a></p><p id="273e264a-0fdc-80ab-bb27-de53ea9dfc72" class="" dir="auto">애플은 앱이 <strong>사용자가 무엇을 할 수 있는지, 어떤 행동을 했는지, 그 결과가 무엇인지</strong> 즉시 알려줘야 한다고 말합니다. 이는 메모 앱의 <strong>자동 저장과 ‘완료’ 버튼 표시</strong>, 카메라 앱의 <strong>촬영 후 썸네일 제공</strong>, <strong>녹화 중 빨간 표시</strong> 같은 상태 가시성을 설명해줍니다.</p></li></ul><ul id="273e264a-0fdc-8036-b7f2-fef5861bb5c6" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Human Interface Guidelines — Buttons</strong><p id="273e264a-0fdc-80a0-91d0-f1f6050e5afc" class="" dir="auto"><a href="https://developer.apple.com/design/human-interface-guidelines/buttons?utm_source=chatgpt.com">https://developer.apple.com/design/human-interface-guidelines/buttons?utm_source=chatgpt.com</a></p><p id="273e264a-0fdc-809a-b634-ec26a3d69c80" class="" dir="auto">버튼은 색상, 크기, 시각적 무게를 통해 <strong>역할이 명확히 구분</strong>되어야 합니다. 이는 메모 앱의 <strong>새 메모 버튼이 화면 하단에 고정</strong>되어 누구나 쉽게 인지할 수 있는 사례와 직접 연결됩니다.</p></li></ul></div></article></body></html>

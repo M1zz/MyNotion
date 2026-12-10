@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>진주 세미나(Charming Swift)</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="305c3b8f-04ea-4325-9f6c-a166c227a954" class="page sans" data-notion-page-icon="✨"><header><img class="page-cover-image" src="../../../attachments/879944e7-a83e-48cc-a84d-45b423c89848/3-1.png" style="object-position:center 2.0199999999999996%"/><div class="page-header-icon page-header-icon-with-cover"><span class="icon" data-emoji="✨"></span></div><h1 class="page-title" dir="auto">진주 세미나(<strong>Charming Swift)</strong></h1><p class="page-description" dir="auto"></p></header><div class="page-body"><blockquote id="d9d0a6ec-c524-4b90-bd1b-593a2331c2b0" class="" dir="auto"><h3 id="75986674-fedf-4c1b-9b3a-c6aeedc471c2" class="block-color-pink_background" data-notion-highlight="pink_background" dir="auto">Charming Swift는 어떤 의미인가요?</h3><p id="d162ae3b-b508-473d-b193-defa0000d311" class="" dir="auto">
+</p><ul id="0044e7fb-14f3-4b15-a069-05fbb8d28a7b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Charming + Swift</strong><p id="4182911a-a8bc-41c6-98cf-ad743f759bbd" class="" dir="auto">→ 매력적이라는 뜻의 형용사인 <strong>charming</strong>✨과, Apple🍎 개발 플랫폼에서 사용하는 언어인 <strong>Swift</strong>를 합친 합성어입니다.</p></li></ul><ul id="e0d7627b-80d2-4379-8464-d8a4967ee5e7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>“Charming한 iOS 개발자를 목표하는 사람들이 모인 커뮤니티”</strong><p id="3c7455ee-370a-4f5c-b596-a40a0d212121" class="" dir="auto">→ iOS 개발자로서 아주 매력적인 개발 실력을 가지고 싶고, 그러한 사람들이 모인 커뮤니티가 되기 위해 노력하고 있습니다.</p><p id="637326fe-aabf-45c8-8991-4bcbb7bce125" class="" dir="auto">→ 저희 커뮤니티는 <strong>‘경남 진주’</strong>에서 처음 시작되었습니다. 그 때문에 진주 지역의 슬로건인 “참 진주”의 <strong>＂참＂</strong>를 커뮤니티 이름에 녹여 그 의미를 더했습니다!</p></li></ul><p id="e123c8ca-3dd4-4a57-b7ea-920d7890a4d5" class="" dir="auto">
+</p><h3 id="29454bce-8ac9-47b6-8a9e-b1c4adf24a00" class="block-color-pink_background" data-notion-highlight="pink_background" dir="auto">Charming Swift를 소개합니다.</h3><blockquote id="2eca2ca9-70f7-45f0-9c76-2e542b112d11" class="" dir="auto">왜 대부분의 컨퍼런스, 세미나는 수도권에서만 열리지? </blockquote><ul id="f82301ef-cbda-4682-a4c8-1344e4f9afce" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개발자로서 성장을 위해서는 지속적인 학습이 필요합니다. 그러나 공부하다 보면 &quot;내가 제대로 하고 있는 걸까?&quot;라는 의문이 들기도 합니다. <em><strong>Charming Swift</strong></em>는 iOS 직군의 희망자들이 소통할 수 있는 환경을 제공하고자 합니다.</li></ul><ul id="c5ac1e71-d7ff-4b84-9c6c-8088452ec1a5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">비수도권 지역의 학생들은 컨퍼런스 참가를 위해 이동하는데 많은 에너지를 소비하게 됩니다. 따라서 저희는 경상도권 학생들도 더 많은 경험을 할 수 있도록 행사를 기획하게 되었습니다.</li></ul><ul id="912692e4-2acf-4ceb-bfd5-469813068d37" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Charming Swift는 일회성 커뮤니티가 아닙니다. 앞으로도 많은 관심과 참여를 부탁드리며, 함께 행사와 커뮤니티를 발전시켜 나가고 싶다면 오프라인 행사나 오거나이저에게 DM으로 연락해주세요. <p id="cbaa2c9d-590a-4b4c-9802-25457e4b2cda" class="" dir="auto">언제든지 환영합니다!</p></li></ul></blockquote><p id="1845f4f2-c120-4353-b6ea-9653ec5e0c77" class="" dir="auto">
+</p><div id="01d7efe2-a3c6-4707-abae-badcaed732c7" class="column-list" data-notion-column-list="" dir="auto"><div id="57c98158-ed21-4834-acfd-6abc5f98895d" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><h1 id="431f4cc1-3c50-4345-b255-e753acc91246" class="" dir="auto"><mark class="highlight-yellow_background" data-notion-highlight="yellow_background">3회 타임라인</mark></h1><hr id="355ec8b5-a18d-4857-adb9-6bf88d74013a" dir="auto"/><div dir="auto"><div id="ad8145a5-7012-455a-b4df-8ce7e7532919" class="collection-content" dir="ltr"><h4 class="collection-title">Charming Swift 제 3회 컨퍼런스 타임라인</h4><a href="%EC%A7%84%EC%A3%BC%20%EC%84%B8%EB%AF%B8%EB%82%98(Charming%20Swift)/%ED%9A%8C%EC%9D%98%EB%A1%9D/@July%2026,%202024%201%20%EC%B0%A8%20%ED%9A%8C%EC%9D%98%20-%20%EC%98%A4%EB%B2%84%EB%B7%B0/Charming%20Swift%20%EC%A0%9C%203%ED%9A%8C%20%EC%BB%A8%ED%8D%BC%EB%9F%B0%EC%8A%A4%20%ED%83%80%EC%9E%84%EB%9D%BC%EC%9D%B8%20ad8145a57012455ab4df8ce7e7532919_all.csv"><code>진주 세미나(Charming Swift)/회의록/@July 26, 2024 1 차 회의 - 오버뷰/Charming Swift 제 3회 컨퍼런스 타임라인 ad8145a57012455ab4df8ce7e7532919_all.csv</code></a><br/></div></div><p id="cec83567-d330-4da0-b876-f882d1ee9c53" class="" dir="auto">
+</p></div><div id="e5bbee83-730b-4b99-9180-68dc6a95356b" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><h1 id="515511f7-fd9f-484f-a593-90169ab0cf6a" class="" dir="auto"><mark class="highlight-yellow_background" data-notion-highlight="yellow_background">소모임</mark></h1><hr id="e9301241-4d12-444d-a62a-8835b04888b9" dir="auto"/><figure id="3c51703c-a859-4d69-a0f1-bcf9c67d4580" class="link-to-page"><a href="%EC%A7%84%EC%A3%BC%20%EC%84%B8%EB%AF%B8%EB%82%98(Charming%20Swift)/WWDC%20%ED%86%A0%ED%81%AC%EC%87%BC%203c51703ca8594d69a0f1bcf9c67d4580.html" data-notion-page-id="3c51703c-a859-4d69-a0f1-bcf9c67d4580" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1"><span class="icon" data-emoji="🆒"></span>WWDC 토크쇼</a></figure><figure id="45ed4a66-534e-496e-ae09-03accb1be8be" class="link-to-page"><a href="%EC%A7%84%EC%A3%BC%20%EC%84%B8%EB%AF%B8%EB%82%98(Charming%20Swift)/Swift%20%EC%BD%94%EB%94%A9%20%ED%85%8C%EC%8A%A4%ED%8A%B8%2045ed4a66534e496eae0903accb1be8be.html" data-notion-page-id="45ed4a66-534e-496e-ae09-03accb1be8be" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1"><span class="icon" data-emoji="🏁"></span>Swift 코딩 테스트</a></figure><figure id="bfb0c7ed-5572-4749-930a-84d246a790cb" class="link-to-page"><a href="%EC%A7%84%EC%A3%BC%20%EC%84%B8%EB%AF%B8%EB%82%98(Charming%20Swift)/%EB%AA%A8%EA%B0%81%EC%BD%94(%EB%AA%A8%EC%97%AC%EC%84%9C%20%EA%B0%81%EC%9E%90%20%EC%BD%94%EB%94%A9)%20bfb0c7ed55724749930a84d246a790cb.html" data-notion-page-id="bfb0c7ed-5572-4749-930a-84d246a790cb" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1"><span class="icon" data-emoji="⌨️"></span>모각코(모여서 각자 코딩)</a></figure><p id="ccee6557-d7a2-4d77-ad52-dd92873b27fa" class="" dir="auto">
+</p><h1 id="8b2e233e-06d7-422a-ae17-c4b39d3e5d45" class="" dir="auto"><mark class="highlight-yellow_background" data-notion-highlight="yellow_background">컨퍼런스</mark></h1><details id="dfe4f302-6301-46d0-801a-8ee02c6b0ead" open="" class="toggle" dir="auto"><summary><em>2024.07.27 Charming Swift 제 3회 컨퍼런스</em></summary><div class="indented"><figure id="9de53272-a3c2-4e7f-9d67-8138ddc4cd6e" class="link-to-page"><a href="%EC%A7%84%EC%A3%BC%20%EC%84%B8%EB%AF%B8%EB%82%98(Charming%20Swift)/3%ED%9A%8C%20%ED%96%89%EC%82%AC%20%EC%9D%BC%EC%A0%95%209de53272a3c24e7f9d678138ddc4cd6e.html" data-notion-page-id="9de53272-a3c2-4e7f-9d67-8138ddc4cd6e" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1"><span class="icon" data-emoji="📅"></span>3회 행사 일정</a></figure><figure id="475a5414-cbc3-4350-a4e9-3e213a1935f6" class="link-to-page"><a href="%EC%A7%84%EC%A3%BC%20%EC%84%B8%EB%AF%B8%EB%82%98(Charming%20Swift)/3%ED%9A%8C%20%ED%96%89%EC%82%AC%20%ED%99%95%EC%A0%95%EB%90%9C%20%EC%82%AC%ED%95%AD%20475a5414cbc34350a4e93e213a1935f6.html" data-notion-page-id="475a5414-cbc3-4350-a4e9-3e213a1935f6" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1"><span class="icon" data-emoji="☎️"></span>3회 행사 확정된 사항</a></figure><p id="c775350c-54d1-451e-a600-e9132a1ec6b6" class="" dir="auto">
+</p></div></details><details id="a4d7d110-eb07-4a95-95e9-3fbabe156b3f" open="" class="toggle" dir="auto"><summary><em>2023.09.23 Charming Swift 제 2회 컨퍼런스</em></summary><div class="indented"><figure id="ecbaa7b2-760b-4004-85ca-3780ca710616" class="link-to-page"><a href="%EC%A7%84%EC%A3%BC%20%EC%84%B8%EB%AF%B8%EB%82%98(Charming%20Swift)/2%ED%9A%8C%20%ED%96%89%EC%82%AC%20%EC%9D%BC%EC%A0%95%20ecbaa7b2760b400485ca3780ca710616.html" data-notion-page-id="ecbaa7b2-760b-4004-85ca-3780ca710616" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1"><span class="icon" data-emoji="📅"></span>2회 행사 일정</a></figure><figure id="78735f8f-c97d-4216-af0e-e418cb21e011" class="link-to-page"><a href="%EC%A7%84%EC%A3%BC%20%EC%84%B8%EB%AF%B8%EB%82%98(Charming%20Swift)/2%ED%9A%8C%20%ED%96%89%EC%82%AC%20%ED%99%95%EC%A0%95%EB%90%9C%20%EC%82%AC%ED%95%AD%EB%93%A4%2078735f8fc97d4216af0ee418cb21e011.html" data-notion-page-id="78735f8f-c97d-4216-af0e-e418cb21e011" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1"><span class="icon" data-emoji="☎️"></span>2회 행사 확정된 사항들</a></figure></div></details><hr id="ef358980-cb43-4327-90c9-6f6a8e250946" dir="auto"/><h3 id="09be8b84-ab9b-4a35-8d78-831f621973ac" class="" dir="auto">홍보용 페이지(외부 공유)</h3><figure id="c89d4113-be7c-45aa-9236-68eb32c5a749" class="link-to-page"><a href="%EC%A7%84%EC%A3%BC%20%EC%84%B8%EB%AF%B8%EB%82%98(Charming%20Swift)/Charming%20Swift%20%EC%A0%9C%203%ED%9A%8C%20%EC%BB%A8%ED%8D%BC%EB%9F%B0%EC%8A%A4%20%EB%A7%81%ED%81%AC%20c89d4113be7c45aa923668eb32c5a749.html" data-notion-page-id="c89d4113-be7c-45aa-9236-68eb32c5a749" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1"><img class="icon" src="../../../attachments/3f327893-e0c8-4009-bb15-ead3aa81975e/swiftlogo.png"/>Charming Swift 제 3회 컨퍼런스 링크</a></figure><figure id="28570852-9b01-4b51-b6d3-34e24b3f0b33" class="link-to-page"><a href="%EC%A7%84%EC%A3%BC%20%EC%84%B8%EB%AF%B8%EB%82%98(Charming%20Swift)/Charming%20Swift%20%EC%A0%9C%202%ED%9A%8C%20%EC%BB%A8%ED%8D%BC%EB%9F%B0%EC%8A%A4%20285708529b014b51b6d334e24b3f0b33.html" data-notion-page-id="28570852-9b01-4b51-b6d3-34e24b3f0b33" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1"><img class="icon" src="https://noticon-static.tammolo.com/dgggcrkxq/image/upload/v1582581609/noticon/cczbpahp5od6voerbvwr.svg"/>Charming Swift 제 2회 컨퍼런스</a></figure><figure id="3d67df5d-bf3c-4433-96fb-ecf2517b3308" class="link-to-page"><a href="%EC%A7%84%EC%A3%BC%20%EC%84%B8%EB%AF%B8%EB%82%98(Charming%20Swift)/Charming%20Swift%20%EC%A0%9C%201%ED%9A%8C%20%EC%BB%A8%ED%8D%BC%EB%9F%B0%EC%8A%A4%203d67df5dbf3c443396fbecf2517b3308.html" data-notion-page-id="3d67df5d-bf3c-4433-96fb-ecf2517b3308" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1"><img class="icon" src="https://noticon-static.tammolo.com/dgggcrkxq/image/upload/v1567007151/noticon/ghy5xdycjyydtyhzcqmb.png"/>Charming Swift 제 1회 컨퍼런스</a></figure><p id="eed759fe-574e-4b15-84fb-dbd37a167ca4" class="" dir="auto">
+</p><h3 id="a4721fff-da28-4065-a219-e8278b983fa5" class="" dir="auto">오거나이저 전용(내부)</h3><figure id="30529c40-0f78-4ea4-b497-fc14ed9128bd" class="link-to-page"><a href="%EC%A7%84%EC%A3%BC%20%EC%84%B8%EB%AF%B8%EB%82%98(Charming%20Swift)/%ED%9A%8C%EC%9D%98%EB%A1%9D%2030529c400f784ea4b497fc14ed9128bd.html" data-notion-page-id="30529c40-0f78-4ea4-b497-fc14ed9128bd" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1"><span class="icon" data-emoji="📝"></span>회의록</a></figure><figure id="618734b0-de5a-4f75-ac16-0a3dd5a6c60a" class="link-to-page"><a href="%EC%A7%84%EC%A3%BC%20%EC%84%B8%EB%AF%B8%EB%82%98(Charming%20Swift)/%EC%84%B8%EB%AF%B8%EB%82%98%20%EC%A4%80%EB%B9%84%20%EC%B2%B4%ED%81%AC%20%EB%A6%AC%EC%8A%A4%ED%8A%B8%20618734b0de5a4f75ac160a3dd5a6c60a.html" data-notion-page-id="618734b0-de5a-4f75-ac16-0a3dd5a6c60a" data-notion-space-id="006eeadd-3a16-4ae1-97bc-5b33f760bba1"><span class="icon" data-emoji="👥"></span>세미나 준비 체크 리스트</a></figure><p id="6be220ff-c63d-472d-9560-6f71f7fd9aaa" class="" dir="auto">
+</p></div></div><p id="48aefbcb-8ad1-49ec-b946-203b37df420e" class="" dir="auto">
+</p></div></article></body></html>

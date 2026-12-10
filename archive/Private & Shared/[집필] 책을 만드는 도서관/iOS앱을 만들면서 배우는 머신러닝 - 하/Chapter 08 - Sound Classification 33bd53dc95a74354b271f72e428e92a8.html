@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Chapter 08 - Sound Classification</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="33bd53dc-95a7-4354-b271-f72e428e92a8" class="page sans"><header><h1 class="page-title" dir="auto">Chapter 08 - <strong>Sound Classification</strong></h1><p class="page-description" dir="auto"></p></header><div class="page-body"><p id="e9f71d77-d11f-4a9c-95cc-e2927fe89f44" class="" dir="auto">
+</p><h1 id="456b4ba3-7d1d-4113-b415-f72d08538737" class="" dir="auto">Section 1. 소리구분하기</h1><figure id="fcd6f4a3-4d10-4082-bd02-d0c0f9cdd21a" class="image" data-notion-image="../../../attachments/0811aa30-cece-457e-8582-1d98cfe51390/Untitled.png" dir="ltr"><a href="../../../attachments/0811aa30-cece-457e-8582-1d98cfe51390/Untitled.png"><img style="width:1024px" src="../../../attachments/0811aa30-cece-457e-8582-1d98cfe51390/Untitled.png"/></a></figure><p id="ea6e7d81-7c46-44a6-9dcc-ef4849f1919d" class="" dir="auto">음향 분류는 기계 학습과 신호 처리 분야로, 다양한 소리를 인식하고 분류하는 것을 말합니다. 이에 대해 자세히 설명드리겠습니다.</p><h2 id="12b6a20e-4b85-48c5-bc07-eba3c3e0df18" class="" dir="auto"><strong>정의 및 목적</strong></h2><h3 id="89ac44f2-4755-48db-944b-0a4668853d46" class="" dir="auto"><strong>무엇인가</strong></h3><p id="dcf6e778-4e0d-443d-a64b-7f16cfcf628c" class="" dir="auto">음향 분류는 소리를 식별하고 특정 카테고리에 할당하는 과정입니다. 이 과정은 주파수, 지속 시간, 진폭, 음색과 같은 소리의 다양한 특성을 기반으로 합니다. 예를 들어, 주파수는 소리의 높낮이를 결정하고, 지속 시간은 소리가 얼마나 오래 지속되는지를 나타냅니다. 진폭은 소리의 크기 또는 강도를 결정하며, 음색은 같은 음높이와 음량의 소리라도 다른 소리로 들리게 하는 고유한 특질을 말합니다.</p><p id="16b37a7f-24e4-462d-9481-69e9cd3c03a0" class="" dir="auto">음향 분류 과정에서 이러한 특성들은 중요한 역할을 합니다. 예를 들어, 음악에서는 다양한 악기의 소리를 분류할 때 음색이 중요한 요소가 됩니다. 환경 소리를 분류할 때는 소리의 지속 시간과 진폭이 중요할 수 있으며, 음성 인식에서는 주파수와 음색이 핵심적인 역할을 합니다.</p><p id="c59ecd7b-4060-48ba-bcd5-bb534e23b9c9" class="" dir="auto">이러한 특성들은 소리의 디지털 신호 처리를 통해 추출되고 분석됩니다. 고급 알고리즘과 기계 학습 기법을 사용하여, 이러한 특성들을 바탕으로 소리를 특정 카테고리에 분류할 수 있습니다. 이를 통해 컴퓨터나 기계가 인간처럼 소리를 인식하고 이해하는 것이 가능해집니다. 음향 분류는 음성 인식, 음악 분류, 환경 모니터링, 건강 관리 등 다양한 분야에서 중요한 역할을 하며, 이러한 기술의 발전은 우리 생활에 다양한 혜택을 가져다 줍니다.</p><h3 id="2e91b069-534e-4637-b71c-7cd9a42e8199" class="" dir="auto"><strong>목적</strong></h3><p id="1c07a5bd-cac8-4845-8c0c-73f3d935e47e" class="" dir="auto">음향 분류의 주요 목적은 기계가 인간의 청각과 유사한 방식으로 다양한 소리를 이해하고 해석할 수 있도록 하는 것입니다. 이 기술은 인공 지능과 머신 러닝의 발전과 함께 급속도로 진화하고 있으며, 이를 통해 컴퓨터나 스마트 기기가 소리를 인식하고 분석하는 능력을 향상시킬 수 있습니다.</p><p id="43247f3b-1073-40f8-b28d-b64211c0b74c" class="" dir="auto">음성 어시스턴트 분야에서는 음향 분류를 통해 사용자의 명령, 질문 또는 요청을 인식하고 이에 적절히 반응할 수 있습니다. 예를 들어, 스마트폰이나 스마트 스피커가 사용자의 음성 명령을 듣고 이를 텍스트로 변환한 후, 필요한 작업을 수행하게 됩니다.</p><p id="df7d36ea-e517-40e4-b5e3-02e8ad7a449f" class="" dir="auto">환경 소리 분석에서는 도시의 소음, 자연 환경의 소리, 교통 소리 등 다양한 환경 소리를 식별하고 분석하는 데 음향 분류가 사용됩니다. 예를 들어, 도시 소음 수준을 모니터링하거나, 야생동물의 소리를 통해 생태계의 상태를 평가하는 데에 응용됩니다.</p><p id="f9c529d4-f9f4-4ee2-8387-06de82fb3808" class="" dir="auto">건강 모니터링 시스템에서는 호흡 소리, 심장 박동 소리 등의 건강 관련 소리를 분석하여 환자의 건강 상태를 모니터링하고 질병을 조기에 발견하는 데 음향 분류가 중요한 역할을 합니다. 예를 들어, 특정 호흡 소리 패턴이 폐 질환의 신호일 수 있으며, 이를 통해 조기 진단과 치료가 가능해집니다.</p><p id="b75b53f2-2e13-40e1-9b4e-0db3353f734b" class="" dir="auto">이러한 음향 분류의 응용은 우리의 일상 생활뿐만 아니라 다양한 산업 분야에서도 광범위하게 사용되며, 향후 더욱 발전될 기술로 기대되고 있습니다.</p><p id="74df0d6c-b579-45cd-937d-1f70cdb10e98" class="" dir="auto">
+</p><h2 id="3799280b-2f96-4032-90b0-fad8bb62bd18" class="" dir="auto"><strong>작동 방식</strong></h2><h3 id="f6a4b32f-1d47-42d4-82b2-7c0cd1ae49ab" class="" dir="auto"><strong>데이터 수집</strong></h3><p id="1312d150-6176-47c1-8e2b-142bac46158a" class="" dir="auto">음향 분류의 첫 단계는 다양한 소리 데이터를 수집하는 것입니다. 이 과정은 매우 중요하며, 분류의 정확도와 효율성에 직접적인 영향을 미칩니다. 수집되는 데이터의 종류는 매우 다양하며, 각각의 소리는 고유한 특성과 정보를 담고 있습니다.</p><p id="b3129839-458a-4d4a-a049-037e6dc8d198" class="" dir="auto"><strong>음성 데이터</strong>: 이는 사람의 말소리를 포함하며, 음성 인식, 언어 처리, 감정 분석 등에 주로 사용됩니다. 음성 데이터는 발화자의 성별, 나이, 감정 상태, 발음, 억양 등 다양한 정보를 포함할 수 있으며, 이러한 데이터를 통해 머신 러닝 모델은 사람의 말을 이해하고 반응하는 방법을 학습합니다.</p><p id="fa2fe14b-8ea7-48c7-9cbb-0b301b338b20" class="" dir="auto"><strong>음악 데이터</strong>: 다양한 장르, 악기, 리듬 및 멜로디를 포함하는 음악 데이터는 음악 추천 시스템, 음악 분류, 감정 분석 등에 사용됩니다. 음악 데이터는 복잡한 구조와 다양한 특성을 가지고 있어, 고급 분석 기술을 요구합니다.</p><p id="7b8b1d9a-7fe5-4614-b91e-8a48b59dedb0" class="" dir="auto"><strong>환경 소리</strong>: 자연 환경 소리(새소리, 바람소리 등), 도시의 소음(교통소음, 공장소음 등), 가정 또는 사무실의 배경 소리(기계 소리, 대화 소리 등)와 같은 환경 소리는 환경 모니터링, 안전 감시, 도시 계획 등에 사용됩니다. 이러한 소리들은 주변 환경의 상태와 변화를 파악하는 데 유용한 데이터를 제공합니다.</p><p id="44e61896-569c-442f-9213-535a69ca9644" class="" dir="auto">이러한 데이터는 디지털 녹음 장치, 스마트폰, 마이크로폰 어레이 등 다양한 수단을 통해 수집됩니다. 수집된 소리 데이터는 노이즈 제거, 정규화, 형식 변환 등의 전처리 과정을 거쳐 분류 알고리즘에 적합한 형태로 가공됩니다. 이렇게 수집되고 가공된 데이터는 머신 러닝 모델의 훈련에 사용되며, 모델의 성능과 정확도를 결정하는 데 중요한 역할을 합니다.</p><p id="fc0d7a3e-c7bc-4845-88d8-8c2efa102327" class="" dir="auto">
+</p><h3 id="9dbd703e-e339-4158-ae19-983ddc401794" class="" dir="auto"><strong>특성 추출</strong></h3><p id="81bc1501-9daa-4d30-abca-0f6afa645a52" class="" dir="auto">특성 추출은 음향 분류에서 핵심적인 단계 중 하나로, 이 과정에서는 소리 파동을 처리하여 의미 있는 정보를 추출합니다. 이러한 정보는 기계 학습 모델이 소리를 분류하는 데 필요한 다양한 속성을 제공합니다. 여기에는 주로 스펙트럼 특성, 시간 특성, 그리고 세프스트럼 특성이 포함됩니다.</p><figure id="24d667b0-ee75-49b8-bf9f-aedbd63d5d38" class="image" data-notion-image="../../../attachments/8c36161a-b5db-449e-a71d-08d59cbcfaa1/Untitled.png" dir="ltr"><a href="../../../attachments/8c36161a-b5db-449e-a71d-08d59cbcfaa1/Untitled.png"><img style="width:1024px" src="../../../attachments/8c36161a-b5db-449e-a71d-08d59cbcfaa1/Untitled.png"/></a></figure><p id="6157cfe9-687e-4bca-9e95-d4cff6524def" class="" dir="auto"><strong>스펙트럼 특성</strong>: 이는 소리의 주파수 구성을 나타내며, 소리의 높낮이, 음색 등을 분석하는 데 사용됩니다. 주파수 스펙트럼은 소리 신호를 다양한 주파수 구성 요소로 분해하여 각 주파수가 소리에 얼마나 기여하는지를 보여줍니다. 이를 통해 음악의 멜로디나 환경 소리의 특징 등을 파악할 수 있습니다.</p><p id="9f1fe702-b042-43fe-a67a-a73f647b271e" class="" dir="auto"><strong>시간 특성</strong>: 시간에 따른 소리 신호의 에너지 변화, 지속 시간, 동적 변화 등을 포함합니다. 이러한 특성은 소리의 리듬, 강도, 변화의 속도 등을 분석하는 데 중요합니다. 예를 들어, 음성의 속도나 강조, 음악의 리듬 패턴 등이 이에 해당합니다.</p><p id="40dcbf1a-17b7-4a2a-a222-d2636912ec11" class="" dir="auto"><strong>세프스트럼 특성</strong>: 세프스트럼은 소리 신호의 스펙트럼에 대한 스펙트럼으로, 특히 Mel-주파수 켑스트럼 계수(MFCC)가 널리 사용됩니다. MFCC는 인간의 귀가 소리를 인식하는 방식을 모방하여 주파수 구성을 효과적으로 캡처합니다. 이는 음성 인식, 음악 장르 분류, 감정 분석 등에서 특히 유용합니다.</p><p id="8b16a94e-6c24-4920-9dc7-23805d3ccc7e" class="" dir="auto">이렇게 추출된 특성들은 소리의 본질적인 속성을 나타내며, 머신 러닝 알고리즘을 통해 학습됩니다. 특성 추출은 소리 데이터에서 가장 중요한 정보를 추출하고, 불필요한 정보를 제거함으로써 분류 모델의 효율성과 정확도를 높이는 데 기여합니다.</p><p id="71992ec4-ed52-4ae8-aaec-4229f897206c" class="" dir="auto">
+</p><h3 id="c25b7c25-ded5-403b-b56e-9ac8c9988297" class="" dir="auto"><strong>모델 훈련</strong></h3><p id="be6dad35-90af-4692-9d14-74807a351511" class="" dir="auto">모델 훈련 단계에서는 기계 학습 알고리즘을 사용하여 시스템이 추출된 소리의 특성 패턴을 인식하고 학습하도록 합니다. 이 과정은 음향 분류 시스템이 다양한 소리를 정확하게 분류할 수 있는 능력을 개발하는 데 중요합니다. 여기서 사용되는 주요 알고리즘은 신경망, 서포트 벡터 머신(SVM), 그리고 결정 트리입니다.</p><p id="b65f0993-67fa-4900-a524-79592c98ebd1" class="" dir="auto"><strong>신경망</strong>: 특히 딥 러닝에 사용되는 신경망은 음향 분류에서 매우 효과적입니다. 이러한 신경망은 여러 층으로 구성되어 있으며, 각 층은 데이터에서 복잡한 패턴과 특성을 추출하는 데 도움을 줍니다. 예를 들어, 컨볼루션 신경망(CNN)은 시각적 이미지 처리에 자주 사용되지만, 오디오 데이터의 시간적 및 주파수적 특성을 처리하는 데에도 유용합니다. 순환 신경망(RNN)은 시간에 따른 데이터의 변화를 모델링하는데 적합하므로, 음성이나 음악 데이터의 시간적 패턴을 분석하는 데 사용됩니다.</p><p id="3b8ccdc2-96f7-4877-8bc3-5cbf8ac7e903" class="" dir="auto"><strong>서포트 벡터 머신(SVM)</strong>: SVM은 주어진 데이터를 분류하는 데 사용되는 강력한 지도 학습 모델입니다. 이 방법은 데이터 포인트를 공간에 매핑한 다음, 분류를 위한 최적의 경계를 찾습니다. SVM은 특히 높은 차원의 데이터에서 잘 작동하며, 음향 데이터의 복잡한 특성을 분류하는 데 유용합니다.</p><p id="bc73b9a0-1a31-483c-9b5a-2cc7285153ea" class="" dir="auto"><strong>결정 트리</strong>: 결정 트리는 데이터를 기반으로 결정을 내리는 트리 구조의 모델입니다. 이 모델은 데이터를 여러 하위 집합으로 나누고, 각각의 하위 집합에 대해 가장 효과적인 결정을 내리는 방식으로 작동합니다. 결정 트리는 해석하기 쉽고 구현하기 간단하며, 특히 소규모 또는 단순한 데이터 세트에 적합합니다.</p><p id="caea25bd-4e02-40b0-83ab-6a00f4360a86" class="" dir="auto">이러한 다양한 알고리즘을 통해, 모델은 주어진 소리 데이터를 분석하고, 각각의 소리가 어떤 카테고리에 속하는지를 학습합니다. 이 과정에서 모델의 정확도를 높이기 위해 크로스 밸리데이션, 하이퍼파라미터 튜닝과 같은 기법들이 사용됩니다. 모델이 충분히 훈련되고 나면, 새로운 소리 데이터에 대해 정확한 분류를 수행할 수 있게 됩니다.</p><p id="d240800a-b91a-468b-b0ef-95dfd49894b4" class="" dir="auto">
+</p><h3 id="d3dbe121-4d16-4d1d-a205-3d34fb0ae29d" class="" dir="auto"><strong>분류</strong></h3><p id="ca688498-2794-4de1-9738-5591e12ce65b" class="" dir="auto">분류 단계는 음향 분류 과정에서 모델 훈련이 완료된 후 이루어지는 중요한 과정입니다. 이 단계에서, 훈련된 모델은 새롭고 이전에 보지 못한 소리 데이터를 받아들여, 이를 학습 과정에서 정의된 특정 범주나 카테고리에 할당합니다. 이 과정은 모델의 실제 성능과 활용 가능성을 판단하는 데 중요한 역할을 합니다.</p><p id="a3d97ba6-c305-41be-9189-6a99d3c2c064" class="" dir="auto"><strong>분류 과정</strong>: 훈련 과정에서 모델은 다양한 소리의 특성과 패턴을 학습합니다. 분류 단계에서 모델은 새로운 입력 소리에 대해 이러한 학습된 특성과 패턴을 비교합니다. 이를 통해 모델은 입력된 소리가 어떤 카테고리에 속하는지 결정합니다. 예를 들어, 모델이 음악 장르를 분류하는 경우, 새로운 음악 트랙을 받아들여 장르별로 분류할 수 있습니다.</p><p id="a1f32008-7371-4099-a566-6273ef8972a9" class="" dir="auto"><strong>결정 메커니즘</strong>: 분류 시, 모델은 종종 확률 또는 특정 임계값을 기반으로 결정을 내립니다. 예를 들어, 모델은 주어진 소리 샘플이 특정 카테고리에 속할 확률을 계산하고, 가장 높은 확률을 가진 카테고리를 선택합니다.</p><p id="e2678aea-15ec-4923-8f40-dfe5429818c4" class="" dir="auto"><strong>성능 평가</strong>: 분류가 완료된 후, 모델의 성능을 평가합니다. 이는 일반적으로 테스트 데이터 세트를 사용하여 수행되며, 정확도, 정밀도, 재현율, F1 점수와 같은 다양한 지표를 통해 이루어집니다. 이러한 평가를 통해 모델이 실제 세계의 데이터에 얼마나 잘 작동하는지 판단할 수 있습니다.</p><p id="7ffa4aec-451e-4d81-bbe8-cfb87bc9755b" class="" dir="auto"><strong>실제 응용</strong>: 실제 응용에서는 모델이 다양한 실시간 소리 데이터에 대해 분류 작업을 수행합니다. 예를 들어, 보안 시스템에서는 모델이 의심스러운 소리를 감지하고 경고를 발생시킬 수 있으며, 의료 분야에서는 환자의 호흡 소리를 분석하여 특정 질병을 감지할 수 있습니다.</p><p id="781d6bdd-310b-4b53-886d-3c3d7334b289" class="" dir="auto">이러한 분류 과정은 음향 분류 시스템의 핵심이며, 다양한 분야에서 실질적인 응용을 가능하게 합니다. 모델의 정확성과 신뢰성이 높아짐에 따라, 이러한 시스템은 더 많은 영역에서 활용될 수 있습니다.</p><p id="c25a07f9-0237-4cc2-9c51-986775dc6f1b" class="" dir="auto">
+</p><h2 id="d0d9c2d3-347c-40e2-ba9e-3f869e66bccd" class="" dir="auto"><strong>도전 과제</strong></h2><p id="7fe5da47-a6d7-4811-bf6d-b5898c30eff0" class="" dir="auto">
+</p><h3 id="dc49a03f-1506-4084-a13a-2298ba7d5df9" class="" dir="auto"><strong>변동성</strong></h3><p id="983f346e-20e4-4fca-82a7-263623b1ff58" class="" dir="auto">음향 분류 시스템을 개발하고 적용하는 과정에서 마주치는 주요 도전 중 하나는 소리 데이터의 변동성입니다. 이러한 변동성은 다양한 녹음 조건, 배경 소음, 그리고 소리의 품질로 인해 발생하며, 음향 분류의 정확도와 신뢰성에 영향을 미칠 수 있습니다.</p><p id="9591596d-1e78-4c35-ade6-8c93efaf22ae" class="" dir="auto"><strong>다양한 녹음 조건</strong>: 소리 데이터는 다양한 환경과 조건에서 녹음됩니다. 예를 들어, 실내와 야외, 조용한 스튜디오와 시끄러운 도심 지역 등에서 녹음된 소리는 서로 매우 다를 수 있습니다. 또한, 사용되는 녹음 장비의 종류와 품질도 소리 데이터의 특성에 영향을 미칩니다.</p><p id="2a095fb3-f7f3-452a-98d9-1a41339b1168" class="" dir="auto"><strong>배경 소음의 영향</strong>: 배경 소음은 소리 데이터의 질과 분석에 큰 영향을 미칩니다. 예를 들어, 음성 녹음에서 배경에 있는 교통 소음이나 사람들의 대화는 음성 신호를 왜곡시킬 수 있습니다. 이러한 배경 소음은 특히 실외 또는 공공장소에서 녹음된 데이터에서 흔히 발견됩니다.</p><p id="a88bc994-8b99-4258-812d-7fd91d75b7ca" class="" dir="auto"><strong>소리의 품질</strong>: 소리 데이터의 품질은 녹음 장비, 녹음 환경, 소스의 거리 등 여러 요인에 의해 영향을 받습니다. 고해상도 오디오 장비와 낮은 품질의 마이크로 녹음된 소리는 현저히 다를 수 있으며, 이는 분류 모델의 성능에 영향을 미칩니다.</p><p id="f47081f5-c922-4d6d-b170-cc1ba877126b" class="" dir="auto">이러한 변동성은 음향 분류 시스템이 현실 세계의 복잡하고 다양한 소리 환경에 적응하도록 하는 데 큰 도전을 제시합니다. 이를 극복하기 위해, 데이터 전처리 단계에서 노이즈 제거, 정규화, 데이터 증강 등의 기법이 사용됩니다. 또한, 다양한 환경에서 수집된 데이터를 포함하는 광범위한 데이터 세트를 사용하여 모델을 훈련시키는 것도 중요합니다. 이렇게 함으로써, 모델은 다양한 녹음 조건과 배경 소음에서도 효과적으로 소리를 분류할 수 있는 능력을 개발할 수 있습니다.</p><p id="efabd00e-2005-4500-8a6b-b9f5d7e54a1d" class="" dir="auto">
+</p><h3 id="0c22a6f2-3869-4d69-bf4c-670f550bc8a0" class="" dir="auto"><strong>중첩</strong></h3><p id="003a0dea-b89f-4994-b109-2848857c3edf" class="" dir="auto">음향 분류 과정에서 중첩은 큰 도전 중 하나입니다. 실제 환경에서 소리는 종종 다른 소리와 중첩되어 발생합니다. 이러한 중첩은 소리를 정확하게 분류하는 것을 어렵게 만들며, 음향 분류 시스템의 성능에 큰 영향을 미칩니다.</p><p id="20043d5f-a599-4984-9d5f-1d948292af64" class="" dir="auto"><strong>소리 중첩의 예</strong>: 일상 환경에서는 여러 소리가 동시에 발생합니다. 예를 들어, 카페에서는 대화, 커피 머신의 소리, 배경 음악 등이 동시에 들립니다. 교통 체증이 있는 도로에서는 자동차 경적, 엔진 소음, 사람들의 대화 등이 겹쳐질 수 있습니다. 이러한 중첩된 소리들은 각각의 개별적인 소리를 식별하고 분류하는 것을 어렵게 만듭니다.</p><p id="921a56e8-a980-4705-919d-d6866ccba8bf" class="" dir="auto"><strong>분류에 미치는 영향</strong>: 중첩된 소리는 분류 모델이 특정 소리의 특징을 정확하게 파악하고 추출하는 것을 방해합니다. 모델이 특정 소리에 집중하기 어려울 때, 오류의 가능성이 높아질 수 있습니다. 예를 들어, 음성 인식 시스템이 배경 소음에 의해 명령어를 잘못 해석할 수 있습니다.</p><p id="afeeeb19-cc39-490a-b3f4-3aef3ac17a75" class="" dir="auto"><strong>해결 방안</strong>: 이러한 도전에 대응하기 위해, 음향 분류 시스템은 고급 신호 처리 기술과 머신 러닝 기법을 사용합니다. 예를 들어, 소스 분리(source separation) 기술을 사용하여 중첩된 소리에서 개별 소리를 분리할 수 있습니다. 또한, 배경 소음의 특성을 학습하여 무시하는 방법, 더 나은 특성 추출 알고리즘을 개발하는 것도 중요합니다.</p><p id="4b1902fb-2052-4081-b776-0bd74f1f47fa" class="" dir="auto"><strong>실제 응용</strong>: 실제 환경에서 음향 분류 시스템은 다양한 소리가 중첩된 환경에서도 효과적으로 작동해야 합니다. 예를 들어, 보안 시스템에서는 중첩된 소리 중에서도 의심스러운 소리를 식별해야 하며, 음성 인식 시스템은 다양한 배경 소음에서도 사용자의 명령을 정확하게 인식해야 합니다.</p><p id="8ebddeb8-d262-42c5-ac39-b97a91b3aa6c" class="" dir="auto">이처럼 중첩은 음향 분류에 있어 중요한 도전 요소이며, 이를 극복하기 위한 기술의 발전은 시스템의 효율성과 유용성을 크게 향상시킬 수 있습니다.</p><p id="8ba262ce-c2d4-43ac-bfb8-ebd45b55306d" class="" dir="auto">
+</p><h3 id="8f743db2-37cd-48ec-bed0-a6bc39810afa" class="" dir="auto"><strong>데이터 요구사항</strong></h3><p id="3af33f41-0508-4295-b420-509f29af9144" class="" dir="auto">모델 평가는 액션 분류 과정에서 중요한 마지막 단계로, 개발된 모델의 성능을 체계적으로 평가하는 과정입니다. 이 단계에서는 알고리즘의 정확도, 속도, 범용성과 같은 여러 측면을 고려하여 모델의 효과성과 실용성을 검증합니다. 모델 평가의 주요 측면에 대해 자세히 살펴보겠습니다:</p><p id="840f0ab1-8dc9-46c6-ba98-d1e2dc7f281f" class="" dir="auto"><strong>정확도 (Accuracy)</strong></p><p id="645408b4-667e-4c2c-9074-827898e8d892" class="" dir="auto">정확도는 모델이 얼마나 정확하게 동작을 분류하는지를 나타내는 척도입니다. 이는 일반적으로 테스트 데이터셋에서 모델의 예측이 실제 레이블과 얼마나 일치하는지를 측정함으로써 평가됩니다. 높은 정확도는 모델이 다양한 동작과 상황에서 올바른 분류를 수행할 수 있음을 의미합니다.</p><p id="8579a7fa-e285-4745-901c-ccfb749baa6c" class="" dir="auto"><strong>속도 (Speed)</strong></p><p id="abf78006-791c-44c0-831a-4315b314b931" class="" dir="auto">속도는 모델이 입력 데이터를 처리하고 결과를 생성하는 데 걸리는 시간을 의미합니다. 특히 실시간 애플리케이션에서는 빠른 처리 속도가 필수적입니다. 처리 속도는 하드웨어 성능, 알고리즘의 효율성, 그리고 데이터의 복잡도에 영향을 받습니다.</p><p id="bf07ce72-d62b-4be8-bd14-afc7f569da0f" class="" dir="auto"><strong>범용성 (Generalizability)</strong></p><p id="fe615550-e30f-48d9-b04b-355a252eb2fd" class="" dir="auto">범용성은 모델이 다양한 환경과 조건에서 얼마나 잘 작동하는지를 나타냅니다. 이는 테스트 데이터셋이 훈련 데이터셋과 다른 조건(예: 다른 조명, 배경, 카메라 각도 등)을 포함하는 경우에 평가됩니다. 높은 범용성은 모델이 실제 세계의 다양한 시나리오에 적용될 수 있음을 나타냅니다.</p><p id="4e031de1-a569-44de-a058-bbb6c816323a" class="" dir="auto"><strong>추가 평가 지표 (Additional Metrics)</strong>:</p><p id="8c41fa90-3f54-463e-956a-57364bce7c81" class="" dir="auto">특정 애플리케이션에 따라, 정밀도(precision), 재현율(recall), F1 점수와 같은 추가적인 평가 지표가 사용될 수 있습니다. 이러한 지표들은 특히 클래스 불균형이 있는 데이터셋에서 중요합니다.</p><p id="33a93734-27e6-45c3-ab04-4b002d5db8ad" class="" dir="auto">모델 평가는 연구자나 개발자가 모델의 성능을 정량적으로 이해하고, 필요한 개선 사항을 식별하는 데 도움을 줍니다. 이 과정을 통해 신뢰성 있는 모델을 구축하고, 실제 애플리케이션에서의 사용에 대한 신뢰도를 높일 수 있습니다. 또한, 이러한 평가는 모델이 특정 도메인이나 환경에 특화되지 않고 다양한 상황에 적용될 수 있는지를 검증하는 데 중요한 역할을 합니다.</p><p id="bc5c1eb2-39a5-40d0-a301-0aa12f9a4157" class="" dir="auto">
+</p><h1 id="c85956bf-a271-47cc-9b3c-e85cb89af40c" class="" dir="auto">Section 2. 프로젝트 진행하기</h1><h3 id="98cd1a67-267d-405d-9e98-18d0d8b9ef4d" class="" dir="auto"><strong>데이터 준비</strong></h3><p id="7ff82f37-e19e-4267-95e7-c9c182e16f97" class="" dir="auto">데이터 준비는 객체 탐지(Object Detection)와 같은 머신 러닝 프로젝트에서 핵심적인 단계입니다. 이 과정은 크게 세 부분으로 나뉩니다: 데이터 수집, 데이터 정제, 그리고 데이터 분할.</p><p id="834fbdde-4101-4819-8298-466d5aea665f" class="" dir="auto">첫 번째 단계인 <strong>데이터 수집</strong>은 프로젝트의 성공에 매우 중요합니다. 이 단계의 목적은 프로젝트의 목표에 부합하는 대상 객체가 포함된 이미지를 수집하는 것입니다. 이미지 수집은 온라인 소스, 자체 촬영, 또는 공개 데이터셋 등 다양한 방법으로 이루어질 수 있습니다. 수집된 이미지는 대상 객체를 다양한 각도, 조명, 배경 조건 하에서 보여줄 수 있어야 합니다. 이러한 다양성은 모델이 더 정확하게 객체를 인식하고, 실제 환경에서의 다양한 시나리오에 대해 일반화하는 데 필수적입니다. 또한, 충분한 양의 데이터가 필요하며, 이는 모델이 과적합을 방지하고 더 일반화된 패턴을 학습하는 데 도움이 됩니다.</p><figure id="edd6ae6a-a63f-4412-8bcf-23427a6aaacc" class="image" data-notion-image="../../../attachments/1bd746ba-2c6f-41b9-b0e9-aa41b3d3bd25/Screenshot_2023-11-24_at_1%2003%2007_AM.png" dir="ltr"><a href="../../../attachments/1bd746ba-2c6f-41b9-b0e9-aa41b3d3bd25/Screenshot_2023-11-24_at_1%2003%2007_AM.png"><img style="width:2194px" src="../../../attachments/1bd746ba-2c6f-41b9-b0e9-aa41b3d3bd25/Screenshot_2023-11-24_at_1%2003%2007_AM.png"/></a></figure><p id="cce10432-6dcd-4bc7-be10-bd04a01fe6c7" class="" dir="auto">
+</p><p id="6965a349-dbc7-4eae-8de2-aece73ac9a92" class="" dir="auto">다음으로 <strong>데이터 정제</strong> 단계에서는 수집된 데이터의 품질을 검증하고 개선합니다. 이 단계에서는 이미지의 해상도, 명확성, 노이즈 수준 등을 체크합니다. 불분명하거나 품질이 낮은 이미지는 프로젝트의 목적에 부합하지 않으므로 제거하거나 개선하는 작업이 필요합니다. 또한, 데이터셋에 다양한 예시가 포함되어 있는지 검토합니다. 예를 들어, 객체가 다양한 크기와 방향에서 촬영되었는지, 다양한 조명 조건에서 보여지는지 등을 확인하는 것이 중요합니다.</p><p id="8795eef7-ad4d-4fe7-835a-4eb284e593d4" class="" dir="auto">마지막으로 <strong>데이터 분할</strong> 단계에서는 수집하고 정제한 데이터를 훈련 세트, 검증 세트, 테스트 세트로 나눕니다. 훈련 세트는 모델 학습에 사용되며, 데이터셋의 대부분을 차지합니다(보통 70-80%). 검증 세트는 모델이 학습하는 동안 성능을 평가하고 하이퍼파라미터를 조정하는 데 사용됩니다. 이는 일반적으로 전체 데이터셋의 10-15%를 차지합니다. 테스트 세트는 모델 훈련이 완료된 후 모델의 최종 성능을 평가하는 데 사용되며, 나머지 10-15%를 차지합니다.</p><p id="8b8a38e4-d396-4355-9216-6a7dbe7ad963" class="" dir="auto">이러한 단계를 거쳐 준비된 데이터는 모델의 훈련 및 평가 과정에서 중요한 역할을 하며, 최종적으로 모델의 성능과 신뢰도에 크게 기여합니다. 이러한 이유로, 데이터 준비 단계를 신중하고 체계적으로 진행하는 것이 프로젝트의 성공에 결정적인 요소가 됩니다.</p><p id="5cac46b4-8af5-4808-a65a-7ca4537751de" class="" dir="auto">
+</p><h3 id="d3ea668f-70da-42c5-ac0d-603aaf86f15e" class="" dir="auto">라벨링</h3><p id="7959f0e6-d149-4324-8e82-2a58e7583485" class="" dir="auto">라벨링은 객체 탐지(Object Detection) 프로젝트의 데이터 준비 과정에서 매우 중요한 단계로, 이미지 내의 객체들을 모델이 인식하고 학습할 수 있도록 만드는 과정입니다. 이 단계의 핵심 목표는 이미지 내에서 탐지하려는 객체의 위치를 정확하게 식별하고 표시하는 것입니다.</p><p id="5fb8af3d-02b9-4732-a30a-1cc1a150735d" class="" dir="auto">객체 주석의 과정은 이미지 내의 각 객체 주변에 사각형 형태의 바운딩 박스를 그리는 것을 포함합니다. 이 바운딩 박스는 객체가 차지하는 영역의 좌표를 나타내며, 모델이 해당 객체를 어디에서 인식해야 하는지를 학습하는 데 필수적입니다. 각 바운딩 박스에는 해당 객체의 종류를 나타내는 라벨이 지정되어야 합니다. 예를 들어, 이미지 속 고양이 주변에 그려진 바운딩 박스에는 &#x27;고양이&#x27;라는 라벨이 붙습니다. 이렇게 라벨이 지정된 데이터는 모델이 이미지 내의 구체적인 객체를 식별하고 분류하는 데 사용됩니다.</p><figure id="3659dce2-c3b4-4739-8fbd-d9d908a310ef" class="image" data-notion-image="../../../attachments/6a0ab1bf-d213-4182-aabd-6ee48a635769/Screenshot_2023-11-24_at_1%2011%2018_AM.png" dir="ltr"><a href="../../../attachments/6a0ab1bf-d213-4182-aabd-6ee48a635769/Screenshot_2023-11-24_at_1%2011%2018_AM.png"><img style="width:2020px" src="../../../attachments/6a0ab1bf-d213-4182-aabd-6ee48a635769/Screenshot_2023-11-24_at_1%2011%2018_AM.png"/></a></figure><p id="ffc65857-4269-42c0-b2a9-47c6d6ec5c4b" class="" dir="auto">
+</p><p id="97b01128-5142-4c7b-913d-b61c4b026226" class="" dir="auto">라벨링 작업은 CreateML의 내장 주석 도구를 사용하거나, 필요에 따라 외부 주석 도구를 사용하여 수행할 수 있습니다. CreateML의 도구는 사용자가 이미지 내의 객체에 직접 바운딩 박스를 그리고 라벨을 지정할 수 있게 해줍니다. 반면, 외부 도구는 보다 고급 기능을 제공하며, 특정 요구사항을 더 잘 충족시킬 수 있지만, 사용한 후에는 주석된 데이터를 CreateML이 이해할 수 있는 형식으로 변환해야 할 수도 있습니다.</p><p id="fa501c3a-db15-4694-914f-6b67145374d9" class="" dir="auto">라벨링 과정은 시간이 많이 소요되고 주의가 필요한 작업입니다. 정확한 라벨링은 모델이 올바르게 학습되고, 효과적으로 객체를 인식하도록 하는 데 필수적입니다. 이 단계에서의 정확성은 프로젝트의 성공에 결정적인 영향을 미치므로, 매우 신중하게 수행되어야 합니다.</p><p id="5540dc4e-abc3-402f-b46f-6b9a607b7b9a" class="" dir="auto">
+</p><h3 id="b1846699-250b-48fc-b063-92e655e453de" class="" dir="auto"><strong>CreateML 프로젝트 생성</strong></h3><p id="e121cb34-6788-44eb-b81c-058ff435e668" class="" dir="auto">CreateML 프로젝트 생성은 객체 탐지 모델을 개발하는 데 필요한 초기 단계로, 이 과정은 Apple의 CreateML 애플리케이션을 통해 수행됩니다. 이 단계의 첫 번째 작업은 CreateML 앱을 열고 &#x27;Object Detection&#x27;이라는 프로젝트 유형을 선택하는 것입니다. 이 선택은 모델 개발에 필요한 특정 도구와 템플릿을 제공합니다. MacOS에서 사용 가능한 이 앱은 Apple의 머신 러닝 도구 세트의 일부로, 사용자가 다양한 종류의 머신 러닝 프로젝트를 쉽게 시작할 수 있도록 설계되었습니다.</p><figure id="82d6cdc0-77ea-4460-af20-fccdcc0c3096" class="image" data-notion-image="../../../attachments/bbb1fe59-f379-42e2-825c-4a4434024c48/Screenshot_2023-11-23_at_8%2021%2011_PM.png" dir="ltr"><a href="../../../attachments/bbb1fe59-f379-42e2-825c-4a4434024c48/Screenshot_2023-11-23_at_8%2021%2011_PM.png"><img style="width:1572px" src="../../../attachments/bbb1fe59-f379-42e2-825c-4a4434024c48/Screenshot_2023-11-23_at_8%2021%2011_PM.png"/></a></figure><p id="9283975f-b64f-4371-9fd2-a448c6283105" class="" dir="auto">프로젝트 유형을 선택한 후에는 &#x27;새 프로젝트 생성&#x27; 버튼을 클릭하여 새로운 프로젝트를 시작합니다. 이 단계에서는 프로젝트에 특정 이름을 지정해야 합니다. 이 이름은 프로젝트를 쉽게 식별하고 참조할 수 있도록 하는 역할을 하며, 프로젝트의 목적이나 내용을 반영하는 직관적이고 기억하기 쉬운 이름을 선택하는 것이 좋습니다.</p><p id="c0393b73-f724-40e2-ad02-b8dda065ac42" class="" dir="auto">이렇게 CreateML 프로젝트를 생성하고 설정하는 과정을 완료하면, 사용자는 이제 프로젝트 내에서 데이터를 가져오고, 모델을 구성하고, 훈련시키는 등의 다음 단계로 진행할 준비가 됩니다. CreateML의 사용자 친화적인 인터페이스는 프로그래밍 경험이 적은 사용자도 쉽게 머신 러닝 모델을 개발할 수 있게 돕습니다. 이렇게 간단하고 직관적인 접근 방식은 머신 러닝에 처음 입문하는 이들에게도 매우 유용합니다.</p><p id="aaf659ba-5c73-4a0c-8e9d-c8473bfdb918" class="" dir="auto">
+</p><h3 id="00b0d2c4-79d0-482a-aa50-7ff5a8f3be73" class="" dir="auto"><strong>데이터셋 가져오기</strong></h3><p id="5b97beb5-215e-4766-ac39-59a1e4dd7726" class="" dir="auto">CreateML 프로젝트에서의 <strong>데이터셋 가져오기</strong> 단계는 객체 탐지 모델을 구축하기 위한 중요한 과정입니다. 이 단계에서는 이미 준비된 데이터셋을 프로젝트에 추가하고, 이들이 모델의 훈련과 검증에 적합한지를 확인하는 작업이 포함됩니다.</p><figure id="11d02c58-1357-4df3-a8ac-4bdc23b6fb18" class="image" data-notion-image="../../../attachments/78061464-382e-4d70-9b67-7b076649bb48/Screenshot_2023-11-24_at_1%2011%2018_AM.png" dir="ltr"><a href="../../../attachments/78061464-382e-4d70-9b67-7b076649bb48/Screenshot_2023-11-24_at_1%2011%2018_AM.png"><img style="width:2020px" src="../../../attachments/78061464-382e-4d70-9b67-7b076649bb48/Screenshot_2023-11-24_at_1%2011%2018_AM.png"/></a></figure><p id="7b903392-78f6-4a16-9237-9180b98ac2f0" class="" dir="auto">먼저, <strong>훈련 데이터셋</strong>을 프로젝트에 추가합니다. 이 데이터셋은 모델이 학습하는 데 사용되며, 객체 탐지와 분류를 위한 다양한 예시를 포함해야 합니다. 훈련 데이터셋은 충분히 크고 다양하여 모델이 다양한 상황에서 객체를 인식할 수 있도록 해야 합니다. 다음으로, <strong>검증 데이터셋</strong>을 추가합니다. 이 데이터셋은 훈련 과정 중 모델의 성능을 평가하는 데 사용되며, 훈련 데이터셋과는 독립적인 것이어야 합니다. 이를 통해 모델이 얼마나 잘 일반화되고 있는지를 평가할 수 있습니다.</p><figure id="57077f81-3e9a-4ec3-b104-2a7d4766a41d" class="image" data-notion-image="../../../attachments/d431876c-4ba1-4bd6-bfcb-62828322d5da/Screenshot_2023-11-24_at_1%2012%2017_AM.png" dir="ltr"><a href="../../../attachments/d431876c-4ba1-4bd6-bfcb-62828322d5da/Screenshot_2023-11-24_at_1%2012%2017_AM.png"><img style="width:2324px" src="../../../attachments/d431876c-4ba1-4bd6-bfcb-62828322d5da/Screenshot_2023-11-24_at_1%2012%2017_AM.png"/></a></figure><p id="ec40ff1d-4d5d-4080-99d2-8939732ac6ee" class="" dir="auto">데이터셋을 가져오는 과정은 CreateML 애플리케이션 내에서 진행됩니다. 사용자는 파일 브라우저를 통해 로컬 드라이브에서 데이터셋 파일을 선택하고 프로젝트에 추가할 수 있습니다. 가져온 데이터셋의 <strong>라벨링 정확성</strong>을 확인하는 것도 매우 중요합니다. 라벨링이 정확하지 않으면 모델의 학습에 부정적인 영향을 미칠 수 있습니다. CreateML에서는 데이터셋의 이미지, 라벨, 바운딩 박스를 시각적으로 검토하고 필요한 경우 수정할 수 있는 기능을 제공합니다.</p><p id="f97d1788-c7c6-4d93-b08e-0f3e13fa39fe" class="" dir="auto">이 단계에서의 정확한 데이터셋 통합과 라벨링 검증은 모델이 정확하고 신뢰할 수 있는 방식으로 객체를 탐지하고 분류하는 데 핵심적인 역할을 합니다. 따라서, 데이터셋을 가져오고 라벨링을 검토하는 과정은 매우 신중하게 진행되어야 합니다. 이를 통해 모델이 최적의 성능을 발휘할 수 있는 기반을 마련할 수 있습니다.</p><p id="5820b008-c63c-433e-a399-cd56134fb7e1" class="" dir="auto">
+</p><h3 id="f0308937-21ca-4a26-9010-cd3711762066" class="" dir="auto"><strong>모델 훈련 설정</strong></h3><p id="0ea83144-bbef-467d-91d4-948f55c9f17a" class="" dir="auto">CreateML을 사용해 객체 탐지(Object Detection) 모델을 훈련시키기 전에, 모델 훈련 설정은 필수적인 단계입니다. 이 과정에서는 모델이 어떻게 학습될지 결정하는 여러 매개변수와 옵션을 설정합니다.</p><p id="a0782b97-c1e1-4955-bbc3-4aa4d018cae6" class="" dir="auto">먼저, <strong>모델 훈련 옵션</strong>을 설정합니다. 이는 &#x27;반복 횟수(Epochs)&#x27;, &#x27;배치 크기(Batch Size)&#x27;, 그리고 &#x27;학습률(Learning Rate)&#x27;을 포함합니다. <strong>반복 횟수</strong>는 모델이 전체 훈련 데이터셋을 학습하는 횟수로, 이를 통해 모델의 학습 정도가 결정됩니다. 반복 횟수가 많으면 일반적으로 모델이 데이터를 더 잘 학습하지만, 너무 많으면 과적합이 발생할 위험이 있습니다. <strong>배치 크기</strong>는 한 번의 반복에서 모델이 처리하는 데이터의 양을 나타내며, 이는 학습 속도와 메모리 사용량에 영향을 미칩니다. <strong>학습률</strong>은 모델이 학습하는 속도를 결정하며, 적절한 학습률 설정은 학습 과정의 안정성과 효율성에 중요합니다.</p><figure id="98dc0c8c-57a4-49dd-adff-242f65a0b47d" class="image" data-notion-image="../../../attachments/777afa06-f25f-4d0c-be50-a1ba36cb370d/Screenshot_2023-11-24_at_1%2012%2024_AM.png" dir="ltr"><a href="../../../attachments/777afa06-f25f-4d0c-be50-a1ba36cb370d/Screenshot_2023-11-24_at_1%2012%2024_AM.png"><img style="width:3024px" src="../../../attachments/777afa06-f25f-4d0c-be50-a1ba36cb370d/Screenshot_2023-11-24_at_1%2012%2024_AM.png"/></a></figure><p id="070fa4a6-9bed-49d2-9136-2870c056c349" class="" dir="auto">다음으로, <strong>고급 설정</strong>의 조정이 있습니다. 여기에는 <strong>옵티마이저</strong> 선택, <strong>손실 함수</strong> 설정, 그리고 <strong>정규화 및 드롭아웃</strong> 기법의 적용이 포함됩니다. <strong>옵티마이저</strong>는 모델의 가중치를 어떻게 업데이트할지 결정하며, <strong>손실 함수</strong>는 모델의 성능을 어떻게 평가할지를 정의합니다. 객체 탐지 모델의 경우, 바운딩 박스 위치와 클래스 예측의 정확성을 모두 고려하는 손실 함수를 선택하는 것이 중요합니다. <strong>정규화 및 드롭아웃</strong>은 모델이 과적합을 방지하는 데 도움을 주는 기법입니다.</p><p id="3bcf7487-ee2f-4179-a094-7d76e9859080" class="" dir="auto">이러한 설정은 모델의 성능과 학습 효율성에 직접적인 영향을 미치므로, 프로젝트의 목표, 사용할 데이터의 특성, 그리고 사용 가능한 컴퓨팅 자원을 고려하여 신중하게 선택해야 합니다. 이 설정들은 실험적일 수 있으며, 훈련 과정에서 성능을 모니터링하며 필요에 따라 조정할 수 있습니다. 이렇게 세심하게 설정을 조정하는 것은 모델이 최적의 방식으로 학습하고, 프로젝트의 목표를 효과적으로 달성할 수 있도록 하는 데 중요한 역할을 합니다.</p><p id="80b15417-ef51-4c47-956e-1540ec922dfa" class="" dir="auto">
+</p><h3 id="16d5f2ae-98aa-4a70-8e99-381bea42d0cb" class="" dir="auto">모델 훈련</h3><p id="fe84a135-0de4-4939-9660-fdd98f9cc5bc" class="" dir="auto">CreateML을 사용한 객체 탐지 모델 훈련은 프로젝트의 핵심 단계로, 이는 두 주요 과정으로 구성됩니다: 모델 훈련의 시작과 훈련 과정의 모니터링입니다.</p><p id="0330d1dd-765d-4080-a6f4-06354d5db3cd" class="" dir="auto">첫 번째 단계는 모델 훈련의 시작으로, 사용자가 CreateML 인터페이스에서 &#x27;Train&#x27; 버튼을 클릭하여 모델 훈련을 시작합니다. 이 단계에서 모델은 사용자가 설정한 훈련 매개변수(예: 반복 횟수, 배치 크기, 학습률 등)에 따라 훈련 데이터셋을 처리하며 학습을 진행합니다. 훈련 과정의 소요 시간은 다양한 요인에 따라 달라질 수 있으며, 이에는 컴퓨터의 성능, 데이터셋의 크기, 모델의 복잡도 등이 포함됩니다.</p><p id="25d2fa10-3b13-48de-be0d-296086476e54" class="" dir="auto">두 번째 단계는 훈련 과정의 모니터링으로, 이는 CreateML 인터페이스를 통해 수행됩니다. 사용자는 훈련의 진행 상황, 소요 시간, 현재 진행 중인 epoch 등의 정보를 확인할 수 있으며, 이를 통해 모델의 학습 진행도를 파악할 수 있습니다. 또한, 모델의 학습 성능은 손실(loss)과 정확도(accuracy) 같은 성능 지표를 통해 평가됩니다. 이러한 지표들은 모델이 얼마나 잘 학습하고 있는지를 나타내며, 훈련 과정에서 성능 지표의 변화를 관찰하는 것은 모델이 올바른 방향으로 진행되고 있는지 확인하는 데 중요합니다.</p><p id="1bb1909b-4079-4671-bcdc-2f3f632e4580" class="" dir="auto">모델 훈련 단계는 전체 프로젝트에서 매우 중요하며, 이 단계에서의 모델 학습이 성공적이면, 이후 실제 데이터에 대한 정확한 예측을 수행할 수 있습니다. 따라서, 훈련 과정의 적극적인 모니터링과 필요한 조정은 모델이 최적의 성능을 발휘할 수 있도록 하는 데 결정적인 역할을 합니다.</p><p id="0a1146cb-c86e-4a44-93a5-19fb3c9c831f" class="" dir="auto">
+</p><h3 id="e086af7d-c360-4af4-ae6d-85d8711c5519" class="" dir="auto"><strong>평가 및 테스트</strong></h3><p id="d0c78f7f-ec9f-4120-95cd-3615cca9ed00" class="" dir="auto">CreateML에서 개발된 객체 탐지 모델의 성능을 검증하고 실제 환경에서의 효율성을 평가하는 데 있어 <strong>평가 및 테스트</strong> 단계는 매우 중요합니다. 이 과정은 크게 두 부분, 즉 모델의 성능 평가와 실제 성능 테스트로 나누어 집니다.</p><p id="e130d300-7ea4-49f9-9e96-e39272c9e4ac" class="" dir="auto">첫 번째 부분은 <strong>모델 성능 평가</strong>로, 여기서는 검증 데이터셋을 사용합니다. 이 데이터셋은 훈련 데이터와는 별도로 구성되며, 모델이 훈련 과정에서 보지 못한 데이터를 포함합니다. 이를 통해 모델의 일반화 능력을 평가할 수 있습니다. 검증 과정에서 모델의 정확도, 정밀도, 재현율, F1 점수와 같은 성능 지표를 측정하여 모델이 얼마나 정확하고 신뢰할 수 있는지 평가합니다. 이를 통해 모델이 특정 데이터에 과적합되었는지 여부를 파악할 수 있습니다.</p><p id="01bc0081-9774-4d0a-ae1a-0974a730bb09" class="" dir="auto">두 번째 부분은 <strong>실제 성능 테스트</strong>로, 이는 테스트 데이터셋을 사용하여 진행됩니다. 테스트 데이터셋은 훈련이나 검증 과정에서 사용되지 않은 완전히 독립적인 데이터로 구성되며, 이를 통해 모델이 실제 환경에서 어떻게 작동하는지 평가합니다. 테스트 과정에서도 성능 지표를 측정하여 모델의 최종 성능을 평가합니다. 이 결과는 모델이 실제 세계 데이터에 대해 얼마나 효과적으로 작동하는지를 보여주며, 모델의 배포 결정에 중요한 역할을 합니다.</p><p id="50492cee-4e8a-49d9-bbd0-7ef21823e8fc" class="" dir="auto">이 평가 및 테스트 단계는 모델 개발 과정에서 핵심적인 부분입니다. 이 단계를 통해 모델의 성능이 철저히 검증되며, 이는 실제 환경에서 모델의 효율성과 신뢰성에 대한 중요한 정보를 제공합니다. 또한, 여기서 발견된 문제점은 모델을 더욱 개선하고 최적화하는 데 도움이 됩니다.</p><p id="d1b38f49-12ad-4afc-ace7-c30c61143433" class="" dir="auto">
+</p><h3 id="a9ba2d20-50d4-4a00-b411-13c543d4bceb" class="" dir="auto"><strong>모델 최적화 및 조정</strong></h3><p id="b0963e96-ae6c-46fc-a286-01e9545ee594" class="" dir="auto">CreateML을 활용한 객체 탐지 모델 개발 과정에서 <strong>모델 최적화 및 조정</strong> 단계는 매우 중요합니다. 이 단계에서는 모델의 초기 훈련 결과를 바탕으로 필요한 조정을 통해 모델의 성능을 향상시키고, 발생 가능한 문제점들을 해결합니다.</p><p id="08ed22f9-d757-47d6-89a8-e78d5eac92ff" class="" dir="auto">이 과정에서 가장 먼저 진행되는 것은 <strong>훈련 매개변수의 조정</strong>입니다. 초기 훈련 후 모델의 성능을 분석하여, 학습률, 배치 크기, 반복 횟수 등의 훈련 매개변수를 조정할 수 있습니다. 예를 들어, 모델이 충분히 학습되지 않았다면 반복 횟수를 늘리거나 학습률을 조정할 수 있습니다. 반대로, 모델이 과적합을 보이는 경우에는 반복 횟수를 줄이거나, 정규화 기법을 적용하거나, 드롭아웃 비율을 조정하는 방법을 고려할 수 있습니다.</p><p id="7a4e95e3-f205-4f24-98ad-4b7392d92d83" class="" dir="auto">다음으로, <strong>과적합 및 기타 성능 문제들을 해결</strong>하는 것이 중요합니다. 과적합은 모델이 훈련 데이터에 지나치게 적합되어 새로운 데이터에 대한 예측 성능이 저하되는 현상입니다. 이를 해결하기 위해 데이터셋의 다양성을 늘리거나, 정규화 기법을 적용하거나, 추가적인 데이터를 수집하는 방법이 있습니다. 또한, 모델 성능에 문제가 있다면 데이터 전처리 방법을 개선하거나, 다른 모델 아키텍처를 시도하거나, 손실 함수나 옵티마이저를 변경하는 것도 고려할 수 있습니다.</p><p id="9386bad1-a7df-40a4-acdf-ce5c027c2a6b" class="" dir="auto">이러한 최적화와 조정 과정은 모델이 실제 세계 데이터에 대해 높은 정확도와 좋은 일반화 능력을 가지도록 하는 데 필수적입니다. 세심한 조정과 지속적인 성능 평가를 통해 최적의 모델을 개발하고, 이를 실제 환경에 효과적으로 적용할 수 있습니다.</p><p id="b270167d-90d4-403c-b013-a37ec140d075" class="" dir="auto">
+</p><h3 id="c29c0d6e-1203-4d03-9975-ad15264176a8" class="" dir="auto"><strong>모델 내보내기</strong></h3><figure id="000c5aab-2315-4f4e-bf98-76d4b5d23b17" class="image" data-notion-image="../../../attachments/d279f447-261e-4fd2-9d30-294a4c52dc93/Screenshot_2023-11-24_at_1%2023%2001_AM.png" dir="ltr"><a href="../../../attachments/d279f447-261e-4fd2-9d30-294a4c52dc93/Screenshot_2023-11-24_at_1%2023%2001_AM.png"><img style="width:2392px" src="../../../attachments/d279f447-261e-4fd2-9d30-294a4c52dc93/Screenshot_2023-11-24_at_1%2023%2001_AM.png"/></a></figure><p id="67aca664-1894-47b2-9be2-df910da8e6fe" class="" dir="auto">CreateML을 사용한 객체 탐지 모델 개발의 마지막 단계인 <strong>모델 내보내기</strong>는 모델을 실제 응용 프로그램이나 시스템에 적용할 수 있도록 준비하는 결정적인 과정입니다. 이 단계는 훈련된 모델을 실제 세계의 다양한 응용 프로그램과 통합하는 데 필요한 형식으로 변환하는 작업을 포함합니다.</p><figure id="22b6255c-d65b-49fa-a1b5-494923f6aac6" class="image" data-notion-image="../../../attachments/3fede367-3794-49af-af97-6fc052e4f5f6/Screenshot_2023-11-24_at_1%2030%2032_AM.png" dir="ltr"><a href="../../../attachments/3fede367-3794-49af-af97-6fc052e4f5f6/Screenshot_2023-11-24_at_1%2030%2032_AM.png"><img style="width:2680px" src="../../../attachments/3fede367-3794-49af-af97-6fc052e4f5f6/Screenshot_2023-11-24_at_1%2030%2032_AM.png"/></a></figure><p id="61a9056b-540f-486d-8143-1e722a6af3f7" class="" dir="auto">첫 번째로, 훈련이 완료된 모델은 CoreML 형식으로 내보내집니다. CoreML은 Apple에서 개발한 머신 러닝 모델 포맷으로, 특히 iOS, macOS, watchOS, tvOS 등 Apple의 다양한 플랫폼에서 네이티브하게 지원되는 강력한 기능을 제공합니다. 이 형식은 모델을 최적화하여 Apple 기기에서 효율적으로 작동하도록 돕습니다. CreateML 애플리케이션에서는 사용자가 간단하게 모델을 CoreML 포맷으로 변환하고 원하는 위치에 저장할 수 있도록 사용자 친화적인 인터페이스를 제공합니다.</p><figure id="9dcd01b0-755f-4392-93c9-538827ecdcde" class="image" data-notion-image="../../../attachments/38168c4c-9333-4294-b99f-05e4d655d5f5/Screenshot_2023-11-24_at_1%2030%2032_AM.png" dir="ltr"><a href="../../../attachments/38168c4c-9333-4294-b99f-05e4d655d5f5/Screenshot_2023-11-24_at_1%2030%2032_AM.png"><img style="width:2680px" src="../../../attachments/38168c4c-9333-4294-b99f-05e4d655d5f5/Screenshot_2023-11-24_at_1%2030%2032_AM.png"/></a></figure><p id="0c08b2b0-677d-4d09-b010-1e4816120550" class="" dir="auto">모델이 CoreML 형식으로 변환되면, 다음 단계는 이 모델을 실제 애플리케이션에 통합하는 것입니다. 특히, iOS 개발 환경에서는 Xcode와 같은 툴을 사용하여 모델을 애플리케이션에 쉽게 통합할 수 있습니다. 개발자는 CoreML 모델을 앱 프로젝트에 추가하고, 필요한 코드를 작성하여 모델이 앱의 다른 부분과 원활하게 연동되도록 합니다. 예를 들어, iOS 앱에서는 카메라 입력을 모델에 전달하고, 모델이 반환하는 객체 탐지 결과를 사용자 인터페이스에 표시하는 기능을 구현할 수 있습니다. 이를 통해, 예를 들어 사진에서 특정 객체를 식별하거나 실시간으로 환경을 분석하는 등의 기능을 앱에 추가할 수 있습니다.</p><figure id="10e8bdab-8e3a-4608-8689-fc6d482f129f" class="image" data-notion-image="../../../attachments/e17e9b0f-ce01-49b7-a9fa-dc1dfc55d3c2/Screenshot_2023-11-24_at_1%2030%2043_AM.png" dir="ltr"><a href="../../../attachments/e17e9b0f-ce01-49b7-a9fa-dc1dfc55d3c2/Screenshot_2023-11-24_at_1%2030%2043_AM.png"><img style="width:2770px" src="../../../attachments/e17e9b0f-ce01-49b7-a9fa-dc1dfc55d3c2/Screenshot_2023-11-24_at_1%2030%2043_AM.png"/></a></figure><p id="c5dbbc52-4b3c-47a7-9d49-c285007a94f5" class="" dir="auto">모델 통합 후에는 실제 기기나 시뮬레이터에서 애플리케이션을 테스트하여 모델의 성능과 통합 상태를 확인합니다. 이는 모델이 실제 사용 환경에서 어떻게 작동하는지를 평가하고, 필요한 경우 추가적인 최적화나 수정을 진행하는 데 중요합니다. 이러한 테스트 과정을 통해 모델의 실용성과 사용자 경험을 개선할 수 있으며, 최종적으로 사용자에게 가치 있는 기능을 제공할 수 있습니다.</p><p id="d047353a-4684-4604-a54f-b8ba4fe5a9da" class="" dir="auto">모델 내보내기와 통합 과정은 훈련된 모델이 실제 애플리케이션에서 어떻게 활용될 수 있는지를 보여주는 핵심적인 단계입니다. 이 단계를 통해 개발된 모델이 실제 사용 환경에서 어떻게 작동하는지 확인할 수 있으며, 이는 모델 개발 과정을 완성하고, 모델의 실용성과 유용성을 실질적으로 평가하는 데 중요한 역할을 합니다.</p><p id="1ee3dbef-fdbd-4fbc-b989-bab3c9cee653" class="" dir="auto">
+</p><h3 id="3f53180c-c6e3-4c1b-bd6a-509bc0006ea5" class="" dir="auto">통합 및 배포</h3><p id="80707aee-1372-42b3-8e43-5939fd6d96d1" class="" dir="auto">CreateML을 통해 개발된 객체 탐지 모델을 실제 애플리케이션에 통합하고 사용자에게 제공하는 <strong>통합 및 배포</strong> 단계는 프로젝트의 성공을 위해 필수적입니다. 이 과정은 크게 두 부분, 즉 모델의 애플리케이션 통합과 애플리케이션의 테스트 및 최적화로 나뉩니다.</p><p id="18fa3272-ab2f-4f59-a9c1-7a68d338c543" class="" dir="auto">첫 번째 부분인 <strong>모델의 애플리케이션 통합</strong>은 CoreML 형식으로 내보낸 모델을 실제 응용 프로그램에 적용하는 과정을 포함합니다. 이를 위해 iOS 개발 환경에서는 Xcode와 같은 도구를 사용하여 모델을 앱에 포함시킵니다. 모델 통합 과정에서는 모델이 앱의 기능과 잘 연동되도록 코드를 작성하며, 이는 사용자의 카메라 입력을 모델에 전달하고 모델의 출력을 사용자 인터페이스에 표시하는 등의 작업을 포함할 수 있습니다. 모델을 통합한 후에는 애플리케이션의 전반적인 흐름과 사용자 경험을 고려하여 모델을 어떻게 효과적으로 사용할지를 결정합니다.</p><p id="cc880c7c-1a87-400f-b7bc-6a4264112559" class="" dir="auto">두 번째 부분인 <strong>애플리케이션의 테스트 및 최적화</strong>는 모델을 통합한 애플리케이션을 광범위하게 테스트하고 필요한 최적화를 수행하는 과정입니다. 이 단계는 실제 기기나 시뮬레이터에서 애플리케이션을 테스트하여 모델의 성능을 검증하고, 사용자 인터페이스와 사용자 경험을 평가합니다. 테스트 과정에서 발견된 버그를 수정하고, 모델의 정확도, 속도, 신뢰성과 같은 성능 지표를 평가합니다. 또한, 사용자의 피드백을 수집하고 다양한 사용 사례에 대해 모델의 반응을 평가함으로써 애플리케이션의 품질과 사용자 경험을 지속적으로 개선합니다.</p><p id="75588606-5f43-46ea-af89-e07d3b039a94" class="" dir="auto">통합 및 배포 단계는 모델이 실제 사용 환경에서 어떻게 작동하는지를 확인하는 중요한 과정입니다. 이 단계를 통해 개발된 모델이 실제 사용자에게 어떤 가치를 제공하는지를 검증하고, 모델과 애플리케이션의 기능이 원활하게 통합되었는지를 확인합니다. 최종적으로, 이 단계는 프로젝트의 성공을 위해 필수적이며, 모델의 실용성과 유용성을 실질적으로 평가하는 기회를 제공합니다.</p><p id="da30b786-885b-40f3-be16-164e1bce6f0e" class="" dir="auto">
+</p><h1 id="a4c97bf5-bd87-45b9-8953-cc312cbae256" class="" dir="auto">Section 3. 프로젝트 코드로 보기</h1><h2 id="18e66a16-ffb5-4354-ba4c-f60b8c9eff28" class="" dir="auto">1. 프로젝트 만들기</h2><p id="6ecf8c07-9fc8-4a63-b388-9bae9a2dd2b0" class="" dir="auto">Xcode 프로젝트를 생성하는 과정은 애플리케이션 개발의 기본적인 첫 단계로, macOS 환경에서 진행됩니다. 먼저, Mac에서 Xcode 애플리케이션을 시작합니다. Xcode는 보통 macOS의 Applications 폴더에 있으며, Spotlight 검색을 통해서도 쉽게 찾을 수 있습니다.</p><p id="90f9a5fe-5edb-418e-9f58-0e93c8d7545d" class="" dir="auto">Xcode를 실행하면 &#x27;Welcome to Xcode&#x27;라는 창이 나타나는데, 여기서 &#x27;Create a new Xcode project&#x27;를 선택합니다. 이는 Xcode의 상단 메뉴에서 &#x27;File&#x27; &gt; &#x27;New&#x27; &gt; &#x27;Project...&#x27;를 선택하여도 동일하게 진행할 수 있습니다.</p><figure id="7f9282e4-c7a1-4c20-966e-4674d0235fd5" class="image" data-notion-image="../../../attachments/8d921a67-77b0-4989-8883-c444d977d38a/Screenshot_2023-11-23_at_8%2021%2011_PM.png" dir="ltr"><a href="../../../attachments/8d921a67-77b0-4989-8883-c444d977d38a/Screenshot_2023-11-23_at_8%2021%2011_PM.png"><img style="width:1572px" src="../../../attachments/8d921a67-77b0-4989-8883-c444d977d38a/Screenshot_2023-11-23_at_8%2021%2011_PM.png"/></a></figure><p id="27dc5391-7f9c-4966-b1bb-5310fd8b343b" class="" dir="auto">프로젝트를 시작할 때는 다양한 템플릿 중에서 원하는 앱 유형에 맞는 템플릿을 선택합니다. 예를 들어, iOS용 단일 뷰 앱을 개발하려면 &#x27;iOS Single View App&#x27;을, macOS 앱을 개발하려면 &#x27;macOS App&#x27; 템플릿을 선택합니다. iOS App을 개발할 예정이니 iOS를 선택해줍니다.</p><figure id="66765212-db88-4660-bad2-e09d023b9fa8" class="image" data-notion-image="../../../attachments/54731563-6c3a-4ef2-92cb-6ceb1a4fe155/Screenshot_2023-11-23_at_10%2016%2056_PM.png" dir="ltr"><a href="../../../attachments/54731563-6c3a-4ef2-92cb-6ceb1a4fe155/Screenshot_2023-11-23_at_10%2016%2056_PM.png"><img style="width:3024px" src="../../../attachments/54731563-6c3a-4ef2-92cb-6ceb1a4fe155/Screenshot_2023-11-23_at_10%2016%2056_PM.png"/></a></figure><p id="b0338d17-76c3-46c1-bb47-41e1ea61cb39" class="" dir="auto">
+</p><p id="9c9d280c-68c4-471e-ac23-2d3018b59720" class="" dir="auto">템플릿을 선택한 후에는 프로젝트의 기본 설정을 구성합니다. 여기에는 프로젝트의 이름, 팀, 번들 식별자, 사용할 프로그래밍 언어(Swift 또는 Objective-C) 등이 포함됩니다. 또한 프로젝트를 저장할 위치도 지정합니다.</p><p id="90e60413-e435-42bf-b997-4707cdeb79b0" class="" dir="auto">
+</p><figure id="4b5f4fd4-8fe0-42c4-8c5e-02c4e2713365" class="image" data-notion-image="../../../attachments/2714db9e-8d0e-4045-be7c-8b21709d5ade/Screenshot_2023-11-24_at_1%2014%2042_AM.png" dir="ltr"><a href="../../../attachments/2714db9e-8d0e-4045-be7c-8b21709d5ade/Screenshot_2023-11-24_at_1%2014%2042_AM.png"><img style="width:3024px" src="../../../attachments/2714db9e-8d0e-4045-be7c-8b21709d5ade/Screenshot_2023-11-24_at_1%2014%2042_AM.png"/></a></figure><p id="0a9f1699-dcad-4f33-9969-068fe3f78043" class="" dir="auto">
+</p><p id="55e9bbd0-e060-48e9-9ee5-c32ec21eca1d" class="" dir="auto">
+</p><p id="cc09a82f-3b55-4e91-a056-c42c599b7d68" class="" dir="auto">이 모든 설정을 마치고 &#x27;Create&#x27; 버튼을 클릭하면 새 프로젝트가 생성됩니다. 생성된 프로젝트에서는 Xcode의 다양한 인터페이스를 통해 프로젝트 파일과 폴더 구조를 탐색하고, 코드를 편집하고, 프로젝트 설정을 조정할 수 있습니다.</p><p id="fa9ec8fa-dfcf-4178-80f8-7a26ac72997f" class="" dir="auto">이제 기본으로 생성된 소스 코드 파일들을 수정하거나 필요에 따라 새 파일을 추가하여 개발을 시작할 수 있습니다. Xcode는 코드 작성, 디버깅, 인터페이스 디자인, 앱 테스트 등 개발 과정의 다양한 단계를 지원하는 포괄적인 도구를 제공합니다. 이렇게 Xcode 프로젝트를 만드는 과정은 애플리케이션 개발의 출발점이 되며, 개발자가 앱을 구축하고 테스트하는 데 필요한 기반을 마련해줍니다.</p><figure id="d1a2d5b7-228c-47bc-b1a6-89519401a170" class="image" data-notion-image="../../../attachments/1db54e9e-fe7d-426d-9386-5fd18132ce4c/Screenshot_2023-11-23_at_8%2021%2029_PM.png" dir="ltr"><a href="../../../attachments/1db54e9e-fe7d-426d-9386-5fd18132ce4c/Screenshot_2023-11-23_at_8%2021%2029_PM.png"><img style="width:3024px" src="../../../attachments/1db54e9e-fe7d-426d-9386-5fd18132ce4c/Screenshot_2023-11-23_at_8%2021%2029_PM.png"/></a></figure><p id="91cee6a7-6c96-4993-a22b-fb7969f6e7b8" class="" dir="auto">Xcode를 실행하고 프로젝트를 만들어줍니다</p><p id="c9515c58-e65e-456d-8d84-0596fc4cb050" class="" dir="auto">만든 모델을 Xcode에 넣어줍니다.</p><h2 id="35e9e023-e058-4927-9a3a-666487fd3429" class="" dir="auto">2. 화면 그리기</h2><h3 id="38f971e0-566f-4ec2-9d09-8c41efbbde6a" class="" dir="auto">ContentView</h3><figure id="262edbdf-bcf3-4c1a-ae33-76301bef40eb" class="image" data-notion-image="../../../attachments/db405c27-d231-4072-99fe-c55450e734a7/Screenshot_2023-11-23_at_9%2034%2025_PM.png" dir="ltr"><a href="../../../attachments/db405c27-d231-4072-99fe-c55450e734a7/Screenshot_2023-11-23_at_9%2034%2025_PM.png"><img style="width:1716px" src="../../../attachments/db405c27-d231-4072-99fe-c55450e734a7/Screenshot_2023-11-23_at_9%2034%2025_PM.png"/></a></figure><figure id="952b4b72-7cdc-45ef-8f8c-fd93128bb432" class="image" data-notion-image="../../../attachments/9355319b-e823-4f79-b0ae-2b0bd7fcf2e2/Screenshot_2023-11-24_at_1%2038%2043_AM.png" dir="ltr"><a href="../../../attachments/9355319b-e823-4f79-b0ae-2b0bd7fcf2e2/Screenshot_2023-11-24_at_1%2038%2043_AM.png"><img style="width:1790px" src="../../../attachments/9355319b-e823-4f79-b0ae-2b0bd7fcf2e2/Screenshot_2023-11-24_at_1%2038%2043_AM.png"/></a></figure><p id="30fdac7e-60b8-4402-86b7-cd42145c2584" class="" dir="auto">
+</p><p id="6c86fa91-6f68-4686-98c0-df0d9b8a082f" class="" dir="auto"><code>ContentView</code> 구조체는 SwiftUI를 사용해 앱의 사용자 인터페이스(UI)를 정의합니다. 이 구조체 내에서, 우리는 앱의 레이아웃과 사용자와의 상호작용을 관리합니다. 이 예제에서는 세 가지 주요 상태를 관리하는데 사용되는 <code>@State</code> 속성 래퍼가 있습니다: <code>selectedImage</code>는 사용자가 선택한 이미지를 저장하며, <code>classificationLabel</code>은 이미지 분류 결과를 보여주는 데 사용되고, <code>isImagePickerPresented</code>는 이미지 선택기가 화면에 표시되어야 하는지 여부를 결정합니다.</p><p id="4a8e2ad9-9c59-48ae-a383-48ee6c4aa8cf" class="" dir="auto"><code>body</code> 부분에서는 앱의 실제 컨텐츠와 레이아웃을 정의합니다. 이곳에는 세 가지 주요 UI 요소가 포함됩니다: <code>Image</code>는 사용자가 선택한 이미지를 보여주고, <code>Button</code>은 사용자가 새 이미지를 선택할 수 있도록 하는 역할을 하며, <code>Text</code>는 이미지 분류 결과를 표시합니다. <code>.sheet</code> 모디파이어는 <code>isImagePickerPresented</code>의 상태에 따라 이미지 선택기를 표시하거나 숨기는 데 사용됩니다. 이를 통해 사용자가 버튼을 클릭하면 이미지 선택기가 나타나게 됩니다.</p><p id="0c68a154-8f5c-4c86-b003-53980ff0c318" class="" dir="auto">이러한 구성 요소들이 함께 작동하여 사용자가 이미지를 선택하고, 해당 이미지를 분석하여 결과를 표시하는 전체적인 사용자 경험을 만들어냅니다.</p><p id="311a6771-9eb7-485d-9d1f-63ef370259a1" class="" dir="auto">
+</p><h3 id="9b8f8cbe-88b2-41a2-94a0-6e4545208e83" class="" dir="auto"><strong><strong>classifyImage 함수</strong></strong></h3><p id="4d450350-45bb-499e-945d-0fc82a9be18c" class="" dir="auto"><code>classifyImage</code> 함수는 이미지 분류를 수행하는 데 핵심적인 역할을 합니다. 이 함수는 선택된 이미지를 <code>CatAndDogClassifier</code>라는 사전에 훈련된 Core ML 이미지 분류 모델에 전달합니다. 분류 과정은 Vision 프레임워크를 사용하여 수행됩니다.</p><p id="a005d530-3f39-496d-abbd-205c41895a7f" class="" dir="auto">함수는 먼저 <code>VNCoreMLModel</code>을 사용하여 <code>CatAndDogClassifier().model</code>을 Vision 프레임워크에서 사용할 수 있는 형식으로 변환합니다. 이 모델은 이미지를 분류하는 데 필요한 로직과 데이터를 포함하고 있습니다. 그 다음, <code>VNCoreMLRequest</code>를 생성하여 이미지 분류 요청을 정의합니다. 이 요청은 이미지를 모델에 전달하고, 분류 결과를 받는 데 사용됩니다. 분류가 완료되면, 요청의 결과 중 최상위 결과(가장 높은 확률을 가진 분류 항목)가 <code>classificationLabel</code>에 할당되어 사용자 인터페이스에 표시됩니다.</p><p id="75e4a4c8-5dd7-4d9b-9475-921fc4e9f957" class="" dir="auto">마지막으로, <code>VNImageRequestHandler</code>를 사용하여 실제 이미지 분류 요청을 처리합니다. 이 핸들러는 선택된 이미지를 Core ML 모델로 전달하고, 모델에서 반환된 결과를 처리합니다. 이 과정을 통해 앱은 사용자가 선택한 이미지를 분석하고, 그 결과를 사용자에게 보여줄 수 있습니다.</p><p id="fdfee9fc-e8a8-4021-8858-32efdb1b5647" class="" dir="auto">이 함수의 구현은 SwiftUI와 Vision 프레임워크를 결합하여 이미지 분류 기능을 간단하고 효과적으로 제공하는 좋은 예입니다.</p><p id="720115ae-76db-4c17-93e2-0508d97f456d" class="" dir="auto">
+</p><p id="89f69799-e779-4cbe-b19a-c402da5f9890" class="" dir="auto">
+</p><figure id="ce047b59-c7ee-4bd5-8c92-fc80ca592403" class="image" data-notion-image="../../../attachments/c63e74e5-71db-4822-b725-bd3388bb7396/Screenshot_2023-11-23_at_10%2020%2057_PM.png" dir="ltr"><a href="../../../attachments/c63e74e5-71db-4822-b725-bd3388bb7396/Screenshot_2023-11-23_at_10%2020%2057_PM.png"><img style="width:1820px" src="../../../attachments/c63e74e5-71db-4822-b725-bd3388bb7396/Screenshot_2023-11-23_at_10%2020%2057_PM.png"/></a></figure><figure id="5031bd6b-0d7a-45d7-9884-201be0e3e471" class="image" data-notion-image="../../../attachments/dac29814-e8be-4f03-ac26-af89e11d5cb5/Screenshot_2023-11-23_at_9%2055%2041_PM.png" dir="ltr"><a href="../../../attachments/dac29814-e8be-4f03-ac26-af89e11d5cb5/Screenshot_2023-11-23_at_9%2055%2041_PM.png"><img style="width:1990px" src="../../../attachments/dac29814-e8be-4f03-ac26-af89e11d5cb5/Screenshot_2023-11-23_at_9%2055%2041_PM.png"/></a></figure><h3 id="952b8f6f-14b4-4d31-a708-a098fcc1540b" class="" dir="auto"><strong><strong>ImagePicker 구조체</strong></strong></h3><p id="60ec0290-f9e3-402b-a0b1-986ab9cd6d86" class="" dir="auto"><code>ImagePicker</code>는 SwiftUI 환경에서 UIKit의 <code>UIImagePickerController</code> 기능을 사용하기 위해 만들어진 구조체입니다. SwiftUI는 iOS의 최신 UI 프레임워크로, 기존의 UIKit 컴포넌트와 다르게 작동합니다. 기존의 UIKit 컨트롤러를 SwiftUI에서 사용하려면, <code>UIViewControllerRepresentable</code> 프로토콜을 구현해야 하는데, <code>ImagePicker</code>는 바로 이 프로토콜을 통해 <code>UIImagePickerController</code>를 SwiftUI 뷰로 변환하는 역할을 합니다.</p><p id="41217f49-be2c-4d2f-970a-5ef546ed88c0" class="" dir="auto">이 구조체는 몇 가지 주요 구성 요소를 가지고 있습니다. 첫째, <code>@Binding var selectedImage: UIImage?</code>는 사용자가 선택한 이미지를 저장하고, 이를 <code>ContentView</code>와 바인딩하여 UI와의 상호작용을 가능하게 합니다. 둘째, <code>@Environment(\\.presentationMode) var presentationMode</code>는 뷰의 표시 상태를 관리하는 SwiftUI 환경 변수입니다. 이를 통해 사용자가 <code>UIImagePickerController</code>를 닫았을 때 뷰의 표시 상태를 업데이트할 수 있습니다. 셋째, <code>classificationHandler</code>는 이미지 분류를 수행하는 함수로, 사용자가 이미지를 선택하면 호출됩니다.</p><p id="d5f56f74-436d-4f38-95f2-702c40aee655" class="" dir="auto"><code>ImagePicker</code>는 <code>UIViewControllerRepresentable</code> 프로토콜의 <code>makeUIViewController(context:)</code> 메서드를 통해 <code>UIImagePickerController</code> 인스턴스를 생성하고 설정합니다. 또한 <code>updateUIViewController(_:context:)</code> 메서드는 뷰 컨트롤러가 업데이트될 때 호출되지만, 이 예제에서는 특별한 업데이트 로직이 필요하지 않습니다.</p><p id="1a7edbaf-0ed0-40b1-8a2a-a6df5bd79780" class="" dir="auto">내부적으로 <code>ImagePicker</code>는 <code>Coordinator</code> 클래스를 사용하여 <code>UIImagePickerController</code>와의 상호작용을 관리합니다. 이 클래스는 <code>UIImagePickerControllerDelegate</code>와 <code>UINavigationControllerDelegate</code> 프로토콜을 준수하며, <code>imagePickerController(_:didFinishPickingMediaWithInfo:)</code> 메서드를 통해 사용자가 이미지를 선택했을 때의 동작을 정의합니다. 이 메서드는 선택된 이미지를 <code>selectedImage</code>에 할당하고, <code>classificationHandler</code>를 호출하여 이미지 분류를 수행합니다.</p><p id="e7ebc244-9117-4d45-ad4e-3fad9cd46fa1" class="" dir="auto">이러한 과정을 통해 <code>ImagePicker</code>는 사용자가 <code>ContentView</code> 내의 &quot;Choose Image&quot; 버튼을 클릭하면 화면에 표시되며, 사용자가 이미지를 선택하고 이를 분석하여 결과를 <code>ContentView</code>의 <code>classificationLabel</code>에 표시하게 됩니다. 이 구조체는 UIKit 컨트롤러를 SwiftUI에 통합하고, 사용자가 이미지를 선택하고 분석하는 기능을 제공하는 좋은 예시입니다.</p></div></article></body></html>

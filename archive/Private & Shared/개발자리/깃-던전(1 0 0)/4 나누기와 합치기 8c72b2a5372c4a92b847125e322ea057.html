@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>4. 나누기와 합치기</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="8c72b2a5-372c-4a92-b847-125e322ea057" class="page sans" data-notion-page-icon="🪢"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🪢"></span></div><h1 class="page-title" dir="auto">4. 나누기와 합치기</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><p id="b233d212-596a-42ec-acfd-d24403dc1337" class="" dir="auto">
+</p><p id="a0266650-699c-4c45-a6df-74df1df85ff9" class="" dir="auto"><strong>커밋</strong> , <strong>푸쉬</strong>, <strong>풀</strong> 이 세가지만 있으면 파일을 공유하고 공유 받는데 아무런 어려움이 없을 것 같습니다. 근데 왜 git은 어렵다고 하고 배우기 힘들다고 하는 걸까요?</p><p id="fd7019b3-596b-4a5f-b865-d4a9f7689067" class="" dir="auto">
+</p><p id="3bb086de-8a23-4914-8d9c-6be32e737857" class="" dir="auto">아마 위의 세 기능은 버전을 관리하는 기능을 제공하고, 우리는 협업을 위한 기능들인 <strong>브랜치</strong>와 <strong>머지</strong>를 모르고, 잘 배워서 쓸 일이 없기 때문일 것이에요.</p><p id="58f71b31-6b7e-46c9-aa76-e240b6191c28" class="" dir="auto">왜냐하면 협업은 반드시 협업할 대상이 필요하기 때문에 혼자 공부하면 구하기가 힘들기 때문이죠. ( 나 스스로 다중인격으로 분열해서 협업을 하는 방법도 있긴 하지만... 너무나 어려운 것 )</p><p id="1022bcbe-6a8f-4f8e-b96e-bc67d538b01c" class="" dir="auto">
+</p><p id="09c6a587-d69e-4550-a6b1-b6ef40ccfbea" class="" dir="auto">저장하고 업로드 불러오기는 다 배웠으니까 이제 나누기와 합치기에 대해 알아봅시다.</p><p id="85330af7-4862-4c49-9cdc-d26bebf22c5f" class="" dir="auto">
+</p><h2 id="639c7459-329e-4086-b92c-58270a85cfb7" class="" dir="auto">브랜치</h2><p id="f7eaff76-8e42-47cb-bc38-2761ae30705d" class="" dir="auto">갑자기 나온 이 브랜치(branch)라는 단어부터 생소하겠죠. 브랜치 전략을 알기 전에 브랜치라는 것부터 알고 가시죠.</p><p id="37d892ee-aed0-4e84-ade6-be5595565bc9" class="" dir="auto">브랜치는 번역하면 나뭇가지 입니다. 쭉쭉 뻗어나가면서 갈라지는게 가지가 뻗어나가는 것 같아서 이런 이름이 붙었나 봅니다.</p><p id="adf1ac5f-60e6-4704-84b7-8f2d359e124a" class="" dir="auto">
+</p><figure id="ff6ba895-8834-42a3-bb64-b57f6c7a8793" class="image" data-notion-image="../../../attachments/acf7c967-1517-4c18-8aa3-8698b154119f/X17Yu.png" dir="ltr"><a href="../../../attachments/acf7c967-1517-4c18-8aa3-8698b154119f/X17Yu.png"><img style="width:950px" src="../../../attachments/acf7c967-1517-4c18-8aa3-8698b154119f/X17Yu.png"/></a></figure><p id="758d7528-7f3f-461b-ba70-84c291867320" class="" dir="auto">
+</p><p id="f8122ded-2314-4971-a2ad-7ab61c4eb8f6" class="" dir="auto">브랜치는 저장의 타임라인 입니다. 우리는 저장하는 기능인 <code>커밋</code> 이라는 것을 앞에서 배웠었죠?</p><p id="81f0eb1d-a9d4-45bb-885a-82368b9898b0" class="" dir="auto">결론은  커밋의 타임라인이 브랜치 입니다!</p><p id="aad2b0cb-b849-4335-a756-bbf27e825fe7" class="" dir="auto">아마도 여러분이 처음 커밋을 하다보면 main 이라는 브랜치에서 커밋 기록이 쌓이는 것을 볼 수 있을텐데요. </p><p id="eedcd2d4-a077-4220-b89b-d5d8951748a5" class="" dir="auto">왜 브랜치를 써야할까요? 안쓰면 뭐가 힘들까요?</p><p id="34d15abc-6859-4673-8783-7f9836843da4" class="" dir="auto">
+</p><p id="35214d15-aa16-4f19-a64a-987931faf07d" class="" dir="auto">게임으로 예를 들어보겠습니다. 혼자하는 알피지 게임의 캐릭터 레벨을 10까지 올려 2차 전직의 기회를 얻었습니다. 파이터, 페이지, 스피어맨 중 하나로 전직하고 싶습니다. 저장이 가능하다면, 일단 여기서 저장을 해놓고 플레이 하다가 마음에 드는 것으로 쭉 가면 되겠죠?</p><p id="63271c37-a0d5-4b8b-b71b-37cf5f5f24d8" class="" dir="auto">
+</p><figure id="bbef82d8-c0c4-49cc-863a-a4e94014a893" class="image" data-notion-image="../../../attachments/30d3ad2f-ef01-43b5-b7df-b6b84a196a69/2235F84156FCE6620D.png" dir="ltr"><a href="../../../attachments/30d3ad2f-ef01-43b5-b7df-b6b84a196a69/2235F84156FCE6620D.png"><img style="width:820px" src="../../../attachments/30d3ad2f-ef01-43b5-b7df-b6b84a196a69/2235F84156FCE6620D.png"/></a></figure><p id="bb234661-7c65-4537-9b4d-631a9dd9e640" class="" dir="auto">
+</p><p id="ea9d59b2-631f-4045-8e04-68e37afd38b6" class="" dir="auto">브랜치가 하나라면 파이터로 게임을 하다가 마음에 안들면 지우고, 다시 저장포인트로 다시 되돌아 옵니다.또 페이지로 게임을 하다가 다시 되돌아 오고 다시 스피어맨으로 게임을 하고 이런식으로 밖에 저장 포인트를 활용할 수 밖에 없습니다. 너무 귀찮습니다!</p><p id="76455538-4b77-468e-84cc-1de0a0db04e3" class="" dir="auto">이 때 브랜치 기능이 있다면 브랜치를 따서( 왜 딴다라는 쓰는걸까요? ) 파이터, 페이지, 스피어맨 각각의 브랜치에서 플레이 하면서 저장할 수 있다면 엄청 편리하겠죠? 그리고 마음에 드는 브랜치로 쭉 가면 되겠죠? 이게 브랜치가 가져다 주는 편리함입니다.</p><p id="63845350-a207-4869-9c2b-27b36d0243f0" class="" dir="auto">
+</p><p id="0dbd3261-6e89-4fd4-ba7d-38bf4028f032" class="" dir="auto">그럼 다음에는 이렇게 갈라진 브랜치를 합치는 병합(merge)에 대해서 알아보도록 하겠습니다.</p><p id="cadf7315-2263-484a-be97-5737cf9c2df7" class="" dir="auto">
+</p><h2 id="f1ea7ed8-9d36-42c4-89ab-73255d123d55" class="" dir="auto">머지 </h2><p id="84e99c68-4674-4593-bf8f-afdeec8d65a9" class="" dir="auto">이전에 브랜치라는 갈라지는 것들에 대해 배웠습니다. 이번에는 이 갈라지는 것들이 결국 하나로 합쳐지는 머지에 대해 알아볼게요!</p><p id="5b7d7161-19c2-4600-a433-726fa72d1858" class="" dir="auto">
+</p><p id="7b175d03-c477-46ba-9d0e-f9483eb417dd" class="" dir="auto">위의 전직 예제는 사실 머지가 불가능한 예제입니다. 이번에는 머지가 가능한 예를 들어보게요!</p><p id="55604643-c2fe-49fe-970e-e45124be3cfe" class="" dir="auto">
+</p><figure id="3968e1de-0b2e-4371-b2da-e2d1c22a5654" class="image" data-notion-image="../../../attachments/052c948d-fea7-4f73-9d9f-1087f93c3b45/i13544221280.jpg" dir="ltr"><a href="../../../attachments/052c948d-fea7-4f73-9d9f-1087f93c3b45/i13544221280.jpg"><img style="width:997px" src="../../../attachments/052c948d-fea7-4f73-9d9f-1087f93c3b45/i13544221280.jpg"/></a></figure><p id="c8cc6ae9-d2cd-4051-9ff0-38201f4ef579" class="" dir="auto">
+</p><p id="b6047867-087e-4950-a4d0-ba109ca3ebdd" class="" dir="auto">일반적으로 보스를 만나려면, 여러개의 퀘스트 아이템을 모아야 합니다. 각각의 퀘스트 아이템은 <code>동</code>, <code>서</code>, <code>남</code> , <code>북</code> 의 중간 보스가 가지고 있는 수정의 조각을 하나씩 모아서 보스를 클리어하는 이런 게임을 한 번쯤은 플레이 해보셨을 꺼에요.</p><p id="7cd39d44-2be6-449b-9aeb-fd1db73b1fb2" class="" dir="auto">
+</p><p id="a8559702-629c-464e-ac96-52a098349894" class="" dir="auto">물론 시나리오도 있고 재미의 요소도 있지만! </p><p id="738e2930-b7d5-4f22-8f83-80acb4cf10f4" class="" dir="auto">내가 <code>동,서</code>를 클리어 하고 다른 사람이 <code>남,북</code>을 클리어 해서 조각을 모을 수 있다면 좋을텐데! 라는 생각을 해보신적 있을거에요.</p><p id="5e0166fb-6d2f-4319-b623-aed34baa6b76" class="" dir="auto">이럴 때 필요한 기능이 머지 입니다.</p><p id="c6225812-c87f-43c8-9bc6-c8c361af0a11" class="" dir="auto">
+</p><p id="592ba99e-187c-48fa-98be-88018e457fc0" class="" dir="auto">브랜치 그림으로 설명해 보겠습니다</p><p id="6fdbf368-8a8d-41da-b505-58dbb763e006" class="" dir="auto">                                   ——-동아이템——서아이템 —— <code>eastWest</code></p><p id="0682e9a8-1f79-41b2-a88c-4d7b4565962e" class="" dir="auto">시작 —- 튜토리얼 &lt;</p><p id="96d73e9b-30e4-40ae-805d-dd7b6068dfaa" class="" dir="auto">                                   ——-남아이템——북아이템 —— <code>northSouth</code></p><p id="646f4ad3-ef7e-4cdb-aa56-eb9b3de0ba90" class="" dir="auto">
+</p><p id="414bb74b-3f2c-494e-9553-fda80e2be32f" class="" dir="auto">게임의 튜토리얼을 끝내고 저장을 한 번 합니다(add 한 후 commit) 그리고 push를 하면 저장파일을 이제 누구나 다운 받아 이어서 플레이 할 수 있겠죠?</p><p id="125d171c-218e-4295-a36e-7453b74f7f28" class="" dir="auto">
+</p><p id="622ab48b-29eb-42e7-9ab4-3c452b3649cd" class="" dir="auto">나는 이후에 <code>eastWest</code>브랜치를 하나 따서, <code>동</code>을 클리어 하고 커밋!, <code>서</code>를 클리어 하고 커밋해서 저장을 합니다. 여기서 이제 main 브랜치에 머지를 하면? 튜토리얼만 클리어 되어있던 메인이 레포에 업로드 됩니다. 이 레포를 pull 해서 클리어 상태를 최신으로 바꿔줍시다.</p><p id="04f0051c-6c88-407e-80d9-6e9a6619360a" class="" dir="auto">
+</p><p id="93fec1a3-524a-4eca-bb07-021aa7531376" class="" dir="auto">나와 별개로 내 친구가 <code>northSouth</code> 브랜치를 따서, <code>남</code> , <code>북</code> 을 클리어 하고 커밋하면 튜토리얼 다음에 2개의 클리어가 된 상태겠죠? 이제 이 브랜치를 업데이트 된 메인 브랜치와 합치면 동,서,남,북이 다 클리어 된 상태 일 것입니다!</p><p id="3b278bbd-0de9-445d-ab88-4aef7d91fa62" class="" dir="auto">
+</p><p id="6e416a9b-4660-4431-830a-209dffce4e48" class="" dir="auto">나의 main브랜치는 튜토리얼만 깨져있는 상태인데 main브랜치는 어떻게 업데이트 하나요? 바로 pull 합니다. 그러면 브랜치에 최신을 가져옵니다. </p><p id="8774800e-a8d8-4dd6-b80d-038a1af507b5" class="" dir="auto">그리고 나서 최신의 main브랜치에 <code>northSouth</code> 브랜치를 머지하면! </p><p id="0338c506-375f-4b2d-8dec-ddcd7df02ccc" class="" dir="auto">main 브랜치에는 동,서,남,북 에서 얻은 수정 4조각이 있겠죠! 완성!</p><p id="fcd4178f-ef36-40ef-b93c-d69cb84a1f1b" class="" dir="auto">
+</p><h2 id="6ee7561c-3ca2-4698-8466-9fc92b50d283" class="" dir="auto">실습</h2><figure id="1f525d75-2e42-4f30-bd84-e5f5bf836531" dir="ltr"><div class="source">https://github.com/M1zz/TheFirstCommit</div></figure><p id="be2a4adc-fbfc-4f4d-be2d-e36419a40456" class="" dir="auto">
+</p><p id="44d1afd9-f589-443a-adb2-313e172d8368" class="" dir="auto">
+</p></div></article></body></html>

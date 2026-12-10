@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>침묵으로 가르치기</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="14ee264a-0fdc-802d-941d-f16769b0d930" class="page sans" data-notion-page-icon="🔇"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🔇"></span></div><h1 class="page-title" dir="auto">침묵으로 가르치기</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/arrow-circle-down_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="selected-value select-value-color-default">배우는 방법</span></td></tr><tr class="property-row property-row-select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/arrow-circle-down_gray.svg" style="width:14px;height:14px;display:block"/></span>카테고리</th><td><span class="selected-value select-value-color-brown">학습과학</span></td></tr></tbody></table></header><div class="page-body"><nav id="155e264a-0fdc-8031-9459-f3d486114fc3" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#155e264a-0fdc-807b-a2e2-fa6a42ca4a3e">침묵으로 가르치기는 무엇인가</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#155e264a-0fdc-8098-a7ce-cca5f24c0914">과제</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#155e264a-0fdc-807a-b777-f78cdc5bb862">책이 말하게 하라</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#155e264a-0fdc-8045-885e-e6ef4c8f0171">함축적인 의미인 우화에서 배우기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#159e264a-0fdc-801b-bfea-dbfa332a257a">학생이 말하게 하라</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#159e264a-0fdc-8023-aa97-d64191cb5ac6">어떤 질문부터 시작할까요?</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#159e264a-0fdc-8044-9b6f-f215024323b8">개방형 세미나 구성하기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#159e264a-0fdc-803c-b32e-e828d4793f16">교사의 역할은?</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#159e264a-0fdc-809c-b206-f0ef0ea44d13">의견을 나누는 다양한 방법소개</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#159e264a-0fdc-8049-90ca-c52c7e4a16e8">교사와 학생이 함께 탐구하라</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#15be264a-0fdc-8015-ae96-d09d3e701dba">함께 탐구하는 방법</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#15be264a-0fdc-8048-84d2-eab44690706c">탐구수업</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#15be264a-0fdc-8005-b8a4-ec93a1f84b8b">어떻게 이끄는가?</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#15be264a-0fdc-80b1-81c9-e3ea7f7244a5">친숙한 글쓰기로 말하라</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#15be264a-0fdc-80d8-bdce-f9157f643cd2">학습을 일으키는 경험을 설계하라</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#15ce264a-0fdc-801f-8b50-ce7ff240364a">개념연구 설계하기</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#15ce264a-0fdc-80b6-b725-d7bda9f95ce5">진정한 학습경험 제공</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#15ce264a-0fdc-8079-bddd-d05d39ffd29a">완결된 구조로 설계하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#15ce264a-0fdc-80a1-b838-fcb285d30c2b">수업의 구조를 재구성하라</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#15ce264a-0fdc-80d0-9e3d-f9d1eb30fe16">학생에게 탐구 할 기회를 주라</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#15ce264a-0fdc-80da-a78e-d09b8cf53c33">민주적인 선생님이 되어라</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#15ce264a-0fdc-8060-b137-d791263439e4">선생님의 권위와 권력</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#15ce264a-0fdc-8068-8739-cdf5615a6adc">동료와 함께 가르쳐라</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#15ce264a-0fdc-8060-98c0-c80071505139">경험을 제공하고 생각을 불러일으켜라</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#15ce264a-0fdc-8046-a2df-ca9e5860a2af">교훈을 말해주지 마라</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#15ce264a-0fdc-80ae-a20b-c796fe6c7446">스스로 생각하고 경험하게 해라</a></div></nav><p id="155e264a-0fdc-80c4-8614-deedce60f9bf" class="" dir="auto">
+</p><ul id="155e264a-0fdc-80fb-a441-f457951bccf1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">새로운 학습과학의 영역에는 어떤 내용들이 있는가?</li></ul><h1 id="155e264a-0fdc-807b-a2e2-fa6a42ca4a3e" class="" dir="auto">침묵으로 가르치기는 무엇인가</h1><ul id="155e264a-0fdc-8089-a8f4-d4a260912f66" class="bulleted-list" dir="auto"><li style="list-style-type:disc">말로 가르치는 것이 아니라 가르치는 방법에 말이 존재</li></ul><ul id="155e264a-0fdc-8069-993a-eaf717900042" class="bulleted-list" dir="auto"><li style="list-style-type:disc">하지만 효과적 이라는 것의 기준이 생긴다면?<ul id="155e264a-0fdc-80c7-a5ea-dd6d525be8f1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">본인에게 가장 남는 방법이 맞는가?</li></ul><ul id="155e264a-0fdc-8076-83c5-cf5504310221" class="bulleted-list" dir="auto"><li style="list-style-type:circle">교수법에 대해서 5년 뒤에 그 효과를 측정해본다면?</li></ul></li></ul><ul id="155e264a-0fdc-80bf-b2cb-cbbc8a557c89" class="bulleted-list" dir="auto"><li style="list-style-type:disc">강의보다 바람직한 교수법인 토론</li></ul><ul id="155e264a-0fdc-80f8-a92c-f7f71d26ee33" class="bulleted-list" dir="auto"><li style="list-style-type:disc">구체적인 지식을 얻는 방법을 전형적인 교수법으로 채택하고 교육모형을 만들 수는 없다</li></ul><ul id="155e264a-0fdc-8039-8b6e-e55f8337b066" class="bulleted-list" dir="auto"><li style="list-style-type:disc">빨래를 빨래바구니에 넣어야 한다, 노래를 크게 듣지 말해야한다 말로 해서 가르치기 어렵다</li></ul><ul id="155e264a-0fdc-80dc-8de8-c8fd1309505c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">좋은 교육과 널리행해지는 교육의 차이는?</li></ul><ul id="155e264a-0fdc-8023-9cfc-e4952814a6b9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">고정관념과 이상적으로 생각하는 위대한 스승의 이미지 버리기</li></ul><p id="155e264a-0fdc-8014-9627-c31bc2f001a4" class="" dir="auto">
+</p><h3 id="155e264a-0fdc-8098-a7ce-cca5f24c0914" class="" dir="auto">과제</h3><p id="155e264a-0fdc-8030-8d57-ed3aae6260d7" class="" dir="auto">가장 중요한 지식을 배운 경험 두세 가지를 떠올려보자. 오래도록 중요한 영향을 미친 배움의 순간이나 사건을 적어본다</p><ul id="155e264a-0fdc-8062-b378-f48222ea2ce7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">교실에서 일어난 일인가?</li></ul><ul id="155e264a-0fdc-8060-84b9-c37c4077f1bb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학교에서 일어난 일인가?</li></ul><ul id="155e264a-0fdc-8019-a74d-c62f27bedac5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배움의 경험을 얻는 데 교사가 중요한 역할을 했는가?</li></ul><ul id="155e264a-0fdc-8067-98bc-e84020b421b4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">교사와 유사한 역할을 가진 사람이 중요한 역할을 했는가?</li></ul><ul id="155e264a-0fdc-8078-9a33-ff8a0e59455e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그렇다면 어떤 도움을 주었는가?</li></ul><ul id="155e264a-0fdc-8003-baef-ebd86917836e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배움을 일으키는 요인은 무엇이었는가?</li></ul><p id="155e264a-0fdc-80e9-b711-c38f577d65bb" class="" dir="auto">
+</p><p id="155e264a-0fdc-80f5-985b-f24906d8d11a" class="" dir="auto"><strong>좋은 교육이란?</strong></p><p id="155e264a-0fdc-8063-962a-f9717adb5f38" class="" dir="auto">가르침이 아닌 배움의 맥락에서 바라보기</p><p id="155e264a-0fdc-80e0-b057-e9453f794625" class="" dir="auto">오늘은 애들이 날 좋아해, 오늘은 수업이 아주 좋았어 로 스스로를 평가 → 과연 좋은 것?</p><p id="155e264a-0fdc-8071-9fa2-c7a7e60134d1" class="" dir="auto">좋은 교육에는 학생이 배우는 상황이 포함된다는 것</p><p id="155e264a-0fdc-8055-b661-dee4b5b4464a" class="" dir="auto">
+</p><p id="155e264a-0fdc-809b-a77e-f39508f2affa" class="" dir="auto">토론 수업을 진행하고 경청하고 새로 해줄말이 있으면 해줌</p><p id="155e264a-0fdc-80d7-a4b7-ea0565260997" class="" dir="auto">우리의 임무는 말하는 것이 아니라 듣는 것</p><p id="155e264a-0fdc-80e5-a1fe-e0b4ff4392e4" class="" dir="auto">경청의 조건은 침묵하기</p><p id="155e264a-0fdc-80b7-9aad-c92e4649a6da" class="" dir="auto">교육은 학생에게 어떤 효과를 불러일으키는가</p><p id="155e264a-0fdc-8087-949f-e5197a2cbc14" class="" dir="auto">
+</p><h1 id="155e264a-0fdc-807a-b777-f78cdc5bb862" class="" dir="auto">책이 말하게 하라</h1><h2 id="155e264a-0fdc-8045-885e-e6ef4c8f0171" class="" dir="auto">함축적인 의미인 우화에서 배우기</h2><ul id="155e264a-0fdc-80a3-9954-fde429c933bb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">짧은 이야기 형식 어떤 사람이 완벽한 상황에서 행동하는 모습 보여줌</li></ul><ul id="155e264a-0fdc-80da-a849-f94ac034a20e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">전하는 의미가 심오해보임, 소중한 지식이나 지혜가 숨어있는 것 처럼 보임</li></ul><ul id="155e264a-0fdc-80a0-9fa8-c2aefac315be" class="bulleted-list" dir="auto"><li style="list-style-type:disc">뜻이 다소 모호해보임</li></ul><ul id="155e264a-0fdc-80b2-a1e0-c37be2586f12" class="bulleted-list" dir="auto"><li style="list-style-type:disc">답을 찾다가 보면 새로운 질문들이 생김</li></ul><ul id="157e264a-0fdc-80b6-882d-fc419265d454" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><em><strong>GA 자체를 숭배할 수는 없을까? → 그 활동 자체의 컨텐츠가 아닌 메타적으로</strong></em><ul id="157e264a-0fdc-80a2-8139-d48f5be8121e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">어떤 요리를 만들게 되는게 아닌 그 요리를 통해 다른 요리도 만들게 되는</li></ul></li></ul><ul id="155e264a-0fdc-8051-a98b-cb42f8995409" class="bulleted-list" dir="auto"><li style="list-style-type:disc">교육을 다른 사람에게 중요한 지식을 배울 수 있는 상황을 만들어 주는 일 이라고 정의한다면!</li></ul><ul id="157e264a-0fdc-80a3-b601-daf535b84ec4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">1 말로 가르치지 않고 탐구할 문제만 제시</li></ul><ul id="157e264a-0fdc-8033-8ad8-db6a494a6f61" class="bulleted-list" dir="auto"><li style="list-style-type:disc">2 설명을 듣고 배우는 것이 아닌 직접 탐구하면서 학습</li></ul><ul id="157e264a-0fdc-8085-bcde-e88beb15545b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">3 본인이 적극적으로 문제를 해결한다면?</li></ul><ul id="157e264a-0fdc-80bf-a2f3-c3f108b4ed13" class="bulleted-list" dir="auto"><li style="list-style-type:disc">수수께끼 (질문) 으로 배우는 수학과 물리학</li></ul><p id="159e264a-0fdc-8006-ad3b-c0b09682668e" class="" dir="auto">
+</p><p id="155e264a-0fdc-8056-beae-dcbbf1453c42" class="" dir="auto">아리송한, 많은 것을 배울 수 있는 주제에서 좋은 질문을 통해 자신의 생각과 주장을 만들고 이를 뒷 받침 할 만한 근거를 만들면서 학습하게 만드는 방법</p><p id="159e264a-0fdc-80b6-88ad-d5152f22c7b6" class="" dir="auto">
+</p><h1 id="159e264a-0fdc-801b-bfea-dbfa332a257a" class="" dir="auto">학생이 말하게 하라</h1><h2 id="159e264a-0fdc-8023-aa97-d64191cb5ac6" class="" dir="auto">어떤 질문부터 시작할까요?</h2><p id="159e264a-0fdc-8090-be23-f690b6016f25" class="" dir="auto">토론이 열릴 수 있는 질문부터</p><p id="159e264a-0fdc-80b1-be6a-d5ae65fa0759" class="" dir="auto">
+</p><p id="159e264a-0fdc-8016-b106-c51396c199f3" class="" dir="auto">세미나는 의미가 모호하고 다양한 상황을 가리킨다</p><ul id="159e264a-0fdc-80d5-9e5e-c89d11cdeec0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">대학원 세미나는 동료에게 정식 논문을 보여주고 비평을 듣는 시간</li></ul><ul id="159e264a-0fdc-8049-9be5-f728262eb6a2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">소크라테스식 세미나(이름이 잘 못 붙여짐) 교사가 질문을 정교하게 작성하고 대화법을 활용해서 학생들을 예정된 결론으로 이끌어간다</li></ul><ul id="159e264a-0fdc-8075-916b-d6047651773e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개방형 세미나에서는 학생들이 문제를 제기하고 서로 질문하면서 자기들끼리 문제를 해결한다<ul id="159e264a-0fdc-80b5-be43-cd1e763b5b95" class="bulleted-list" dir="auto"><li style="list-style-type:circle">말로 가르치는 비중이 가장 적은 세미나</li></ul></li></ul><p id="159e264a-0fdc-8033-ad57-f3f8e2f07c4c" class="" dir="auto">
+</p><p id="159e264a-0fdc-8029-8503-d627e52ae37e" class="" dir="auto">개방형 세미나의 원칙</p><ol type="1" id="159e264a-0fdc-80a9-9072-ea6dc7fdfd35" class="numbered-list" start="1" dir="auto"><li>세미나의 목적은 학생이 예습해 온 과제를 깊이 있게 이해하도록 돕는데있다. 과제로는 책 한권, 영화 등등 이 있다</li></ol><ol type="1" id="159e264a-0fdc-8065-911d-f76a3ae632a0" class="numbered-list" start="2" dir="auto"><li>세미나의 결론을 미리 규정해선 안된다. 세미나는 열려 있어야 한다. 교사 나름대로 가르치고 싶은 내용이 있겠지만 진지한 질문이 오가는 분위기를 조상하는 것이 무엇보다 중요하다. 세미나를 통해 학생들이 스스로도 놀랄만한 지식을 발견하리라고 기대하기 때문</li></ol><ol type="1" id="159e264a-0fdc-801a-9abd-c058d97be3e0" class="numbered-list" start="3" dir="auto"><li>교사는 여러가지 역할을 수행할 수 있지만 말을 하는 역할은 피해야한다</li></ol><p id="159e264a-0fdc-80bc-8ccf-d18f1d0e4a2c" class="" dir="auto">
+</p><p id="159e264a-0fdc-80ee-ab62-d8227c91fc60" class="" dir="auto">이렇게 하면 장님이 장님의 길을 가르쳐 주는 꼴이 되는 것 아닐까?</p><p id="159e264a-0fdc-807d-a1bb-d370908c0400" class="" dir="auto">새로운 지식을 배울 떄 직접 알아낼 생각을 하지 못함 그리고 잘 아는 사람을 찾아가서 가르쳐 달라고 부탁</p><p id="159e264a-0fdc-8023-a6e2-cd4e8b1ef695" class="" dir="auto">아무것도 모르는데 어떤 방법이 있겠는가?</p><p id="159e264a-0fdc-80d4-afd8-feb95a18f394" class="" dir="auto">
+</p><p id="159e264a-0fdc-80be-afa3-f48438d182c1" class="" dir="auto">이 관점은 지식이 권위에서 나온다고도 여긴다</p><p id="159e264a-0fdc-8029-939e-ff178db870b8" class="" dir="auto">이 부분에는 심각한 결함이 있다</p><p id="159e264a-0fdc-80b8-bbba-f89f390f4a24" class="" dir="auto">
+</p><p id="159e264a-0fdc-802f-8650-cf4281dc59b4" class="" dir="auto">권위자에게 지식을 어떻게 배웠는가? 라고 물어보기 </p><p id="159e264a-0fdc-80b8-9316-ccdf243a7f1c" class="" dir="auto">그 권위자는 다른 권위자에게 배웠다고 답</p><p id="159e264a-0fdc-806e-99ff-ed4683d7007a" class="" dir="auto">결론은 최초 권위자가 신 이거나 다른 방법으로 배움</p><p id="159e264a-0fdc-8093-9b42-c950fc1f2b64" class="" dir="auto">
+</p><p id="159e264a-0fdc-804c-a4c2-ffe958254fea" class="" dir="auto">지식을 습득한 과정이 중요하지 습득한 사람이 중요할까</p><p id="159e264a-0fdc-8004-ae25-e7e7a2d4e3b9" class="" dir="auto">
+</p><p id="159e264a-0fdc-80b1-b6b4-ebc82fe969d5" class="" dir="auto">탐구는 스스로 생각하게 한다</p><p id="159e264a-0fdc-8003-9eac-e5e72780098c" class="" dir="auto">같은 책을 읽고 → 토론하고 → 함께 의미를 탐구하면서 → 깊이 이해한다</p><p id="159e264a-0fdc-80ef-b17f-c28433e46863" class="" dir="auto">순수한 호기심이 새로운 사실을 발견하게 하는 것이다</p><p id="159e264a-0fdc-80a9-8672-c7cb73fa0cc0" class="" dir="auto">
+</p><p id="159e264a-0fdc-801a-aa7e-f78bc1a7a80a" class="" dir="auto">그리고 돌아보는 회고 … 캬</p><p id="159e264a-0fdc-809e-9e11-ef7104ad27a2" class="" dir="auto">
+</p><p id="159e264a-0fdc-8048-b973-cf3fcee979cd" class="" dir="auto">과학적 방법 (탐구)</p><p id="159e264a-0fdc-80d1-8516-edc89f5683a2" class="" dir="auto">가설을 설정하고 경험에 비추어 검증하는 것</p><p id="159e264a-0fdc-80cb-bb42-c9a8a8bfe92d" class="" dir="auto">
+</p><h2 id="159e264a-0fdc-8044-9b6f-f215024323b8" class="" dir="auto">개방형 세미나 구성하기</h2><p id="159e264a-0fdc-8030-9ca4-c76711b3700f" class="" dir="auto">시작하기 전에 질문을 받아적는 칠판이 존재</p><p id="159e264a-0fdc-80aa-a43d-fe150e163a6e" class="" dir="auto">토론의 방향을 정함 → 자연스럽게 다른 질문으로 넘어감</p><p id="159e264a-0fdc-80af-9ff7-ed8915cdd8c3" class="" dir="auto">
+</p><p id="159e264a-0fdc-80f8-b065-dd80f552ff60" class="" dir="auto">더 알고싶은 상태가 되는 것이 중요</p><p id="159e264a-0fdc-8015-ab57-e9f8cdb176de" class="" dir="auto">
+</p><h2 id="159e264a-0fdc-803c-b32e-e828d4793f16" class="" dir="auto">교사의 역할은?</h2><p id="159e264a-0fdc-80af-a7f0-e7501c6166fe" class="" dir="auto">세미나의 중심을 잡아주는 역할</p><p id="159e264a-0fdc-80e7-9af6-de0e5ffb94bb" class="" dir="auto">중요한 발언을 놓치고 지나갔다면 잡아주는 역할</p><p id="159e264a-0fdc-8093-9cd6-f8bda97f3210" class="" dir="auto">질문을 던져서 진의를 파악하는 역할</p><p id="159e264a-0fdc-80d0-a525-cc9d9a3c2230" class="" dir="auto">
+</p><p id="159e264a-0fdc-8028-af03-e3da0c6f386e" class="" dir="auto">좋은 질문을 같이 던져주는 사람</p><p id="159e264a-0fdc-80cf-8f50-c839e1e9d2f2" class="" dir="auto">이 때 하고싶은 말을 간접적으로 질문으로 던지는 것이 아닌 질문을 던지는 역할</p><p id="159e264a-0fdc-80b9-82a6-cc80d5d8d5e1" class="" dir="auto">퍼실리테이팅</p><p id="159e264a-0fdc-80a6-a867-d059097cfd08" class="" dir="auto">요약해서 숙지시키는 역할</p><p id="159e264a-0fdc-805a-9531-ebe3b9fb6eb5" class="" dir="auto">
+</p><h2 id="159e264a-0fdc-809c-b206-f0ef0ea44d13" class="" dir="auto">의견을 나누는 다양한 방법소개</h2><p id="159e264a-0fdc-807c-8522-f5b4dd1cba4a" class="" dir="auto">세미나 준비모임</p><p id="159e264a-0fdc-809c-9ce0-d15a43c4793c" class="" dir="auto">글쓰기 모임</p><p id="159e264a-0fdc-80ed-9862-e47bef807707" class="" dir="auto">시험 준비모임</p><p id="159e264a-0fdc-80b1-9553-d808fc8afa50" class="" dir="auto">수업중의 연구모임</p><p id="159e264a-0fdc-8013-b30c-e5117f78923c" class="" dir="auto">
+</p><p id="159e264a-0fdc-801c-8215-cac6fbe5caa9" class="" dir="auto">
+</p><h1 id="159e264a-0fdc-8049-90ca-c52c7e4a16e8" class="" dir="auto">교사와 학생이 함께 탐구하라</h1><h2 id="15be264a-0fdc-8015-ae96-d09d3e701dba" class="" dir="auto">함께 탐구하는 방법</h2><p id="15be264a-0fdc-8047-b3f2-c41199067da1" class="" dir="auto">전체 교과과정 == 탐구 중심 수업</p><p id="15be264a-0fdc-8099-a02a-d7d340d52a89" class="" dir="auto">
+</p><p id="15be264a-0fdc-80ec-a050-d00f552d760b" class="" dir="auto">질문에 답을 찾아가는 탐구 수업</p><p id="15be264a-0fdc-80fa-a441-d23ff4d09044" class="" dir="auto">이론 → 이유 → 활용처 +동기</p><p id="15be264a-0fdc-803d-899c-f3541bcc3889" class="" dir="auto">이득 과관심</p><p id="15be264a-0fdc-8068-867d-f43a1c86c7f8" class="" dir="auto">역사 → 이유 / 관심 → 평온을 위한 도전(장애물) </p><p id="15be264a-0fdc-8081-8b2e-c3234c981ade" class="" dir="auto">
+</p><p id="15be264a-0fdc-809c-8628-fd0bc40dbf81" class="" dir="auto">18세기 철학자 장 자크 루소</p><p id="15be264a-0fdc-80f5-bdbc-c7081d576d5d" class="" dir="auto">
+</p><p id="15be264a-0fdc-80ab-a0fb-c9c8ebb10ab5" class="" dir="auto">욕구와 충족 사이</p><p id="15be264a-0fdc-8098-8b17-fd6dcb4a9fbd" class="" dir="auto">문제를 만나면 해결하기 위한 욕구가 발생 전략은 배움 → 배움의 방법은 기존 교과과정?</p><p id="15be264a-0fdc-80fe-ad73-cdb822cb2aba" class="" dir="auto">
+</p><p id="15be264a-0fdc-8065-b040-e3882605fa48" class="" dir="auto">학문 중심으로 구성 → 교사가 교과과정을 꾸림 → 현재의 관심이 배움의 가장 큰 동기이자 끝까지 이끌어 줄 동기</p><p id="15be264a-0fdc-8087-a078-df4a0ccb3bb6" class="" dir="auto">결국 교사는 실 생활에서 만나는 문제와 연결시킴</p><p id="15be264a-0fdc-8055-837c-ef25d2e5899d" class="" dir="auto">
+</p><p id="15be264a-0fdc-8009-b6b6-ea0119d69b37" class="" dir="auto">해당 과목들을 탐구를 중심으로도 학습이 가능</p><p id="15be264a-0fdc-8099-a43e-d0aa1299680e" class="" dir="auto">교과목은 문제를 해결하기 위한 도구</p><p id="15be264a-0fdc-8095-867a-c3794b436918" class="" dir="auto">문제의 이유를 알고 싶으면 뭐뭐를 배워야 한다</p><p id="15be264a-0fdc-8073-8b46-f498596efd12" class="" dir="auto">
+</p><p id="15be264a-0fdc-8021-94d9-dca7d084922c" class="" dir="auto">어떤 문제를 탐구하느냐 가 제목이 됨</p><p id="15be264a-0fdc-809e-ab06-e1d0aa0bc003" class="" dir="auto">기존 과목에서 배운 내용을 문제 해결에 활용할 수 있다</p><p id="15be264a-0fdc-80b9-a8ae-da1f35abc475" class="" dir="auto">
+</p><p id="15be264a-0fdc-805c-82d7-d96b3d6697ff" class="" dir="auto">탐구 할 문제가 있어야 함</p><p id="15be264a-0fdc-8056-81a7-e85ef25a46bb" class="" dir="auto">학생들의 관심을 끌고 교사도 관심이 있는 문제여야 한다</p><p id="15be264a-0fdc-8011-afd9-d02de20a726d" class="" dir="auto">문제가 있으면 탐구 시작 가능</p><p id="15be264a-0fdc-80e7-8a1c-f9c9529679b6" class="" dir="auto">탐구 문제에 관심을 갖는 순간 탐구하는데 필요한 지식을 모조리 배우고 싶어함</p><p id="15be264a-0fdc-8036-a65d-fbea7d6f1c9e" class="" dir="auto">
+</p><p id="15be264a-0fdc-80db-9fb8-f0d098bcad8b" class="" dir="auto">탐구 문제에 관심이 없으면 수업 방식을 바꾼다한들 소용 없음</p><p id="15be264a-0fdc-8047-8573-f611d7cc0861" class="" dir="auto">특정 문제를 다루는 탐구 중심 수업을 모든 시람이 들어야 할 필수과목으로 만들어서는 안됨</p><p id="15be264a-0fdc-8068-af4d-c3eb7d207e4a" class="" dir="auto">
+</p><p id="15be264a-0fdc-80b2-afcf-d7ae90ff1e6a" class="" dir="auto">여러가지 주제를 제시하고 기다리면서 학생이 진심으로 관심가는 주제를 하나라도 찾아내게 하는 것이 관건</p><p id="15be264a-0fdc-80c1-adc1-ca79f02d4062" class="" dir="auto">관심사와 탐구문제 연결</p><p id="15be264a-0fdc-806d-8b23-ed36a6891d0a" class="" dir="auto">
+</p><h3 id="15be264a-0fdc-8048-84d2-eab44690706c" class="" dir="auto">탐구수업</h3><p id="15be264a-0fdc-80b4-bfa4-c5f3425a7cd8" class="" dir="auto">교재를 선정하기 → 까지 교사가 제안할 수 있음</p><p id="15be264a-0fdc-8069-8a72-cf5e48b882ec" class="" dir="auto">매주 진행할 수업 활동 계획</p><p id="15be264a-0fdc-80fa-81c0-f8292f6c52b7" class="" dir="auto">글쓰기 과제</p><p id="15be264a-0fdc-804a-90ae-d4692bbe6dd2" class="" dir="auto">
+</p><h3 id="15be264a-0fdc-8005-b8a4-ec93a1f84b8b" class="" dir="auto">어떻게 이끄는가?</h3><p id="15be264a-0fdc-80c5-9301-fa6484467b1c" class="" dir="auto">수업을 계획하는 것</p><p id="15be264a-0fdc-80bc-98dc-d4a7f3115936" class="" dir="auto">내 생각을 받아들일 수 있게 해주는 개념연구라는 수업 도입 / 이해력을 기르는 것</p><p id="15be264a-0fdc-80c9-9b77-d02d824b01ac" class="" dir="auto">탐구수업에 필요한 기법 / 탐구에 필요한 기법을 배우는 것</p><p id="15be264a-0fdc-8068-a2e1-f1ee579624fb" class="" dir="auto">
+</p><p id="15be264a-0fdc-802b-a31d-df3d63403285" class="" dir="auto">탐구수업에서 익혀야 할 기법</p><ul id="15be264a-0fdc-80b1-af07-c89b1750ecc6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">논증을 분석하는 법</li></ul><ul id="15be264a-0fdc-802a-a1ac-ee9294072fe8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">극적 행위를 분석하는 법</li></ul><ul id="15be264a-0fdc-809c-9366-e4600956465d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">반어법을 알아채는 법</li></ul><ul id="15be264a-0fdc-8046-8a4c-c670d9401df7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">복잡한 내용을 파악하기 위해 핵심을 찌르는 질문을 제기하는 법</li></ul><ul id="15be264a-0fdc-80e9-b736-ed70f6a8b63b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">보고서를 쓸 때 질문을 해결해고 명제를 옹호하는 법</li></ul><ul id="15be264a-0fdc-80c4-b1b5-fcd23d92eafe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다른 학생의 보고서를 읽고 건설적으로 비판하는 법</li></ul><ul id="15be264a-0fdc-8042-8c5e-ff62733432da" class="bulleted-list" dir="auto"><li style="list-style-type:disc">건설적이고 비판적이면서도 예의를 갖춰 대화를 나누는 법</li></ul><p id="15be264a-0fdc-802e-af20-eb80969f0c9c" class="" dir="auto">
+</p><p id="15be264a-0fdc-805d-a970-f705d52fc9d7" class="" dir="auto">기술을 배우고 탐구를 하는 것이 아니라 탐구를 통해 기술을 배움</p><p id="15be264a-0fdc-808a-ba8b-c4ee27ac5f7c" class="" dir="auto">챌린지를 통해 기술을 탐구하면서 배워라 + 그 탐구 기술도 배워라</p><p id="15be264a-0fdc-80ba-a353-c1b854965123" class="" dir="auto">
+</p><p id="15be264a-0fdc-805b-a07c-c6fc65573783" class="" dir="auto">평가는 교육의 일종이고 매우 중요하다</p><p id="15be264a-0fdc-80a8-842d-f9e4172d8b16" class="" dir="auto">성적을 내지 않는 대신 평가 내용을 글로써서 기재 → 개개인의 강점과 약점 수업에서 성취한 내용을 구체적으로 서술</p><p id="15be264a-0fdc-809b-b38c-ec609c1d0b98" class="" dir="auto">
+</p><p id="15be264a-0fdc-805a-8e5e-f1e927048a61" class="" dir="auto">선생이 학습에 참여할 수 있음</p><p id="15be264a-0fdc-8048-b29e-e827cb9841a9" class="" dir="auto">지적 흥분은 전염성이 강하다</p><p id="15be264a-0fdc-80bf-9633-e8e5d6de9634" class="" dir="auto">
+</p><p id="15be264a-0fdc-8039-be5c-c874ed3f33cd" class="" dir="auto">탐구수업의 예시</p><p id="15be264a-0fdc-80e8-83fc-d93230b6a0c8" class="" dir="auto">폴리스와 정신</p><p id="15be264a-0fdc-80fd-903c-d9bd9cbabb7d" class="" dir="auto">핵심질문 : 그리스 유럽 미국 인간 경험의 심리적 차원과 정치적 차원은 어떻게 연결되는가?</p><p id="15be264a-0fdc-808b-a3c0-f1cc488c04b4" class="" dir="auto">관련분야: 정치철학 성격심리학 문학</p><p id="15be264a-0fdc-8069-8ba0-c1eb3d065890" class="" dir="auto">
+</p><h1 id="15be264a-0fdc-80b1-81c9-e3ea7f7244a5" class="" dir="auto">친숙한 글쓰기로 말하라</h1><p id="15be264a-0fdc-80d7-bf2a-fab29511dab8" class="" dir="auto">
+</p><p id="15be264a-0fdc-8049-aa0e-dc95742b5f64" class="" dir="auto">
+</p><h1 id="15be264a-0fdc-80d8-bdce-f9157f643cd2" class="" dir="auto">학습을 일으키는 경험을 설계하라</h1><p id="15ce264a-0fdc-804a-88b4-f5463c376b68" class="" dir="auto">수업중 연구모임 - 수업 시간에 모여서 교사가 나눠준 문제를 해결하는 모임</p><ul id="15ce264a-0fdc-8054-9481-e77ae15313ab" class="bulleted-list" dir="auto"><li style="list-style-type:disc">소집단</li></ul><ul id="15ce264a-0fdc-80ab-8b91-faef39410d0c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">논점이 분명한 문제를 적어서 나눠줌</li></ul><ul id="15ce264a-0fdc-8092-9e3c-d92ad9f7f364" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습을 일으키는 경험</li></ul><ul id="15ce264a-0fdc-804a-86c1-ea757da65c0c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">난해한 문제나 수수께끼</li></ul><ul id="15ce264a-0fdc-80cd-825b-eccbeeb7d52e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">호기심 자극, 현재의 관심사</li></ul><p id="15ce264a-0fdc-80cf-91fb-e22274b78eb1" class="" dir="auto">
+</p><p id="15ce264a-0fdc-8079-bced-c0c9acc05452" class="" dir="auto">문제만으로 탐구활동을 이어가지 못 함 + 문제에 흥미를 느끼지 못 하는 사람 흥미요소 부족</p><p id="15ce264a-0fdc-80e7-b5f8-f7cad8ec9c0d" class="" dir="auto">난해한 문제로 시작 → 요소를 덧붙이면서 문제를 해결하면서 학습경험</p><p id="15ce264a-0fdc-80be-9138-e1553796375c" class="" dir="auto">
+</p><p id="15ce264a-0fdc-8024-815c-c7e186016fb2" class="" dir="auto">여러 사람과 의논하라</p><ul id="15ce264a-0fdc-802c-843f-cfd32555fb47" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여러사람이 모이고</li></ul><ul id="15ce264a-0fdc-80c9-ad85-c644aa2c3aae" class="bulleted-list" dir="auto"><li style="list-style-type:disc">각자의 의견을 말하게 함</li></ul><ul id="15ce264a-0fdc-806b-8bbe-ef778b81f284" class="bulleted-list" dir="auto"><li style="list-style-type:disc">생각의 표현이 아닌 발전</li></ul><ul id="15ce264a-0fdc-803a-8278-d06e7e98a119" class="bulleted-list" dir="auto"><li style="list-style-type:disc">우리는 자기가 한 말을 귀로 들어야 비로소 자기가 무슨 생각을 하는지 알 수 있다</li></ul><ul id="15ce264a-0fdc-805a-b411-ca24954cec05" class="bulleted-list" dir="auto"><li style="list-style-type:disc">말 하게하는게 생각 발전에 도움이 됨</li></ul><p id="15ce264a-0fdc-8011-bd0d-efaf5aa50ea5" class="" dir="auto">
+</p><p id="15ce264a-0fdc-8094-be16-de7d37c2c631" class="" dir="auto">새로운 문제를 추가하라</p><ul id="15ce264a-0fdc-80b1-a23e-d27468425a18" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제를 풀면서 어디론가 나아가야 한다</li></ul><ul id="15ce264a-0fdc-8011-982b-d6f99d97edf4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제가 잘 풀리지 않으면 생각을 다시 정리하는데 도움이 되는 활동이 필요</li></ul><ul id="15ce264a-0fdc-803c-b256-d8b1d30b0698" class="bulleted-list" dir="auto"><li style="list-style-type:disc">답을 작성해도 정답인지 알기 어려움</li></ul><ul id="15ce264a-0fdc-80be-9aff-ca307a54cf48" class="bulleted-list" dir="auto"><li style="list-style-type:disc">새로운 문제를 낼 때는 답을 알려주지 말고 문제를 해결하기 위한 지침만 제시</li></ul><ul id="15ce264a-0fdc-8078-bd3b-dd5f5b5c3fe3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">추론을 방해하지 않으면서 방향만 제시</li></ul><p id="15ce264a-0fdc-809a-a2c4-cb22d8fdd4d0" class="" dir="auto">→ 이 것이야 말로 가이딩 퀘스쳔이지 않나?</p><p id="15ce264a-0fdc-80a2-9542-e31cb5fae769" class="" dir="auto">
+</p><p id="15ce264a-0fdc-8072-9f95-cf9a4e98a3b0" class="" dir="auto">학생이 찾으면 언제든 달려가라</p><ul id="15ce264a-0fdc-8025-8324-e53ee6ab5c73" class="bulleted-list" dir="auto"><li style="list-style-type:disc">자연스럽게 배울 수 있는 환경의 첫 번째 요소이자 핵심 요소는 문제 모음</li></ul><ul id="15ce264a-0fdc-80c2-a333-eecf44baca0f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그리고 같이 토론할 수 있는 동료</li></ul><ul id="15ce264a-0fdc-804b-bd0e-ea5400eb41fa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그리고 교사</li></ul><ul id="15ce264a-0fdc-80f8-aea8-e773e109e95e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">경청하고 부르면 달려가는 것 만으로 변화가 생김</li></ul><ul id="15ce264a-0fdc-80f2-a63e-d242f3c2c1cb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">간단하게나마 설명이 필요할 때가 있음</li></ul><ul id="15ce264a-0fdc-80a5-815c-fbdb447f6c00" class="bulleted-list" dir="auto"><li style="list-style-type:disc">무대감독가 같이 등장하진 않지만 셋팅을 하는 사람</li></ul><p id="15ce264a-0fdc-80fc-a72a-ca11ad6aed3a" class="" dir="auto">
+</p><p id="15ce264a-0fdc-80bc-b2aa-f3861194602f" class="" dir="auto">토론은 반드시 종결하라</p><ul id="15ce264a-0fdc-802d-8eea-df615f080de8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">완결된 구조가 필요</li></ul><ul id="15ce264a-0fdc-808e-8bfa-c7ba777dfa2f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내일 토론을 이어갈 수도 있다</li></ul><ul id="15ce264a-0fdc-8036-9670-ed8e2232acb2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나름의 결론을 내릴 시간이 필요</li></ul><ul id="15ce264a-0fdc-8019-a211-c86ef666d76c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">성취의 시간이자 한 발 떨어져서 다시 볼 수 있음</li></ul><p id="15ce264a-0fdc-807b-8d05-e157967f1be3" class="" dir="auto">
+</p><h2 id="15ce264a-0fdc-801f-8b50-ce7ff240364a" class="" dir="auto">개념연구 설계하기</h2><p id="15ce264a-0fdc-80d6-82cd-f3f77320e8a3" class="" dir="auto">지적 경험 설계</p><p id="15ce264a-0fdc-8073-96e5-d70e50789238" class="" dir="auto">교사의 할 일은 학과목의 결과를 결과에 이르는 과정으로 되돌리는 작업</p><p id="15ce264a-0fdc-801d-b76e-e47f6845938d" class="" dir="auto">연구회와 연구계획서</p><p id="15ce264a-0fdc-8043-92d8-e4f1d6475828" class="" dir="auto">
+</p><h3 id="15ce264a-0fdc-80b6-b725-d7bda9f95ce5" class="" dir="auto">진정한 학습경험 제공</h3><p id="15ce264a-0fdc-80f8-8dfa-ed0a84f182f6" class="" dir="auto">지적으로 탐구할 수 있는 환경을 만들어라</p><ul id="15ce264a-0fdc-8073-a9c8-d69d8d50abfe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">가이딩 퀘스천 등으로 탐구 할 수 있게 만들어 줌</li></ul><ul id="15ce264a-0fdc-8091-b3a5-f70deec0874f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제 해결과정을 계획하고 단계마다 이정표를 세워둠 → 이거 마일스톤 이잖아?<ul id="15ce264a-0fdc-80c4-b024-f454c37dcb6a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">너무 많으면 탐구가 안됨</li></ul><ul id="15ce264a-0fdc-80c2-8e48-de6778d9eeb6" class="bulleted-list" dir="auto"><li style="list-style-type:circle">너무 적으면 방황</li></ul></li></ul><ul id="15ce264a-0fdc-806d-a1c7-c255fff24074" class="bulleted-list" dir="auto"><li style="list-style-type:disc">연구 계획서 작성 → 챌린지 설계도 배포 필요</li></ul><p id="15ce264a-0fdc-8068-bccb-db67e214cc67" class="" dir="auto">
+</p><h3 id="15ce264a-0fdc-8079-bddd-d05d39ffd29a" class="" dir="auto">완결된 구조로 설계하라</h3><p id="15ce264a-0fdc-8076-9964-fb9ac216cc49" class="" dir="auto">지식 → 지적경험으로 바꿔 줌</p><p id="15ce264a-0fdc-8096-858a-e3f1fb97d582" class="" dir="auto">구체적인 출발점 노릇하는 장치</p><p id="15ce264a-0fdc-8082-8f5e-ca6f15337ab9" class="" dir="auto">문제에 대한 답과 각자의 그 답을 끌어내기까지의 노력을 함께 나누는 시간</p><p id="15ce264a-0fdc-80db-946a-f2111b6b6085" class="" dir="auto">
+</p><h3 id="15ce264a-0fdc-80a1-b838-fcb285d30c2b" class="" dir="auto">수업의 구조를 재구성하라</h3><p id="15ce264a-0fdc-80ec-9299-e72688ff4dc2" class="" dir="auto">학생들이 교재를 직접 만날 수 있게 해준다</p><p id="15ce264a-0fdc-80cf-afa5-f03b14ffcfc4" class="" dir="auto">교사 → 교재가 중심으로 굴러가는 바퀴의 모양 테두리는 언제나 학생들</p><p id="15ce264a-0fdc-807e-b4ca-e0e919b55748" class="" dir="auto">바퀴가 잘 굴러가나만 확인</p><p id="15ce264a-0fdc-80d5-b994-cb58d5e30c38" class="" dir="auto">문제와 지시문이 적힌 연구계획서를 미리 복사해서 나눠주는 것</p><p id="15ce264a-0fdc-80b3-b336-d629258b225b" class="" dir="auto">칠판에 쓰면 교사에게 관심이 쏠림</p><p id="15ce264a-0fdc-80ee-9d5b-d6b0d8cc2010" class="" dir="auto">
+</p><p id="15ce264a-0fdc-80c0-8d0d-f5882a3822b5" class="" dir="auto">
+</p><h2 id="15ce264a-0fdc-80d0-9e3d-f9d1eb30fe16" class="" dir="auto">학생에게 탐구 할 기회를 주라</h2><p id="15ce264a-0fdc-805d-9cb3-f25e7b9fbd92" class="" dir="auto">
+</p><h1 id="15ce264a-0fdc-80da-a78e-d09b8cf53c33" class="" dir="auto">민주적인 선생님이 되어라</h1><p id="15ce264a-0fdc-8097-aa92-e124e6f2f122" class="" dir="auto">멘토의 마인드 셋과 관련있지 않나?</p><p id="15ce264a-0fdc-80f3-9d6c-fc928e08b3dd" class="" dir="auto">시간이 필요하기에</p><p id="15ce264a-0fdc-8071-b162-d569a8c8f88b" class="" dir="auto">교사의 권위에 의지하지 않고 집단으로 탐구하는 능력을 기르길 바람</p><p id="15ce264a-0fdc-80ae-bde6-f038d7e9e169" class="" dir="auto">교사의 권력이 학습에 영향을 주는 것을 막음</p><p id="15ce264a-0fdc-8083-9739-c84839860aea" class="" dir="auto">
+</p><h3 id="15ce264a-0fdc-8060-b137-d791263439e4" class="" dir="auto">선생님의 권위와 권력</h3><p id="15ce264a-0fdc-80d4-a389-f7494a79a0eb" class="" dir="auto">
+</p><h1 id="15ce264a-0fdc-8068-8739-cdf5615a6adc" class="" dir="auto">동료와 함께 가르쳐라</h1><p id="15ce264a-0fdc-8096-b08e-f9965bb1e87e" class="" dir="auto">한 교실에 교사가 둘 이라면?</p><p id="15ce264a-0fdc-80e5-9a70-f6974a329581" class="" dir="auto">
+</p><ol type="1" id="15ce264a-0fdc-80e7-9098-db2e2306912d" class="numbered-list" start="1" dir="auto"><li>두 교사는 동등해야한다</li></ol><ol type="1" id="15ce264a-0fdc-80ab-b7e1-cba24bc90a16" class="numbered-list" start="2" dir="auto"><li>의견이 달라야 한다</li></ol><ol type="1" id="15ce264a-0fdc-8046-b486-c175e235fda0" class="numbered-list" start="3" dir="auto"><li>학문적 동지이지 관리자가 아님</li></ol><ol type="1" id="15ce264a-0fdc-80d0-87ed-d27f3505f73a" class="numbered-list" start="4" dir="auto"><li>탐구 수업을 해야함</li></ol><ol type="1" id="15ce264a-0fdc-8047-a601-c4b4b7ba08e3" class="numbered-list" start="5" dir="auto"><li>새로운 시각으로 봐야 함</li></ol><p id="15ce264a-0fdc-803d-a051-c9c25b0f6379" class="" dir="auto">
+</p><h1 id="15ce264a-0fdc-8060-98c0-c80071505139" class="" dir="auto">경험을 제공하고 생각을 불러일으켜라</h1><h2 id="15ce264a-0fdc-8046-a2df-ca9e5860a2af" class="" dir="auto">교훈을 말해주지 마라</h2><p id="15ce264a-0fdc-80cc-902d-ca4dad4a64ae" class="" dir="auto">경험을 진지하게 돌아보도록 해야한다</p><p id="15ce264a-0fdc-80a1-87a7-fb38e4df4d3e" class="" dir="auto">
+</p><h2 id="15ce264a-0fdc-80ae-a20b-c796fe6c7446" class="" dir="auto">스스로 생각하고 경험하게 해라</h2></div></article></body></html>

@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>위젯 데이터 오류</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="f47f3c91-d511-4887-807c-98af8c0d349a" class="page sans" data-notion-page-icon="⚡"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="⚡"></span></div><h1 class="page-title" dir="auto">위젯 데이터 오류</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-created_time"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/clock_gray.svg" style="width:14px;height:14px;display:block"/></span>생성일</th><td><time datetime="2024-12-03T00:38">December 3, 2024 12:38 AM</time></td></tr><tr class="property-row property-row-multi_select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/list_gray.svg" style="width:14px;height:14px;display:block"/></span>태그</th><td><span class="selected-value select-value-color-red">Error</span><span class="selected-value select-value-color-orange">Issue</span></td></tr><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>상태</th><td><span class="status-value select-value-color-green"><div class="status-dot status-dot-color-green"></div>완료</span></td></tr><tr class="property-row property-row-last_edited_time"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/clock_gray.svg" style="width:14px;height:14px;display:block"/></span>최종 편집 일시</th><td><time datetime="2025-01-19T20:46">January 19, 2025 8:46 PM</time></td></tr></tbody></table></header><div class="page-body"><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="☝" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="150e264a-0fdc-81fa-8321-fbbe92f1538d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="☝"></span></div><div style="width:100%"><p id="150e264a-0fdc-8153-bb80-d86328df0b21" class="" dir="auto">위젯에서 휴일에 대한 데이터가 올바르게 나오지 않음</p><figure id="10068917-9032-43d2-b955-47031384afab" dir="ltr"><a href="https://github.com/M1zz/DontGoMart/issues/9" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">BUG 실제 시간과 다르게 동작하는 위젯 · Issue #9 · M1zz/DontGoMart</div><div class="bookmark-description">Contribute to M1zz/DontGoMart development by creating an account on GitHub.</div></div><div class="bookmark-href"><img src="https://github.com/fluidicon.png" class="icon bookmark-icon"/>https://github.com/M1zz/DontGoMart/issues/9</div></div><img src="https://opengraph.githubassets.com/df36a50195f6e2becdbd49c64d5fa9373d3b35b8fcc4558a148e1a978c851022/M1zz/DontGoMart/issues/9" class="bookmark-image"/></a></figure></div></aside><details id="4e24896d-961e-4ae3-bd94-4e875603edbb" open="" class="toggle" dir="auto"><summary>#1</summary><div class="indented"><h1 id="5e3975af-d83f-4ff9-8114-533e7bb1cdfb" class="" dir="auto">에러 확인</h1><p id="6a750966-e57c-4818-b6f9-47d8f9a3ca9b" class="" dir="auto">정확히 어떤 에러가 발생하는지 알아보자. </p><p id="2e84e640-bb3e-434c-9e68-6dd2fc873e76" class="" dir="auto">전달받은 내용은 다음과 같다.</p><blockquote id="1d9f58dc-51a2-4dfd-8823-90528ea21616" class="" dir="auto">앱은 휴일에 대한 정보가 정상적으로 표시가 되지만 위젯은 그렇지 않다.</blockquote><p id="2f33bd96-b3af-43c5-9944-d83a4d54f946" class="" dir="auto">어디가 문제인지 에러가 어떻게 발생하는지를 확인할 수 없다. <br/>그러니 어디서부터 시작할지도 모르는 상태인 것 같다.</p><hr id="ac5adfda-433e-480a-8c62-9e0c4baf82ea" dir="auto"/><h1 id="7d639ae9-595c-48d9-a41d-84262ea309c5" class="" dir="auto">테스트 가능방법</h1><h2 id="cfe93d48-5ee8-403c-aa8b-18fce8e4c905" class="" dir="auto">프리뷰</h2><p id="6640043f-0a51-494a-9e61-3049f2be00ef" class="" dir="auto">가장 간단하게 확인할 수 있는 방법이다. 프리뷰에다 특정 데이터를 주입시켰을 때, 어떤 화면이 나올지 테스트하는 방법이다.</p><h2 id="a7a8a0c6-f174-48e5-9cba-ea9bf65cbe14" class="" dir="auto">테스트</h2><p id="3ca5a826-c852-42dc-aaad-a6257b994abe" class="" dir="auto">SwiftTest를 활용해서 코드가 제대로 동작하는지 확인하고<br/>UI관련해서는 XCUITest를 통해서 해야할 것 같다. SwiftTest에는 UI 테스트 관련 이야기가 없는 것 같다.(확실치 않다.)</p><hr id="30dbe9b0-3c92-4e6f-951c-1d66ace0942c" dir="auto"/><h1 id="9aa0c6f0-2048-47f8-b31b-0755e62774eb" class="" dir="auto">#9 이슈</h1><p id="7a42e89f-2b4b-4df2-8a58-211e8652c213" class="" dir="auto">현재 발생한 이슈는 특정 날짜에 대해서 위젯이 정상 작동하지 않는 것 같다는 문제이기 때문에<br/>UI에 대해서 테스트가 필요하다.</p><p id="df8ef957-8340-4c38-b7b5-333f95dadc36" class="" dir="auto">즉, 특정 날짜를 주입해서 원하는 화면이 나오는지가 확인이 필요하다.</p><p id="417d8773-d79a-4a22-a74d-95aac8bf72b9" class="" dir="auto">그럼 두 가지 데이터를 기준으로 데이터가 필요하다.</p><ul id="a7793cc8-a56f-4f4e-95c1-492a91bf9f5f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">테스트할 날짜</li></ul><ul id="c532f4d3-ad8e-48cb-8006-d8ca680e0e88" class="bulleted-list" dir="auto"><li style="list-style-type:disc">휴일 데이터</li></ul><p id="2c9b2119-de44-4571-aabb-36653c0172dc" class="" dir="auto">그렇다면 현재 함수와 데이터 로직을 테스트할 수 있도록 만드는 것이 필요하다.</p><p id="96d5dc51-7ed6-4ae0-96d3-ae26675b4042" class="" dir="auto">
+</p><p id="38bf61a6-0570-4115-be93-ebab8f6de931" class="" dir="auto">위젯은 데이터 호출시점이 달라서 브레이크 포인트를 통해서 데이터를 확인할 수 없다. <br/>즉, 함수가 제대로 호출이 되었는지 혹은 데이터가 제대로 생성되었는지 확인하는 방법이 필요하다.</p><p id="06d85252-1a3e-42f3-8b22-577dc38d4681" class="" dir="auto">위젯은 Timeline을 통해서 데이터를 갱신하기 때문에 사실 데이터의 변동시점이 앱과는 다르다.</p><p id="abc75598-93a1-4713-88a7-8b54e2982f7a" class="" dir="auto">그런데 마트 타입을 바꾸면 위젯에서 바로 반영되는 것을 보면 데이터 변동 시 <br/>바로 데이터를 업데이트하는 코드가 있다는 것이다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="c262b308-60b8-46fb-b80d-ed1b13b7dfba" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">.onChange(of: selectedBranch) {
+                   WidgetCenter.shared.reloadTimelines(ofKind: &quot;MonthlyWidget&quot;)
+                   WidgetCenter.shared.reloadAllTimelines()
+}</code></pre><hr id="fdde018c-9957-4c85-a390-2076df036d09" dir="auto"/><p id="ccf1c605-c292-4b4a-af3b-ac84d358144d" class="" dir="auto">Date() 인스턴스를 생성할 때, TimeZone을 명시해서 어디를 기준으로 작성이 되는지 확인이 필요하다.<br/>해당 시간들이 혹시나 지역시간 오차로 인해서 잘못 출력될 수도 있기 때문이다.</p><p id="9daf9b1b-85d9-47ad-97b6-27743de53960" class="" dir="auto">
+</p><p id="d186842d-1c88-4ba0-8e16-43ff042699f8" class="" dir="auto">앱에서 접근하는 휴일 데이터와 현재 날짜의 데이터는 공유될 필요가 있고, 2개 이상의 인스턴스는 <br/>굳이 필요없을 수 있다. 따라서, Date 관련 데이터는 전역 변수이든 혹은 하나의 인스턴스로 관리되어야 한다.</p><details id="e7d9aa78-5ee5-4c46-8b23-6911e9c9977f" open="" class="toggle" dir="auto"><summary>? : 테스트 용이성을 고려할 때, 전역변수 사용은 어떤 영향을 미칠까?</summary><div class="indented"><p id="b5de1bb7-d8b4-4b26-a1a5-affe77c8a42d" class="" dir="auto">전역 변수를 사용하는 것은 테스트 용이성과 유지보수성 측면에서 부정적인 영향을 줄 수 있습니다. 대신, <strong>의존성 주입</strong>, <strong>싱글톤 패턴</strong>, <strong>상태 캡슐화</strong>와 같은 설계를 통해 전역 변수 사용을 최소화하고 테스트 가능성을 높이는 것이 좋습니다.</p></div></details><hr id="0fd0129a-cf23-4def-98e3-ca4e2ebb6503" dir="auto"/><p id="abac5d2b-e1b5-4b9b-962c-301448805cbb" class="" dir="auto"><code>generateMartHolidays()</code> 를 통해서 생성된 휴일들에 특정 날짜가 포함되어있는지 확인하기 위해 다음과 같은 테스트 코드를 작성하였다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="8dc98799-e8f4-4936-81b5-312f6c529dfd" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">@Test func generateHolidays() {
+    var testingDates: [MartHoliday] = [MartHoliday(month: 12, day: 8, martType: .normal)]
+    var generateDates: [MartHoliday] = widgetDataManager.generateMartHolidays(forYear: 2024,
+                                                                                      weekday: .sunday,
+                                                                                      nth: 2,
+                                                                                      martType: .normal)
+    #expect(generateDates.contains(testingDates))
+}</code></pre><p id="9a77323f-b0a0-4f76-814e-b972ac92050c" class="" dir="auto">위에서 간과한 것은 MartHoliday에는 UUID가 있어 contains로 값을 비교한다면 당연히 실패가 나온다.</p><hr id="710bbb01-fdbc-47e9-bd0a-dd0c7288eef5" dir="auto"/><h1 id="d0ba97e3-db87-43a3-bd1c-e675b05c5d9d" class="" dir="auto">내가 생각하는 테스트 순서</h1><ol type="1" id="b1beec5e-c27b-43a0-bc08-be6d7356bc18" class="numbered-list" start="1" dir="auto"><li>데이터가 올바르게 생성되었는가</li></ol><ol type="1" id="90e86861-175c-4263-87f2-056aef38d181" class="numbered-list" start="2" dir="auto"><li>위젯에 표시되는 데이터는 올바르게 계산되는가</li></ol><ol type="1" id="11177700-f4d7-49fa-9896-38f36fa66ada" class="numbered-list" start="3" dir="auto"><li>화면에 제대로 표시되는가</li></ol><p id="d75621e4-2eb6-4b27-9937-4a10328ed8bb" class="" dir="auto">1번 테스트에서 멈춰있다. 어떻게 해결해야 좋을까</p><details id="154cbc32-2039-4cea-bc66-9ab99024013b" open="" class="toggle" dir="auto"><summary>시도했던 테스트 코드</summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="6ee76ec9-2cb0-4bc7-b651-b5941ebd3cc0" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">/// 특정날짜를 주입하여 휴일 배열 내에 포함되는지 확인하는 테스트
+        @Test func testDataContainsExpectdDates() {
+            // 년도, n번째 요일, 마트타입을 입력받아 데이터 생성
+            var generatedDates: [MartHoliday] = widgetDataManager.generateMartHolidays(forYear: 2025, weekday: .sunday, nth: 2, martType: .normal)
+            
+            generatedDates += widgetDataManager.generateMartHolidays(forYear: 2025, weekday: .sunday, nth: 4, martType: .normal)
+            
+            
+            generatedDates += widgetDataManager.generateMartHolidays(forYear: 2025, weekday: .monday, nth: 2, martType: .costco(type: .daegu))
+            generatedDates += widgetDataManager.generateMartHolidays(forYear: 2025, weekday: .monday, nth: 4, martType: .costco(type: .daegu))
+            
+            
+            generatedDates += widgetDataManager.generateMartHolidays(forYear: 2025, weekday: .wednesday, nth: 2, martType: .costco(type: .ilsan))
+            generatedDates += widgetDataManager.generateMartHolidays(forYear: 2025, weekday: .wednesday, nth: 4, martType: .costco(type: .ilsan))
+            
+            
+            generatedDates += widgetDataManager.generateMartHolidays(forYear: 2025, weekday: .wednesday, nth: 2, martType: .costco(type: .ulsan))
+            generatedDates += widgetDataManager.generateMartHolidays(forYear: 2025, weekday: .sunday, nth: 4, martType: .costco(type: .ulsan))
+            
+            // 데이터에 확인할 날짜가 포함되는지 확인
+            func areDatesEqual(expected: [MartHoliday], generated: [MartHoliday]) -&gt; Bool {
+                for expectedDate in expected {
+                    if !generated.contains(where: { $0.month == expectedDate.month &amp;&amp;
+                        $0.day == expectedDate.day &amp;&amp;
+                        $0.martType == expectedDate.martType }) {
+                        return false
+                    }
+                }
+                return true
+            }
+            
+            #expect(areDatesEqual(expected: TestData.martHolidays2025, generated: generatedDates))
+        }</code></pre></div></details><p id="91b8ed9c-a868-4b27-b659-bfcaf8bd6a67" class="" dir="auto">1번 테스트에서 Date 인스턴스를 생성하고, 마트 휴일 데이터를 해당 인스턴스와 비교하면 어떨까?</p><p id="098a1c9a-73b2-4e67-9f02-2ec6f3f990ec" class="" dir="auto">예를 들어, 마트 휴일 데이터가 Date 인스턴스의 달, 일, 요일이 일치하면 테스트를 통과하게.</p></div></details><details id="7e6b28a1-2143-4ae0-a670-edae0636e91f" open="" class="toggle" dir="auto"><summary>#2</summary><div class="indented"><p id="ec7f10e6-8062-46cc-a1cc-e3ef1476325c" class="" dir="auto">현재 문제사항들을 나열해보자.</p><ol type="1" id="6bca5525-0101-4000-8550-2ef6c4d994c4" class="numbered-list" start="1" dir="auto"><li>모델, 뷰모델 분리 X</li></ol><ol type="1" id="d61368ea-70c8-42a9-8c9f-65f33844d02f" class="numbered-list" start="2" dir="auto"><li>데이터 유효성 입증 X</li></ol><ol type="1" id="bd2f98f9-d9e0-4715-917d-a1f5a2c7998d" class="numbered-list" start="3" dir="auto"><li>뷰 정상동작 입증 X</li></ol><ol type="1" id="7e0c949b-11e1-49d8-80b5-e9548a015537" class="numbered-list" start="4" dir="auto"><li>실기기 테스트 X (인증관련)</li></ol><p id="d12dcbff-a317-4bbf-a83d-9fc458a08743" class="" dir="auto">
+</p><p id="c31826b1-6e44-47c4-8103-37813415735f" class="" dir="auto">위의 문제들이 현재 프로젝트에 존재하고 있으며, 현재 작업중인 개발자는 나 혼자이므로<br/>작업 나열, 분리 모두 혼자서 해내야 한다.</p><p id="24c5def1-8c35-4979-b07e-a27defc33c89" class="" dir="auto">일단 하나씩 차근차근 가자면 테스트를 하기 위해서는 코드 자체가 테스트가 가능하게끔 해야한다.</p><p id="36e25dc2-2a5d-4107-84b8-fb5cc1d12236" class="" dir="auto">현재 구현되어 있는 상태에서 테스트 하는 것도 좋지만 추후 테스트를 위해서는 구조를 변경해야한다.</p><p id="07c84d93-a768-42c3-887e-89123030251b" class="" dir="auto">
+</p><p id="a041b158-7895-4856-8b3a-9d4d633e113f" class="" dir="auto">내가 작업을 망설이고 있는 것은 많은 작업을 한번에 하려고 해서일 것이다.</p><p id="62b37d2a-fb25-4c90-9037-8c9ee234bb1f" class="" dir="auto">따라서, 조금씩 작업하는 것이 나에게 적합해보이며 내가 무엇을 해야할지 나열하는 것도 중요해보인다.</p><p id="486d09b6-c3e3-47c6-a532-72930abc7af9" class="" dir="auto">
+</p><p id="05e6fc43-173f-4e2b-9e09-8bb5f732dde2" class="" dir="auto">정말 단순하게 접근해보자.<br/>테스트를 하고 싶다면 예상/기대 값이 있을 것이고 실제 값이 있을 것이다.</p><p id="ebabba54-1a28-4491-a3e7-bc9938e12826" class="" dir="auto">위의 2가지 값을 정하면 내가 무엇을 테스트할 것인지가 명확해질 것이다.</p><p id="cb63fcaa-e919-4909-afd3-251ca9b0d1f1" class="" dir="auto">
+</p></div></details><p id="c0b62bbd-a933-4400-87ac-dfbba621c82d" class="" dir="auto">#3부터는 BackLog에서</p><p id="15b907d2-ac4a-4546-8948-4a2677e7bfe2" class="" dir="auto">
+</p></div></article></body></html>

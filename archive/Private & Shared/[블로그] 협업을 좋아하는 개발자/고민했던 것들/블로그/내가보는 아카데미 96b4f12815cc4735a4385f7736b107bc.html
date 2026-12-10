@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>내가보는 아카데미</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="96b4f128-15cc-4735-a438-5f7736b107bc" class="page sans"><header><h1 class="page-title" dir="auto">내가보는 아카데미</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="status-value"><div class="status-dot"></div>Not started</span></td></tr><tr class="property-row property-row-last_edited_time"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/clock_gray.svg" style="width:14px;height:14px;display:block"/></span>Created by</th><td><time datetime="2024-12-11T00:29">December 11, 2024 12:29 AM</time></td></tr><tr class="property-row property-row-last_edited_time"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/clock_gray.svg" style="width:14px;height:14px;display:block"/></span>Last edited time</th><td><time datetime="2024-12-11T00:29">December 11, 2024 12:29 AM</time></td></tr></tbody></table></header><div class="page-body"><nav id="149e264a-0fdc-80d3-ad41-cfe4a7ed4110" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#7cbd69da-aa7d-40ec-a282-fe4e0fe490bf">내가보는 아카데미의 목표</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#e1343a80-a92f-434c-9f57-20288c89317d">아카데미 목표를 위해 내가하는 노력</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#7087f3bf-b071-418c-8401-79d54aef5437">내가 바라는 아카데미의 달라져야 하는 모습</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#01458020-7888-4d7f-91e9-363b67b1d89d">나에대한 기대</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#50eab26d-0fbe-411a-9ca8-9f4e525e1391">나의 기여</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#6c5c7d38-4818-47c8-8888-a8ac5562a60a">오해라고 생각하는 것들</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#05bc2cea-a97e-453c-809c-193778340486">내가 아카데미에서 하고 싶은 것</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#0f363472-f735-4dae-82c2-ba36a07025fd">그 중에 아카데미에서 할 수 있는 것</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#149e264a-0fdc-809b-9971-fc7dc83e745c">나에게 있어서 아카데미에서 보낸 시간의 의미 (가치있는 시간이었나?)</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#149e264a-0fdc-8075-9239-cca7b7909bea">내가 중요하다고 생각하는 것들을 더 잘 할 수 있는 활동은?</a></div></nav><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.875em;line-height:1.3;margin:0"><h1 id="7cbd69da-aa7d-40ec-a282-fe4e0fe490bf" style="display:inline-block">내가보는 아카데미의 목표</h1></summary><div class="indented"><ul id="49247356-f459-4e3b-b580-c6d14e4d2a0a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">월드 클래스 디벨로퍼를 배출한다<details id="850ba841-b7b4-4e07-a718-da0c16c4cfb1" open="" class="toggle" dir="auto"><summary>월드 클래스 디벨로퍼가 될 수 있는 상태를 만든다</summary><div class="indented"><ul id="b63fef6e-7fdc-4467-87ef-2053c648d059" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스스로 생각하고 행동할 수 있는 상태를 만든다</li></ul><ul id="c8f0be27-7239-496c-bacc-5213e456e380" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스스로 학습하는 경험을 해보고 익힌다</li></ul></div></details><ul id="ac44e2c5-9c6c-453b-bcb4-8e4706744995" class="bulleted-list" dir="auto"><li style="list-style-type:circle">월드 클래스 디벨로퍼가 되어가는 과정을 경험한다<ul id="298fde73-70e9-4183-a9d7-f7914a13c1c2" class="bulleted-list" dir="auto"><li style="list-style-type:square">스스로의 상태변화 함을 인지하고 느낀다</li></ul></li></ul><ul id="9d8342db-e88d-4668-a1a1-d3c2a1ff6d9b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">월드 클래스 디벨로퍼가 무엇인지, 어떻게 하면 될 수 있는지 이해하고 배운다</li></ul></li></ul><ul id="2c6a1e7d-f64f-44f3-887c-9ab86e8e9e4d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">멘토 멘티 모두가 성장할 수 있는 환경을 제공한다<details id="b0de1428-5a62-4b41-9677-cc5387f56f15" open="" class="toggle" dir="auto"><summary>성장이라는 것을 이해한다</summary><div class="indented"><ul id="2efbbdbb-bef1-4379-a505-b57b50f69361" class="bulleted-list" dir="auto"><li style="list-style-type:disc">멘토가 성장하고 있다는 증거를 확인한다</li></ul></div></details><ul id="fbcf3942-2b31-4f18-94d6-98286f85c1fe" class="bulleted-list" dir="auto"><li style="list-style-type:circle">멘토와 멘티의 상호 작용을 이해한다</li></ul></li></ul><ul id="3730d2ab-44a5-4101-b043-06d9b56efe0e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">아카데미가 존재해야하는 이유를 유지한다<ul id="74beabce-13d7-4076-8c7d-bc608b2ed0d9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">애플의 생태계에 도움이 되는 활동을 계속한다</li></ul><p id="583dce3d-3d2a-4d82-b195-cf6bdc939e43" class="" dir="auto">
+</p></li></ul></div></details><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.875em;line-height:1.3;margin:0"><h1 id="e1343a80-a92f-434c-9f57-20288c89317d" style="display:inline-block">아카데미 목표를 위해 내가하는 노력</h1></summary><div class="indented"><details id="36a5bc12-113b-4d88-a43d-8931f63db4ea" open="" class="toggle" dir="auto"><summary>아카데미의 목표를 정확하게 가려낸다</summary><div class="indented"><ul id="8e1dbda5-0e26-40ae-a3f3-49d11905835b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><mark class="highlight-default" data-notion-highlight="default">전문가라는 것에 대한 이해를 한다 ← </mark><mark class="highlight-yellow_background" data-notion-highlight="yellow_background">공부중</mark></li></ul><ul id="3f94519a-9c00-49c4-993d-942d5bbd2ae6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">학습이라는 것에 대한 이해를 한다</li></ul></div></details><details id="68bb76c0-9434-4f6c-9b2d-3ba8add439da" open="" class="toggle" dir="auto"><summary>멘토와 멘티가 가져야가 할 이상적인 관계를 이해하고 만들어나간다</summary><div class="indented"><ul id="c5cf178a-b65b-42ad-aa8e-2bd3972dbd57" class="bulleted-list" dir="auto"><li style="list-style-type:disc">지식의 전달 → 얼마나 중요한가?</li></ul><ul id="10416035-d192-4466-b2f4-275eebc7b516" class="bulleted-list" dir="auto"><li style="list-style-type:disc">멘탈케어 → 역할이 맞는가?</li></ul><ul id="4373cfa4-0943-4d6c-ae20-36f7a18021a4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다음 단계로 나아갈 수 있게하는 것<ul id="b3338789-9c55-4598-a03c-56d94ef70163" class="bulleted-list" dir="auto"><li style="list-style-type:circle">해보지 못 한 경험을 할 수 있게 만드는 것 ← <mark class="highlight-red_background" data-notion-highlight="red_background">어떻게 해야하는거지?</mark></li></ul><ul id="887c8e97-49f0-4252-8ae2-5ea009148120" class="bulleted-list" dir="auto"><li style="list-style-type:circle">앞으로 나아가도록 만드는 것 ( 안심, 푸쉬 ) ← <mark class="highlight-red_background" data-notion-highlight="red_background">어떻게 해야하는거지?</mark></li></ul><ul id="1ca4980c-1b0a-4c72-9a21-81b1af48be55" class="bulleted-list" dir="auto"><li style="list-style-type:circle"><mark class="highlight-teal_background" data-notion-highlight="teal_background">멘티들이 모르는 지식의 전달, 공유</mark></li></ul></li></ul><ul id="a293cc88-315e-436c-a84e-a4f13b26e5ad" class="bulleted-list" dir="auto"><li style="list-style-type:disc">능동적인 상태의 관계유지<ul id="1cf361f7-45bb-4c83-8892-5e10d32a6c5a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">멘티가 스스로 멘토를 찾는다 ← <mark class="highlight-red_background" data-notion-highlight="red_background">어떻게 해야하는거지?</mark></li></ul></li></ul></div></details><details id="7035cd6a-7c91-4f2d-b100-0944e46e9275" open="" class="toggle" dir="auto"><summary>아카데미에서 목표하는 성장 환경을 만들기 위한 요소들을 찾아낸다</summary><div class="indented"><ul id="5185e8c9-5c5b-47ad-b08a-c812cfea019e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">아카데미가 어디로 가는것 같은지 중간 중간 조명하기 ← 사야의 의견</li></ul><ul id="259b7cbc-8663-4348-9b75-21411a6925c8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">무엇을 성장해야하는가?</li></ul><ul id="2e402b64-a20f-498a-a233-904ca10a3a1d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어떻게 성장야하는가?</li></ul><ul id="8c68b9fe-0913-4a6d-9794-c23af02471bd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어떻게 성장했다고 말할 수 있는가?</li></ul></div></details><details id="b5e010ba-3092-4dd8-bf3d-44876497fc4b" open="" class="toggle" dir="auto"><summary>월드 클래스 디벨로퍼가 되어가는지 확인할 수 있는 방법을 알아낸다</summary><div class="indented"><details id="4797c031-6f42-4f80-8c46-9c33825d2d1e" open="" class="toggle" dir="auto"><summary>체험하는 경험 속에서 일어난 학습이 흡수 될 수 있도록 도와준다</summary><div class="indented"><ul id="4bac33b4-b9c8-4282-8bd1-9b3f991c48e0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">잘 이해되는 것과 오랫동안 기억에 남는것의 상관없음</li></ul><ul id="460a8a95-5118-418a-854b-935bdcfebf91" class="bulleted-list" dir="auto"><li style="list-style-type:disc">인지하지 못 하고 있는 영역을 인지시켜줄 수 있도록 찔러준다</li></ul></div></details></div></details><details id="050e4c3b-00ff-49f3-9fbf-d34f9d92a586" open="" class="toggle" dir="auto"><summary>월드 클래드 디벨로퍼가 될 수 있는 경험들을 설계하고 강화한다</summary><div class="indented"><ul id="d587f748-1ec8-4545-961a-a4f964ef964c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어떤 경험과 어떤 학습의 목표가 있는가 ← <mark class="highlight-red_background" data-notion-highlight="red_background">어떻게 해야하는거지?</mark></li></ul></div></details><p id="a162872f-56f4-4df4-a620-b0d5eace9aa1" class="" dir="auto">
+</p><ul id="5e49beb9-a9e9-4ce3-b3ce-6af97b674fee" class="bulleted-list" dir="auto"><li style="list-style-type:disc">팀에게 제공하는 멘토링</li></ul><ul id="0a6b86b9-a9a7-4112-8f40-0323c9488909" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개인에게 제공하는 멘토링</li></ul><ul id="31ca53a1-80e7-4ae8-8ca7-63916b4cfc54" class="bulleted-list" dir="auto"><li style="list-style-type:disc">러너들이랑 함께 시간 보내기 → 무엇을 하고 싶은걸까?</li></ul><p id="ae37eaf7-a7c9-42a9-b32d-e7537f40c871" class="" dir="auto">
+</p><p id="01b0000c-3c61-4c5d-be53-22c483568d6a" class="" dir="auto">
+</p><ul id="7368753e-d211-494c-b2a7-a0567d48db27" class="bulleted-list" dir="auto"><li style="list-style-type:disc">아카데미가 아카데미일 수 있는 본질 강화를 위한 실험과 공유 -&gt; 아카데미 차원의 배움으로까지 확대가 됨</li></ul><ul id="08617433-9d75-4cc2-b261-29201ee8c1ec" class="bulleted-list" dir="auto"><li style="list-style-type:disc">러너와 멘토사이 경계 허물어뜨리기 -&gt; 경계를 넘어 친해지는 것 : 다른 멘토들이 하는 것<br/>경계를 없애버려서 원래 그게 있었나? 라고 생각하게 하는것 -&gt; 리이오가 하는것<ul id="1dcb4ba8-f19d-4a3f-9e66-d27a2141db29" class="bulleted-list" dir="auto"><li style="list-style-type:circle">멘토 멘티의 관계의 재적립</li></ul></li></ul><p id="4a17d5c7-6341-461e-97ee-17be801be244" class="" dir="auto">
+</p><p id="143e264a-0fdc-80e3-adbe-ce1887ba1c77" class="" dir="auto">
+</p></div></details><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.875em;line-height:1.3;margin:0"><h1 id="7087f3bf-b071-418c-8401-79d54aef5437" style="display:inline-block">내가 바라는 아카데미의 달라져야 하는 모습</h1></summary><div class="indented"><p id="145e264a-0fdc-8072-9f17-ec8bccfb8d00" class="" dir="auto">
+</p><h2 id="145e264a-0fdc-8031-8e04-fff889a85f54" class="" dir="auto">내가 불편한 포인트</h2><h3 id="145e264a-0fdc-8055-aa95-e46c5d240424" class="" dir="auto">엉망인 가이딩 → 내가하면 더 잘할 수 있는데</h3><ul id="145e264a-0fdc-80cb-bc57-e9a3870850a7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">움직이는 동기를 외적동기로 쓰는 것</li></ul><ul id="145e264a-0fdc-8028-be02-d85bbc6456fe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">액션을 지시 → 완성을 위해서 / 앞으로 나가기 위해서</li></ul><ul id="145e264a-0fdc-801e-ae59-e6b3d2f67f79" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어떤 설계로 움직이는가</li></ul><ul id="145e264a-0fdc-801d-872f-fbbb3481d175" class="bulleted-list" dir="auto"><li style="list-style-type:disc">명확하지 않은, 통일되지 않은 비전</li></ul><ul id="145e264a-0fdc-80bf-b8a7-d5414259c18f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">동의되지 않은 의사결정 → 진행되는 것</li></ul><ul id="145e264a-0fdc-801f-aac4-e65dcb34d4da" class="bulleted-list" dir="auto"><li style="list-style-type:disc">공평하게 제공되지 않는 기회 → </li></ul><ul id="145e264a-0fdc-8049-8c1d-eac716e400d9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">무언가를 판단할 기준이 없는 것</li></ul><ul id="145e264a-0fdc-8025-a56d-eafa592be21a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">결정이 찍히면 변경이 되기 어려운 점</li></ul><ul id="145e264a-0fdc-80a7-b472-d1fc0f78138e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">무언가를 하자 → 목적은? → 목적에서 부터 다시 무언가를 할지 결정의 부재</li></ul><ul id="145e264a-0fdc-80c7-8400-d06cf1ddb43f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내가 중요하다고 생각하는 것들이 중요하게 다루어지지 않는 것</li></ul><p id="145e264a-0fdc-8038-823c-f433b4935cc3" class="" dir="auto">
+</p><h3 id="145e264a-0fdc-80d8-b1d4-cb35d54c1d51" class="" dir="auto">엉망인 설계 → 내가하면 더 잘할 수 있는데</h3><p id="145e264a-0fdc-80d8-a794-db2de9005ed2" class="" dir="auto">
+</p><p id="145e264a-0fdc-808c-acd9-c30e866b74a3" class="" dir="auto">
+</p><p id="145e264a-0fdc-80d0-a9f7-d3d87f682fdf" class="" dir="auto">
+</p><p id="145e264a-0fdc-808d-b00c-d7bc3364606e" class="" dir="auto">
+</p><h3 id="145e264a-0fdc-80d2-98d4-d298eb729e9c" class="" dir="auto">내가 중요하다고 하는 이야기를 왜 안들어주지</h3><ul id="145e264a-0fdc-8079-981f-db35b66ae16a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나는 주로 어디에 이야기를 하지? 왜 그곳에 이야기를 하지?</li></ul><p id="145e264a-0fdc-807a-be22-df5851e96366" class="" dir="auto">
+</p><p id="145e264a-0fdc-80b5-b0c7-d0f70d4498ee" class="" dir="auto">
+</p><p id="145e264a-0fdc-80a5-859c-fea4dcb4257f" class="" dir="auto">
+</p><h2 id="145e264a-0fdc-80a5-9eca-c40191a658bd" class="" dir="auto">내가 한 제안 / 나는 무엇인 문제라고 정의하고 해결하는가</h2><h3 id="145e264a-0fdc-80c7-9140-cdb22fa1e942" class="" dir="auto">내가 제안을 하지 못 한 이유</h3><ul id="145e264a-0fdc-8090-a48c-c2ae786e6372" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어떻게 제안해야할지 몰라서<ul id="145e264a-0fdc-800e-9866-f28edacca765" class="bulleted-list" dir="auto"><li style="list-style-type:circle">단순히 문제만 제기하면 안됨</li></ul><ul id="145e264a-0fdc-80d9-9a6a-f2bcd6da64ed" class="bulleted-list" dir="auto"><li style="list-style-type:circle">어떻게도 이야기를 해야함</li></ul><ul id="145e264a-0fdc-808b-adfb-f4073296925d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">내가 보지 못 하는 것도 고려해서 해야함</li></ul></li></ul><ul id="145e264a-0fdc-803d-91b4-daa79b73f2fc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">언제 제안해야할지 몰라서</li></ul><ul id="145e264a-0fdc-800c-a276-fcbc6f31bdbc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내가 한 제안이 실제 유효한지 모르겠어서</li></ul><ul id="145e264a-0fdc-809a-8fa9-eb9c6e56113b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">영향력을 어떻게 미쳐야 할지 모르겠어서</li></ul><p id="145e264a-0fdc-8007-9e23-cf15269071d5" class="" dir="auto">
+</p><h3 id="145e264a-0fdc-8026-93ca-c0f18c0a0aab" class="" dir="auto"><strong>더 나은 아카데미를 위해 파고들어야 하는 부분</strong></h3><ul id="145e264a-0fdc-809a-b277-f16fefe0eb01" class="bulleted-list" dir="auto"><li style="list-style-type:disc">역량강화 왜 불가능?<ul id="145e264a-0fdc-80d9-a585-fadf65ef7941" class="bulleted-list" dir="auto"><li style="list-style-type:circle">무엇을 해야하는지 모름</li></ul><ul id="145e264a-0fdc-8085-b8d8-f0ec40d8710d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">더 시급한 것들이 눈 앞을 가림</li></ul><p id="145e264a-0fdc-8096-a523-cab8fa949b4b" class="" dir="auto">
+</p></li></ul><p id="145e264a-0fdc-802d-a6b2-e837a47b7457" class="" dir="auto">
+</p><h3 id="145e264a-0fdc-80ea-af4f-fb52554c5fa9" class="" dir="auto"><strong>더 나은 아카데미를 위해 개선해야 하는 부분</strong></h3><p id="145e264a-0fdc-8073-b3d9-e73e9647b10b" class="" dir="auto">
+</p><p id="145e264a-0fdc-80bc-8539-ddb6dc9abc43" class="" dir="auto">
+</p><p id="145e264a-0fdc-8078-b61b-ec71fe53af2b" class="" dir="auto">
+</p><p id="143e264a-0fdc-805b-9fce-dbb44e01bd53" class="" dir="auto">
+</p></div></details><h1 id="01458020-7888-4d7f-91e9-363b67b1d89d" class="" dir="auto">나에대한 기대</h1><ul id="0c573b82-9dbf-452d-a694-51b16e14d93e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">아카데미가 만나는 문제를 해결해 줄 것</li></ul><ul id="14ae264a-0fdc-8092-be60-dfd0e49a0e93" class="bulleted-list" dir="auto"><li style="list-style-type:disc">아카데미의 핵심가치를 지켜줄 것 이라는 기대</li></ul><p id="01bf44d3-06c0-4373-8631-27be3d452d51" class="" dir="auto">
+</p><h1 id="50eab26d-0fbe-411a-9ca8-9f4e525e1391" class="" dir="auto">나의 기여</h1><ul id="2f9ab27b-141b-4d78-87b6-af10de4b5c1a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">전문가에 대한 이해를 높여주고 도와줌</li></ul><ul id="15658b4f-f079-44a1-bf31-94e6756103cf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">러너 혼자라면 할 수 없는 그 너머의 것들을 보여 줌</li></ul><p id="6e969daa-fb54-49a1-b692-a6fce374fa75" class="" dir="auto">
+</p><h1 id="6c5c7d38-4818-47c8-8888-a8ac5562a60a" class="" dir="auto">오해라고 생각하는 것들</h1><ul id="12308bdf-567e-485d-a127-4339d34544ea" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나 자신의 호기심과 목표를 달성하는 것</li></ul><p id="ee02336c-3efa-4c97-b68b-479403a373b9" class="" dir="auto">
+</p><h1 id="05bc2cea-a97e-453c-809c-193778340486" class="" dir="auto">내가 아카데미에서 하고 싶은 것</h1><details id="983c55d8-3860-4b5e-882d-30c43681ff4e" open="" class="toggle" dir="auto"><summary>좋은 멘토가 되는 것</summary><div class="indented"><ul id="e9ecdb38-b622-4047-bde0-15661da8061f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어떤 사람의 포텐셜을 알아보는 힘을 기르는 것</li></ul><ul id="a08526b3-d82e-420a-a604-736037b779b9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어떤 사람의 포텐셜을 최대한으로 끌어올리는 방법을 이해하는 것</li></ul><ul id="fa3cfce4-2ef1-42bd-9781-e8ef537fd1b3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어떤 사람의 포텐셜을 최대한으로 끌어올리는 경험을 설계하는 것</li></ul><ul id="d9ef0c3a-93af-4d5b-be89-6e31d95f1dc0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어떤 사람의 포텐셜을 최대한으로 끌어올리는 것</li></ul><p id="8af36110-2734-43df-b7f2-45176474c1ab" class="" dir="auto">
+</p></div></details><p id="a033b4d9-e058-4436-9619-9e72411db062" class="" dir="auto">
+</p><h1 id="0f363472-f735-4dae-82c2-ba36a07025fd" class="" dir="auto">그 중에 아카데미에서 할 수 있는 것</h1><p id="144e264a-0fdc-8070-8704-ebdb0081e925" class="" dir="auto">
+</p><p id="72d47a05-b2a2-44e8-90c5-be6fb2102b71" class="" dir="auto">입문 과제 제출 시점:</p><p id="149e264a-0fdc-801a-8898-cab30ff169e5" class="" dir="auto">
+</p><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.875em;line-height:1.3;margin:0"><h1 id="149e264a-0fdc-809b-9971-fc7dc83e745c" style="display:inline-block">나에게 있어서 아카데미에서 보낸 시간의 의미 (가치있는 시간이었나?)</h1></summary><div class="indented"><h2 id="149e264a-0fdc-8073-af46-c9def2d237b3" class="" dir="auto">중요한 가치를 배우고 실현하는 방법을 배우는 것</h2><ul id="149e264a-0fdc-808b-aeaf-e691f9fc4886" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그것을 배우는데 인정과 자리가 필요한가?</li></ul><p id="149e264a-0fdc-80af-bc7f-caf4f890ef2b" class="" dir="auto">
+</p><h2 id="149e264a-0fdc-8068-9b14-e22853c5f38d" class="" dir="auto">여기서 이렇게 보낸 시간이 어떤 의미가 있는 것인가?</h2><ul id="149e264a-0fdc-8022-9964-c28454f63383" class="bulleted-list" dir="auto"><li style="list-style-type:disc">돈을 벌게 해주었다 ✅</li></ul><ul id="149e264a-0fdc-80e9-97a1-e343d0e797ff" class="bulleted-list" dir="auto"><li style="list-style-type:disc">아이와 시간을 보내는데 도움이 되었다 ✅</li></ul><ul id="149e264a-0fdc-802f-b82b-e1ec8d3f38c8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나만의 레시피를 완성할 수 있게 되었다 🕜</li></ul><p id="149e264a-0fdc-80b1-98cd-ca88ed3dade0" class="" dir="auto">
+</p><h2 id="149e264a-0fdc-8068-8493-f700dc85ae1a" class="" dir="auto">곰도지 + 엠케이가 맨 앞으로 나서면 안돼는 이유</h2><ul id="149e264a-0fdc-8064-8e11-e63b028fa326" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내가 하고싶지 않은 것들을 제안<ul id="149e264a-0fdc-8071-ad0a-dca8f4881fef" class="bulleted-list" dir="auto"><li style="list-style-type:circle">나는 그게 중요하지 않다고 생각하는데<ul id="149e264a-0fdc-80f2-94f2-d92407811f68" class="bulleted-list" dir="auto"><li style="list-style-type:square">멘토링 질문 5개 하기<ul id="149e264a-0fdc-8059-bc27-f365dbf499f9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나는 왜 그렇게 하자고 제안하지 못 했나</li></ul></li></ul><ul id="149e264a-0fdc-8040-9a19-f11286fef936" class="bulleted-list" dir="auto"><li style="list-style-type:square">티 타임</li></ul></li></ul><ul id="149e264a-0fdc-808c-9dae-faefccd54591" class="bulleted-list" dir="auto"><li style="list-style-type:circle">왜 나는 반대하지 않지? 조건을 걸지 않지?<p id="149e264a-0fdc-8003-a818-f9a2aa27c579" class="" dir="auto">
+</p></li></ul></li></ul><ul id="149e264a-0fdc-8079-8963-c1abc509af40" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내가 하고 싶은 것들을 제안하기 어려워짐</li></ul><ul id="149e264a-0fdc-804b-bf12-e55b605fec17" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내가 하고싶은 것들을 말 하기가 어려워 질 것을 걱정<ul id="149e264a-0fdc-8063-bdf2-d5bd6e743d8c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">누구에게?<ul id="149e264a-0fdc-80b3-a591-c549b1e1f737" class="bulleted-list" dir="auto"><li style="list-style-type:square">도라에게</li></ul><ul id="149e264a-0fdc-8090-8bc4-fd2f6a76a83f" class="bulleted-list" dir="auto"><li style="list-style-type:square">도라를 벗어나서 독자적으로 표현하자</li></ul></li></ul></li></ul><ul id="149e264a-0fdc-809c-8c19-f0769e6af57e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">무엇이 전달 되어야 한다고 생각하는걸까?</li></ul><ul id="149e264a-0fdc-804a-8380-fee97252ac39" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내가 중요하다고 생각하는 것은 어떻게 공감될 수 있을까?</li></ul><ul id="149e264a-0fdc-806b-a998-ef59bdb4619a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나는 쓸 수 있는 시간과 에너지가 많은가? 이런 내가 앞으로 나가는게 맞나?</li></ul><ul id="149e264a-0fdc-8072-95fa-ee4d619c61c0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내가 하고 싶은건 뭐지?<ul id="149e264a-0fdc-8003-96f0-c3e1a26a09cd" class="bulleted-list" dir="auto"><li style="list-style-type:circle">CBL의 전달<ul id="149e264a-0fdc-80b5-9ac8-cdbb59222f11" class="bulleted-list" dir="auto"><li style="list-style-type:square">CBL이 전달이 되었다면 <ul id="149e264a-0fdc-80cb-99a5-d1d349dd97ea" class="bulleted-list" dir="auto"><li style="list-style-type:disc">모든 멘토의 이해가 같음</li></ul><ul id="149e264a-0fdc-80d4-8c87-d2b8860e8f85" class="bulleted-list" dir="auto"><li style="list-style-type:disc">러너들의 이해가 같음</li></ul><ul id="149e264a-0fdc-80fc-a5c0-cf673466f47c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">러너들의 상태를 체크할 수 있음</li></ul></li></ul></li></ul></li></ul><p id="149e264a-0fdc-8092-890e-eb95553db624" class="" dir="auto">
+</p><h2 id="149e264a-0fdc-806c-a7e5-d058617b2ee7" class="" dir="auto">내가 또 한 파트의 리드가 되고/되지 못하고에 따른 미래의 변화</h2><ul id="149e264a-0fdc-8031-aba9-c80d292699d6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">책임감에 움직일 사람인가?</li></ul><ul id="149e264a-0fdc-80c6-a72e-e16b03f6e3a5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">자리가 있어야 책임감을 가질 것인가?</li></ul><ul id="149e264a-0fdc-8007-8b76-d823549681a1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어차피 바닥부터 쌓아 올려서 리딩을 해야하는 것 아닌가?</li></ul><p id="149e264a-0fdc-8026-91d9-e4653ec63d5e" class="" dir="auto">
+</p><h2 id="149e264a-0fdc-8087-907d-ceb429093e2e" class="" dir="auto">내가 하고 싶은 것은 무엇인가?</h2><ul id="14ae264a-0fdc-80ef-b17d-f91ea02e2d32" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이루고자 하는 것들이 이루어지면 그 목표가 달성되는건가?<ul id="14ae264a-0fdc-80b9-b7dc-ff056c94be73" class="bulleted-list" dir="auto"><li style="list-style-type:circle">스콥앤 시퀀스 DRI가 되면? 되지 못 하면? 뭐가 달라지는가?</li></ul></li></ul><ul id="14ae264a-0fdc-80d2-a35f-f8803c4ca6cc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나만의 레시피를 만드는 것</li></ul><ul id="14ae264a-0fdc-800e-85dc-e8b60f86d149" class="bulleted-list" dir="auto"><li style="list-style-type:disc">레시피를 만드는 방법을 만드는 것</li></ul><ul id="14ae264a-0fdc-8079-9a8b-ff5618379490" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그게 내 환경이랑 무슨상관이지?<ul id="14ae264a-0fdc-80b5-b23a-fa4792fd9959" class="bulleted-list" dir="auto"><li style="list-style-type:circle">무시하는 것이 기분나빠<ul id="14ae264a-0fdc-8020-8917-db622e10f7b8" class="bulleted-list" dir="auto"><li style="list-style-type:square">그걸 무시하자</li></ul></li></ul></li></ul><p id="14ae264a-0fdc-804c-870f-cf0b668f7507" class="" dir="auto">
+</p><h2 id="14ae264a-0fdc-808f-a034-eacbcf838566" class="" dir="auto">내가 중요하다고 생각하는 것은 무엇인가?</h2><ul id="14ae264a-0fdc-80bb-9533-e81f28ff4ac9" class="bulleted-list" dir="auto"><li style="list-style-type:disc"></li></ul><p id="149e264a-0fdc-8040-a489-db1c2ed6fe70" class="" dir="auto">
+</p></div></details><h1 id="149e264a-0fdc-8075-9239-cca7b7909bea" class="" dir="auto">내가 중요하다고 생각하는 것들을 더 잘 할 수 있는 활동은?</h1><p id="158e264a-0fdc-807e-a589-f13c6c1a79e0" class="" dir="auto">
+</p></div></article></body></html>

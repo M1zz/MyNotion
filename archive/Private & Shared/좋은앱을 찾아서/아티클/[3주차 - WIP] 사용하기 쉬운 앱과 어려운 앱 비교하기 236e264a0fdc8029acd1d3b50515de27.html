@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>[3주차 - WIP] 사용하기 쉬운 앱과 어려운 앱 비교하기</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="236e264a-0fdc-8029-acd1-d3b50515de27" class="page sans"><header><h1 class="page-title" dir="auto">[3주차 - WIP] 사용하기 쉬운 앱과 어려운 앱 비교하기</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="status-value"><div class="status-dot"></div>Not started</span></td></tr><tr class="property-row property-row-person"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/friends_gray.svg" style="width:14px;height:14px;display:block"/></span>Assign</th><td><span class="user"><img src="https://lh3.googleusercontent.com/-0QisLW2XxMo/AAAAAAAAAAI/AAAAAAAAXHc/4T3pQ5oUEO4/photo.jpg" class="icon user-icon"/>Leeo</span></td></tr></tbody></table></header><div class="page-body"><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.875em;line-height:1.3;margin:0"><h1 id="236e264a-0fdc-80ab-9b05-e99f904421e7" style="display:inline-block">쓰기 쉽게 설계된 앱과 어렵게 설계된 앱은 왜 그런걸까?</h1></summary><div class="indented"><p id="236e264a-0fdc-80ae-9e8e-eaf4c6c17ab2" class="" dir="auto">
+</p><p id="236e264a-0fdc-802a-826f-c58516d57634" class="" dir="auto">
+</p><h2 id="236e264a-0fdc-803c-9219-d4a93100bde5" class="" dir="auto"><strong>요약</strong></h2><table id="236e264a-0fdc-80f7-8b4e-f3fc6ebf77f1" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="236e264a-0fdc-8089-beac-d96e209b86bf" dir="ltr"><th id="`SHA" class="simple-table-header-color simple-table-header"><strong>항목</strong></th><th id="o}uc" class="simple-table-header-color simple-table-header"><strong>미리 알림 (Reminders)</strong></th><th id="jdKZ" class="simple-table-header-color simple-table-header"><strong>캘린더 (Calendar)</strong></th></tr></thead><tbody><tr id="236e264a-0fdc-804f-b1da-c13592f75fba" dir="ltr"><td id="`SHA" class=""><strong>주 목적</strong></td><td id="o}uc" class="">할 일(To-do) 관리</td><td id="jdKZ" class="">시간 예약(Event) 관리</td></tr><tr id="236e264a-0fdc-8083-8ca8-d2c58c745e24" dir="ltr"><td id="`SHA" class=""><strong>정보 단위</strong></td><td id="o}uc" class="">체크리스트 중심</td><td id="jdKZ" class="">시간 블록 중심</td></tr><tr id="236e264a-0fdc-80d6-af56-ed817c7c8851" dir="ltr"><td id="`SHA" class=""><strong>입력 난이도</strong></td><td id="o}uc" class="">매우 낮음 (자연어 입력 가능)</td><td id="jdKZ" class="">높음 (날짜·시간·반복 등 명확히 설정)</td></tr><tr id="236e264a-0fdc-8038-9567-dc69d910d08e" dir="ltr"><td id="`SHA" class=""><strong>사용 흐름</strong></td><td id="o}uc" class="">리스트 만들기 → 할 일 추가 → 완료 체크</td><td id="jdKZ" class="">시간대 확인 → 새 이벤트 → 항목 설정</td></tr><tr id="236e264a-0fdc-802e-bfe3-e8deefc57aa1" dir="ltr"><td id="`SHA" class=""><strong>시각화 방식</strong></td><td id="o}uc" class="">목록 기반 (텍스트 중심)</td><td id="jdKZ" class="">시간표 기반 (시각적 구조)</td></tr><tr id="236e264a-0fdc-80fa-8c72-f25987543fc0" dir="ltr"><td id="`SHA" class=""><strong>대상 사용자</strong></td><td id="o}uc" class="">일상적인 일정을 가볍게 관리하려는 사용자</td><td id="jdKZ" class="">회의, 약속, 프로젝트 등을 시간 단위로 계획하려는 사용자</td></tr><tr id="236e264a-0fdc-80c3-a1a5-fae369d705fa" dir="ltr"><td id="`SHA" class=""><strong>UX 난이도</strong></td><td id="o}uc" class="">낮음 (입력 즉시 완료 가능)</td><td id="jdKZ" class="">중간~높음 (시간 선택 UI 필요)</td></tr></tbody></table></div></details><hr id="236e264a-0fdc-80b4-b097-e48ed811bdbc" dir="auto"/><h2 id="236e264a-0fdc-80fe-b952-e15c8f345b63" class="" dir="auto"><strong>비교 예시</strong></h2><h3 id="236e264a-0fdc-8028-b166-c8d87b2a6730" class="" dir="auto"><strong>미리 알림 (Reminders)</strong></h3><ul id="236e264a-0fdc-80e2-8842-ddb054e36168" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>“엄마한테 전화하기”</strong>, “우유 사기” 같은 짧은 태스크에 최적화</li></ul><ul id="236e264a-0fdc-8061-9393-cfcd11df2e4f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">빠르게 입력하고, 체크해서 지우는 흐름</li></ul><ul id="236e264a-0fdc-80cd-bfb3-d02792197e16" class="bulleted-list" dir="auto"><li style="list-style-type:disc">리스트/하위항목/태그/우선순위 등 있지만 <strong>안 써도 기본 기능에 지장 없음</strong></li></ul><ul id="236e264a-0fdc-80d1-a577-cf874593648e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">시리나 Spotlight에서도 추가 가능</li></ul><h3 id="236e264a-0fdc-80bb-bf6b-d4be93557b64" class="" dir="auto"><strong>캘린더 (Calendar)</strong></h3><ul id="236e264a-0fdc-80a7-a150-c8cd56f928ec" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>시간을 ‘예약’해야 하는 활동에 적합</strong><ul id="236e264a-0fdc-80c8-876f-c9640bf733b4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">예: 회의, 병원 예약, 수업 일정</li></ul></li></ul><ul id="236e264a-0fdc-80c4-b77d-d9674ac4842d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">항목을 추가하려면 날짜, 시간, 반복, 알림 등을 직접 지정해야 함</li></ul><ul id="236e264a-0fdc-808e-8979-dc5c04a2280c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">시각적 구조(시간표 레이아웃)는 익숙해지면 편리하지만 처음엔 복잡하게 느껴질 수 있음</li></ul><hr id="236e264a-0fdc-804c-8fad-f8c099ff6f5f" dir="auto"/><h2 id="236e264a-0fdc-8087-95a2-ec152925a644" class="" dir="auto"><strong>어떤 관점에서 어려운가?</strong></h2><table id="236e264a-0fdc-809d-befe-c388cb18921f" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="236e264a-0fdc-8086-b0eb-da49bd0d18d4" dir="ltr"><th id=";uR;" class="simple-table-header-color simple-table-header"><strong>항목</strong></th><th id="O{:j" class="simple-table-header-color simple-table-header"><strong>이유</strong></th></tr></thead><tbody><tr id="236e264a-0fdc-80dc-b74a-e5f84f16ba6d" dir="ltr"><td id=";uR;" class=""><strong>정보 구조화</strong></td><td id="O{:j" class="">캘린더는 시간 개념을 명확히 요구함 (시작/종료, 기간 등). 반면 미리 알림은 애매한 표현(“내일”)도 자동으로 인식</td></tr><tr id="236e264a-0fdc-803d-a001-ce32cdd2ff47" dir="ltr"><td id=";uR;" class=""><strong>기능 간 연결성</strong></td><td id="O{:j" class="">캘린더는 여러 앱과 연동(메일, Zoom, 공유 등)을 요구하는 경우가 많음</td></tr><tr id="236e264a-0fdc-8013-b8c0-c79ce3f0a06b" dir="ltr"><td id=";uR;" class=""><strong>UI/UX 복잡도</strong></td><td id="O{:j" class="">캘린더는 드래그, 터치, 팝업 등 다양한 조작을 요구. 특히 iOS에서 ‘시간 블록 만들기’는 처음 접한 사람에겐 낯설 수 있음</td></tr></tbody></table><hr id="236e264a-0fdc-8079-b901-d598cfd7dd07" dir="auto"/><h2 id="236e264a-0fdc-8025-adb3-c0ec9993fca5" class="" dir="auto"><strong>정리 문장 예시</strong></h2><blockquote id="236e264a-0fdc-80d8-a38a-ebc67b7f5315" class="" dir="auto">둘 다 “시간 기반 계획 도구”이지만,<p id="236e264a-0fdc-80fb-90a5-c10110fc1a63" class="" dir="auto"><strong>미리 알림은 행동 중심</strong></p><p id="236e264a-0fdc-80cf-98a5-cbea5dbc56f6" class="" dir="auto"><strong>캘린더는 시간 중심</strong></p></blockquote><blockquote id="236e264a-0fdc-80f1-a099-ef332893c816" class="" dir="auto">미리 알림은 할 일을 ‘쌓고 지우는’ 구조라면, 캘린더는 일정을 ‘배치하고 조율하는’ 구조다.</blockquote><blockquote id="236e264a-0fdc-80af-b9d8-f7051e93d07f" class="" dir="auto">그래서<p id="236e264a-0fdc-80a1-9f37-ec0ded214dcb" class="" dir="auto"><strong>미리 알림은 단순하고 빠르게 쓸 수 있지만</strong></p></blockquote><blockquote id="236e264a-0fdc-804c-8373-e5101adf60d2" class="" dir="auto">캘린더는 더 정교한 계획을 가능하게 해주는 대신, 사용자에게 시간 개념을 요구하는 앱</blockquote><hr id="236e264a-0fdc-8018-9f04-ecef54d5f464" dir="auto"/><p id="236e264a-0fdc-801a-b1fe-f714c1b0402e" class="" dir="auto">
+</p><p id="236e264a-0fdc-80cb-9563-e23f2a396cce" class="" dir="auto">
+</p><p id="236e264a-0fdc-8074-814d-db853c4b5ec1" class="" dir="auto">
+</p><p id="236e264a-0fdc-80b9-9df5-f0555e6804b7" class="" dir="auto">
+</p><p id="236e264a-0fdc-80f8-bf32-f9fd975e9705" class="" dir="auto">
+</p><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.875em;line-height:1.3;margin:0"><h1 id="236e264a-0fdc-8098-b4eb-cd8d073f1808" style="display:inline-block">쓰기 쉬운앱과 어려운 앱은 어떤 속성이 다를까?</h1></summary><div class="indented"><h2 id="236e264a-0fdc-80ce-a5fc-fc701785a5b1" class="" dir="auto"><strong>실제로 잘 만든 할 일 앱 vs 어렵게 만든 할 일 앱의 차이</strong></h2><table id="236e264a-0fdc-802e-9d38-f2868466466d" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="236e264a-0fdc-80d2-a152-f3ff0af62c0d" dir="ltr"><th id="[J]I" class="simple-table-header-color simple-table-header"><strong>항목</strong></th><th id="dGRR" class="simple-table-header-color simple-table-header"><strong>잘 만든 앱 (예: Apple 미리 알림, Things, MinimaList 등)</strong></th><th id=";Qo[" class="simple-table-header-color simple-table-header"><strong>어렵게 만든 앱 (기능 과잉형 일부 앱)</strong></th></tr></thead><tbody><tr id="236e264a-0fdc-8057-8f15-f571968818d8" dir="ltr"><td id="[J]I" class=""><strong>핵심 목적이 명확함</strong></td><td id="dGRR" class="">“할 일을 적고 체크한다”</td><td id=";Qo[" class="">“프로젝트 관리, 워크플로우 자동화, 팀 공유 등”</td></tr><tr id="236e264a-0fdc-808b-b3d3-d4e7daff8e03" dir="ltr"><td id="[J]I" class=""><strong>입력 흐름이 빠름</strong></td><td id="dGRR" class="">앱을 켜자마자 입력 가능</td><td id=";Qo[" class="">새 할 일 → 프로젝트 선택 → 태그 선택 → 마감일 설정 등 단계 많음</td></tr><tr id="236e264a-0fdc-80b4-88f1-e8809c67e5d1" dir="ltr"><td id="[J]I" class=""><strong>보여주는 정보가 적절함</strong></td><td id="dGRR" class="">지금 해야 할 것만 보여줌</td><td id=";Qo[" class="">지나치게 많은 필터, 탭, 옵션 노출</td></tr><tr id="236e264a-0fdc-8033-8897-f8d03a72e16a" dir="ltr"><td id="[J]I" class=""><strong>디폴트가 현명함</strong></td><td id="dGRR" class="">사용자가 설정하지 않아도 기본 동작이 잘 작동</td><td id=";Qo[" class="">아무것도 설정 안 하면 제대로 동작 안 함</td></tr><tr id="236e264a-0fdc-808a-9342-c09ea81b01dd" dir="ltr"><td id="[J]I" class=""><strong>심리적 부담이 낮음</strong></td><td id="dGRR" class="">“메모하듯이” 쓸 수 있음</td><td id=";Qo[" class="">“체계적으로 정리해야만 할 것 같은 압박”</td></tr><tr id="236e264a-0fdc-8030-9023-d3915d633f16" dir="ltr"><td id="[J]I" class=""><strong>디자인이 감정에 맞음</strong></td><td id="dGRR" class="">여백 많고, 완료 체크 시 시각적 피드백 좋음</td><td id=";Qo[" class="">리스트가 꽉 차 있고, UI가 조밀하며 긴장감 줌</td></tr></tbody></table></div></details><hr id="236e264a-0fdc-80e1-94dc-fc43787423e8" dir="auto"/><h2 id="236e264a-0fdc-80b1-b1c6-c4eb26655633" class="" dir="auto"><strong>사용자 관점에서 나타나는 차이</strong></h2><table id="236e264a-0fdc-8009-ab2c-d0e935fd6735" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="236e264a-0fdc-80ad-afac-d656fca2f505" dir="ltr"><th id="peq?" class="simple-table-header-color simple-table-header"><strong>사용자 질문</strong></th><th id="ybBd" class="simple-table-header-color simple-table-header"><strong>잘 만든 앱은 이렇게 대응</strong></th><th id="lcpE" class="simple-table-header-color simple-table-header"><strong>못 만든 앱은 이렇게 대응</strong></th></tr></thead><tbody><tr id="236e264a-0fdc-8070-be0f-ed801f431bf6" dir="ltr"><td id="peq?" class=""><strong>“지금 뭘 해야 하지?”</strong></td><td id="ybBd" class="">‘오늘 해야 할 일’만 보여줌</td><td id="lcpE" class="">여러 리스트/필터 속에서 사용자가 찾아야 함</td></tr><tr id="236e264a-0fdc-80f0-9da0-d6e5c94461cc" dir="ltr"><td id="peq?" class=""><strong>“그냥 적어두자”</strong></td><td id="ybBd" class="">한 줄 입력 후 엔터로 끝</td><td id="lcpE" class="">항목마다 프로젝트/우선순위/태그 선택 필수</td></tr><tr id="236e264a-0fdc-80cb-b0b2-e08ccda0ef90" dir="ltr"><td id="peq?" class=""><strong>“나중에 편하게 찾을 수 있을까?”</strong></td><td id="ybBd" class="">검색, 자연어 인식, Siri 연동 등 제공</td><td id="lcpE" class="">카테고리화가 너무 복잡하거나 안 됨</td></tr></tbody></table><hr id="236e264a-0fdc-80bc-b624-ed2a809edc1b" dir="auto"/><h2 id="236e264a-0fdc-8082-8007-e2e4bb62b7c7" class="" dir="auto"><strong>심층 분석: “도구화” vs “시스템화”</strong></h2><table id="236e264a-0fdc-8054-a732-f499afefe916" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="236e264a-0fdc-803c-8046-dcf4d9100ebc" dir="ltr"><th id="E\W~" class="simple-table-header-color simple-table-header"><strong>유형</strong></th><th id="P`rO" class="simple-table-header-color simple-table-header"><strong>특징</strong></th><th id="oF[c" class="simple-table-header-color simple-table-header"><strong>예시</strong></th></tr></thead><tbody><tr id="236e264a-0fdc-8025-b430-c2578773a9d1" dir="ltr"><td id="E\W~" class=""><strong>도구화된 앱</strong></td><td id="P`rO" class="">사용자에게 **‘기억 보조’나 ‘행동 유도’**의 기능을 제공</td><td id="oF[c" class="">미리 알림, Things, MinimaList</td></tr><tr id="236e264a-0fdc-80cc-a06e-d5344294186f" dir="ltr"><td id="E\W~" class=""><strong>시스템화된 앱</strong></td><td id="P`rO" class="">사용자가 <strong>계획을 체계화하고 구조화하도록 유도</strong></td><td id="oF[c" class="">Notion의 할 일 템플릿, ClickUp, 일부 복잡한 GTD 앱</td></tr></tbody></table><p id="236e264a-0fdc-808f-a925-e035a3b42f56" class="" dir="auto">→ 사용자에 따라 ‘도구형’을 선호할 수도, ‘시스템형’을 선호할 수도 있지만,</p><p id="236e264a-0fdc-8075-b8c2-e47cb7603218" class="" dir="auto"><strong>문제는 시스템형 앱이 도구로도 쓰이길 원할 때 생깁니다.</strong></p><hr id="236e264a-0fdc-8006-9116-d82bc71ed230" dir="auto"/><h2 id="236e264a-0fdc-803f-9d54-e23ba6a78c29" class="" dir="auto"><strong>정리</strong></h2><blockquote id="236e264a-0fdc-809c-86ef-e11fb4549c44" class="" dir="auto">같은 할 일 앱이라도 어떤 앱은 ‘생각을 줄여주는 도구’가 되고,</blockquote><blockquote id="236e264a-0fdc-80d4-93e8-d85486c87c86" class="" dir="auto">어떤 앱은 ‘생각을 더하게 만드는 시스템’이 된다.</blockquote><blockquote id="236e264a-0fdc-8076-a98d-dbce258848ab" class="" dir="auto">결국 좋은 앱은<p id="236e264a-0fdc-806d-9ce8-e1555845e04b" class="" dir="auto"><strong>내가 할 일을 기억하는 게 아니라, 대신 기억해주는 앱</strong></p></blockquote></div></article></body></html>

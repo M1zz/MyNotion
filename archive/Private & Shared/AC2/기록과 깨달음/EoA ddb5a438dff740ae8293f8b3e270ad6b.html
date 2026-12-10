@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>EoA</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="ddb5a438-dff7-40ae-8293-f8b3e270ad6b" class="page sans"><header><h1 class="page-title" dir="auto">EoA</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><p id="3509c814-c7bb-4784-b447-14e937c21306" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic">https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic</a></p><details id="e6f7de28-0783-4d6a-967d-d5c4e37a0751" open="" class="toggle" dir="auto"><summary>내용</summary><div class="indented"><p id="daef5d21-d973-4468-904e-0f9adb0b2c7b" class="" dir="auto"><strong>Essence of Agility</strong></p><h1 id="0bca8ad1-97aa-4060-9030-55aa65ebed20" class="" dir="auto">Essence of Agility v1.02</h1><p id="8fbc85c8-2db8-41f4-b38c-b3cee02b8b6b" class="" dir="auto">최초 작성 2022.9.17</p><p id="426bca5f-6c96-45fc-976e-5ad8094b2baa" class="" dir="auto">v1.02 2024.08.09<a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt1">[a]</a></p><p id="d95efc8e-8da0-4423-9161-ae0e3d1d9ec0" class="" dir="auto">김창준</p><p id="c85fecbc-1470-488c-8cb1-19ab9235cb63" class="" dir="auto">정리 : 안상완,김선종,옥민송,김민식</p><p id="ee167c6c-4bf8-4b9e-bc4f-01444e605105" class="" dir="auto">같이 만들어 나가는 사람들 : AC2 도반 여러분</p><p id="73e71a80-9106-4b74-879a-fa9b22fb6ec5" class="" dir="auto">EOA 문서에 대한 contact : anmen@naver.com</p><p id="fdc1a4c7-6f6b-4388-865b-8c21f79d33b9" class="" dir="auto">애자일은 불확실성이 높은 상황의 효과적인 대응 전략이다.</p><p id="da91437a-c939-4c5e-be15-2a5ca118c460" class="" dir="auto">불확실성이 높을수록 애자일이 효과적이고 불확실성이 낮으면 도움이 별로 안 될 수 있다.</p><p id="9c3064f3-4971-42a2-8b58-0d3500bca760" class="" dir="auto">애자일은 불확실성을 다루기 때문에 매번 다를 수밖에 없다.</p><p id="cf2a15f8-581d-4531-849f-7321904a58dc" class="" dir="auto">확실성을 다루게 되면 고정되어 있어도 되지만, 현실에서 벌어지는 불확실성이 높은 상황에서는 그때그때 맥락에 맞는 애자일 실천법을 <strong>디자인</strong>해야 한다.</p><p id="ad70e25c-e130-4e6e-94bf-d9005d90ec71" class="" dir="auto">그렇기 때문에 애자일은 익히기 어렵다.</p><p id="9d636338-b0e6-4b47-890b-fb89c66750d6" class="" dir="auto">어떤 회사에서 애자일을 잘한다고 해서 그 회사가 했던 방법 그대로를 따라 하는 것은 현명한 일이 아닐 수 있다.</p><p id="af2b4f99-edf0-480e-8b08-b99523aad4d6" class="" dir="auto">애자일을 익히려면 먼저 에센스를 익혀야 한다. 에센스는 모양은 달라도 공통된 느낌이 있다.</p><p id="6860de40-2081-4875-8ba5-caef40c923ec" class="" dir="auto">애자일의 에센스는 결국 불확실성에 대응하는 것이다.</p><p id="a54d47a6-e24c-405f-9444-b4e1b5fe4bbd" class="" dir="auto"><strong>success factor | Customer Participation 함께 | Frequent Release 자라기 |</strong></p><p id="95f879e5-d120-4466-8d91-3d775e7fecb5" class="" dir="auto">avoid big loss</p><ul id="9c309196-df9d-4e32-aa2e-b7f37cb9a70b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">redundancy</li></ul><ul id="a4919850-bed4-4643-ac8a-2df6625bd20a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">detect early</li></ul><ul id="08443934-7721-4725-82e9-2616460ffc5f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">asymmetry</li></ul><p id="d8820a67-ebe2-48ac-88aa-02e91ee89e81" class="" dir="auto">learn as you go</p><ul id="fc20bd0c-c623-40dd-b30f-524f6859dff0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">feedback &amp; adapt</li></ul><ul id="057c3a91-16c9-4acd-b311-8bd35876f8ce" class="bulleted-list" dir="auto"><li style="list-style-type:disc">seeking new info</li></ul><ul id="c034d005-0d04-4c0a-a85d-db962ddb2eb1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">many projects, sequential</li></ul><ul id="6be20a09-3e26-4cc8-bbfd-9bd934c74c25" class="bulleted-list" dir="auto"><li style="list-style-type:disc">gradient</li></ul><p id="e34afa2e-3f4b-4a35-91a4-58c19befde9a" class="" dir="auto">achieve critical early with less effort</p><ul id="a6c07a88-a32b-497c-93bf-6371df9a237c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">piecemeal &amp; center first</li></ul><ul id="89dca8c6-c677-4e83-a3e9-7296ace4eeaa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">work with stakeholders</li></ul><ul id="549a1ea1-4ffd-40ff-9d08-de424c89ac13" class="bulleted-list" dir="auto"><li style="list-style-type:disc">compound interest</li></ul><ul id="7a5cc782-8570-41d8-a42b-0e0ff8c3c7b7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">be resourceful</li></ul><p id="31f8e571-899d-4931-b71e-a3bff93ca626" class="" dir="auto">be flexible</p><ul id="cf1453c4-3983-46f0-a9a5-0fb9a24548b0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">high ground for change</li></ul><ul id="d6214d57-c573-4873-bb64-4c92b87b2d79" class="bulleted-list" dir="auto"><li style="list-style-type:disc">real option</li></ul><ul id="e11eab51-62af-402f-9536-36a9bb0b4871" class="bulleted-list" dir="auto"><li style="list-style-type:disc">diversify</li></ul><ul id="1e2051e5-ab40-4f6a-9463-9edb1dbb83f6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">slack</li></ul><p id="186425ee-1103-428c-b46b-5f9f451fed00" class="" dir="auto">meta-level strategy</p><ul id="c27ec4d1-47ec-42be-8e7d-22bc858fdc74" class="bulleted-list" dir="auto"><li style="list-style-type:disc">generative sequence</li></ul><p id="d7a4f149-2050-447c-8358-1249deaac944" class="" dir="auto">EoA의 진짜 핵심은 value(outcome observable)를 명확히 하고 mechanism에 대한 이해를 기반으로 매번 practice를 만들어내어야 한다는 점입니다. 애자일을 적용하려면 구체적으로 어떻게 해야 해요? 이렇게 물어본다면 애자일에 대해 완전히 잘못된 접근을 하고 있다는 뜻입니다.</p><p id="2746ab14-c931-42db-bf5f-a43bfebb129d" class="" dir="auto">애자일의 정수는 변통입니다. 변통을 하려면 실천법(practice로 추정)으로는 어림도 없습니다. 메커니즘을 알아야 하고 능동적 설계자가 되어야 합니다</p><p id="bd6c1bab-2cb1-49a3-95d6-36f3b9bc1bf5" class="" dir="auto"><strong>문제</strong></p><p id="16c0ead2-aebc-41a2-88ad-33e826b1b9b2" class="" dir="auto"><strong>애자일 선언문(Value)과 12가지 원칙(Principle)이 중요하다. 그런데</strong></p><ol type="1" id="379dcda4-42bc-4747-9222-e23769e7b30c" class="numbered-list" start="1" dir="auto"><li>사람들이 가치를 놓친다. Value -&gt; Principle -&gt; Practice로 이어지게 해야 하는데 사람들이 Practice에 많이 매몰됨.</li></ol><ol type="1" id="8099cbe2-7b36-47cc-9c0c-5717deab020b" class="numbered-list" start="2" dir="auto"><li>너무 프로그래밍의 관점으로만 본다. XP, PP, TDD, CI, 데일리 스크럼 등등. 하지만 그럴 필요가 없다.</li></ol><ol type="1" id="3191b23b-9fac-4830-a663-1ea24e6869f7" class="numbered-list" start="3" dir="auto"><li>비슷하게, mechanism -&gt; outcome observable -&gt; practice를 생각하지 못한다.</li></ol><p id="b9fd8fbe-bb6c-4f4b-ba25-e9f7d72ef818" class="" dir="auto">Mechanism 어떤 이치로 돌아가냐, 왜 이게 효과적이냐</p><p id="4ea20d3b-d831-4127-b060-534eb9bf6d03" class="" dir="auto">[후술할 내용에 나오지만 redundancy가 있을때 big loss를 피할 수 있다. big loss를 피하게 되면 불확실한 상황에서 유리해진다]</p><p id="ce5f3cf9-76ce-469a-85d0-2c519951a271" class="" dir="auto">즉 불확실한 상황에 잘 대처하려면 ,</p><ul id="c6cd786b-f4f0-4025-9f0d-afa1ce219e92" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Avoid Big loss</li></ul><ul id="fd009112-5135-45bc-b03f-909a37374866" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Achieve critical early with less effort</li></ul><ul id="77fcedf0-3939-4262-9ce8-2ecc589cf0b4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Learn as you go</li></ul><ul id="8e9cfd9e-722d-4311-b49b-f5aa41de7145" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Be flexible</li></ul><p id="4c90b08c-fc4d-441a-ba52-1df5e54156bd" class="" dir="auto">하면 되고</p><ul id="30cc526c-9c3e-4693-bd75-63a40ba88df3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Avoid Big loss 를 하려면 Redundancy, Detect Early, Asymmetry를 하면 된다.</li></ul><p id="401b84d0-51cd-4d1a-82a3-5634812864f0" class="" dir="auto">Outcome observable <strong>관찰 가능한 결과</strong></p><p id="4e2a37ec-0231-42f1-80fc-3688334d55a9" class="" dir="auto">잘되는 상태를 확인하는 질문</p><p id="a94ab59d-6c31-441c-a14c-b77080e91124" class="" dir="auto">우리가 어떤 상태여야 하는가를 나타내는데 그중에서 관찰할 수 있는것</p><p id="ce2338c7-69c4-4581-8fdd-35be08d6992c" class="" dir="auto">Redundancy가 잘 작동한다면 나타나야 할 결과치가 Outcome</p><p id="2ac36566-5d57-4a96-a938-8d7a32857608" class="" dir="auto">[메커니즘을 이해했다면 Outcome observable question(O.O.Q) 을 만들수 있어야 함]</p><p id="d9c26571-eaf5-445d-bd9e-5c9b3cb395d2" class="" dir="auto">이게 잘 안되면 Practice를 설계 해야한다.</p><p id="76d4524c-62c5-421c-88f4-c0766a9daf50" class="" dir="auto">O.O.Q 질문에 No 가 나오면 Practice를 설계 해야한다.</p><p id="baa27054-1c0b-46ee-995a-c385f71fd49f" class="" dir="auto">우리가 어떻게 하면 그렇게 갈 수 있을까?</p><p id="448e4984-4b6d-4f66-91a9-1482bbda2d3a" class="" dir="auto">이걸 실험해야하고 , 찾아가야 한다.</p><p id="de1897f7-96d9-4be7-a7e1-af9d40a0ce3e" class="" dir="auto">애자일의 프랙티스는 우리가 계속 찾아가야 하는거다.</p><p id="17369b46-e2fe-48b7-99a7-2d8084bbb779" class="" dir="auto"><strong>목적</strong></p><p id="8df8c4ed-e632-4e05-96d6-9f1a68334ed2" class="" dir="auto">EOA 프레임 워크는 기본적으로 변통을 훈련하는 겁니다.</p><p id="0901c6fa-a9f0-4b7b-8954-0b871721b9d4" class="" dir="auto">실제 삶의 상황들에 적용해 보시길 바랍니다.</p><p id="f18844b6-5ac6-4858-b5b6-f0a4711e5515" class="" dir="auto"><strong>해결책</strong></p><ul id="3c1389b1-492f-43b2-97b4-9017105806dc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사람들이 좀 더 애자일의 가치를 잘 알고 누릴 수 있게 정리한 게 아래 내용!</li></ul><ul id="483dfa4e-214e-4bad-ac8b-3b9d6f381e83" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 원리들을 체화하면 불확실한 상황에서 훨씬 잘 할 수 있을 것이다.</li></ul><h3 id="ac947dfe-4cc2-4699-8728-c5da0b09a418" class="" dir="auto"><strong>💡 But, 그 전에 아래 원리보다 중요한 진짜 해내야 하는 것</strong></h3><ol type="1" id="d8c28bc2-753d-41bf-bf33-627dd7f54c0a" class="numbered-list" start="1" dir="auto"><li>아래 메커니즘을 이해하고 있다면, ‘관찰할 수 있는 상태’를 떠올릴 수 있음.</li></ol><ul id="faa6c20e-63ec-44c0-b5c4-c5859050a338" class="bulleted-list" dir="auto"><li style="list-style-type:disc">“메커니즘이 잘 작동한다면 어떤 상태일까? 그걸 어떻게 알아챌 수 있지?” 이걸 떠올릴 수 있어야 한다.</li></ul><ol type="1" id="a721493c-cd61-43e4-b72a-d232e70c7cb0" class="numbered-list" start="1" dir="auto"><li>그 상태와 현재에 차이가 난다면 그 상태로 가기 위한 Practice를 떠올릴 수 있음</li></ol><ol type="1" id="3ac7d921-9ac7-4c09-8ae3-70c847810226" class="numbered-list" start="2" dir="auto"><li>메커니즘과 달리 관찰할 수 있는 결과와 Practice는 각자에게 맞는 것을 찾아가야 함. 왜? 이건 맥락에 따라 다르기 때문.</li></ol><ol type="1" id="e6a243b7-bc74-46fa-b25f-94260e3cf5af" class="numbered-list" start="3" dir="auto"><li>결국 우리는 크리스토퍼 알렉산더의 Generative sequence를 만들어갈 수 있어야 한다.</li></ol><ul id="c26c569b-2f68-4bb4-895b-463496da4df2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Nature of Order, Book 2</li></ul><ul id="b57f052e-52a1-4432-8849-fd3bf5817141" class="bulleted-list" dir="auto"><li style="list-style-type:disc">자연의 복잡함은 제작(fabricated)되지 않고 생성(generated)한다. 살아있는 과정을 통해. 중심으로부터 시작해서 점차 분화(differentiation)되며. (non - additive)</li></ul><ul id="347d8158-0e23-4fff-80f9-b0ebd32a17e1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">큰 기획을 작게 쪼개는 것은 복잡함을 제거하는 것이 아니다. 여전히 제작된 복잡함을 유발한다. 진정한 복잡함은 (과정상) 처음부터 작게 시작하고, 적절한 분화를 거치며 점차 복잡해지는 것이다.</li></ul><ul id="5dabb642-cb43-4282-9485-31666e2726a2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">생성의 과정은 시간에 걸쳐 진행되며, 그 과정에서 전체의 모습이 드러난다.(unfolding)</li></ul><ul id="bf80c31c-a5ab-4d8d-b74b-083587b967df" class="bulleted-list" dir="auto"><li style="list-style-type:disc">우리가 일하거나 살아가는 과정에서 작업물에 어떤 변화가 일어나고 있는지(애초에 ‘과정’에 걸쳐 ‘변화’가 일어나고는 있는지?) 나는 그 모습에서 살아있음을 느끼고 있는지?</li></ul><ul id="652b738e-2163-40cb-b3ba-b7e621642cd9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">생성의 과정을 통해 실수를 교정할 기회를 얻고, 복잡한 구조임에도 전체적으로 실수를 적게 유지할 수 있다. 반면에 제작된 복잡함은 실수를 교정할 기회가 없어서 복잡함을 만들었을 때 실수가 잦을 수밖에 없다.</li></ul><p id="ea2a85a4-4644-4e11-96f7-a43084bf9590" class="" dir="auto">파란색 - 창준님께서 직접 언급해주신 워딩</p><h2 id="08e75ea2-a402-4d70-aec9-af34d578f57b" class="" dir="auto">Mechanism</h2><h3 id="ee4b8360-f52b-4d55-88fa-edd56546f110" class="" dir="auto">1. Avoid big loss 큰 손실 피하기</h3><ul id="ba655344-d94d-451d-b99f-a8bc0f17574d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">자잘한 손해는 감수하고, 큰 손실은 피하는 것.</li></ul><ul id="0103d3ce-a559-4feb-b46a-4da3d1ca2a8f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">불확실성이 높을 땐 큰 손실을 피하는 게 중요하다. 언제 어떤 성공이 터질지 모르기 때문에 오래 살아남는 것이 무조건 유리함. 손실들이 자잘하게 오게 해야 한다.</li></ul><p id="6c1541b0-0707-4f90-ac5c-e6063c756f77" class="" dir="auto">O.O question - 얼핏 보기에 망하지는 않을 것 같은지? / 이대로 가도 게임오버 되는 건 아닌지 확인했는가? / 프로젝트가 만약 잘못되어 손실을 보더라도 감당 가능한가?</p><h3 id="48cbf0c4-e26e-4547-95a7-1bcd749fb3d8" class="" dir="auto">1-1. Redundancy : 구멍이 있을 경우 안전망을 여러겹으로 해서 잡도록</h3><p id="8a86036b-88e7-4860-ab10-0868f96a61fa" class="" dir="auto">중복을 허용하기</p><ul id="bb0872ec-f1e5-4dde-8f03-78fd1a662e33" class="bulleted-list" dir="auto"><li style="list-style-type:disc">중복은 기본적으로는 비효율이지만, 불확실성이 높은 스타트업의 경우에는 한 명만 할 수 있는 일이 있는 게 위험할 수 있다. 그 사람이 없어졌을 때를 대비할 수 없기 때문.</li></ul><ul id="3a5eb70c-fb85-4948-91e1-a2ca69deddc8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그럴 때 두 명이 같은 일을 할 수 있다면 중복으로 일하게 되어 비효율이 생기지만 한 명이 사라지거나 다른 걸 해야 할 때 해결하기 좋다.</li></ul><p id="7a1a11d6-8338-4f32-94e9-4408820f726f" class="" dir="auto">ex) 페어 프로그래밍은 방향을 설정하는 내비게이터가 있고 그 얘기를 들으면서 직접 타이핑을 하는 사람이 있다. 두 명이 한꺼번에 코드를 개발하는데, 비효율적인 것 같지만 서로 같은 방향으로 맞춰가는 과정에서 다르게 생각하는 부분들을 합쳐서 개발하기 때문에 놓칠 수 있는 부분도 챙길 수 있고 어떤 점에서는 더 빠르게 개발해 낼 수 있다.</p><p id="9a064b5f-6c0e-4d2d-ac7d-bb0fc7aa969b" class="" dir="auto">redundancy는 And 조건이 아니라 or 조건이다.</p><p id="47f33320-370a-491e-8cf0-954ff151591d" class="" dir="auto">AND: 모든 개발자가 한번에 버그를 찾을 확률</p><p id="32c840fe-a46a-46b1-b1dc-ae06fa671923" class="" dir="auto">OR: 적어도 한 명의 개발자가 각각 버그를 찾을 확률</p><p id="dae5f35a-a310-4afd-834e-48546d65ae56" class="" dir="auto">and 조건 =  A*B  / <strong>or 조건</strong> =  1 - (A*B)</p><p id="2f8969e3-f796-40b4-939b-41a698de9416" class="" dir="auto">and 조건은 숫자가 많을수록 기하급수적으로 줄어들고,</p><p id="15e2c4b0-a857-47d9-b74a-fd4974a1c1d1" class="" dir="auto"><strong>or 조건</strong>은 숫자가 많을수록 기하급수적으로 늘어난다.</p><p id="a7066d2e-c273-4775-8e5b-5d6b278eaf3a" class="" dir="auto">개발자 1명이 자신이 맡은 영역에서 어떤 버그를 찾아낼 확률을 0.3 못 찾아낼 확률을 0.7이라고 가정 했을 때</p><p id="e35147ac-a55c-4298-b81d-ccc2caf881cb" class="" dir="auto">개발자 2명이 각자 자기 영역에서만 버그를 찾아내서 전체 프로젝트에서 그 버그가 사라질 확률 - 0.3*0.3 = 0.09 [and 조건]</p><p id="597b16ad-b4ab-4f7c-b639-b5e271a5311d" class="" dir="auto">한 사람이라도 그 버그를 찾아내어 다른 개발자에게 알려줘서 다 같이 해결할 확률 1-0.7*0.7 = 0.51 <strong>[or 조건]</strong></p><p id="d3c26c02-5f80-4ae7-afbf-d4669fd4e31b" class="" dir="auto">개발자 7명이 자기 일만 할 경우 전체 프로젝트에서 버그가 사라질 확률 (0.3)^7 = 0.0002</p><p id="5c6f6e96-8637-498e-a45a-3da6384b8c4d" class="" dir="auto">한 사람이라도 그 버그를 찾아내어 다른 개발자에게 알려줘서 다 같이 해결할 확률 1 - (0.7)^7 = 0.9176</p><p id="9c1ef7b8-47e2-4250-82b4-1f87cefe0159" class="" dir="auto">0.0002 와 0.9176간의 차이는 약 5,000배</p><p id="aa38ba4a-59ea-45f4-b4c5-ad1a5ed78ed1" class="" dir="auto">두 확률 간의 차이는 사람 숫자가 많을수록 기하급수적으로 늘어난다.</p><p id="fc3019cd-4684-4900-a407-5c427ae95faa" class="" dir="auto">김창준, 『함께 자라기』,인사이트(2018) p.185-9 애자일 확률론 참조</p><p id="361194f8-01bc-41a6-a2a4-db132bda61e0" class="" dir="auto">O.O question - 빵꾸가 났을 때 plan B가 있는가? 사람 한 명이 빠져도 프로젝트가 굴러갈 수 있는가?</p><h3 id="ae878748-6551-4483-99bd-e8e5118462ee" class="" dir="auto">1-2. Detect early 문제를 빠르게 감지하기</h3><p id="c60eccec-fac5-4aca-9fcd-ebdd6b9473d7" class="" dir="auto">조기 발견</p><ul id="3d164106-04b2-472d-8acd-d76bea302edf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제가 되는 상황을 빠르게 감지해 내는 것. 문제가 될 수 있는 부분을 먼저 캐치하고 더 큰 문제가 되기 전에 해결하는 것.</li></ul><ul id="37c08e17-34de-46cb-bfcd-46b7bb74cd54" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이건 혼자서 하는 것은 어렵다. 여러 명이 여러 관점으로 보면 문제가 아니라고 생각했던 것에서도 문제를 발견하고 해결할 수 있다.</li></ul><p id="929746ca-4888-4e4d-ad78-4d83b358db12" class="" dir="auto">ex) 짝 프로그래밍을 하면 2명이 있기 때문에 오류나 버그를 좀 더 일찍 잡아낼 수 있다.</p><p id="e67e0fc7-629b-43ff-a9c4-35354f841f9b" class="" dir="auto">소프트웨어 개발에서는 문제를 나중에 고치게 되면 비용이 커진다.</p><p id="bbf67fca-d070-417b-9ff0-e1527e52e09c" class="" dir="auto">ex) full day 워크샵 하기 전에 1대1 미팅을 자주 했다. - 세션이 엄청 유리했음 (김자유님)</p><p id="04573fab-f6fa-4d88-92fd-f88bd73ea2d6" class="" dir="auto">O.O question - 오류나 버그가 빨리 감지되는 환경인가? / 어느 누가 보더라도 문제를 빠르게 감지할 수 있는 상황/환경인가?</p><p id="0653302b-4d47-4d85-b998-8493ec50a7e8" class="" dir="auto">Practice 예시 - premortem</p><h3 id="d195cad2-5a92-4aec-ac89-8b071ac03623" class="" dir="auto">1-3. Asymmetry 비대칭적인 구조 확립 - 손해의 크기는 상한이 있고, 이득의 크기는 상한이 없다.</h3><p id="9d32a1c2-7f15-4189-b8d1-b589318e82bb" class="" dir="auto"><strong>손해는 하한이 있고, 이득은 상한이 없는 구조 만들기</strong></p><ul id="c4589675-5345-425f-916e-0e7262a96e71" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제가 커지는 것에는 상한선을 두고, 이익이 되는 것에는 상한선을 없앤다. 문제가 되는 것과 이익이 되는 것을 비대칭으로 만들기</li></ul><ul id="39c3f645-8926-480d-b7a1-7b9b7d6d66f6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">비대칭성 / <a href="https://www.google.com/url?q=https://www.google.com/url?q%3Dhttp://www.yes24.com/Product/Goods/11087684%26amp;sa%3DD%26amp;source%3Deditors%26amp;ust%3D1724049854785805%26amp;usg%3DAOvVaw19-Vrcf6rYhoN4ZDPdtk34&amp;sa=D&amp;source=docs&amp;ust=1724049854838734&amp;usg=AOvVaw2Tftc6FDIBgjL19ufTf9Af">anti-fragile</a> (나심 탈렙) 참조 / less pain more gain</li></ul><ul id="c1e42daa-8642-442a-bac8-da2dccbb2334" class="bulleted-list" dir="auto"><li style="list-style-type:disc">시간의 흐름에 따라 손해가 되는 것이라면 시간을 정해두고 그 시간 안에 끝내서 최대의 이득을 내면서 비대칭을 이룰 수 있도록 할 수 있다. ex) 타임박싱</li></ul><ul id="ae0a7038-5675-42cb-85cd-86de2f74a2f9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">불확실한 일일수록 due를 박아버리는 것도 예시. 이 시간 내에 어떻게든 해내고 안되면 포기한다 (손실을 그 기간만큼으로 줄이는 것)</li></ul><ul id="908c65d7-aaef-4223-bf03-82075760f647" class="bulleted-list" dir="auto"><li style="list-style-type:disc">일/사업을 설계할 때 일을 하면서 돈을 딸 확률은 높지만, 돈을 잃은 확률은 적은 (혹은 이득의 크기는 상한이 없고, 손해의 크기는 상한이 있는) 게임을 하도록 설계해야 한다는 뜻</li></ul><ul id="f02bff15-a96a-4eda-94d3-0ebeacc902ca" class="bulleted-list" dir="auto"><li style="list-style-type:disc">쉽게 말해 “밑져야 본전&quot;이라고 느껴지는 (잃을 돈에 명확한 상한을 두는) 일을 하는 게 좋다는 뜻</li></ul><p id="1af24a48-515a-4e81-9c3e-12f2b21eaabd" class="" dir="auto">Effectuation의 Affordable loss 참조</p><p id="7790dc9f-55d6-4eb2-83e5-adf7bcb97e63" class="" dir="auto">Affordable loss 와 다른점 - Asymmetry 는 구조를 확립하는 것.</p><p id="9e42389d-4d81-4538-8684-2b7c10828ab3" class="" dir="auto">ex) 운동은 Affordable loss의 예시 - 시간과 에너지를 투자해서 건강과 활력이라는 이득을 얻지만 대박이 터지지는 않는다.</p><p id="6c986808-b27a-4fde-8618-19c4f1c72da0" class="" dir="auto">anti - ex) 음주운전 - 대리비를 아끼는 약간의 이득에 비해 사회에서 퇴출당하는 하한선 없는 손실을 볼 수 있다.</p><p id="9b19c9d3-2ea6-4ff3-89c4-1115c118328b" class="" dir="auto">ex) 인간관계만큼 assymetry한 게 없다. 좋은 쪽으로든 나쁜 쪽으로든</p><p id="4aff4a5e-da45-4c26-aa1a-951e75557ac8" class="" dir="auto">ex) 창업도 asymmetry 하지 않나? - 박정수님</p><p id="2e73e38a-47eb-4e18-a3be-ebcf3b3a7cc0" class="" dir="auto">ex) 시간 투자하는게 assymetry의 가장 좋은 예시, 배휘동님 / 창준님 생각도 비슷</p><p id="ff6ac489-ecf0-45dd-90be-dd3563475c59" class="" dir="auto">O.O question - 이익은 제한되면서 손실이 무한대는 아닌가? (프래질한가) / less pain more gain<a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt2">[b]</a><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt3">[c]</a> 한 구조인가? (안티프래질한가) / 모임할때 타임박싱 했는가?</p><p id="08a25de1-c17c-4e11-bec8-70538606f2a6" class="" dir="auto">Practice 예시 - premortem</p><h3 id="c67de55a-b8ca-4fb8-a7ef-9163955c13f9" class="" dir="auto">2. Learn as you go<a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt4">[d]</a><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt5">[e]</a> 진행하면서 똑똑해지기</h3><ul id="c58a3e5a-d439-493a-8d19-df301c80adb8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">진행하는 과정에서 배움을 얻고 그 배움을 통해 더 좋은 방향으로 진행하는 것</li></ul><ul id="6781fa81-1422-4970-a622-72cd0b6c7870" class="bulleted-list" dir="auto"><li style="list-style-type:disc">불확실성이 클수록 배우는 것이 중요하다.</li></ul><p id="fa2db0fd-b29b-4801-9a93-707d9726dd15" class="" dir="auto">ex) 짝 프로그래밍의 경우 두 명이 작업하면 나 혼자라면 몰랐을 접근법, 새로운 정보를 알게 된다.</p><p id="59c4bbdc-1e4e-42ba-a598-b9a17f4c8ed7" class="" dir="auto">주의) 진행하면서 배운다. 배우고 나서 진행하는 건 아님</p><p id="2a3142df-efbc-4bf2-b065-e24418a011d1" class="" dir="auto">O.O question - 진행하면서 학습하고 있는가? / 이번 혹은 다음 이터레이션, 프로젝트에 지난번에 배운 것을 활용하고 있는가? / 이번 프로젝트를 하면서 새로 알게 된 점, 배운 점이 있는가? / 회고 했는가?</p><h3 id="85f0fd96-2862-4739-8100-c6450a2df8de" class="" dir="auto">2-1. Feedback &amp; adapt 진행 과정 중 지속적으로 &quot;좋은&quot; 피드백을 받고 이를 통해 가는 방향/방식을 조정</h3><p id="faa4aa0d-8848-411c-9220-695c65face88" class="" dir="auto">피드백을 받고 재조정하면서 나아가기</p><ul id="f3af81c3-f5c3-400d-a87c-9e5023c8b189" class="bulleted-list" dir="auto"><li style="list-style-type:disc">피드백을 받고 조정하면서 더 나아지는 것. 현재 진행한 것에 대해 피드백을 받고 그 피드백을 기반으로 더 나은 방향으로 조정하거나 현재 하던 것과 다른 방향으로 진행해 보는 것</li></ul><p id="45f85e20-546d-4726-9fab-e9051cc1bf7b" class="" dir="auto">ex) 짝 프로그래밍에서 둘이서 같이 하면 조정할 일이 많아진다. (서로 생각이 다르니까) 피드백이 잦을수록 배우는 게 많아진다.</p><p id="363697ec-9b9d-4bae-b920-8da33467a563" class="" dir="auto">ex) 5분마다 회고하기 (김자유님)</p><p id="2d350eda-3c18-4982-9d88-c278ff721bd6" class="" dir="auto">O.O question - 피드백을 받고 있나? / 피드백 주기가 너무 길지는 않은가? / 피드백 받은 걸로 재조정이 일어나고 있는가? / 피드백을 누구에게서 받고 있나? (나 자신, 동료, 고객, stakeholder)</p><h3 id="8dbff654-6f55-43c5-bcfa-af7c770b9ce6" class="" dir="auto">2-2. Receiving -&gt; Seeking new info 닫힌 시스템으로 있지 말고 계속 &quot;새로운 정보&quot;를 찾으려고 의식적으로 노력. 우리가 지금 배워야 하는 것은 뭘까?</h3><ul id="9c92df52-c83b-40c7-ab6f-2cf1390557a2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나 혼자서라면 전혀 생각 못했을 접근법 / 내가 전혀 몰랐던 <strong>새로운 정보</strong>를 얻는 것. 이 과정에서 학습이 빨라진다.</li></ul><p id="ebc8059b-6f33-43c3-a093-e82d9d2d2a8a" class="" dir="auto">닫힌 시스템만 있는걸로 오해하면 망한다.</p><p id="22b8b8ef-1458-4c5c-8215-204b4b8b495f" class="" dir="auto">현실은 항상 오픈 시스템이다 , 경계가 닫혀있지 않다</p><p id="6874476d-8b2a-4c07-9790-bdbce5cfaf3f" class="" dir="auto">항상 예상못한 인물이 게임에 참여한다.</p><p id="509240fa-12c8-443a-806b-61d23496fe98" class="" dir="auto">근데 우리는 closed system 으로 생각하는 훈련을 너무 많이 받았다. (학교)</p><p id="05ba9a59-24fa-45f3-9e28-e2f537ffe76c" class="" dir="auto">현실에서는 상사가 나에게 일을 시킬때 그 단계의 모든 조건을 줄 수 없다. (열린 시스템)</p><p id="ae104f2b-296f-473c-a531-2a255a21d81b" class="" dir="auto">불확실성이 높을때는 , 닫힌 시스템이 아니라는걸 의식적으로 얻어야 한다.</p><p id="f8cd8e76-b396-4ed5-ad66-c703a0c04382" class="" dir="auto">리시빙보다 seeking new info 가 더 맞는 표현일 수도 있다.</p><p id="1ed4a37e-d090-4f79-b9fd-87270914d14c" class="" dir="auto">바깥의 정보는 뭘까를 의식적으로 구해야 한다. 더</p><p id="c26cfcd5-dd23-445e-b238-d144ca2a9d84" class="" dir="auto">우리가 생각지도 않은 정보가뭘까?</p><p id="3d229750-b5f5-4f2b-9996-7b6dd9fcfb5e" class="" dir="auto">필요한 정보가 뭘까보다 우리가 고려 아예 안하는 정보가 뭘까? 가 더 좋을 수 있다.</p><p id="86862be0-9122-49af-be0f-752e55880836" class="" dir="auto">회의가 겉돌 때 정보가 부족해서라고 정의내릴때 넘어갈 수도 있는 경우가 있다. <a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt6">[f]</a></p><p id="96ca2e9b-8d28-4c37-9a9f-a419d6ac82d2" class="" dir="auto">우리의 박스를 벗어난 정보가 필요할 수 있다.</p><p id="122d0a16-dc89-4dc1-a754-b21c1b601ce2" class="" dir="auto">ex) 시뮬레이션을 할때 모더레이터에게 , 지금 이걸 더 잘하는 방법이 뭔가요? 라고 물어보는 것.</p><p id="32b77428-1322-4aaa-aaf9-b3423b8c0f8b" class="" dir="auto">ex) 우리가 보통 광고를 시작하고 광고를 최적화하는 과정 자체에서 CAC나 eCPM등의 정보를 계속해서 얻는 것이 예가 될 수 있다. 또 다른 예시는 유저들의 event log를 보면서 새로운 정보를 얻는 것</p><p id="1e891516-b8b7-4507-bb42-4e7ce3339e3c" class="" dir="auto">ex) 지인/ 약한 연결고리(weak tie) / 업계 동료 인맥 모임에서 나 혼자서라면 전혀 생각 못했을 정보나 아이디어를 듣는 경우</p><p id="24321b79-833e-4ae9-8290-8bf5cb6c0f65" class="" dir="auto">ex) 좋은 회고 - 아 맞다맞다. 할 수 있는 회고</p><p id="85e526a8-41ad-4c78-b381-67041bc7bd4f" class="" dir="auto">O.O question - 새로운 정보가 유입되는 환경인가? / 지금까지 과업을 하면서 새로운 정보를 접해본 적이 있는가? / 최근에 내가 전혀 몰랐던 새로운 정보를 받았던 게 언제인가? / 근래 1개월간 생각하지 못했던 새로운 아이디어를 얻은 경험이 있는가?</p><h3 id="d2f22b1f-2c22-40cb-abbc-4b8abcb1b356" class="" dir="auto">2-3. Many projects, Sequential 많은 프로젝트를 하는 것처럼 순차적으로 나아가기</h3><p id="62415e88-4497-4155-9270-71a1b9cb91d8" class="" dir="auto">하나의 프로젝트를 마치 여러개의 프로젝트인 것처럼 변형해서 접근하고, 하나 완료하고 다음 하나 하는 식으로 해서 그 여러개의 프로젝트가 축적이 되게.</p><ul id="9d25f1e8-d4f9-4d6e-af25-758e21d74918" class="bulleted-list" dir="auto"><li style="list-style-type:disc">하나의 큰 덩어리 프로젝트를 작은 여러 번의 프로젝트로 나누어서 진행하는 것</li></ul><ul id="30d8a72d-3818-4daa-b92a-0e20fee64398" class="bulleted-list" dir="auto"><li style="list-style-type:disc">애자일은 하나의 프로젝트를 마치 1천 개의 프로젝트를 하는 것처럼 만들어 버린다. 변형을 한다는 것.</li></ul><ul id="21500dce-5511-48ba-9fd4-98dd677634df" class="bulleted-list" dir="auto"><li style="list-style-type:disc">보통 기능을 개발할 때 1주 또는 2주 단위로 업무를 분할하여 진행하는데 이런 식으로 큰 업무를 작게 나누어서 여러 개의 프로젝트로 진행하는 것.</li></ul><ul id="80f0139e-2781-49cc-bd13-97b2e7b01887" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Sequential은 이걸 순차적으로 하면서 이번 프로젝트에서 배운 거를 다음 프로젝트에 적용하는 것.</li></ul><p id="041e8cb5-df25-4ce5-86e8-b13eff90fd99" class="" dir="auto">,</p><ul id="299efbf1-fece-40aa-b18b-d4b751e00f15" class="bulleted-list" dir="auto"><li style="list-style-type:disc">단순히 n분의 1로 쪼개는 건 아니다. 사람 얼굴을 그리는 거라면 처음에 얼굴 대충이라도 그리고, 두 번째 때 디테일을 더하고, 세 번째 때 완성하는 것. 첫 1/3에 눈 그리고, 2/3에 코 그리고, 3/3에 입 그리는 것이 아니다.</li></ul><ul id="efc61da0-a4c1-46b9-997f-1b87d3daa179" class="bulleted-list" dir="auto"><li style="list-style-type:disc">단순히 쪼개는 것이 포인트라기보다 ‘쪼개서 피드백과 새로운 정보를 얻고 반영할 수 있는 구조를 만드는 것’이 핵심.</li></ul><p id="552f9c8b-e143-4404-8b74-55699199dfd1" class="" dir="auto">ex) 스프린트</p><p id="7b5537f1-ede8-45e3-9bb2-2f71a36f6a49" class="" dir="auto">O.O question - 프로젝트를 딱 하나만 하려고 한 건 아닌지? / Task를 단순하게 기계적으로 나누진 않았는가? / 프로젝트가 순차적으로 구성되어 있는지? / 다음 프로젝트를 염두해 둔 행동을 하고 있는가? (1회성이 아니다)</p><h3 id="9536042a-5494-4ea9-91a5-9a5835f8dcfe" class="" dir="auto">2-4. Gradient 0에서 1로 바로 가려고 하지 마라. 경험이 연속적으로 되어야 한다.</h3><ul id="c631efc4-7b02-45c1-a1e9-af4ed339a438" class="bulleted-list" dir="auto"><li style="list-style-type:disc">한번도 팔아보지 않았던 물건을 시장에 팔려고 한다면 정식으로 파는 것과 팔지 않는 것 중간 즈음의 경험을 해보는 것이 Gradient.</li></ul><p id="217d19c7-aa7a-416e-80cb-f7d57b4a6bc9" class="" dir="auto">ex) A4에 뭘 써보자고 했을때 사람들이 못해서,  이 프로젝트에서 제일 중요한 단어 하나만 써보자고 함.</p><h3 id="2ab9fdf0-e375-40d0-ac96-74f4db083f37" class="" dir="auto"><strong>3. Achieve critical early with less effort 초기부터 맥자리를 때린다 </strong>핵심적인 것을 먼저(일찍) 적은 노력으로 성취하기</h3><ul id="9d6991a0-a719-48c0-918b-7c903f7e2104" class="bulleted-list" dir="auto"><li style="list-style-type:disc">처음부터 마지막에 영향을 주는 결과를 미리 확인하는 것</li></ul><ul id="1d94ffe0-24e1-4970-a3f8-30030802d12a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱 광고 단가를 확인하기 위해 Fake APP을 만들고 그 앱을 적은 금액으로 광고 돌려 사용자가 다운받는 단가를 확인하는 것이 대표적인 예시이다. 일반적으로 앱을 완성해야 알 수 있다고 생각하지만 이렇게 만들어버리는 것!</li></ul><p id="1742d3c8-77b3-4426-9838-3c4f59ffef8e" class="" dir="auto">O.O question - 더 적은 노력을 들이면서도 일찍 핵심적인 무언가를 성취할 방법이 있는가? / 핵심이 뭔지</p><h3 id="c704e667-6d3e-438a-9eeb-345a634d0065" class="" dir="auto">3-1. Piecemeal &amp; center first - 점진적으로 접근해서 초기부터 비용을 줄이되(early, less effort), 핵심부터 시작(achieve critical).</h3><p id="99122da2-332a-4761-8082-a3689ff6639c" class="" dir="auto">가장 중요한 것을 먼저 하되 작은 단위로 쪼개서 조금씩 진행하기</p><ul id="342cf451-ed66-4065-8d22-7b74142da2b0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">무엇인가 진행할 때 심리적으로 부담을 주지 않는 선에서 스텝을 밟아가듯이 조금씩 진행하는 것</li></ul><ul id="10bf2caa-9330-41f7-ad24-f106ac60b3fb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">큰 덩어리를 한 번에 진행한다는 생각보다 잘게 나누어서 부담을 낮춘 상태로 진행하게 해주는 것</li></ul><p id="ce89c6b0-27df-44bf-b972-3d6dd3fcdc39" class="" dir="auto">조금씩 하면서 성취감을 높여가는 스몰 윈을 추구</p><p id="f907d654-bfc1-4409-bb2b-085210630145" class="" dir="auto">그러면서도 중요한 것부터 해야 한다.</p><ul id="f7e9db8e-5c0e-4aba-9421-c6d21e8d87ac" class="bulleted-list" dir="auto"><li style="list-style-type:disc">‘센터를 드러내게 하는 가장 심리적 부담 없는 작업이 뭘까’를 생각하자. 느낌이 좋아야 한다..!</li></ul><ul id="b45293ee-aaac-4724-b6d7-da3e6ef1fee1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">무엇인가 진행할 때 심리적으로 부담을 주지 않는 선에서 스텝을 밟아가듯이 진행하는 것. 기계적으로 쪼개는 걸 의미하는 게 아니다. 훨씬 유기적인 개념. (feat. Nature of order)</li></ul><ul id="ca8b0fcf-57da-4018-b4eb-b75279f9b426" class="bulleted-list" dir="auto"><li style="list-style-type:disc">‘Center’가 단순히 가운데를 의미하는 것이 아님. 크리스토퍼 알렉산더의 ‘Center’, 가장 중요한 것을 의미.</li></ul><ul id="051bfed7-6dd8-4f01-909e-d9bc960a3ed0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Critical보다 훨씬 복잡한 개념이긴 하지만 이렇게 이해하면 좀 쉬움. 아무튼 가장 중요한 걸 체크하는 게 첫 번째.</li></ul><ul id="2d2f67d8-1490-43a5-aa99-b2f2709de00d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">창준님께서 예시로 든 건 유명 과자 회사의 신제품 출시.</li></ul><ul id="6ca7a9e1-3cee-4062-8a35-e9b7b36f3848" class="bulleted-list" dir="auto"><li style="list-style-type:disc">연구 단계가 너무 오래 걸린다. 제품 개발 후 포장하는 것도 되게 중요한데, 그쪽도 연구하고 개발하는 데 오래 걸린다. 어떻게 포장해야 하는가.</li></ul><ul id="b67bd7f9-fa93-46b9-8e59-2c5f192db416" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그래서 ‘센터’로 생각한 게 일단 가장 중요한 건 소비자들의 반응이니까, 그 측면에서 어떤 정보가 생기면 센터라고 느끼겠는가를 일하는 사람들에게 물어봄. 그 결과 시안을 만들어서 대형 할인 매장 차장에게 부탁해서 할인 매장 복도에 다른 과자랑 섞어서 전시함. 거기서 소비자들이 과자 골라서 카운터 올 때 인터뷰 하기.</li></ul><ul id="860e8f18-3e5b-428a-9775-a04ce7c76e5c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그전까지만 해도 우리는 제조 업계이니, 애자일이 불가능하다고 생각했는데 그 활동이 센터 역할을 해서 그걸 중심으로 여러 변화가 생겼다. 이 사례가 조직을 변화시키는 것의 센터라고 생각. 어떤 씨앗, 핵심 포인트, 중요한 것.</li></ul><ul id="578f7233-f05b-4f31-a4ff-e31a3672fc2e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">센터가 되는 아이디어가 없으면 중구난방이 되는데, 센터가 있는 아이디어가 있으면 그걸 중심으로 디벨롭됨. 당장 사무실 분위기만 봐도 센터가 있는 사무실은 주의가 집중되는 게 있다.</li></ul><ul id="599e2b60-545f-46f4-8303-3a4bd4b995c5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">[그걸(센터를) 중심으로 덧붙이면서 발전시켜나갈 수 있나?], [그게 사람들의 attention이 focus 되는 곳에 있는가?] 이게 핵심.</li></ul><ul id="f1e61484-633b-46fb-b963-4bfed14ca33a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">“우리에게 중요한 가설을 빨리 검증한다”고 생각하면 됨. 이걸 중심으로 계속 덧붙이면서 발전!</li></ul><ul id="97ba81e5-2ef8-40c4-b8ba-f2bd1c2d070b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">피스밀로 하면서 안 중요한 것부터 하면 불확실성 속에서 불리해지게 된다.</li></ul><ul id="36776427-7881-4d84-91f2-3cf3e48de5de" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여기서 중요한 건 나중에 이게 잘못되었을 때 큰일 나는 핵심 가설, 근본적인 가설을 먼저 하는 것도 이에 해당한다.</li></ul><p id="c5d7defe-d833-4f0c-a8aa-dbfd0d216d44" class="" dir="auto">O.O question - 과업은 해볼 만한 느낌이 들도록 쪼개져 있는가? 핵심은 건드리지 못한 채 변죽만 울리는 건 아닌가? 검증 안 하면 큰일 나는 핵심 가설을 다루고 있는가?</p><p id="05bdf018-54fe-44ce-b89d-bf3a0d1df464" class="" dir="auto">ex) 의견을 스코어링 해서 빨리 의사결정하기 (김자유님) - 보통의견 핑퐁하면 말 잘하는 사람이 이기거나 하는데, 스코어링 하면서 모든 사람의견 수렴 하면서도 빨리 결정 한다.</p><h3 id="3e2a53c2-bed8-4bd4-b2ef-921a8ff62df0" class="" dir="auto">3-2. Work w/ stakeholders 프로젝트의 성공과 실패에 영향을 주거나 받는 사람들을 파악하고 이 사람들과 계속 협업</h3><ul id="480e2e66-9433-4373-801d-3ea5a260ae62" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Stakeholder - 과업의 성공과 실패에 큰 영향을 주는 사람. 과업을 진행하는데 중요한 사람과 함께 진행하는 것. 팀원과 함께 논의하고 업무를 진행하는 것</li></ul><p id="2bc2edb1-aaa3-430b-a985-878aedb12d84" class="" dir="auto">stakeholder : 성공과 실패에 영향을 주거나 받는 사람.</p><p id="414c4209-ab38-4d21-bf70-f5683b186f0f" class="" dir="auto">ex) 외부 프로모션 처음부터 외부 직원이랑 같이 진행하기. 우리가 옵션 다 만들어서 제안하지 말고.</p><p id="64d067ed-8fb1-4faf-adde-80532acb1f6e" class="" dir="auto">ex) 김진원님이 노르웨이에 가서 오로라를 찍기 위해 오로라 헌터를 먼저 만나서 중요한 정보를 들은 이야기</p><p id="7a81a22e-5290-43c4-89c6-02ad3eb0fec6" class="" dir="auto">O.O question - 고객 참여가 이루어지고 있는가? / 이해관계자와 협업하는 구조가 만들어졌는가? / 미처 협업해야겠다고 생각지 못한 이해관계자가 있는가?</p><p id="f7f5fed6-22bb-44f0-90df-dd4e2aa629b2" class="" dir="auto">3-3. <strong>Compound interest</strong> : small win, self-efficacy, 이전에 나온 걸 활용</p><p id="734e1496-fde1-4663-a931-f0463f298212" class="" dir="auto">작은걸 만든다에 방점이 있는건 아님...</p><p id="0c39a290-edcd-4c32-87fa-37ffe2998543" class="" dir="auto">그걸 기반으로 뭘 한다이다.</p><p id="3606d6db-1176-4a31-856e-1e533b9edb9e" class="" dir="auto">더글라스 앵겔바르트의 B 작업 , C 작업 이야기와 맞닿아 있다 (함께 자라기 책 참조)</p><p id="f0d54b19-8634-4c1e-b7e5-9e3db85a1048" class="" dir="auto">내가 만들어낸 어떤 아웃풋,을 다음 작업의 인풋으로 쓴다.</p><p id="96d647d0-f737-4793-80bd-39c79cbccb2b" class="" dir="auto">3-4. Be resourceful</p><h3 id="b6e6089d-05a1-4274-9b5b-b0a464e20a67" class="" dir="auto">4. Be flexible 언제든 방향 틀기 좋게</h3><ul id="8554958a-8f7d-438a-bbea-646bf07e6db0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">유연하게 대처하며 진행하는 것</li></ul><h3 id="0bea432e-0605-4b74-8048-e08c36c6847d" class="" dir="auto">4-1. High ground for change 나중에 어떤 변화가 와도 유리하게끔 할 것.</h3><ul id="ae633f77-83d0-42d4-8bea-a950a6052e1c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">변화에 대해 유리한 지점을 먼저 차지하는 것 (전쟁에서 유리한 고지) 하면 좋은 여러 가지가 있으면 앞으로 무슨 일이 일어나든 좋은 것을 택하는 것. 미래가 어떻게 돼도 유리해지는 일을 하는 것.</li></ul><ul id="1db38b62-0625-4cae-8a5b-901bc8100690" class="bulleted-list" dir="auto"><li style="list-style-type:disc">같이 과업을 진행하는 사람끼리 지식 공유, 신뢰 쌓기 등 미래가 바뀌어도 상관없는(=의미 있는) 것들을 하는 것</li></ul><p id="ebdd5043-eba9-4417-9317-11c5f956a936" class="" dir="auto">ex) 프로젝트를 같이 하는 사람들 간의 신뢰 : 설사 프로젝트가 중간에 엎어져도 멤버들 간 신뢰가 쌓여있으면 유연하게 대응할 수 있다. 그래서 프로젝트 초반에 신뢰를 쌓는 것이 중요.</p><p id="fae6e7f5-9422-46f7-b436-e0ca324ab04a" class="" dir="auto">ex) 짝 프로그래밍은 신뢰와 지식이 쌓이기 때문에 다음에 뭘 해도 유리해진다.</p><p id="00e34d31-ee0b-4b30-94db-ae9177557ede" class="" dir="auto">O.O question - (협업 시) 파트너와 신뢰를 쌓아가고 있는가? / 지식이 공유되고 있는가?</p><h3 id="093c26cb-09a9-4147-8008-b6d7722f0478" class="" dir="auto">4-2. Real option 약속(commitment)은 미룰 수 있는 지점까지 미룬다. 나중에 이래도 되고 저래도 되게 하는 옵션을 살려둔다. 방향을 틀 수 있는 여지를 남긴다.<a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt7">[g]</a></h3><ul id="41bb6d26-4480-4822-920b-e2dd66bbf6e3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">지금 진행해도 되고 나중에 진행해도 상관없는 옵션을 만든다. 불확실성이 높은 상황에서 계획을 촘촘하게 짠다고 불확실성이 나아지는 게 아니기 때문. 지금 미리 결정하지 않고, 나중에 이렇게 해도 되고, 안 해도 되는 옵션을 많이 만드는 것</li></ul><p id="f3f37df7-3862-4b3b-afeb-e59d395f382f" class="" dir="auto">ex) 예를 들어 같은 상황이라도 조직 사이즈가 작으면 변화 필요가 생길 때 더 유리</p><p id="4f9a69da-dbaf-440e-937a-2ea4e55c7128" class="" dir="auto">ex) 예를 들어 문서를 만드는데 초안을 작성해 둔 상태로 만나서 미팅을 하게 되면 초안에 이미 결정된 것들에 대한 유연성이 떨어지며 선택할 수 있는 범위가 줄어든다. 작성해야 할 내용이 불확실한 문서라면 초안은 최대한 덜 완성된 상태로 해야 더 좋은 상태의 문서가 나올 수 있다. (물론 상황에 따라 다르다)</p><p id="118240b3-6992-4571-af7c-5df665bfb412" class="" dir="auto">ex) 집을 짓는데 재료부터 다 사게 되면?? 버리는 재료가 많아질수도 있다.</p><p id="5a702b36-9521-4a6c-9740-b44c0ef999ca" class="" dir="auto">전민제님 - 제가 이해한바로는 commitment 를 최대한 미룰수록 좋다 였어요.</p><p id="edebf3ba-f8d4-4e74-b9a1-89bacce4866c" class="" dir="auto">O.O question - 지금 말고 나중에 해도 괜찮은 결정 사항이 있는가? /</p><p id="9185594d-51f1-47fe-90f7-ab46aaaa06c3" class="" dir="auto">보통처럼 헬스 3개월 먼저 끊는다 -&gt; 1개월 먼저 해보고 그 다음에 어떻게 할지결정한다.</p><p id="0e09a885-05bb-4ee8-b13c-a746991bf45a" class="" dir="auto">ex) 헬스장 6개월 회원권이 싸다고 바로 결제하지 않고 , 1일 회원권이 있다면 몇번 해보고 결정한다.</p><h3 id="9913d28a-9aa5-49d9-9f47-c46718304ae8" class="" dir="auto">4-3. Diversify 외부 자극에 다양하게 대응하기 , 다각화</h3><p id="648d9ef3-634e-4a96-8747-c4759a7a21d2" class="" dir="auto">Law of Requisite Variety. stimulus state 갯수에 response state 갯수가 대응할 수 있어야 한다.  그러나 response generating mechanism이 복잡할 필요는 없다.</p><p id="9e1ac354-9ce8-4bcf-9d89-1a0f584e9b61" class="" dir="auto">ex) gaze heuristic은 간단하다. 떨어지는 물체의 시야각이 일정하게 내 속도 방향을 조정하면 된다. 하지만 이 전략 하나로 바람, 내 상태, 공 속도 등 모두를 고려해서 더 다양한 반응을 만들어 내게 된다.</p><ul id="f0ae435b-5786-4df8-ae67-4cea28b2237b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">필요 다양성의 법칙 Law of Requisite Variety</li></ul><ul id="bce82682-05dc-459a-ad86-4431fbcc51b9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다양성이 있으면 우리는 유연해질 수 있다.</li></ul><ul id="5caeaaf5-2cf0-4b7a-9831-d54714f4779f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">단순하게 입력되는 것에는 단순하게 대응하고 다양하게 입력되는 것에는 다양하게 대응할 수 있어야 한다. 다만 대응 하는 방식이 복잡할 필요는 없다.</li></ul><p id="cfa7db01-0dd8-4c86-b456-abf35d1ce65e" class="" dir="auto">ex) 격투기 상대가 발차기해올 때 한 가지로만 피한다. 그럼 그 사람은 전문성이 떨어진다.</p><p id="ea66621a-6351-471f-b1fe-d4ac34eb9e57" class="" dir="auto">다양하게 피하는 방법이 있으면 전문성이 더 뛰어나다고 볼 수 있다.</p><p id="443ee8e1-d3b7-4a8b-adad-28485c981fc1" class="" dir="auto">ex) 우리 팀이 개발자로만 이뤄져 있어. 그럼 우리 팀이 잘 모르는 문제가 나타나면 우리가 힘들어질 수 있다. 단순화가 좋지만은 않다. 우리 반응도 단순해질 수 있다.</p><p id="a3d73eb5-9741-4d22-bc87-308fd4c2543c" class="" dir="auto">ex) 크라브 마가 &gt; 하나의 대응 전략만 가지고 있다면 다양하게 들어오는 공격에 대응할 수 없다.</p><p id="5ca36e3e-5f20-4a62-bf68-a357e22e14ac" class="" dir="auto">다양한 대응 전략을 가지고 있으면 앞에서, 옆에서, 뒤에서 오는 모든 공격에 대응할 수 있다.</p><p id="f957c0b1-8284-4777-9439-2d3ea3a2c618" class="" dir="auto">ex) Gaze heuristics, 프로야구 선수들이 공을 받는 방식 (미분 방정식을 계산하는 게 아니라 공을 바라보는 시선의 각도를 체크한다)</p><p id="3bc8267c-f1a4-4b73-ac6a-76232b9134a4" class="" dir="auto">O.O question - 이슈에 대한 대응 방법이 한 가지로만 국한된 게 아닌지?</p><h3 id="c9c8cf51-9247-4b94-8375-c69b07d1eac4" class="" dir="auto">4-4. Slack 여유 확보하기</h3><p id="aa5ebee2-27f4-4dff-81e0-6da0acd1d08f" class="" dir="auto">see scarcity and slack book</p><p id="563ad614-e807-41d1-832c-ea6bd4a5ad58" class="" dir="auto">여유를 남겨둔다.</p><p id="cbfc6be4-6d06-4621-b04c-18bc3a60d96a" class="" dir="auto">유연해지려면 어느 정도의 여유, 여분이 있어야 한다. 항상 100%의 에너지를 다 쓰지 말고 80, 90 정도로만 써야 애자일해질 수 있다.</p><p id="aef1f136-588e-4e6a-aacf-05f9572fa02b" class="" dir="auto">ex) 도요타가 자동차 설계와 제조를 병렬 진행하면서 자동차 금형을 찍는 기계를 만들어야 하는데 그때 좀 여분이 있게 철판을 찍어내도록 해서 나중에 필요하면 더 잘라내고 쓸 수 있게 한 일</p><p id="b932be3c-90ca-4691-a7ed-11320f876dcb" class="" dir="auto">ex) 바지 사면 허리를 늘릴 수 있게 허리 안쪽에 여분의 천을 둔다거나 하는 일</p><p id="8e4dc4d8-0cdc-4200-b8b4-1eafa06d0aa5" class="" dir="auto">ex) <a href="https://www.google.com/url?q=https://www.google.com/url?q%3Dhttp://www.yes24.com/Product/Goods/12562114%26amp;sa%3DD%26amp;source%3Deditors%26amp;ust%3D1724049854801492%26amp;usg%3DAOvVaw0GgWinW1q9e_PdpHsn5C2k&amp;sa=D&amp;source=docs&amp;ust=1724049854843712&amp;usg=AOvVaw3nVTq4HNVRz-QgNr1UrHgX">Scarcity</a> 책 <a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt8">[h]</a>추천합니다. 책 후반부에 보면 어떤 병원에서 수술은 많은데 수술실이 부족해서 문제가 생기는데, 통념과는 반대로 항상 수술실 하나를 비워놓는 방침을 세웠더니 오히려 생산성(?)이 올라간 사례</p><p id="b3abaa9d-64b1-45fa-8316-4379b57f6e6c" class="" dir="auto">O.O question - 여유를 부릴 공간/시간이 있는가?</p><h3 id="bf444495-917b-4fe8-af8d-de0af9f7c9e8" class="" dir="auto">5. meta-level strategy</h3><h3 id="6b9333aa-cbbc-4562-b7d4-3b6b7b15d5fc" class="" dir="auto">5-1. Generative sequence - 위에 center first를 확장. 지속적으로 다음 center를 찾아 나가기. 실수를 줄이고(avoid big loss) 학습을 올리며(learn as you go) 계속 최소 노력으로 &quot;가장 중요한 것을 찾으며(achieve critical early) 언제든 현상황을 받아들일 수 있다(be flexible)</h3><p id="39f19671-3430-4dd6-b541-15aee98827bd" class="" dir="auto">sequence는 동일한데 주변의 context에 반응해서 매번 다른 결과가 나오고 그 과정 안에서 되돌리기(undo)가 거의 필요없을 경우 generative sequence라고 합니다. 기본적으로 자연의 모양 형성 과정(morphogenesis)에서 영감을 얻은 겁니다.</p><p id="c658ad83-bdd7-4c4e-b7ce-d438f5614ee0" class="" dir="auto">이 순서를 따르면 매번 결과가 달라야 되</p><p id="dae1e094-7822-494e-b873-854a9b6242d7" class="" dir="auto">주변의 중요한 컨텍스트에 따라 달라진다.</p><p id="048279cd-5d19-427a-b28b-33275a229ece" class="" dir="auto">중요한 순서가 있는데</p><p id="33939c34-ae9f-4357-a8e3-3070940edbf5" class="" dir="auto">어떤 순서냐에 따라 훨씬 쉬워질수도 , 어려워 질수도 있다.</p><p id="09cae6bd-c71f-4578-a021-f45936eb203b" class="" dir="auto"><strong>ex) 동전 10개를 던져서 모두 앞면이 나와야 하는데 , 한번에 10개를 동시에 던지면 몇번이 걸리게 될까? 2의 10승 1024번</strong></p><p id="938312a8-6a60-4cf7-9fdf-b3d617cf698a" class="" dir="auto"><strong>동전 하나씩 던지면? 평균 20번을 던지면 모두 앞면이 나오게 된다.</strong></p><p id="0190b7fa-3faf-4f92-aa62-3b47a9f57f18" class="" dir="auto">몇백년과 몇 분의 차이</p><p id="92c8eedc-2362-4b14-b27d-a30fc5e9b7d3" class="" dir="auto">변수 숫자가 많을 수록</p><p id="007c0be5-1d56-40d2-90c4-3ec3ba78b80b" class="" dir="auto">하나던지고 확인 하고 하는 작업이 필요할수도</p><p id="4fc3792f-83dc-44b6-90f3-79a3f835681b" class="" dir="auto">동전에 따라 , 순서에 따라</p><p id="92b0e97f-3ca2-47ad-b70c-f6b374588891" class="" dir="auto">어떤 동전을 먼저 던지면 더 빨리 될지</p><p id="e99e2eac-cf8c-4548-9a5e-681a91592a7b" class="" dir="auto">일을 하는데 뭔가가 안풀리면 , 순서가 잘못된게 아닌지 의심을 해봐야 할 수도 있다.</p><p id="3db469f8-46b8-47df-a34a-6fcc5a5aa8e7" class="" dir="auto">부엌을 만든다고 할때</p><p id="fa6c136c-c933-41db-bef5-12a7d195a9d1" class="" dir="auto">벽지를 먼저 고르</p><p id="1723056a-cbc7-45c7-a5aa-e6d73d44a440" class="" dir="auto">부엌에서 보면 , fireplace 와 테이블의 순서가 어떻게 되었죠?</p><p id="b405d999-4f9f-45b8-a7b3-587d081799e7" class="" dir="auto">김다은님 - EOA 를 잘 쓰려면?</p><p id="7b722bbc-8c2e-42f8-9f3d-2be371a935cb" class="" dir="auto">상황이 불확실한것 같은데? 하면 바로 EOA 를 떠올린다.</p><p id="1734f861-e226-417d-9aa1-801733f487fd" class="" dir="auto">쿼리 해서 가져오는 느낌</p><p id="acddf8b9-1e87-4a45-beef-0cd669d7000f" class="" dir="auto">어떤 상황이든 EOA 를 먼저 해결해본다는게 전제</p><p id="7dc15760-8c35-4614-a8c8-2350fd0e8283" class="" dir="auto">,</p><p id="f14e70f2-818f-46af-b3a6-176663bd0539" class="" dir="auto">일부러 그래서 다르게 적용</p><p id="fffdd2fe-6489-4969-b900-ded65c7ac92a" class="" dir="auto">안 쓴것 같아 그러면 , 오늘 이거 하나는 무조건 적용해본다.</p><p id="88668ce2-cadd-4129-8c3f-c184dfc2245a" class="" dir="auto">//</p><p id="9281396c-c68e-40a6-83bd-714626940623" class="" dir="auto">정리본은 불완전하고, 창준님의 의도를 다 옮기지 못했습니다. 다만 처음 접하는 분들께서 너무 혼란스러워 하지 않으실 정도의 재료들을 모아두려 했습니다. 추후 정제해서 잘 전달할 수 있도록 하겠습니다.</p><p id="c809213f-6ca6-4d1d-93ba-f3812484a34d" class="" dir="auto">글을 읽어도 감이 안잡히는 느낌이 드실 수 있습니다.</p><p id="920abef9-05ac-48ee-bdae-28cd202aef16" class="" dir="auto">23.10.19 안상완</p><p id="45676a21-b790-44a0-b0a8-5fb9dd3d4920" class="" dir="auto">24.1.22 박정수님의 수정제안을 다 적용함</p><p id="4574ee83-7a75-4abc-872a-cf2c671ef2ee" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt_ref1">[a]</a>업데이트 기록</p><p id="264a44ba-e5a5-4fa6-a527-5e768fe994fa" class="" dir="auto">2022.9.17</p><p id="0e6fa4f3-4f28-4fd6-93bd-720c9f5dd4cc" class="" dir="auto">2022.10.7</p><p id="bad18f08-de78-4533-96da-7b89c443b07d" class="" dir="auto">2023.4.5</p><p id="2961d7e0-d48e-4e95-a330-b14c7f119c62" class="" dir="auto">v1.0 update 2023.8.6</p><p id="cf2a65ae-9da4-47f9-9782-9d073d9ab471" class="" dir="auto">v1.01 update 2023.10.18</p><p id="be1743e3-b91e-40cd-a0ba-130ceaa9b868" class="" dir="auto">update seeking new info 2023.11.23</p><p id="5a71b682-7b9a-4242-ad31-972e5f3438a0" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt_ref2">[b]</a>less pain more gain이 정확히 무슨 뜻일까요?</p><p id="7b4f229c-49fa-484b-8c71-9f3e3d3d2c32" class="" dir="auto">제가 아는 안티프래질은</p><ul id="3170f6a5-b87f-4f0e-bf72-588ffe7d8948" class="bulleted-list" dir="auto"><li style="list-style-type:disc">프래질: 충격을 받으면 깨진다</li></ul><ul id="cd670fa1-bb83-485f-b6bf-2760eff0bcde" class="bulleted-list" dir="auto"><li style="list-style-type:disc">강건함: 충격을 받아도 회복한다</li></ul><ul id="bf5c100e-cbf7-41c8-9584-0fb7ae65b672" class="bulleted-list" dir="auto"><li style="list-style-type:disc">안티프래질: (과도하지 않은) 충격을 받으면 이전보다 더욱 강해진다</li></ul><p id="532d406b-a88f-4884-9f62-df727bf1eccd" class="" dir="auto">라서 이 설명과 딱 맞는지는 모르겠어서 질문드립니다.</p><p id="c2825c2f-4a7c-4084-b714-180bf06846da" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt_ref3">[c]</a>제가 이해하기로는 상대적으로 충격량(pain) 보다 회복량(gain)이 많은지? 를 묻는 걸로 이해했었습니다.</p><p id="ddf453eb-f713-49f9-a473-aa4c916a3b0f" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt_ref4">[d]</a>https://youtu.be/nZ5hZgoTGwQ?t=236</p><p id="f3eeff9d-6ace-4d3e-a7e7-7c5dd0aa5672" class="" dir="auto">as you go 용례 참조</p><p id="36eba676-a921-4335-a28c-57f1f110b170" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt_ref5">[e]</a>going 이 아니라 go 라는 것 자체도 의미가 있다고 생각하는데, 한글로 하면 어떻게 해야 하는지 고민이네요</p><p id="1dd3f989-e539-4dde-bb39-562ebee583c6" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt_ref6">[f]</a>컨텍트스가 없어서 이 문장을 이해 못 했는데, 알려주실 수 있는 분 계실까요?</p><p id="86487cb6-fa0e-440d-afe2-3f7b61387fd5" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt_ref7">[g]</a>real option 을 구성하는 두 단어를 뜯어 보면,</p><p id="1444ea26-7107-4cd6-9f89-faba72b4f13f" class="" dir="auto">option 이라는 투자 상품을 참고해볼 때 주요한 뉘앙스는 가치를 극대화 하는 타이밍이라고 생각했습니다.</p><p id="e6b779fe-7c6e-4584-8739-b1829ba1c048" class="" dir="auto">real 이라는 것은 &quot;현재 진짜 중요한게 뭐냐&quot; &quot;현재 실재로 가장 가치있는게 뭐냐&quot; 이런 게 real 에 담긴 에센스라고 보았습니다.</p><p id="4b9436c7-d6a3-41db-9a99-d76d00ae158c" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt_ref8">[h]</a>사례 정리 블로그 글: https://blog.naver.com/138100/221040868602</p></div></details><p id="6252265a-1d2c-43e6-a97b-8e116107e088" class="" dir="auto">
+</p><p id="3a9f2ec4-ea6c-461e-b067-8b8d18e69221" class="" dir="auto">
+</p><p id="66043996-c60f-4b00-a601-0ca0eac8df04" class="" dir="auto"><a href="https://yozm.wishket.com/magazine/detail/2177/">https://yozm.wishket.com/magazine/detail/2177/</a></p><p id="b220a117-6667-4a5f-8023-5fbe90365bf9" class="" dir="auto">애자일은 불확실성이 높은 상황에서 효과적으로 대응하는 전략이다.</p><ul id="029f7e00-6d92-4f61-9078-fa13a35046ca" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Avoid big loss 큰 손실 피하기<ul id="d0ff9525-189e-49d7-8153-e6898a5bddf6" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Redundancy: 중복을 허용하기</li></ul><ul id="fb52065a-7f19-498e-bee3-0747ed5fcce8" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Detect early: 문제를 빠르게 감지하기</li></ul><ul id="b30e6ef8-3f56-4849-a1fa-82bae5d973a2" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Asymmetry: 비대칭성 확립하기(밑져야 본전 구조)</li></ul></li></ul><ul id="54467d8a-5344-44ea-996c-d7ca73a87d07" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Learn as you go 계속 배우면서 나아가기<ul id="8bc60c56-88d1-41ef-ae06-a5973024d65a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Feedback &amp; adapt: 피드백을 받고 재조정하면서 나아가기</li></ul><ul id="fff219cf-b4e1-4a35-abd7-0c4e23167ded" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Receiving new info: 새로운 정보 얻기</li></ul><ul id="aac9ba15-a32f-47e1-9ca2-aed3f20d6cd8" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Many projects, sequential: 많은 프로젝트를 하는 것처럼 순차적으로 나아가기 </li></ul></li></ul><ul id="123af104-796d-413a-818d-4c8ffef61d41" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Achieve critical early with less effort 핵심적인 것을 일찍 적은 노력으로 성취하기<ul id="4833f056-1816-4e8e-8137-e31e0a426e15" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Piecemeal &amp; center first: 가장 중요한 것을 먼저 하되 작은 단위로 쪼개서 진행하기 </li></ul><ul id="363f56ca-9257-4c9c-81e8-7bc105ff2dd9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Work with stakeholders: 이해관계자와 함께 일하기</li></ul></li></ul><ul id="2d17e80e-866a-4187-91ef-527665aa9d3d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Be flexible 유연하게 대처하기<ul id="94e72a18-85c6-4385-8b76-3f302fb1c6b5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">High ground for change: 변화에 유리한 지점 선점하기</li></ul><ul id="ad461f3d-4ba4-4cd5-8cb1-97194231b61f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Real option: 선택의 옵션 만들어두기</li></ul><ul id="61712b8c-f1fb-4da5-8bee-81971ef791f9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Diversify: 외부 자극에 다양하게 대응하기</li></ul><ul id="f79b92c0-de6c-43cc-a14c-47695bd2255f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Slack: 여유 확보하기</li></ul></li></ul><p id="a39499fe-5622-458e-a8d8-e1c246c1fb45" class="" dir="auto">
+</p><p id="3eb6ad37-7bc2-4561-8e5f-46e2184d8056" class="" dir="auto">
+</p><p id="807aacdb-3123-4e30-9007-cf03cf9ce26c" class="" dir="auto">
+</p><p id="3f045c62-91a2-487e-b9ba-2fda4fa1e03c" class="" dir="auto">메커니즘이 잘 작동한다면 어떤 상태일까? </p><p id="73fe752e-70c4-4d1d-b784-649d450b5499" class="" dir="auto">그걸 어떻게 알아챌 수 있지?</p><p id="e96c7d29-5133-4719-9d19-9f7b98b889d5" class="" dir="auto">
+</p><p id="61dc4f0f-7ed3-4572-8296-71b6e5d991bd" class="" dir="auto">그 상태와 현재에 차이가 난다면 그 상태로 가기 위한 Practice</p><p id="fffe264a-0fdc-80af-ab87-c06fc775104e" class="" dir="auto">Value -&gt; Principle -&gt; Practice로 이어지게 해야 하는데 사람들이 Practice에 많이 매몰됨</p><p id="43b7174b-f1d3-4147-9f06-e5320cfc82af" class="" dir="auto">
+</p><p id="2299a866-a63f-4b25-bc34-e0c9227c375b" class="" dir="auto">메커니즘과 달리 관찰할 수 있는 결과와 Practice는 각자에게 맞는 것을 찾아가야 함. 왜? 이건 맥락에 따라 다르기 때문</p><p id="d8673fa4-f775-4a8c-8974-5b7ab8ef87f8" class="" dir="auto">
+</p><p id="54cbbcef-99b0-4b6f-a37e-252b417bcc7b" class="" dir="auto"><br/>결국 우리는 크리스토퍼 알렉산더의 Generative sequence를 만들어갈 수 있어야 한다.</p><p id="ddb83503-49e6-4a0c-8ddb-5887b20c401d" class="" dir="auto">
+</p><h1 id="c65b045f-3350-49e9-9986-eb373c21926b" class="" dir="auto">정리본</h1><nav id="fffe264a-0fdc-80dc-98de-d5e4624dc295" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#c65b045f-3350-49e9-9986-eb373c21926b">정리본</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#23390138-18f5-45bd-8d9d-99cd18d461a6">규칙 1: <strong>Avoid big loss 큰 손실 피하기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#457433b5-e47e-4998-a8a7-763adbc06a73">전략 1: 다중화 <strong>Redundancy</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#6c20c4d1-3e1f-4ce2-86e5-5eaeb41d615d">전략 2: <strong>문제를 빠르게 감지하기(조기 발견) Detect early </strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#8044f7ac-506e-49e7-b206-4aaad25403af">전략 3: <strong>비대칭적인 구조 확립 (손해의 크기는 상한이 있고, 이득의 크기는 상한이 없다) Asymmetry</strong></a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#90c0a48c-b757-4083-bbe1-9b605f0da92c">규칙 2: <strong>Learn as you go 진행하면서 똑똑해지기</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#068f3587-d3a3-4807-a636-d5a2a2cbacf4">전략 1:<strong> 진행 과정 중 지속적으로 &quot;좋은&quot; 피드백을 받고 이를 통해 가는 방향/방식을 조정 Feedback &amp; adapt</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#a737294f-6ef0-47e3-99b4-d448e01a4de9">전략 2:<strong> 닫힌 시스템으로 있지 말고 계속 &quot;새로운 정보&quot;를 찾으려고 의식적으로 노력. 우리가 지금 배워야 하는 것은 뭘까? Receiving -&gt; Seeking new info </strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#8244f34c-af1b-491b-a7de-36af793a7083">전략 3:<strong> 많은 프로젝트를 하는 것처럼 순차적으로 나아가기 Many projects, Sequential</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#566f7ff1-8ae0-47ca-979b-1c12127bf02a">전략 4:<strong> 0에서 1로 바로 가려고 하지 마라. 경험이 연속적으로 되어야 한다. Gradient</strong></a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#e90c58ed-c06a-4c4b-ab7d-072174dd9ad7">규칙 3: <strong>초기부터 맥자리를 때린다 (핵심적인 것을 먼저(일찍) 적은 노력으로 성취하기) Achieve critical early with less effort</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#fffe264a-0fdc-804a-8a6b-c99f36067d13">전략 1:<strong> 점진적으로 접근해서 초기부터 비용을 줄이되(early, less effort), 핵심부터 시작(achieve critical) Piecemeal &amp; center first</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#4044d537-392b-472b-82f8-4260b2b6848c">전략 2:<strong> 프로젝트의 성공과 실패에 영향을 주거나 받는 사람들을 파악하고 이 사람들과 계속 협업 </strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#60e8b8f2-1764-4a5b-9cf9-9e91f11ebb79">전략 3:<strong> small win, self-efficacy, 이전에 나온 걸 활용 Compound interest</strong> </a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#e9dd44c8-0df9-492b-b1e3-439386d15197">전략 4:<strong> </strong>Be resourceful</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#6e476532-b724-4b52-a190-a62e9cc191e7">규칙 4: <strong>언제든 방향 틀기 좋게 Be flexible</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#f379b025-b250-4972-a3b7-8968c320d6fc">전략 1: <strong>나중에 어떤 변화가 와도 유리하게끔 할 것 High ground for change</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#fffe264a-0fdc-80fa-9c63-eb521163921b">전략 2: <strong>약속(commitment)은 미룰 수 있는 지점까지 미룬다. 나중에 이래도 되고 저래도 되게 하는 옵션을 살려둔다. 방향을 틀 수 있는 여지를 남긴다 Real option</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#fffe264a-0fdc-8069-ab49-dd3f7ba8eba5">전략 3: 외부 자극에 다양하게 대응하기 , 다각화 Diversify </a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#8c2c586f-7417-479f-a657-7d61ab8491ef">전략 4: <strong>여유 확보하기 Slack</strong></a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#fffe264a-0fdc-80ca-88e9-f4800eb63d3f">규칙 5: <strong>meta-level strategy</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#022e7731-880f-425b-aec5-071a673240ab">전략 1: <strong>위에 center first를 확장. 지속적으로 다음 center를 찾아 나가기. 실수를 줄이고(avoid big loss) 학습을 올리며(learn as you go) 계속 최소 노력으로 &quot;가장 중요한 것을 찾으며(achieve critical early) 언제든 현상황을 받아들일 수 있다(be flexible) Generative sequence</strong></a></div></nav><h1 id="23390138-18f5-45bd-8d9d-99cd18d461a6" class="" dir="auto">규칙 1: <strong>Avoid big loss 큰 손실 피하기</strong></h1><ul id="fffe264a-0fdc-80e8-ac20-c6d7948f4e93" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어떠한 일을 할 때 자잘한 손해보다도 우리가 마주할 수 있는 가장 큰 손해를 제거하는 것이 중요하다</li></ul><ul id="bf7a999f-fa78-40db-b243-61b43ce26773" class="bulleted-list" dir="auto"><li style="list-style-type:disc">언제 어떤 성공이 터질지 모르기 때문에 오래 살아남는 것이 무조건 유리함</li></ul><ul id="fe7d2f60-7ace-4bd0-a340-9792918bcde8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">아웃컴 옵져버블 퀘스쳔<ul id="dd1db945-46e3-464d-aac3-aac13c1cfc04" class="bulleted-list" dir="auto"><li style="list-style-type:circle">한 번에 망하지는 않을 것 같은지? </li></ul><ul id="6405689e-bea5-436a-bc5a-4011176d42ec" class="bulleted-list" dir="auto"><li style="list-style-type:circle">이대로 가도 게임오버 되는 건 아닌지 확인했는가? </li></ul><ul id="3f9f9d14-219d-416f-a261-26ca3c5fa548" class="bulleted-list" dir="auto"><li style="list-style-type:circle">프로젝트가 만약 잘못되어 손실을 보더라도 감당 가능한가?</li></ul></li></ul><p id="b9eff647-f3aa-499a-8276-2c3745a5e215" class="" dir="auto">
+</p><h2 id="457433b5-e47e-4998-a8a7-763adbc06a73" class="" dir="auto">전략 1: 다중화 <strong>Redundancy</strong></h2><ul id="fd4fff85-1138-414c-8ec7-f5937926b565" class="bulleted-list" dir="auto"><li style="list-style-type:disc">우리의 약점이 있다면 다중으로 작업하는 것을 허용해서라도 큰 손실을 피해보자<ul id="0d6c1d55-303b-4a51-83c6-57f74d7f6d81" class="bulleted-list" dir="auto"><li style="list-style-type:circle">중복은 매우 비효율적인 전략이고 방법이다 </li></ul><ul id="e93b8049-6a0f-4b9c-9f27-44253a8792d5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">하지만 중요한 일을 한 명이 진행하다가 메울 수 없는 큰 구멍이 생긴다면 더 큰 문제이기 때문에 중복을 허용하더라도 큰 구멍을 메운다</li></ul><ul id="5ddfb735-6604-4adf-9d2a-3a63cf2f3107" class="bulleted-list" dir="auto"><li style="list-style-type:circle">그럴 때 두 명이 같은 일을 할 수 있다면 중복으로 일하게 되어 비효율이 생기지만 다른 한 명이 그만두거나, 다른 걸 해야 할 때 해결하기 좋음</li></ul><ul id="9fc4f6bd-18c9-4826-8de7-8168f4a95292" class="bulleted-list" dir="auto"><li style="list-style-type:circle">예시) 페어 프로그래밍은 방향을 설정하는 내비게이터가 있고 그 얘기를 들으면서 직접 타이핑을 하는 사람이 있다. 두 명이 한꺼번에 코드를 개발하는데, 비효율적인 것 같지만 서로 같은 방향으로 맞춰가는 과정에서 다르게 생각하는 부분들을 합쳐서 개발하기 때문에 놓칠 수 있는 부분도 챙길 수 있고 어떤 점에서는 더 빠르게 개발해 낼 수 있다.</li></ul></li></ul><ul id="3edf5dda-4fa8-4391-9a1a-f000b8252e94" class="bulleted-list" dir="auto"><li style="list-style-type:disc">redundancy는 And 조건이 아니라 or 조건</li></ul><details id="434ec6a0-e094-4f04-ae50-e9ba06cc270a" open="" class="toggle" dir="auto"><summary>개발자가 버그를 찾을 확률</summary><div class="indented"><p id="0cfcf98e-93d4-4a69-aa6e-20b99a6567c6" class="" dir="auto">개발자들이 독립적으로 버그를 찾아내는 확률 문제를 해결하기 위해, 각 개발자가 버그를 찾아낼 확률과 찾지 못할 확률을 바탕으로 계산을 진행하겠습니다.</p><p id="9a70ce81-b6fd-4f68-9fec-1be37a28334b" class="" dir="auto">주어진 조건:</p><ul id="404db810-191c-4f8c-9eb9-a7f59c03e242" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>각 개발자가 버그를 찾아낼 확률 (P(찾음))</strong>: 0.3</li></ul><ul id="d36a2ad3-7422-4476-87f2-c1f75bc30a08" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>각 개발자가 버그를 찾아내지 못할 확률 (P(못 찾음))</strong>: 0.7</li></ul><p id="327bc35b-735b-4d71-a8db-de7353d1bd49" class="" dir="auto">버그가 전체 프로젝트에서 <strong>사라지려면</strong> 적어도 <strong>한 명의 개발자</strong>가 버그를 찾아내야 합니다. 이를 바탕으로 다음과 같은 경우를 고려해 보겠습니다.</p><h3 id="d6ae95a1-9d08-43fc-a05b-4e293b899a8e" class="" dir="auto">1. 개발자 2명이 각자 자기 영역에서만 버그를 찾아내서 전체 프로젝트에서 그 버그가 사라질 확률</h3><p id="ee041e9c-6b0e-4ab9-988e-fc4270258afb" class="" dir="auto">이 경우, <strong>2명의 개발자 모두</strong> 각자의 영역에서 독립적으로 버그를 찾아낼 때 버그가 사라집니다. 이를 <strong>두 개발자 모두가 버그를 찾을 확률</strong>이라고 할 수 있습니다.</p><ul id="b47f1c5a-7c19-4b0e-ba5d-1cec7f9e8e4f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>공식</strong>:P(두 개발자 모두 찾음)=P(개발자 1이 찾음)×P(개발자 2가 찾음)=0.3×0.3=0.09<p id="ea8a9fcc-7da6-463c-822d-8a9229039b30" class="" dir="auto">P(두 개발자 모두 찾음)=P(개발자 1이 찾음)×P(개발자 2가 찾음)=0.3×0.3=0.09</p></li></ul><ul id="309ed429-a044-4d31-a09b-5c16c1161730" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>결과</strong>: 0.09, 즉 <strong>9%</strong></li></ul><p id="160bf149-040b-49fa-93ef-7856ae728f7a" class="" dir="auto"><strong>이유</strong>: 두 개발자가 독립적으로 버그를 찾아낼 확률을 곱한 값입니다. 각 개발자가 버그를 찾아낼 확률이 0.3이므로, 두 명이 모두 찾아낼 확률은 0.3×0.3=0.090.3×0.3=0.09입니다.</p><h3 id="dc2a8f1e-c425-4f40-86ee-64e1f9e61f0e" class="" dir="auto">2. 한 사람이라도 그 버그를 찾아내어 다른 개발자에게 알려줘서 다 같이 해결할 확률</h3><p id="9864a8bc-5362-47d7-bd0f-34ca9cfc82fb" class="" dir="auto">이 경우, <strong>적어도 한 명의 개발자</strong>가 버그를 찾아내면 전체 프로젝트에서 버그가 사라집니다. 이를 <strong>적어도 한 명이 버그를 찾을 확률</strong>이라고 합니다.</p><ul id="039a7212-ec61-4422-a5da-ceb20431b0c0" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>공식</strong>:P(적어도 한 명 찾음)=1−P(두 개발자 모두 못 찾음)=1−(0.7×0.7)=1−0.49=0.51<p id="4da38e51-41c5-43f7-bb47-62238569fb65" class="" dir="auto">P(적어도 한 명 찾음)=1−P(두 개발자 모두 못 찾음)=1−(0.7×0.7)=1−0.49=0.51</p></li></ul><ul id="8bfa677e-4667-40f6-9436-7494d410b46e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>결과</strong>: 0.51, 즉 <strong>51%</strong></li></ul><p id="db9ccff6-ece0-4da9-9aca-1bc3c84874af" class="" dir="auto"><strong>이유</strong>: 적어도 한 명이 찾는 확률은 모두가 못 찾을 확률의 여집합입니다. 따라서, 두 개발자 모두 못 찾을 확률을 먼저 계산하고 이를 1에서 빼줍니다. 각 개발자가 못 찾을 확률이 0.7이므로, 두 명이 모두 못 찾을 확률은 0.7×0.7=0.490.7×0.7=0.49입니다. 따라서, 적어도 한 명이 찾을 확률은 1−0.49=0.511−0.49=0.51입니다.</p><h3 id="5667e475-8c5b-40fb-9dc2-493e76e835aa" class="" dir="auto">3. 개발자 7명이 자기 일만 할 경우 전체 프로젝트에서 그 버그가 사라질 확률</h3><p id="f3b7c63b-3541-4856-ac11-30789c466211" class="" dir="auto">이 경우, <strong>7명의 개발자 모두</strong>가 독립적으로 버그를 찾아내는 경우를 고려합니다. 즉, <strong>모든 개발자가 버그를 찾을 확률</strong>입니다.</p><ul id="78317f95-f92f-4978-80a5-dc37a4420b1c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>공식</strong>:P(7명 모두 찾음)=(0.3)7<p id="e8dbcdea-b83b-4c46-8083-e989ac2b6008" class="" dir="auto">P(7명 모두 찾음)=(0.3)7</p></li></ul><ul id="75cc4a02-f2bb-4a61-820b-4a2abce0c7b5" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>계산</strong>:0.3^7=0.3×0.3×0.3×0.3×0.3×0.3×0.3=0.0002187<p id="95134e2e-565b-4e9b-b4b9-b5081fc520a6" class="" dir="auto">0.3^7=0.3×0.3×0.3×0.3×0.3×0.3×0.3=0.0002187</p></li></ul><ul id="a1e9e3d7-9ac8-48c9-af47-64529173dc3f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>결과</strong>: 약 <strong>0.02187%</strong></li></ul><p id="8f825f38-9ed2-45fc-b8ad-8670dcbb472a" class="" dir="auto"><strong>이유</strong>: 각 개발자가 독립적으로 버그를 찾아낼 확률을 7번 곱한 값입니다. 따라서, 0.3^7≈0.0002187 0.3^7≈0.0002187, 이는 약 **0.0219%**입니다.</p><h3 id="6524ca0f-85b8-49b4-a51d-9f6ce9d42e1c" class="" dir="auto">4. 한 사람이라도 그 버그를 찾아내어 다른 개발자에게 알려줘서 다 같이 해결할 확률 (개발자 7명일 경우)</h3><p id="5405efbc-2505-460e-b78a-3ae80f8b446d" class="" dir="auto">이 경우, <strong>적어도 한 명의 개발자</strong>가 버그를 찾아내면 전체 프로젝트에서 버그가 사라집니다. 이를 <strong>적어도 한 명이 버그를 찾을 확률</strong>이라고 합니다.</p><ul id="ac67bdad-f149-46b9-aa25-85401f936823" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>공식</strong>:P(적어도 한 명 찾음)=1−P(7명 모두 못 찾음)=1−(0.7)7<p id="d7b663ef-dc2f-4a58-b2be-3516e99221a1" class="" dir="auto">P(적어도 한 명 찾음)=1−P(7명 모두 못 찾음)=1−(0.7)7</p></li></ul><ul id="21227a98-4964-4fe5-bba2-cd03222de748" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>계산</strong>:0.7^7≈0.08235431−0.0823543=0.9176457<p id="d77f697f-8d77-41b9-b18d-5bdbfd2cd758" class="" dir="auto">0.7^7≈0.0823543</p><p id="919ef272-5671-42a3-9814-327f5f57802b" class="" dir="auto">1−0.0823543=0.9176457</p></li></ul><ul id="6c540d41-43c6-45a2-affd-9beb237f3c09" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>결과</strong>: 약 <strong>91.76%</strong></li></ul><p id="0589d69f-296d-4f48-99b2-d6a3777dc5a8" class="" dir="auto"><strong>이유</strong>: 적어도 한 명이 찾는 확률은 모두가 못 찾을 확률의 여집합입니다. 따라서, 7명의 개발자 모두가 못 찾을 확률을 먼저 계산하고 이를 1에서 빼줍니다. 각 개발자가 못 찾을 확률이 0.7이므로, 0.77≈0.08235430.77≈0.0823543입니다. 따라서, 적어도 한 명이 찾을 확률은 1−0.0823543≈0.91761−0.0823543≈0.9176, 즉 **91.76%**입니다.</p><hr id="d01df356-759e-45cb-8738-9c9a8226880c" dir="auto"/><p id="f751cd25-0a78-43fc-b8c8-13af60746ddd" class="" dir="auto"><strong>요약</strong>:</p><ol type="1" id="958321fb-a423-439a-aec3-6a168ba82d2c" class="numbered-list" start="1" dir="auto"><li><strong>2명의 개발자가 모두 버그를 찾을 확률</strong>: 9%</li></ol><ol type="1" id="c411480e-2d82-4477-a119-1283e92c4301" class="numbered-list" start="2" dir="auto"><li><strong>2명의 개발자 중 적어도 한 명이 버그를 찾을 확률</strong>: 51%</li></ol><ol type="1" id="4e39e1c2-b5e2-40d1-b151-1d3ca0f26c8a" class="numbered-list" start="3" dir="auto"><li><strong>7명의 개발자가 모두 버그를 찾을 확률</strong>: 약 0.0219%</li></ol><ol type="1" id="d8b012d9-d747-4f14-bc9a-7cebadef5968" class="numbered-list" start="4" dir="auto"><li><strong>7명의 개발자 중 적어도 한 명이 버그를 찾을 확률</strong>: 약 91.76%</li></ol><p id="66c5e58b-03f8-427f-bb29-6f086cebb751" class="" dir="auto">이러한 확률 계산은 독립적인 사건의 확률을 다룰 때 기본적으로 사용하는 <strong>곱셈 법칙</strong>과 <strong>여집합의 법칙</strong>을 기반으로 합니다. 각 개발자가 버그를 찾을 확률이 독립적이라는 가정 하에, 여러 개발자가 참여할수록 적어도 한 명이 버그를 찾아내어 해결할 확률이 증가하게 됩니다.</p><p id="77fe70de-44c9-4c0b-a08e-a9cf581a0669" class="" dir="auto">
+</p><h3 id="f4a1d820-848a-4ecd-8cd2-fd7d5aedaa22" class="" dir="auto">가정:</h3><ul id="6ef7c8d1-de5e-4fb6-a4d2-481911f53681" class="bulleted-list" dir="auto"><li style="list-style-type:disc">버그를 찾는 데 걸리는 시간: 1시간</li></ul><h3 id="f32da586-67cb-41ed-83fe-16be1535e013" class="" dir="auto">1. <strong>7명의 개발자가 각자 자기 일만 할 경우 전체 프로젝트에서 버그가 사라질 확률</strong>:</h3><ul id="fe07fae4-cb8c-4f3c-b9a2-7d30dd72f6c2" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>확률</strong>: 0.3^7<p id="7fc0d13d-f6da-4d8f-bbd7-091c0454ed3e" class="" dir="auto">0.3^7</p></li></ul><ul id="199747f5-2a5e-42ac-a580-ae8e70033c5f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>기대 시간</strong>: 기대 시간=0.371≈4571.42 시간<p id="abb29a24-55a9-484e-a033-c4ad7ee4b8ba" class="" dir="auto">기대 시간=10.37≈4571.42</p></li></ul><h3 id="c1647414-e6c6-422a-acac-06be49a40830" class="" dir="auto">2. <strong>한 사람이라도 버그를 찾아내어 모두가 해결할 확률</strong>:</h3><ul id="a1fce719-e2ca-4700-9a73-1e9de1b341c0" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>확률</strong>: 1−0.7^7<p id="73cf0ff7-44f0-4bc4-ac0c-006efb0b84bd" class="" dir="auto">1−0.7^7</p></li></ul><ul id="878d00a7-2f9a-4bc4-88a3-e0e893cf6a74" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>기대 시간</strong>: 기대 시간=1−0.771≈1.09 시간<p id="cbdf5060-5aa5-4cbe-9768-c6fbfa54d2da" class="" dir="auto">기대 시간=11−0.77≈1.09</p></li></ul><h3 id="ad07f146-97a0-4d31-90f8-93e860c264d8" class="" dir="auto">효율 차이:</h3><ul id="1efb3b9e-86a7-4500-a316-a93b2b1da487" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>두 번째 방식이 첫 번째 방식보다 약 4194배 더 효율적</strong>입니다.</li></ul><p id="9605d783-90fd-4f6d-b140-5816bdf153bc" class="" dir="auto">이 계산은 7명의 개발자가 모두 찾을 확률이 매우 낮아 효율성이 급격히 떨어지는 것을 보여줍니다.</p></div></details><ul id="201c8bce-8eea-403a-9688-a233190fedf3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">빵꾸가 났을 때 plan B가 있는가? </li></ul><ul id="a280ba9c-8a47-490b-a498-4b4eff659d3a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사람 한 명이 빠져도 프로젝트가 굴러갈 수 있는가?</li></ul><p id="34fabb33-a0e1-4dde-8aa1-d819978c2f5a" class="" dir="auto">
+</p><h2 id="6c20c4d1-3e1f-4ce2-86e5-5eaeb41d615d" class="" dir="auto">전략 2: <strong>문제를 빠르게 감지하기(조기 발견) Detect early </strong></h2><ul id="10895976-3153-4fe2-bc36-6b134afed999" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제가 되는 상황을 빠르게 감지해 내기</li></ul><ul id="e6ad8294-d9a8-4c3c-8cfb-d2e8894f39cd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제가 될 수 있는 부분을 먼저 캐치하고 더 큰 문제가 되기 전에 해결하는 것.</li></ul><ul id="404d5d82-a47c-4217-874c-4cd99e6d0612" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이건 혼자서 하는 것은 어렵다. 여러 명이 여러 관점으로 보면 문제가 아니라고 생각했던 것에서도 문제를 발견하고 해결할 수 있다.</li></ul><p id="35f6c190-4d76-4154-a815-8d2e43fb0a8e" class="" dir="auto">ex) 짝 프로그래밍을 하면 2명이 있기 때문에 오류나 버그를 좀 더 일찍 잡아낼 수 있다.</p><p id="f0b1c930-6bf3-41fb-817c-b2f7295ae786" class="" dir="auto">소프트웨어 개발에서는 문제를 나중에 고치게 되면 비용이 커진다.</p><p id="f39689ae-fc54-4fe4-b1cf-c6ce5bb61f4e" class="" dir="auto">ex) full day 워크샵 하기 전에 1대1 미팅을 자주 했다. </p><p id="0725fb6a-1901-4605-8ec8-030916f0792f" class="" dir="auto">세션이 엄청 유리했음 (김자유님)</p><ul id="bcee7415-e82d-4184-8b6b-017b8ec28523" class="bulleted-list" dir="auto"><li style="list-style-type:disc">오류나 버그가 빨리 감지되는 환경인가?</li></ul><ul id="982bb4c1-e0ad-4e0d-9f7e-0a37c8f7c437" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어느 누가 보더라도 문제를 빠르게 감지할 수 있는 상황/환경인가?</li></ul><p id="a1e0fb9f-38cf-45c8-aebb-c899d7410f58" class="" dir="auto">Practice 예시 - premortem</p><details id="f0a5c23d-bda6-4f1f-b13a-fd4beb61deb6" open="" class="toggle" dir="auto"><summary>Pre-mortem 이란?   </summary><div class="indented"><p id="fffe264a-0fdc-8029-9ff1-e68dfd6d18a1" class="" dir="auto">프로젝트의 실패 상황 및 원인을 구체적으로 예상해봄으로써 미리 대비를 하여 실패 상황을 대비하는 기법입니다.    </p><p id="3584728c-bbae-481f-b9db-27a99be90780" class="" dir="auto">1) 프로젝트 종료시 실패를 가정합니다.      <div class="indented"><p id="fffe264a-0fdc-805d-a703-d68003322b20" class="" dir="auto">- 이때 실제적으로 와닿게 상세하게 예상하는 예상하는 것이 중요합니다.       </p><p id="3213a75e-b395-40d8-8793-ba83990d130a" class="" dir="auto">&quot;0월 0일 아침, 시스템이 오픈되었습니다~~~~ &quot;      </p><p id="63724138-16c2-4bbc-af17-ffa6996b247e" class="" dir="auto">- 프로젝트가 이미 끝나버린 것으로 가정하는 것은, 인간의 뇌는 과거라고 생각하고 예측하는 것이 미래라고 생각하고 예측하는 것보다 몇 배 더 자세한 결과 내기때문입니다.     </p><p id="72a1d1bf-b687-40f9-b937-64fb1e10831a" class="" dir="auto">- 프로젝트에서는 실패를 상상해보는것이 &#x27;금기&#x27;시 될 수 있지만 효과가 크기 때문에 필요합니다.       </p><p id="c1d5d175-af72-4310-9b1a-3604c3608223" class="" dir="auto">&#x27;미래를 보여주는 마법의 수정구슬을 보고있다~&#x27;든지 하는 설정을 해서 거부감을 줄일 수도 있습니다.   </p></div></p><p id="515e4002-e65d-428c-a7db-1d43ffffbdd9" class="" dir="auto">2) 각자 5분정도 실패의 원인을 적어봅니다.      <div class="indented"><p id="c9fbe31e-2f61-4e7c-a165-c55f2119cfcd" class="" dir="auto">- 무엇을 안해서, 또는 무엇을 해서 실패했는지 구체적으로 적는것이 좋습니다.     </p><p id="f7a84076-c986-4655-87f9-8e8b702c9200" class="" dir="auto">- 다른사람의 말을 들으면 그 생각에 휩쓸리기 때문에 반드시 각자! 생각할 시간을 가지는 것이 중요합니다.   </p></div></p><p id="22287dfd-9e7c-448f-ad4a-e82e3a5280da" class="" dir="auto">3) 돌아가면서 적은 내용을 공유하고, 공통적이거나 공감이 많이 되는 실패 요인에 대해 우리가 할 수 있는 일을 찾아 진행합니다. </p><p id="c3c31501-f411-42a1-aa5a-da62c086a4d9" class="" dir="auto">
+</p><p id="6d048c84-3c40-49b9-a98c-39ad587721d1" class="" dir="auto">Pre-mortem 경험   </p><p id="422a7f75-73ab-438f-a20d-2a40ca132432" class="" dir="auto">회사 구성원의 역량을 테스트하는 시험을 개발하는 한달짜리 TF를 시작하는 날 참여인원 세 명이 함께 해봤습니다.   </p><p id="566c77e0-edbb-47ff-80ab-fb23100bb176" class="" dir="auto">제가 생각하고 다른분들이 말씀해주신 효과는 다음과 같은 것들입니다. </p><p id="8e25ad96-787b-4fe1-ab2f-d8b2f7084d6a" class="" dir="auto">- 프로젝트를 성공 시키고 싶은 마음이 생기고, (실패를 그려 본 것에대한 반작용으로) 성공에 대한 구체적      이미지가 잡힌다. </p><p id="1ced63b8-a9df-40ce-8e84-5754feede27b" class="" dir="auto">- 현재 프로젝트에 몰입하기 어려운 개개인의 사정 등 솔직한 이야기가 공유되어, 서로 이해하게 되고 친밀감이 느껴진다.  </p><p id="0056d2ec-0fdd-40e4-bc2f-e8703f565930" class="" dir="auto">- 다른 멤버의 아이디어나 노하우, 경험 등을 짧지만 굵게 이해하게 된다. </p><p id="5af08183-930e-4978-9023-a1b2e02a70b2" class="" dir="auto">- 실패에 대한 구체적인 요인을 다양하게 수집할 수 있어 실질적인 대비가 되고, 맘이 편해진다.    </p><p id="1a560c09-45a3-4ce9-a0d3-5f2a8a01ad7b" class="" dir="auto">- 목표를 공유하고 할일을 이야기 해서 그런지, 프로젝트의 상세한 내용으로 바로 몰입할 수 있게 된다. </p></div></details><p id="613c76ba-f23e-4fd2-91c2-2e16c94694ca" class="" dir="auto">
+</p><h2 id="8044f7ac-506e-49e7-b206-4aaad25403af" class="" dir="auto">전략 3: <strong>비대칭적인 구조 확립 (손해의 크기는 상한이 있고, 이득의 크기는 상한이 없다) Asymmetry</strong></h2><p id="add53984-e872-46b4-a59f-699de267f6b8" class="" dir="auto"><strong>손해는 하한이 있고, 이득은 상한이 없는 구조 만들기</strong></p><ul id="01041111-bf11-454a-8dca-3c40388ce110" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제가 커지는 것에는 상한선을 두고, 이익이 되는 것에는 상한선을 없앤다. 문제가 되는 것과 이익이 되는 것을 비대칭으로 만들기</li></ul><ul id="a77b2f54-2d82-4e80-bde5-c09bd2cedac4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">비대칭성 / <a href="https://www.google.com/url?q=https://www.google.com/url?q%3Dhttp://www.yes24.com/Product/Goods/11087684%26amp;sa%3DD%26amp;source%3Deditors%26amp;ust%3D1724413087604496%26amp;usg%3DAOvVaw3ZlZ3CS82fPHAtTK66XLze&amp;sa=D&amp;source=docs&amp;ust=1724413087663580&amp;usg=AOvVaw1hAlIrGJUYe0Kci7o7xZGW">anti-fragile</a> (나심 탈렙) 참조 / less pain more gain</li></ul><ul id="c594671b-dde7-40a9-942e-181af881eb7d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">시간의 흐름에 따라 손해가 되는 것이라면 시간을 정해두고 그 시간 안에 끝내서 최대의 이득을 내면서 비대칭을 이룰 수 있도록 할 수 있다. ex) 타임박싱</li></ul><ul id="9b028a8a-975d-484e-a23d-21b3fe85eeeb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">불확실한 일일수록 due를 박아버리는 것도 예시. 이 시간 내에 어떻게든 해내고 안되면 포기한다 (손실을 그 기간만큼으로 줄이는 것)</li></ul><ul id="a1125028-3507-489d-b779-9f5a17f6879b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">일/사업을 설계할 때 일을 하면서 돈을 딸 확률은 높지만, 돈을 잃은 확률은 적은 (혹은 이득의 크기는 상한이 없고, 손해의 크기는 상한이 있는) 게임을 하도록 설계해야 한다는 뜻</li></ul><ul id="9f344aab-0477-4b3b-9841-af5a2ad8fad1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">쉽게 말해 “밑져야 본전&quot;이라고 느껴지는 (잃을 돈에 명확한 상한을 두는) 일을 하는 게 좋다는 뜻Effectuation의 Affordable loss 참조</li></ul><p id="b5a90674-f3f9-44e3-97a2-35155e07f982" class="" dir="auto">Affordable loss 와 다른점 - Asymmetry 는 구조를 확립하는 것.</p><p id="ce784d45-10a2-4483-a2e5-912330bd76c7" class="" dir="auto">ex) 운동은 Affordable loss의 예시 - 시간과 에너지를 투자해서 건강과 활력이라는 이득을 얻지만 대박이 터지지는 않는다.</p><p id="fd605329-bdd5-454c-a6de-bb824f6a5d96" class="" dir="auto">anti - ex) 음주운전 - 대리비를 아끼는 약간의 이득에 비해 사회에서 퇴출당하는 하한선 없는 손실을 볼 수 있다.</p><p id="9da61ade-07b3-410e-9f4f-fa04d5c8f418" class="" dir="auto">ex) 인간관계만큼 assymetry한 게 없다. 좋은 쪽으로든 나쁜 쪽으로든</p><p id="368b14ce-7fa4-4def-9a07-0475a2b76c73" class="" dir="auto">ex) 창업도 asymmetry 하지 않나? - 박정수님</p><p id="ac4604d2-5122-42cd-b16f-4bbcdfb62206" class="" dir="auto">ex) 시간 투자하는게 assymetry의 가장 좋은 예시, 배휘동님 / 창준님 생각도 비슷</p><ul id="25e7a9f9-e777-470a-b5c5-d7e900fc767b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이익은 제한되면서 손실이 무한대는 아닌가? (프래질한가)</li></ul><ul id="46c084d5-5fb4-4cf9-a84a-f4bb25143cc1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">less pain more gain<a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt2">[b]</a><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt3">[c]</a> 한 구조인가? (안티프래질한가) </li></ul><ul id="945ddbb8-0b77-4b72-a24c-02441a9edf00" class="bulleted-list" dir="auto"><li style="list-style-type:disc">모임할때 타임박싱 했는가?</li></ul><p id="ffdc573d-359b-40c9-a8a5-2368adcb6732" class="" dir="auto">Practice 예시 - premortem</p><p id="ec1c8149-a0bd-4fc2-a700-6c0af646aea8" class="" dir="auto">
+</p><h1 id="90c0a48c-b757-4083-bbe1-9b605f0da92c" class="" dir="auto">규칙 2: <strong>Learn as you go 진행하면서 똑똑해지기</strong></h1><ul id="71b1b360-33e4-45a0-9795-7bd2d60c0fe0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">진행하는 과정에서 배움을 얻고 그 배움을 통해 더 좋은 방향으로 진행하는 것</li></ul><ul id="847af6ed-2a45-4239-8e03-f74416150553" class="bulleted-list" dir="auto"><li style="list-style-type:disc">불확실성이 클수록 배우는 것이 중요하다.<br/></li></ul><p id="f2ac3bde-027d-423a-b566-877f5f2e4b2e" class="" dir="auto">ex) 짝 프로그래밍의 경우 두 명이 작업하면 나 혼자라면 몰랐을 접근법, 새로운 정보를 알게 된다.<br/>주의) 진행하면서 배운다. 배우고 나서 진행하는 건 아님<br/></p><ul id="1f38d852-f473-49fc-bb7e-1cc1a3683a2f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">진행하면서 학습하고 있는가?</li></ul><ul id="46c6478e-5784-4ada-b2d1-61cf11e10126" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이번 혹은 다음 이터레이션, 프로젝트에 지난번에 배운 것을 활용하고 있는가?</li></ul><ul id="820cb66e-7ea8-474e-92ed-3bede0861c32" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이번 프로젝트를 하면서 새로 알게 된 점, 배운 점이 있는가?</li></ul><ul id="fe70a6a6-f6f3-4a01-863f-e1c6343a7f9d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">회고 했는가?</li></ul><p id="ecba7708-38d2-47aa-9638-ee2946386f26" class="" dir="auto">
+</p><h2 id="068f3587-d3a3-4807-a636-d5a2a2cbacf4" class="" dir="auto">전략 1:<strong> 진행 과정 중 지속적으로 &quot;좋은&quot; 피드백을 받고 이를 통해 가는 방향/방식을 조정 Feedback &amp; adapt</strong></h2><p id="be30b184-165c-4735-9ee4-bdbbde57a43b" class="" dir="auto">피드백을 받고 재조정하면서 나아가기</p><ul id="c002cfcc-41c5-44e1-8399-7c676fd92fea" class="bulleted-list" dir="auto"><li style="list-style-type:disc">피드백을 받고 조정하면서 더 나아지는 것. 현재 진행한 것에 대해 피드백을 받고 그 피드백을 기반으로 더 나은 방향으로 조정하거나 현재 하던 것과 다른 방향으로 진행해 보는 것</li></ul><p id="6d4bf22a-41ba-4d3a-9996-3dd97ef57aba" class="" dir="auto">ex) 짝 프로그래밍에서 둘이서 같이 하면 조정할 일이 많아진다. (서로 생각이 다르니까) 피드백이 잦을수록 배우는 게 많아진다.</p><p id="b2bb5abb-1fa0-4ce6-afde-7e58542970c9" class="" dir="auto">ex) 5분마다 회고하기 (김자유님)</p><ul id="e8bedac0-e553-4a23-9d84-d38093206ad3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">피드백을 받고 있나?</li></ul><ul id="2e045d06-b4b8-45c6-8972-ae513c3df169" class="bulleted-list" dir="auto"><li style="list-style-type:disc">피드백 주기가 너무 길지는 않은가?</li></ul><ul id="f54a86f5-526e-4dfa-9014-7908313852a0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">피드백 받은 걸로 재조정이 일어나고 있는가?</li></ul><ul id="ea783e11-3013-4ae1-8567-13f5750120b5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">피드백을 누구에게서 받고 있나? (나 자신, 동료, 고객, stakeholder)</li></ul><p id="ee0f275f-7b78-494a-b1c4-581aa20cfca2" class="" dir="auto">
+</p><h2 id="a737294f-6ef0-47e3-99b4-d448e01a4de9" class="" dir="auto">전략 2:<strong> 닫힌 시스템으로 있지 말고 계속 &quot;새로운 정보&quot;를 찾으려고 의식적으로 노력. 우리가 지금 배워야 하는 것은 뭘까? Receiving -&gt; Seeking new info </strong></h2><ul id="f6dfd54f-807e-40fd-8c21-2e16ce5ca75c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나 혼자서라면 전혀 생각 못했을 접근법 / 내가 전혀 몰랐던 <strong>새로운 정보</strong>를 얻는 것. 이 과정에서 학습이 빨라진다.</li></ul><p id="106c7928-cbce-4c2a-a3b6-f9921b83fd90" class="" dir="auto">닫힌 시스템만 있는걸로 오해하면 망한다.</p><p id="fe616724-6720-4952-892e-0d302b7f9147" class="" dir="auto">현실은 항상 오픈 시스템이다 , 경계가 닫혀있지 않다</p><p id="b672f682-bb5b-4a8e-9983-2e8ab706bb6a" class="" dir="auto">항상 예상못한 인물이 게임에 참여한다.</p><p id="4f1d38f3-1560-4e77-8a42-61f16e39dca5" class="" dir="auto">근데 우리는 closed system 으로 생각하는 훈련을 너무 많이 받았다. (학교)</p><p id="11d7c38d-7c46-4351-816e-df078d593284" class="" dir="auto">현실에서는 상사가 나에게 일을 시킬때 그 단계의 모든 조건을 줄 수 없다. (열린 시스템)</p><p id="10637b2d-0813-431a-8abe-175f56fa3b13" class="" dir="auto">불확실성이 높을때는 , 닫힌 시스템이 아니라는걸 의식적으로 얻어야 한다.</p><p id="4ed912ff-c3f1-49e1-ad9e-917e4502e924" class="" dir="auto">리시빙보다 seeking new info 가 더 맞는 표현일 수도 있다.</p><p id="aa56efc1-b9b1-4874-bc39-b5315062add2" class="" dir="auto">바깥의 정보는 뭘까를 의식적으로 구해야 한다. 더</p><p id="331760a8-e75f-42d7-b385-fc8ca900c7d4" class="" dir="auto">우리가 생각지도 않은 정보가뭘까?</p><p id="e402b7cb-2d34-49c4-b5ad-3e7db34d5543" class="" dir="auto">필요한 정보가 뭘까보다 우리가 고려 아예 안하는 정보가 뭘까? 가 더 좋을 수 있다.</p><p id="489939aa-0f8c-4996-928e-d6f4352037be" class="" dir="auto">회의가 겉돌 때 정보가 부족해서라고 정의내릴때 넘어갈 수도 있는 경우가 있다. <a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt6">[f]</a></p><p id="344e7e9b-bfea-4347-817a-3e09e52fcd45" class="" dir="auto">우리의 박스를 벗어난 정보가 필요할 수 있다.</p><p id="07efdf53-3478-42c1-b356-7ffe44b5b9cb" class="" dir="auto">ex) 시뮬레이션을 할때 모더레이터에게 , 지금 이걸 더 잘하는 방법이 뭔가요? 라고 물어보는 것.</p><p id="e0dfa06b-0de3-4abc-ad77-eb86994ad9f1" class="" dir="auto">ex) 우리가 보통 광고를 시작하고 광고를 최적화하는 과정 자체에서 CAC나 eCPM등의 정보를 계속해서 얻는 것이 예가 될 수 있다. 또 다른 예시는 유저들의 event log를 보면서 새로운 정보를 얻는 것</p><p id="4edf7730-576c-437c-bf39-f9597c18f35c" class="" dir="auto">ex) 지인/ 약한 연결고리(weak tie) / 업계 동료 인맥 모임에서 나 혼자서라면 전혀 생각 못했을 정보나 아이디어를 듣는 경우</p><p id="445a078e-4106-4c1f-96ce-7ed54aa33a07" class="" dir="auto">ex) 좋은 회고 - 아 맞다맞다. 할 수 있는 회고</p><p id="6966b284-1c60-4db8-a537-740245d22dd8" class="" dir="auto">O.O question - 새로운 정보가 유입되는 환경인가? / 지금까지 과업을 하면서 새로운 정보를 접해본 적이 있는가? / 최근에 내가 전혀 몰랐던 새로운 정보를 받았던 게 언제인가? / 근래 1개월간 생각하지 못했던 새로운 아이디어를 얻은 경험이 있는가?</p><p id="06bc59d7-1807-467a-9949-e9f96a88934f" class="" dir="auto">
+</p><h2 id="8244f34c-af1b-491b-a7de-36af793a7083" class="" dir="auto">전략 3:<strong> 많은 프로젝트를 하는 것처럼 순차적으로 나아가기 Many projects, Sequential</strong></h2><p id="83226a8e-14bf-4a5b-bf5e-8f9bf7983da0" class="" dir="auto">하나의 프로젝트를 마치 여러개의 프로젝트인 것처럼 변형해서 접근하고, 하나 완료하고 다음 하나 하는 식으로 해서 그 여러개의 프로젝트가 축적이 되게</p><p id="f86af813-692b-4236-b197-e961d3cef107" class="" dir="auto">
+</p><ul id="42855b15-eec6-486c-81a3-856f1536705f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">하나의 큰 덩어리 프로젝트를 작은 여러 번의 프로젝트로 나누어서 진행하는 것</li></ul><ul id="6ebc0d6d-11f2-4e97-85e7-7c23967f806b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">애자일은 하나의 프로젝트를 마치 1천 개의 프로젝트를 하는 것처럼 만들어 버린다. 변형을 한다는 것.</li></ul><ul id="817cc1fb-3b3d-4993-b2dc-af76f439b23c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">보통 기능을 개발할 때 1주 또는 2주 단위로 업무를 분할하여 진행하는데 이런 식으로 큰 업무를 작게 나누어서 여러 개의 프로젝트로 진행하는 것.</li></ul><ul id="9c29fe1d-7172-4b83-89c9-df556c8568c9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Sequential은 이걸 순차적으로 하면서 이번 프로젝트에서 배운 거를 다음 프로젝트에 적용하는 것. </li></ul><ul id="bcb6fd0f-bd7d-40a2-9ba5-609bec672825" class="bulleted-list" dir="auto"><li style="list-style-type:disc">단순히 n분의 1로 쪼개는 건 아니다. 사람 얼굴을 그리는 거라면 처음에 얼굴 대충이라도 그리고, 두 번째 때 디테일을 더하고, 세 번째 때 완성하는 것. 첫 1/3에 눈 그리고, 2/3에 코 그리고, 3/3에 입 그리는 것이 아니다.</li></ul><ul id="418743f7-1a13-44f4-ae52-8ed9be32c87e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">단순히 쪼개는 것이 포인트라기보다 ‘쪼개서 피드백과 새로운 정보를 얻고 반영할 수 있는 구조를 만드는 것’이 핵심<br/></li></ul><p id="aed801ee-0e8f-48b2-bc4f-b8b87d305349" class="" dir="auto">ex) 스프린트</p><ul id="4d858723-1314-41de-8e03-fc9aefc7ff8e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">프로젝트를 딱 하나만 하려고 한 건 아닌지? </li></ul><ul id="ce86198a-c4bd-48a1-afa5-34f26c3f482f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Task를 단순하게 기계적으로 나누진 않았는가?</li></ul><ul id="d9191501-e077-4de7-ab5c-e8caa15ab456" class="bulleted-list" dir="auto"><li style="list-style-type:disc"> 프로젝트가 순차적으로 구성되어 있는지? </li></ul><ul id="48515794-7e9f-4ba8-9449-d8da6999e91d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다음 프로젝트를 염두해 둔 행동을 하고 있는가? (1회성이 아니다)</li></ul><p id="5fb2fa07-f5ff-4e74-9849-29447952b560" class="" dir="auto">
+</p><h2 id="566f7ff1-8ae0-47ca-979b-1c12127bf02a" class="" dir="auto">전략 4:<strong> 0에서 1로 바로 가려고 하지 마라. 경험이 연속적으로 되어야 한다. Gradient</strong></h2><ul id="5b456e27-d64a-4b4d-9ff0-c96958b1e203" class="bulleted-list" dir="auto"><li style="list-style-type:disc">한번도 팔아보지 않았던 물건을 시장에 팔려고 한다면 정식으로 파는 것과 팔지 않는 것 중간 즈음의 경험을 해보는 것이 Gradient.<br/>ex) A4에 뭘 써보자고 했을때 사람들이 못해서, 이 프로젝트에서 제일 중요한 단어 하나만 써보자고 함.</li></ul><p id="679f649e-8a5d-4604-9887-aa549e2e6ab3" class="" dir="auto">
+</p><p id="d36a0a57-f7ee-4e6a-a83b-b684ccffd8b4" class="" dir="auto">
+</p><h1 id="e90c58ed-c06a-4c4b-ab7d-072174dd9ad7" class="" dir="auto">규칙 3: <strong>초기부터 맥자리를 때린다 (핵심적인 것을 먼저(일찍) 적은 노력으로 성취하기) Achieve critical early with less effort</strong></h1><ul id="2168e229-ac9c-4b72-bb9c-b55fc39701b2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">처음부터 마지막에 영향을 주는 결과를 미리 확인하는 것</li></ul><ul id="4820fc77-0026-453d-a1d8-24fa04ecb6e1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱 광고 단가를 확인하기 위해 Fake APP을 만들고 그 앱을 적은 금액으로 광고 돌려 사용자가 다운받는 단가를 확인하는 것이 대표적인 예시이다. 일반적으로 앱을 완성해야 알 수 있다고 생각하지만 이렇게 만들어버리는 것!</li></ul><p id="71e9eb18-291c-4c4a-935e-cf35680d4856" class="" dir="auto">
+</p><ul id="c4832bd0-7cf0-4350-a336-17cf5cbf8dc6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">더 적은 노력을 들이면서도 일찍 핵심적인 무언가를 성취할 방법이 있는가? / 핵심이 뭔지</li></ul><p id="3e48385d-bec8-4d04-9b6d-257dfcbb258e" class="" dir="auto">
+</p><h2 id="fffe264a-0fdc-804a-8a6b-c99f36067d13" class="" dir="auto">전략 1:<strong> 점진적으로 접근해서 초기부터 비용을 줄이되(early, less effort), 핵심부터 시작(achieve critical) Piecemeal &amp; center first</strong></h2><p id="60f2f1d3-6d73-4f03-8347-ba48fa4eca72" class="" dir="auto">
+</p><p id="fae7cd6e-94bc-4a50-9b0f-cd6e3d69573d" class="" dir="auto">가장 중요한 것을 먼저 하되 작은 단위로 쪼개서 조금씩 진행하기</p><ul id="ad33cc0b-83e2-4f99-ad6f-41c847e620ae" class="bulleted-list" dir="auto"><li style="list-style-type:disc">무엇인가 진행할 때 심리적으로 부담을 주지 않는 선에서 스텝을 밟아가듯이 조금씩 진행하는 것</li></ul><ul id="7189976a-3d7b-46bc-86fa-3f0a4ec68eac" class="bulleted-list" dir="auto"><li style="list-style-type:disc">큰 덩어리를 한 번에 진행한다는 생각보다 잘게 나누어서 부담을 낮춘 상태로 진행하게 해주는 것</li></ul><p id="5716a96e-7848-47f9-9836-4b0fc08009ff" class="" dir="auto">조금씩 하면서 성취감을 높여가는 스몰 윈을 추구</p><p id="96368902-6b4f-4ca4-aeb3-6fa0ff584b5f" class="" dir="auto">그러면서도 중요한 것부터 해야 한다.</p><ul id="e6a70fad-eb17-4ea8-ae3f-267d4e2164e6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">‘센터를 드러내게 하는 가장 심리적 부담 없는 작업이 뭘까’를 생각하자. 느낌이 좋아야 한다..!</li></ul><ul id="932c5d46-4acb-4444-b7aa-534c8a05f5c6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">무엇인가 진행할 때 심리적으로 부담을 주지 않는 선에서 스텝을 밟아가듯이 진행하는 것. 기계적으로 쪼개는 걸 의미하는 게 아니다. 훨씬 유기적인 개념. (feat. Nature of order)</li></ul><ul id="b638142d-d0b2-4167-8c57-5a839d59db32" class="bulleted-list" dir="auto"><li style="list-style-type:disc">‘Center’가 단순히 가운데를 의미하는 것이 아님. 크리스토퍼 알렉산더의 ‘Center’, 가장 중요한 것을 의미.</li></ul><ul id="61bb2a74-3684-4bf0-a540-8812ec411098" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Critical보다 훨씬 복잡한 개념이긴 하지만 이렇게 이해하면 좀 쉬움. 아무튼 가장 중요한 걸 체크하는 게 첫 번째.</li></ul><ul id="e37fdf38-bbaa-4be6-b10b-6edb34c10678" class="bulleted-list" dir="auto"><li style="list-style-type:disc">창준님께서 예시로 든 건 유명 과자 회사의 신제품 출시.</li></ul><ul id="5d451c30-90f8-4069-ab58-52e99c3e5716" class="bulleted-list" dir="auto"><li style="list-style-type:disc">연구 단계가 너무 오래 걸린다. 제품 개발 후 포장하는 것도 되게 중요한데, 그쪽도 연구하고 개발하는 데 오래 걸린다. 어떻게 포장해야 하는가.</li></ul><ul id="2b5459a8-696c-48ab-a813-b579b7301551" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그래서 ‘센터’로 생각한 게 일단 가장 중요한 건 소비자들의 반응이니까, 그 측면에서 어떤 정보가 생기면 센터라고 느끼겠는가를 일하는 사람들에게 물어봄. 그 결과 시안을 만들어서 대형 할인 매장 차장에게 부탁해서 할인 매장 복도에 다른 과자랑 섞어서 전시함. 거기서 소비자들이 과자 골라서 카운터 올 때 인터뷰 하기.</li></ul><ul id="9ee8a89c-e176-4566-875b-b9939108b182" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그전까지만 해도 우리는 제조 업계이니, 애자일이 불가능하다고 생각했는데 그 활동이 센터 역할을 해서 그걸 중심으로 여러 변화가 생겼다. 이 사례가 조직을 변화시키는 것의 센터라고 생각. 어떤 씨앗, 핵심 포인트, 중요한 것.</li></ul><ul id="58f1d8b0-a75c-4b06-9da8-1c3227078e18" class="bulleted-list" dir="auto"><li style="list-style-type:disc">센터가 되는 아이디어가 없으면 중구난방이 되는데, 센터가 있는 아이디어가 있으면 그걸 중심으로 디벨롭됨. 당장 사무실 분위기만 봐도 센터가 있는 사무실은 주의가 집중되는 게 있다.</li></ul><ul id="d823a997-ff7e-473f-b088-25ba4e0323b7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">[그걸(센터를) 중심으로 덧붙이면서 발전시켜나갈 수 있나?], [그게 사람들의 attention이 focus 되는 곳에 있는가?] 이게 핵심.</li></ul><ul id="6ad0378d-c08f-402f-ba02-0d34f226dcd2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">“우리에게 중요한 가설을 빨리 검증한다”고 생각하면 됨. 이걸 중심으로 계속 덧붙이면서 발전!</li></ul><ul id="4b775d5c-fa33-4a20-94c7-9ad1a0d09f6f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">피스밀로 하면서 안 중요한 것부터 하면 불확실성 속에서 불리해지게 된다.</li></ul><ul id="6c27aa21-618f-41a9-b993-502b8970978e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여기서 중요한 건 나중에 이게 잘못되었을 때 큰일 나는 핵심 가설, 근본적인 가설을 먼저 하는 것도 이에 해당한다.</li></ul><p id="2b94cf1a-bf54-4121-87b4-fc69766a8cc7" class="" dir="auto">
+</p><ul id="2eff0315-69a3-4cbd-8dba-606927b4ec14" class="bulleted-list" dir="auto"><li style="list-style-type:disc">과업은 해볼 만한 느낌이 들도록 쪼개져 있는가? </li></ul><ul id="3030eeab-e500-412f-aefb-ef63228f7d98" class="bulleted-list" dir="auto"><li style="list-style-type:disc">핵심은 건드리지 못한 채 변죽만 울리는 건 아닌가? </li></ul><ul id="cbd1e46d-676c-4d63-ad83-78f86f122353" class="bulleted-list" dir="auto"><li style="list-style-type:disc">검증 안 하면 큰일 나는 핵심 가설을 다루고 있는가?</li></ul><p id="bd1ccb18-5991-417e-acfe-056e2fba3211" class="" dir="auto">ex) 의견을 스코어링 해서 빨리 의사결정하기 (김자유님) - 보통의견 핑퐁하면 말 잘하는 사람이 이기거나 하는데, 스코어링 하면서 모든 사람의견 수렴 하면서도 빨리 결정 한다.</p><p id="0b66a33f-81fa-4ffd-a44a-9bd97d1b7463" class="" dir="auto">
+</p><p id="b22717d0-921b-4ae9-95ee-642e851fbff4" class="" dir="auto">
+</p><h2 id="4044d537-392b-472b-82f8-4260b2b6848c" class="" dir="auto">전략 2:<strong> 프로젝트의 성공과 실패에 영향을 주거나 받는 사람들을 파악하고 이 사람들과 계속 협업 </strong></h2><ul id="5bb91d7e-470c-4378-982c-123af7526d16" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Stakeholder - 과업의 성공과 실패에 큰 영향을 주는 사람. 과업을 진행하는데 중요한 사람과 함께 진행하는 것. 팀원과 함께 논의하고 업무를 진행하는 것</li></ul><p id="9c847853-ea4a-4be7-96a7-66560cc999fd" class="" dir="auto">stakeholder : 성공과 실패에 영향을 주거나 받는 사람.<br/></p><p id="c78710dd-c2a7-4aa3-947a-8f0da4dd6f02" class="" dir="auto">ex) 외부 프로모션 처음부터 외부 직원이랑 같이 진행하기. 우리가 옵션 다 만들어서 제안하지 말고.<br/>ex) 김진원님이 노르웨이에 가서 오로라를 찍기 위해 오로라 헌터를 먼저 만나서 중요한 정보를 들은 이야기<br/></p><ul id="a412a1f0-5a82-4fef-923d-7d027e8da8e5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">고객 참여가 이루어지고 있는가? </li></ul><ul id="792b50b5-3388-4d5a-a3fc-b9153cac9f78" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이해관계자와 협업하는 구조가 만들어졌는가? </li></ul><ul id="c606c51c-9e3f-4458-acd3-270d8d5c4a8b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">미처 협업해야겠다고 생각지 못한 이해관계자가 있는가?</li></ul><p id="a362e0cd-ab95-4779-8f36-4e279025d2e6" class="" dir="auto">
+</p><h2 id="60e8b8f2-1764-4a5b-9cf9-9e91f11ebb79" class="" dir="auto">전략 3:<strong> small win, self-efficacy, 이전에 나온 걸 활용 Compound interest</strong> </h2><p id="78fdc34d-4b35-4838-bd79-c11cba9e0f5e" class="" dir="auto">작은걸 만든다에 방점이 있는건 아님...</p><p id="5cfe7ef4-51b2-400c-92a5-a749bd900baf" class="" dir="auto">그걸 기반으로 뭘 한다이다.</p><p id="4461315c-1e06-4893-a75a-5de455023961" class="" dir="auto">더글라스 앵겔바르트의 B 작업 , C 작업 이야기와 맞닿아 있다 (함께 자라기 책 참조)</p><p id="64413ae5-c67e-46f7-8ed4-4ff5045b44a5" class="" dir="auto">내가 만들어낸 어떤 아웃풋,을 다음 작업의 인풋으로 쓴다.</p><p id="8f738004-c5ac-4116-9cf7-54c73cac8ebd" class="" dir="auto">
+</p><h2 id="e9dd44c8-0df9-492b-b1e3-439386d15197" class="" dir="auto">전략 4:<strong> </strong>Be resourceful</h2><p id="8ae910b0-af1e-47a7-9703-0e876a1a7066" class="" dir="auto">
+</p><h1 id="6e476532-b724-4b52-a190-a62e9cc191e7" class="" dir="auto">규칙 4: <strong>언제든 방향 틀기 좋게 Be flexible</strong></h1><ul id="20df7c6e-de64-4c49-90c3-7902660c648f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">유연하게 대처하며 진행하는 것</li></ul><p id="b11089e8-0359-47cf-9251-3f704e1b52c8" class="" dir="auto">
+</p><h2 id="f379b025-b250-4972-a3b7-8968c320d6fc" class="" dir="auto">전략 1: <strong>나중에 어떤 변화가 와도 유리하게끔 할 것 High ground for change</strong></h2><ul id="fd33d901-0aa8-4df0-84a8-383b85e47778" class="bulleted-list" dir="auto"><li style="list-style-type:disc">변화에 대해 유리한 지점을 먼저 차지하는 것 (전쟁에서 유리한 고지) 하면 좋은 여러 가지가 있으면 앞으로 무슨 일이 일어나든 좋은 것을 택하는 것. 미래가 어떻게 돼도 유리해지는 일을 하는 것.</li></ul><ul id="a5761bae-6b9e-4333-9f5e-0b97d7ebc989" class="bulleted-list" dir="auto"><li style="list-style-type:disc">같이 과업을 진행하는 사람끼리 지식 공유, 신뢰 쌓기 등 미래가 바뀌어도 상관없는(=의미 있는) 것들을 하는 것</li></ul><p id="279d4cd8-3685-469d-bda7-6e0f93c61aae" class="" dir="auto">ex) 프로젝트를 같이 하는 사람들 간의 신뢰 : 설사 프로젝트가 중간에 엎어져도 멤버들 간 신뢰가 쌓여있으면 유연하게 대응할 수 있다. 그래서 프로젝트 초반에 신뢰를 쌓는 것이 중요.<br/>ex) 짝 프로그래밍은 신뢰와 지식이 쌓이기 때문에 다음에 뭘 해도 유리해진다.<br/></p><ul id="f602f90a-d471-4e9a-987d-5ff73c386564" class="bulleted-list" dir="auto"><li style="list-style-type:disc">(협업 시) 파트너와 신뢰를 쌓아가고 있는가? </li></ul><ul id="58483d9e-ebe0-4d62-bb29-9339997b727d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">지식이 공유되고 있는가?</li></ul><p id="b277c6f9-9066-4667-bdf2-9f5f451c1fea" class="" dir="auto">
+</p><h2 id="fffe264a-0fdc-80fa-9c63-eb521163921b" class="" dir="auto">전략 2: <strong>약속(commitment)은 미룰 수 있는 지점까지 미룬다. 나중에 이래도 되고 저래도 되게 하는 옵션을 살려둔다. 방향을 틀 수 있는 여지를 남긴다 Real option</strong></h2><p id="19803b12-333d-4f61-881b-11d884ef00bc" class="" dir="auto">
+</p><ul id="d6c674a9-8a09-4119-bf36-800e3b940dfd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">지금 진행해도 되고 나중에 진행해도 상관없는 옵션을 만든다. 불확실성이 높은 상황에서 계획을 촘촘하게 짠다고 불확실성이 나아지는 게 아니기 때문. 지금 미리 결정하지 않고, 나중에 이렇게 해도 되고, 안 해도 되는 옵션을 많이 만드는 것</li></ul><p id="d25221ee-ffba-4c32-a712-73e2ce0c7983" class="" dir="auto">ex) 예를 들어 같은 상황이라도 조직 사이즈가 작으면 변화 필요가 생길 때 더 유리<br/>ex) 예를 들어 문서를 만드는데 초안을 작성해 둔 상태로 만나서 미팅을 하게 되면 초안에 이미 결정된 것들에 대한 유연성이 떨어지며 선택할 수 있는 범위가 줄어든다. 작성해야 할 내용이 불확실한 문서라면 초안은 최대한 덜 완성된 상태로 해야 더 좋은 상태의 문서가 나올 수 있다. (물론 상황에 따라 다르다)<br/>ex) 집을 짓는데 재료부터 다 사게 되면?? 버리는 재료가 많아질수도 있다.<br/></p><p id="111e585f-a121-4d0a-af03-84e8803f9c08" class="" dir="auto">전민제님 - 제가 이해한바로는 commitment 를 최대한 미룰수록 좋다 였어요.<br/></p><ul id="4e9aca81-ddfe-4a0a-b2e3-3ef316999f6d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">지금 말고 나중에 해도 괜찮은 결정 사항이 있는가?</li></ul><ul id="2e486cb6-0c1c-4b24-9451-90fb86d8f687" class="bulleted-list" dir="auto"><li style="list-style-type:disc">보통처럼 헬스 3개월 먼저 끊는다 -&gt; 1개월 먼저 해보고 그 다음에 어떻게 할지결정한다.</li></ul><p id="3e9e67f9-9ea5-4f9b-b21e-00d6266758e8" class="" dir="auto">ex) 헬스장 6개월 회원권이 싸다고 바로 결제하지 않고 , 1일 회원권이 있다면 몇번 해보고 결정한다.</p><p id="63fc9d7c-0acb-4512-90a8-c2a97bfa6c25" class="" dir="auto">
+</p><p id="459a2e72-29d4-446c-89d8-89c6d76eb508" class="" dir="auto">
+</p><p id="97f7b7f8-909f-4b29-b646-8420e36dae02" class="" dir="auto">
+</p><h2 id="fffe264a-0fdc-8069-ab49-dd3f7ba8eba5" class="" dir="auto">전략 3: 외부 자극에 다양하게 대응하기 , 다각화 Diversify </h2><p id="921eda2d-cbcc-4f9a-b548-218d76122373" class="" dir="auto">
+</p><p id="ede35b71-6d42-471b-8198-5ddc917d108f" class="" dir="auto">Law of Requisite Variety. stimulus state 갯수에 response state 갯수가 대응할 수 있어야 한다.  그러나 response generating mechanism이 복잡할 필요는 없다.</p><p id="a409ac5b-6500-4536-ad79-496bdecc12ba" class="" dir="auto">ex) gaze heuristic은 간단하다. 떨어지는 물체의 시야각이 일정하게 내 속도 방향을 조정하면 된다. 하지만 이 전략 하나로 바람, 내 상태, 공 속도 등 모두를 고려해서 더 다양한 반응을 만들어 내게 된다.</p><ul id="07d9b43a-285d-4c62-9367-61dc9e40c68a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">필요 다양성의 법칙 Law of Requisite Variety</li></ul><ul id="ad8594c7-e64f-40b0-becf-eb726df8f5ca" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다양성이 있으면 우리는 유연해질 수 있다.</li></ul><ul id="c406da5f-1454-4ab0-b896-3d40b952a896" class="bulleted-list" dir="auto"><li style="list-style-type:disc">단순하게 입력되는 것에는 단순하게 대응하고 다양하게 입력되는 것에는 다양하게 대응할 수 있어야 한다. 다만 대응 하는 방식이 복잡할 필요는 없다.</li></ul><p id="4fa7d580-fdd6-4833-9a54-6814fcbae4c1" class="" dir="auto">ex) 격투기 상대가 발차기해올 때 한 가지로만 피한다. 그럼 그 사람은 전문성이 떨어진다.</p><p id="24b8a363-38af-416f-afe5-043c8e5930c5" class="" dir="auto">다양하게 피하는 방법이 있으면 전문성이 더 뛰어나다고 볼 수 있다.</p><p id="fde60e3a-e857-4adb-a2fd-853d024cfdf3" class="" dir="auto">ex) 우리 팀이 개발자로만 이뤄져 있어. 그럼 우리 팀이 잘 모르는 문제가 나타나면 우리가 힘들어질 수 있다. 단순화가 좋지만은 않다. 우리 반응도 단순해질 수 있다.</p><p id="295f32e8-a6cb-4262-be5e-20d512a5afed" class="" dir="auto">ex) 크라브 마가 &gt; 하나의 대응 전략만 가지고 있다면 다양하게 들어오는 공격에 대응할 수 없다.</p><p id="2b637d2e-a34f-441e-973f-8e752f6a86f7" class="" dir="auto">다양한 대응 전략을 가지고 있으면 앞에서, 옆에서, 뒤에서 오는 모든 공격에 대응할 수 있다.</p><p id="770bd447-b001-404e-ac6d-84a171e52053" class="" dir="auto">ex) Gaze heuristics, 프로야구 선수들이 공을 받는 방식 (미분 방정식을 계산하는 게 아니라 공을 바라보는 시선의 각도를 체크한다)</p><p id="b74b33c6-b87d-4bff-a46b-1318d72f6308" class="" dir="auto">O.O question - 이슈에 대한 대응 방법이 한 가지로만 국한된 게 아닌지?</p><p id="6d4e2b45-022f-495d-8afd-c40c16ffd238" class="" dir="auto">
+</p><h2 id="8c2c586f-7417-479f-a657-7d61ab8491ef" class="" dir="auto">전략 4: <strong>여유 확보하기 Slack</strong></h2><p id="8efa8c12-f00f-4af9-a66c-7d816d73d11d" class="" dir="auto">see scarcity and slack book</p><p id="b2d6f86f-c54f-4347-8480-6bce1e7af9da" class="" dir="auto">여유를 남겨둔다.</p><p id="c8b2f333-8a76-493e-bd64-897c475d8afa" class="" dir="auto">유연해지려면 어느 정도의 여유, 여분이 있어야 한다. 항상 100%의 에너지를 다 쓰지 말고 80, 90 정도로만 써야 애자일해질 수 있다.</p><p id="bed60ac5-05a4-4629-b07e-5c50e04c127b" class="" dir="auto">ex) 도요타가 자동차 설계와 제조를 병렬 진행하면서 자동차 금형을 찍는 기계를 만들어야 하는데 그때 좀 여분이 있게 철판을 찍어내도록 해서 나중에 필요하면 더 잘라내고 쓸 수 있게 한 일</p><p id="39aeba21-05e7-496c-92a5-71fa9b5b31da" class="" dir="auto">ex) 바지 사면 허리를 늘릴 수 있게 허리 안쪽에 여분의 천을 둔다거나 하는 일</p><p id="b6466ddd-75ac-4795-9cc9-a5dcded64842" class="" dir="auto">ex) <a href="https://www.google.com/url?q=https://www.google.com/url?q%3Dhttp://www.yes24.com/Product/Goods/12562114%26amp;sa%3DD%26amp;source%3Deditors%26amp;ust%3D1724413087624672%26amp;usg%3DAOvVaw1A1lQuHDHs0y8DjkZxHVXu&amp;sa=D&amp;source=docs&amp;ust=1724413087669947&amp;usg=AOvVaw3c8gyVsGu4q_pjWJvOKIQ_">Scarcity</a> 책 <a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt8">[h]</a>추천합니다. 책 후반부에 보면 어떤 병원에서 수술은 많은데 수술실이 부족해서 문제가 생기는데, 통념과는 반대로 항상 수술실 하나를 비워놓는 방침을 세웠더니 오히려 생산성(?)이 올라간 사례</p><ul id="f6a82841-28a0-4242-ae2a-bb64c24b1aac" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여유를 부릴 공간/시간이 있는가?</li></ul><p id="44c20020-bfce-4b58-9eaa-540981e7f38e" class="" dir="auto">
+</p><p id="cdcecc11-53ba-47b0-9f24-ac3f567d7f6d" class="" dir="auto">
+</p><p id="0200bce4-729f-49cf-a840-0ea6f90b1d98" class="" dir="auto">
+</p><h1 id="fffe264a-0fdc-80ca-88e9-f4800eb63d3f" class="" dir="auto">규칙 5: <strong>meta-level strategy</strong></h1><h2 id="022e7731-880f-425b-aec5-071a673240ab" class="" dir="auto">전략 1: <strong>위에 center first를 확장. 지속적으로 다음 center를 찾아 나가기. 실수를 줄이고(avoid big loss) 학습을 올리며(learn as you go) 계속 최소 노력으로 &quot;가장 중요한 것을 찾으며(achieve critical early) 언제든 현상황을 받아들일 수 있다(be flexible) Generative sequence</strong></h2><p id="69421a65-4af1-4424-a809-cc0d67f9647c" class="" dir="auto">
+</p><p id="1dc7753d-ad0c-4842-afe8-b062d63ab627" class="" dir="auto">sequence는 동일한데 주변의 context에 반응해서 매번 다른 결과가 나오고 그 과정 안에서 되돌리기(undo)가 거의 필요없을 경우 generative sequence라고 합니다. 기본적으로 자연의 모양 형성 과정(morphogenesis)에서 영감을 얻은 겁니다.</p><p id="0d50b602-ade1-4428-b525-761ffc78336e" class="" dir="auto">이 순서를 따르면 매번 결과가 달라야 되</p><p id="10e61796-c39b-4370-9cd5-67953aa7b2b7" class="" dir="auto">주변의 중요한 컨텍스트에 따라 달라진다.</p><p id="d1f5e15d-de89-4bf1-b656-0a909f0efbe3" class="" dir="auto">중요한 순서가 있는데</p><p id="7a4e8de8-b890-49b1-a633-529089ba4b30" class="" dir="auto">어떤 순서냐에 따라 훨씬 쉬워질수도 , 어려워 질수도 있다.</p><p id="397279d2-5fa0-42a4-93ad-667198da69cd" class="" dir="auto"><strong>ex) 동전 10개를 던져서 모두 앞면이 나와야 하는데 , 한번에 10개를 동시에 던지면 몇번이 걸리게 될까? 2의 10승 1024번</strong></p><p id="0dd1b2cc-209a-42f7-aec8-3070fcdf0c2f" class="" dir="auto"><strong>동전 하나씩 던지면? 평균 20번을 던지면 모두 앞면이 나오게 된다.</strong></p><p id="a77bce4d-31fd-4913-b071-a91ac01d7fd0" class="" dir="auto">몇백년과 몇 분의 차이</p><p id="90f8c3d2-eed9-4241-84ae-1e57ae5a9819" class="" dir="auto">변수 숫자가 많을 수록</p><p id="c31aa7cb-6431-492e-8a73-86127bb175c6" class="" dir="auto">하나던지고 확인 하고 하는 작업이 필요할수도</p><p id="1f7ff5fd-5f1a-4a95-bc2d-15059a8367f6" class="" dir="auto">동전에 따라 , 순서에 따라</p><p id="346dd73f-9f8a-4fd8-abc0-057b513a1780" class="" dir="auto">어떤 동전을 먼저 던지면 더 빨리 될지</p><p id="604707c4-47eb-413a-9bff-2dc37769d338" class="" dir="auto">일을 하는데 뭔가가 안풀리면 , 순서가 잘못된게 아닌지 의심을 해봐야 할 수도 있다.</p><p id="3a960258-8acd-4073-b84e-b740cf9d0d98" class="" dir="auto">부엌을 만든다고 할때</p><p id="8ffc1c6d-5896-45af-bf16-7f9b6a0ad1d0" class="" dir="auto">벽지를 먼저 고르</p><p id="05b6f439-882b-4b2f-89a2-1268c4568c0c" class="" dir="auto">부엌에서 보면 , fireplace 와 테이블의 순서가 어떻게 되었죠?</p><p id="60651af8-899d-44af-827b-30855bbcb58f" class="" dir="auto">김다은님 - EOA 를 잘 쓰려면?</p><p id="cbb6015c-650c-4c23-9d72-871cfa795a75" class="" dir="auto">상황이 불확실한것 같은데? 하면 바로 EOA 를 떠올린다.</p><p id="cea5b016-a8bf-4547-b1ac-35e87abf3a03" class="" dir="auto">쿼리 해서 가져오는 느낌</p><p id="c5d8b512-d5b9-4e44-b174-0b6c69762968" class="" dir="auto">어떤 상황이든 EOA 를 먼저 해결해본다는게 전제</p><p id="a37aacbf-8fe9-48ec-a91f-19d9401c5c9e" class="" dir="auto">,</p><p id="289a8c19-3647-4916-bb1b-60f2e99ad420" class="" dir="auto">일부러 그래서 다르게 적용</p><p id="8eb204e3-bb1c-4545-a9c2-dff7ef32dde8" class="" dir="auto">안 쓴것 같아 그러면 , 오늘 이거 하나는 무조건 적용해본다.</p><p id="4cd9ec5f-2263-4ad0-ad25-3699f89ef2d1" class="" dir="auto">
+</p><p id="0103d8a0-a9be-4f6b-a569-4233d993d83f" class="" dir="auto">
+</p><p id="09680659-de8e-40b8-ae8f-c77ac6749751" class="" dir="auto">
+</p><p id="0196d208-0b5e-49b9-93f6-5574ba4fda96" class="" dir="auto">
+</p><p id="399c9421-e282-4d1e-b440-1c6ced20a81d" class="" dir="auto">
+</p><p id="2dfa721b-cdee-4e01-a308-6b3b6e1dc630" class="" dir="auto">
+</p><p id="d1f68f0c-d0c1-4239-a0cf-097eca191ae4" class="" dir="auto">24.1.22 박정수님의 수정제안을 다 적용함</p><p id="42cb4621-deee-439d-b24c-89ae81c2a1af" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt_ref1">[a]</a>업데이트 기록</p><p id="9682684b-716c-4348-aa20-cbe98b5be130" class="" dir="auto">2022.9.17</p><p id="9bc9180b-b6e2-4202-b749-811b37f0cfaa" class="" dir="auto">2022.10.7</p><p id="6c0c1710-5dd7-4fe6-9017-0727ea40b90f" class="" dir="auto">2023.4.5</p><p id="65ee1ebf-f2b3-43d7-a18c-85eba91d5e33" class="" dir="auto">v1.0 update 2023.8.6</p><p id="635eb90f-9ea8-4e6d-b24b-42aa47c239a2" class="" dir="auto">v1.01 update 2023.10.18</p><p id="78b16b07-443d-4653-802e-9413fba7f5ea" class="" dir="auto">update seeking new info 2023.11.23</p><p id="ed7c961d-20dd-45ea-ac40-2b33ed38bd0a" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt_ref2">[b]</a>less pain more gain이 정확히 무슨 뜻일까요?</p><p id="521514d2-311c-4ea8-96f4-21a93c9cbdd8" class="" dir="auto">제가 아는 안티프래질은</p><ul id="3c3e8da5-b9e3-4ea3-8f1f-172120e928bc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">프래질: 충격을 받으면 깨진다</li></ul><ul id="b5e7ef36-2fc3-46db-8dda-b08ce7cb33d3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">강건함: 충격을 받아도 회복한다</li></ul><ul id="7c14840d-642e-4120-b25a-c7c20da9e9c3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">안티프래질: (과도하지 않은) 충격을 받으면 이전보다 더욱 강해진다</li></ul><p id="bc84d676-eef3-4266-9491-22c42cec1af0" class="" dir="auto">라서 이 설명과 딱 맞는지는 모르겠어서 질문드립니다.</p><p id="2982fa30-e729-428f-ad6b-76804423b51e" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt_ref3">[c]</a>제가 이해하기로는 상대적으로 충격량(pain) 보다 회복량(gain)이 많은지? 를 묻는 걸로 이해했었습니다.</p><p id="f563ee14-1536-4a5a-8cc0-bea6c7a9b618" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt_ref4">[d]</a>https://youtu.be/nZ5hZgoTGwQ?t=236</p><p id="7160456e-2576-4f42-90f0-14b87bf7454f" class="" dir="auto">as you go 용례 참조</p><p id="6987f973-617c-43cb-bf00-f8fb5edfe606" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt_ref5">[e]</a>going 이 아니라 go 라는 것 자체도 의미가 있다고 생각하는데, 한글로 하면 어떻게 해야 하는지 고민이네요</p><p id="08ec9558-0032-4eaa-b08d-aabb425d997a" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt_ref6">[f]</a>컨텍트스가 없어서 이 문장을 이해 못 했는데, 알려주실 수 있는 분 계실까요?</p><p id="469f64cf-404e-4e9c-8138-1e18615f1a17" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt_ref7">[g]</a>real option 을 구성하는 두 단어를 뜯어 보면,</p><p id="05feabbe-8e87-4a98-b064-671257bce338" class="" dir="auto">option 이라는 투자 상품을 참고해볼 때 주요한 뉘앙스는 가치를 극대화 하는 타이밍이라고 생각했습니다.</p><p id="a18e0a53-2d28-451a-8cdb-c18892f01519" class="" dir="auto">real 이라는 것은 &quot;현재 진짜 중요한게 뭐냐&quot; &quot;현재 실재로 가장 가치있는게 뭐냐&quot; 이런 게 real 에 담긴 에센스라고 보았습니다.</p><p id="0ffa44a4-dcc7-4a59-ada9-7bf2cf9ecb48" class="" dir="auto"><a href="https://docs.google.com/document/u/2/d/18coisKT-rAe8Ax3yMlE2OO1f5eTB5oJ-yW0ajyETcnE/mobilebasic#cmnt_ref8">[h]</a>사례 정리 블로그 글: https://blog.naver.com/138100/221040868602</p><p id="a567fbe6-db58-4032-b172-d3cd0225724e" class="" dir="auto">
+</p></div></article></body></html>

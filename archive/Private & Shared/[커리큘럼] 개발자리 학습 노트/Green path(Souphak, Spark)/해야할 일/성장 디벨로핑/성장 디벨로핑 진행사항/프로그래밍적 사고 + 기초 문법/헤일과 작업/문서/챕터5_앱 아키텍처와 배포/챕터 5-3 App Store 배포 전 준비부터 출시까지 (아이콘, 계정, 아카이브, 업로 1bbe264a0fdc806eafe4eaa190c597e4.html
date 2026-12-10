@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>챕터 5-3: App Store 배포 전 준비부터 출시까지 (아이콘, 계정, 아카이브, 업로드)</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="1bbe264a-0fdc-806e-afe4-eaa190c597e4" class="page sans" data-notion-page-icon="📕"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="📕"></span></div><h1 class="page-title" dir="auto">챕터 5-3: <strong>App Store 배포 전 준비부터 출시까지 </strong>(아이콘, 계정, 아카이브, 업로드)</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-809d-8a7f-e9968abd2e22" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/94dbaed9-349c-449d-bc43-25de3ae5a780/SpartaIconScale9.png"/></div><div style="width:100%"><strong>수업 목표</strong><ul id="1c8e264a-0fdc-80d1-96b7-fc0233afada1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배포의 프로세스를 이해합니다.</li></ul><ul id="1c8e264a-0fdc-8037-a56e-c2ab13f82f45" class="bulleted-list" dir="auto"><li style="list-style-type:disc">배포에 필요한 리소스가 무엇인지 알 수 있습니다.</li></ul><ul id="1c8e264a-0fdc-80f8-93a5-d700431c60da" class="bulleted-list" dir="auto"><li style="list-style-type:disc">나의 앱이 있을 때 배포를 할 수 있습니다.</li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-8014-ae2a-c28e31d578fa" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/393cd135-1603-4797-8fa6-42abcfedd782/SpartaIconS24.png"/></div><div style="width:100%"><strong>목차</strong><nav id="1c8e264a-0fdc-8035-9894-d27c6a5aad4b" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c8e264a-0fdc-8040-bdcb-db9826da2ba8"><strong>앱 준비</strong></a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c8e264a-0fdc-80e8-9c93-c1042f5591c8"><strong>Apple Developer 계정 및 설정</strong></a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c8e264a-0fdc-805f-aa6f-c535fe0f3286"><strong>프로비저닝 프로파일 및 인증서 설정</strong></a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c8e264a-0fdc-80fe-982c-e3698b059baa"><strong>앱 빌드 및 업로드</strong></a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c8e264a-0fdc-800d-acb6-fd80f0873565"><strong>TestFlight에서 베타 테스트</strong></a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c8e264a-0fdc-8070-b5bf-d18c9a5bf823"><strong>앱 심사 요청 및 배포</strong></a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c8e264a-0fdc-800f-8269-cae52c599d68"><strong>출시 후 모니터링</strong></a></div></nav></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="/icons/code_red.svg" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-8031-8e8d-c53141ac0e61" dir="ltr"><div style="font-size:1.5em"><img class="icon notion-static-icon" src="https://app.notion.com/icons/code_red.svg"/></div><div style="width:100%">모든 토글을 열고 닫는 단축키<br/>Windows : <code>Ctrl</code> + <code>alt</code> + <code>t</code> <br/>Mac : <code>⌘</code> + <code>⌥</code> + <code>t</code> </div></aside><p id="1c8e264a-0fdc-80b0-9c71-f35d1e2f69ab" class="" dir="auto">
+</p><hr id="1c8e264a-0fdc-804e-82ae-dfa07d614da7" dir="auto"/><h2 id="1c8e264a-0fdc-8040-bdcb-db9826da2ba8" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>앱 준비</strong></h2><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="⚙" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80e7-b1d0-e4d0d7f1472f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="⚙"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-8007-b13d-e8bb4f571767" class="" dir="auto"><strong>Xcode에서 프로젝트 설정 완료</strong></p><p id="1c8e264a-0fdc-80fc-9665-db4fda4eae37" class="" dir="auto">앱 개발이 끝났다면, <strong>배포를 위한 설정</strong>을 확인해야 합니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80fb-8242-f085004797bb" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80d9-aa23-ffce0bb684dc" class="" dir="auto"><strong>앱 번들 ID(Bundle Identifier)</strong></p><ul id="1c8e264a-0fdc-80f2-b7b1-ff7f9012fc82" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>com.yourcompany.appname</code> 형태로 설정해야 합니다.</li></ul><ul id="1c8e264a-0fdc-80b6-a187-c2df8fece853" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 값은 <strong>앱스토어에 업로드할 때 중요</strong>하며, Apple Developer 사이트에서 등록해야 합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-800d-91c6-e8c3f7f0363a" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80c3-bc9f-c2430509592a" class="" dir="auto"><strong>iOS Deployment Target</strong></p><ul id="1c8e264a-0fdc-80b8-ab6b-c7effd572039" class="bulleted-list" dir="auto"><li style="list-style-type:disc">지원할 최소 iOS 버전을 설정합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-8027-8650-cab7a56bb4b6" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-8027-9f6b-e6e42fc01967" class="" dir="auto"><strong>Schemes</strong></p><ul id="1c8e264a-0fdc-809b-8e89-cc5b8ecf7eaf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Debug/Release 설정을 확인합니다.</li></ul></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="⚙" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-8059-a5b8-d93bed63eda9" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="⚙"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-800a-bfb0-dbc18c2beed9" class="" dir="auto"><strong>앱 권한 (App Permissions) 설정</strong></p><p id="1c8e264a-0fdc-80d5-bd27-d63a047e8b13" class="" dir="auto">앱에서 <strong>카메라, 위치, 알림, 마이크 등</strong>을 사용할 경우, <code>Info.plist</code>에서 권한 요청 메시지를 추가해야 합니다.</p><p id="1c8e264a-0fdc-8086-bee7-f2ae83d5cb21" class="" dir="auto">
+</p><p id="1c8e264a-0fdc-800a-96a1-ea7f99082ce8" class="" dir="auto"><strong><span style="border-bottom:0.05em solid">예시: 카메라를 사용한다면</span></strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="1c8e264a-0fdc-807e-90ab-f860ae0881a3" class="code code-wrap" data-notion-code-syntax="xml"><code class="language-xml" style="white-space:pre-wrap;word-break:break-all">&lt;key&gt;NSCameraUsageDescription&lt;/key&gt;
+&lt;string&gt;이 앱은 사진을 찍기 위해 카메라 접근 권한이 필요합니다.&lt;/string&gt;
+</code></pre></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="⚙" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-8020-9830-d4cdb6f7b7fe" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="⚙"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80b2-b77f-c28e468fe6ce" class="" dir="auto"><strong>앱 아이콘 및 런치 스크린 설정</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80a6-b329-e2777b48d400" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-8066-8937-f185f356899a" class="" dir="auto"><strong>AppIcon</strong></p><ul id="1c8e264a-0fdc-80f0-980c-e5cd61a47c3e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Xcode의 <code>Assets.xcassets</code>에서 모든 해상도의 아이콘을 등록해야 합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-802c-ade0-d1852feaaf83" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80d4-8468-cf92304a34d1" class="" dir="auto"><strong>LaunchScreen.storyboard</strong></p><ul id="1c8e264a-0fdc-8029-ba55-ed46ffd44369" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱 실행 시 표시되는 첫 화면을 설정합니다.</li></ul><ul id="1c8e264a-0fdc-8050-9bea-dbd189f8506a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Apple은 <strong>LaunchScreen에서 로딩 인디케이터만 넣지 말라고 권장</strong>합니다.</li></ul></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="⚙" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-809a-8554-d204dbe570b5" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="⚙"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-8063-8417-fc2d4b980da3" class="" dir="auto"><strong>앱 버전 및 빌드 넘버 업데이트</strong></p><p id="1c8e264a-0fdc-8010-a48e-c2f37aed4e1e" class="" dir="auto"><code>Info.plist</code>에서 <strong>버전(Version)</strong>과 <strong>빌드 넘버(Build Number)</strong>를 확인해야 합니다.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-8046-8556-d5fb6272b5ff" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-8030-b461-d90b589c4861" class="" dir="auto"><strong>버전(Version, CFBundleShortVersionString)</strong></p><ul id="1c8e264a-0fdc-8084-8793-e33244f2342e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>1.0.0</code> (사용자가 보는 앱 버전)</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-8016-a76a-ffec7e38bc4c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80fd-9fb3-f7375478f6c3" class="" dir="auto"><strong>빌드(Build, CFBundleVersion)</strong></p><ul id="1c8e264a-0fdc-8015-8f21-e3ed291161df" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>1</code>, <code>2</code>, <code>3</code> (업로드할 때마다 증가해야 합니다)</li></ul></div></aside></div></aside><p id="1c8e264a-0fdc-804c-bd1b-dd4ee0db8388" class="" dir="auto">
+</p><hr id="1c8e264a-0fdc-8094-bf1d-f358697a5831" dir="auto"/><h2 id="1c8e264a-0fdc-80e8-9c93-c1042f5591c8" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>Apple Developer 계정 및 설정</strong></h2><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-8061-b047-c04b25160f67" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-8083-9f2d-cd8b1acdf713" class="" dir="auto"><strong>Apple Developer Program 가입</strong></p><ul id="1c8e264a-0fdc-807d-bd08-fb9a964500df" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><a href="https://developer.apple.com/programs/">Apple Developer Program</a>에 가입해야 앱스토어에 배포할 수 있습니다.</li></ul><ul id="1c8e264a-0fdc-803e-a353-c98201a072a4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개인 개발자는 연 $99의 가입비가 필요합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80ce-8605-cbe2a6a20462" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80b5-ae6a-cf9dde520ec7" class="" dir="auto"><strong>App Store Connect 계정 생성 및 로그인</strong></p><ul id="1c8e264a-0fdc-800a-b589-c9766b56135c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><a href="https://appstoreconnect.apple.com/">App Store Connect</a>에 로그인합니다.</li></ul><ul id="1c8e264a-0fdc-8073-9e75-f991c7627dab" class="bulleted-list" dir="auto"><li style="list-style-type:disc">팀 개발이라면, <strong>역할(Role) 설정</strong>을 통해 팀원들에게 권한을 부여할 수 있습니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="⚙" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80ea-a817-d4d4a09322c5" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="⚙"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-8018-9ac0-f48cd88d92b1" class="" dir="auto"><strong>앱을 App Store Connect에 등록</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80ac-a45b-c3c52dfc120c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80f0-bcbe-fa3138a37a79" class="" dir="auto"><strong>App Store Connect → 내 앱(My Apps) → 새 앱 추가(+) 클릭</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80e0-9807-e3913ccf1ab3" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-8041-9521-e7d8da601146" class="" dir="auto"><strong>플랫폼(iOS) 선택, 앱 이름 입력</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-8040-a77e-d96ebee0f1a5" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80be-8050-cfd0d1602e6f" class="" dir="auto"><strong>앱 번들 ID 선택</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="4️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-809f-9294-ed46462cba5b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="4️⃣"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-8003-b08a-df7f21d8bf2c" class="" dir="auto"><strong>기본 언어와 카테고리 설정</strong></p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="⚙" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80ee-992a-f5129a148927" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="⚙"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80a1-ba6f-ebb0aa0cc3ee" class="" dir="auto"><strong>앱 정보 입력</strong></p><ul id="1c8e264a-0fdc-805a-9218-f6759e264b9a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱 설명, 스크린샷, 가격 정책 등을 설정해야 합니다.</li></ul><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80ec-84fb-e089cc08e29b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-8070-81d9-c4325fa00fac" class="" dir="auto"><strong>스크린샷 요구 사항</strong></p><ul id="1c8e264a-0fdc-80b0-a778-d44fe57d9014" class="bulleted-list" dir="auto"><li style="list-style-type:disc">iPhone 6.5인치(1284x2778), 5.5인치(1242x2208) 등 다양한 기기 해상도가 필요합니다.</li></ul></div></aside></div></aside><p id="1c8e264a-0fdc-8054-9e36-d50259cc7cd7" class="" dir="auto">
+</p><hr id="1c8e264a-0fdc-802c-bdf5-c1664c5c240b" dir="auto"/><h2 id="1c8e264a-0fdc-805f-aa6f-c535fe0f3286" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>프로비저닝 프로파일 및 인증서 설정</strong></h2><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80d9-8c8a-d11fcdc2116b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-8076-b4c6-eb2cd60ef2aa" class="" dir="auto"><strong>개발 및 배포용 인증서 생성</strong></p><ul id="1c8e264a-0fdc-80de-833e-d1f53f81813f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><a href="https://developer.apple.com/account/resources/certificates/list">Apple Developer 사이트</a>에서 <strong>iOS Distribution Certificate</strong>를 만들어야 합니다.</li></ul><ul id="1c8e264a-0fdc-80c2-9530-d1c4131eb0db" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>Certificates, Identifiers &amp; Profiles</code>에서 <strong>배포용 인증서를 생성합니다.</strong></li></ul><ul id="1c8e264a-0fdc-8010-8dc1-f659ece6c8c2" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>Xcode → Preferences → Accounts</code>에서 인증서를 다운로드합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="⚙" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-8091-a574-f3e05bac07c1" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="⚙"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-802e-8cc3-fbb4bf5bd3d4" class="" dir="auto"><strong>프로비저닝 프로파일 설정</strong></p><ul id="1c8e264a-0fdc-8008-833f-d92584f4d652" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱을 배포하려면 <strong>배포 프로비저닝 프로파일(Provisioning Profile)</strong>이 필요합니다.</li></ul><ul id="1c8e264a-0fdc-8022-80dd-e9b7c58f32c1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Apple Developer 사이트에서 <strong>앱 번들 ID와 연결된 프로파일을 생성</strong>하고, Xcode에서 다운로드해야 합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="⚙" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80b7-b934-e4b94c63ec4f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="⚙"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80cf-9d4d-e0537c006a3a" class="" dir="auto"><strong>Xcode에서 Signing &amp; Capabilities 설정</strong></p><ul id="1c8e264a-0fdc-80e2-8c0d-e56825d4fcdb" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>Signing &amp; Capabilities</code>에서 <strong>Automatically manage signing</strong> 활성화.</li></ul></div></aside><p id="1c8e264a-0fdc-80d4-ba30-c1446adc3533" class="" dir="auto">
+</p><hr id="1c8e264a-0fdc-80fa-8832-d6718a99e39f" dir="auto"/><h2 id="1c8e264a-0fdc-80fe-982c-e3698b059baa" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>앱 빌드 및 업로드</strong></h2><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="⚙" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-8066-a6d4-f11036a4c65d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="⚙"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-8047-b974-e1ea86892aa8" class="" dir="auto"><strong>Release 빌드 설정</strong></p><ul id="1c8e264a-0fdc-801c-a198-ffbe5e385d00" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Xcode에서 <strong>앱 실행 모드를 &quot;Release&quot;로 변경</strong></li></ul><ul id="1c8e264a-0fdc-80b4-895f-f162515a0e21" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Scheme에서 <code>Edit Scheme → Run → Build Configuration: Release</code></li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-8094-ad4a-d4c277d8f419" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80a7-96f4-c93a4587ebac" class="" dir="auto"><strong>Archive 생성</strong></p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-8001-9606-c9ef6f346c1a" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-800a-bd30-fd0d94c99083" class="" dir="auto"><strong>Xcode 상단 메뉴 → Product → Archive 클릭</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80be-a29c-c3734061a2a0" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80b4-acaa-de37d839c060" class="" dir="auto"><strong>빌드가 끝나면 </strong><code><strong>Organizer</strong></code><strong> 창이 열립니다.</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-8079-be59-cf10e7428362" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-802a-8303-e0082c271b20" class="" dir="auto"><code><strong>Distribute App</strong></code><strong> 버튼 클릭 → </strong><code><strong>App Store Connect</strong></code><strong> 선택</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="4️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-806a-b016-c2fc383615a4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="4️⃣"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-8011-9bda-c1d57105e28b" class="" dir="auto"><code><strong>Upload</strong></code><strong> 진행</strong></p></div></aside></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80e5-beb4-c4016ac270d4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80db-aeca-c800257a19e9" class="" dir="auto"><strong>TestFlight로 빌드 업로드 확인</strong></p><ul id="1c8e264a-0fdc-80a0-9507-debc24000bd0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">업로드가 완료되면, <a href="https://appstoreconnect.apple.com/">App Store Connect → TestFlight</a>에서 빌드 확인 가능합니다.</li></ul></div></aside><p id="1c8e264a-0fdc-80a6-b146-fddc9a2e830a" class="" dir="auto">
+</p><hr id="1c8e264a-0fdc-808d-a472-f2fae14dbc7e" dir="auto"/><h2 id="1c8e264a-0fdc-800d-acb6-fd80f0873565" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>TestFlight에서 베타 테스트</strong></h2><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-809e-82c8-f90654afaf4c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80be-99e8-fc6086514c3c" class="" dir="auto"><strong>내부 테스트 (Internal Testing)</strong></p><ul id="1c8e264a-0fdc-8015-a1d0-fa0524602156" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>내부 테스터(Internal Testers)</strong>: 최대 100명까지 추가 가능합니다.</li></ul><ul id="1c8e264a-0fdc-80e5-93a6-cf1513f9cd63" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Apple ID를 초대하면 <strong>TestFlight 앱에서 앱을 다운받아 테스트 가능합니다.</strong></li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-806f-852e-d0a8bbd73084" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80c6-bcb9-d43438c5038a" class="" dir="auto"><strong>외부 테스트 (External Testing)</strong></p><ul id="1c8e264a-0fdc-8080-8527-f4333465f91f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">최대 10,000명까지 외부 테스터 초대 가능합니다.</li></ul><ul id="1c8e264a-0fdc-807c-ac8d-cd64acc2a093" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Apple 심사를 받아야 외부 배포 가능합니다.</li></ul></div></aside><p id="1c8e264a-0fdc-8077-906b-c3c614433953" class="" dir="auto">
+</p><hr id="1c8e264a-0fdc-804e-a653-d8e2e51da255" dir="auto"/><h2 id="1c8e264a-0fdc-8070-b5bf-d18c9a5bf823" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>앱 심사 요청 및 배포</strong></h2><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80e1-82fe-f84715b46ff8" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-8087-8183-df64eab50e0d" class="" dir="auto"><strong>App Store Connect에서 앱 심사 요청</strong></p><ul id="1c8e264a-0fdc-8061-bf37-ef0e9f07612e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">TestFlight 테스트가 끝났다면, <strong>앱 심사(Review) 요청합니다.</strong></li></ul><ul id="1c8e264a-0fdc-80c9-8e21-f51ce0903065" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>App Store Connect → 앱 버전 → 심사 제출(Submit for Review)</code></li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80df-a84f-d345232f06f3" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80c6-b319-c6f2c823d98b" class="" dir="auto"><strong>Apple 심사 과정</strong></p><ul id="1c8e264a-0fdc-807b-a0bd-dc8b201c41ab" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Apple에서 앱을 리뷰하는데 보통 <strong>1~2일 (최대 일주일)</strong> 걸립니다.</li></ul><ul id="1c8e264a-0fdc-80ec-87b7-cfb3fbee2807" class="bulleted-list" dir="auto"><li style="list-style-type:disc">심사 과정에서 <strong>거절될 수도 있으니</strong> 미리 앱스토어 가이드를 확인하는 게 좋습니다.<ul id="1c8e264a-0fdc-8043-8ca3-e418cbcc56a4" class="bulleted-list" dir="auto"><li style="list-style-type:circle"><a href="https://developer.apple.com/app-store/review/guidelines/">App Store 심사 가이드라인</a> 참고</li></ul></li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80a8-8ee7-ff13f70fce4f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-8009-9b18-d38ff49b7851" class="" dir="auto"><strong>심사 거절 시 대처법</strong></p><ul id="1c8e264a-0fdc-8052-ac7b-ed49b304c19d" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>App Store Connect에서 피드백 확인합니다.</strong></li></ul><ul id="1c8e264a-0fdc-8064-b213-ff9da3df02c3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제가 되는 부분 수정 후 <strong>새로운 빌드 업로드 및 다시 심사 요청합니다.</strong></li></ul></div></aside><p id="1c8e264a-0fdc-808e-96d5-f6d7c178268a" class="" dir="auto">
+</p><hr id="1c8e264a-0fdc-8041-8aee-f6447ac9981b" dir="auto"/><h2 id="1c8e264a-0fdc-800f-8269-cae52c599d68" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto"><strong>출시 후 모니터링</strong></h2><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80eb-b3c9-f2e94a9829df" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80e3-8f3a-cd294378d63f" class="" dir="auto"><strong>App Store에서 다운로드 확인</strong></p><ul id="1c8e264a-0fdc-80ea-8d82-c4c5a335d5d0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">앱이 정상적으로 스토어에 올라왔는지 확인합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-80e1-b865-ed6f0cd7c20e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-80f0-9894-c46be2bc8582" class="" dir="auto"><strong>앱 분석 및 오류 모니터링</strong></p><ul id="1c8e264a-0fdc-80a4-b92f-d2aed09964d7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><a href="https://appstoreconnect.apple.com/">App Store Connect → Analytics &amp; Reports</a>에서 다운로드 수, 유지율, 오류 로그 확인 가능합니다.</li></ul></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c8e264a-0fdc-802a-9ad8-d32a517f7c7b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c8e264a-0fdc-8002-8d93-cbfdca2b33ff" class="" dir="auto"><strong>업데이트 및 핫픽스</strong></p><ul id="1c8e264a-0fdc-8056-b2ca-f668faab8d74" class="bulleted-list" dir="auto"><li style="list-style-type:disc">버그가 발생하면 <strong>새로운 빌드를 업로드</strong>해서 빠르게 해결 가능합니다.</li></ul><ul id="1c8e264a-0fdc-8052-a39f-f2ca145f06aa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">업데이트할 때도 <strong>새로운 빌드 번호(Build Number)를 증가</strong>시켜야 합니다.</li></ul></div></aside><p id="1c8e264a-0fdc-80c2-8073-c1b623cad9c0" class="" dir="auto">
+</p><p id="1c8e264a-0fdc-8099-9ede-c8727c38aeff" class="" dir="auto">
+</p><hr id="1c8e264a-0fdc-804c-a980-d7211b138938" dir="auto"/><p id="1c8e264a-0fdc-802b-a05d-c48eb651f073" class="" dir="auto"><mark class="highlight-gray" data-notion-highlight="gray">Copyright ⓒ TeamSparta All rights reserved.</mark></p></div></article></body></html>

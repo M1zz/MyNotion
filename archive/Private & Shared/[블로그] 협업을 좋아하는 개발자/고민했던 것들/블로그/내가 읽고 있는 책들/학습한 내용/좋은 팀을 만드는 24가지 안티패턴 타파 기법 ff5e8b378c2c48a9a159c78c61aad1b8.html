@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>좋은 팀을 만드는 24가지 안티패턴 타파 기법</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="ff5e8b37-8c2c-48a9-a159-c78c61aad1b8" class="page sans" data-notion-page-icon="🎲"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🎲"></span></div><h1 class="page-title" dir="auto">좋은 팀을 만드는 24가지 안티패턴 타파 기법</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/arrow-circle-down_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="selected-value select-value-color-yellow">협업</span></td></tr><tr class="property-row property-row-select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/arrow-circle-down_gray.svg" style="width:14px;height:14px;display:block"/></span>카테고리</th><td><span class="selected-value select-value-color-blue">퍼실리테이팅</span></td></tr></tbody></table></header><div class="page-body"><p id="297e3051-ad68-4757-9148-d725814196fc" class="" dir="auto">
+</p><nav id="e4602285-04dc-4fc3-bc3d-6dc7c10d89dd" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#28bd2229-2738-46f2-bb5d-fc80184b944e">회고의 5단계</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#793f3549-9a63-44d4-a882-67361a8662a4">구조적 안티패턴</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1ec1245b-fa1e-4a89-8d51-713894b91424">1. 운명의 수레바퀴</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1068b20a-2ff7-4172-b2fc-bfaf90008e5a">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#7b22fca5-435b-4c09-9d3d-924b1bf85747">안티패턴의 결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#cfab93c9-ee3e-4199-b608-d938aa339190">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1982bc79-8ac8-4faa-bfc0-29adfa5ddc20">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#e5d9839d-4b46-4475-9a92-27008d9c3a44">2. 제1원칙 무시</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#42de3585-47f9-40f4-aa75-bae35c0be84a">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#e169c323-5b24-4e51-83ab-37330c2664b0">안티패턴의 결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#cc02d16b-52be-4451-abab-012989644f9a">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#74d7c925-75cf-48bd-84d9-0aa1669adf27">리팩터 된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#d2984c3e-5cc0-4151-8067-aefa6164481a">3. 인 더 스프</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#2d492b8c-94b4-4f4f-bb7b-b66c927738a4">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#d712ba50-ca18-4a74-aaf0-d83c351b5059">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#8cc77817-8a6a-495f-8194-c24e249bc776">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#20a73f2c-3b2b-4a32-9ee8-97e99c091567">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#37244b27-2fc7-43a8-a1ea-92cb2cced60b">4. 시간초과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#9650c1a6-8062-425a-b357-839fe4c822a2">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#9a7afb5a-58c8-4783-904a-753e518ad5ab">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#c51d4fc7-e087-41b9-bb48-a99dae981946">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#676e35b1-0b78-45d6-8515-5043ecb6fd68">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#b88282fa-c1a3-486a-bb05-59990ab71860">디브리핑</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#f236e5a9-52fe-4dfd-bbd0-b23265dd70f6">5. 수다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#020316ab-d09b-455a-8260-d159bd1718ba">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#7a65b2f1-ffd9-4754-a776-44bd646b5580">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-8031-b018-e535b3e496c4">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-80ec-b443-e22daf3d901e">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11ee264a-0fdc-8040-94c6-dc86b6712fff">6. 열매없는 민주주의</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-8008-beee-f63fc8575455">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-8083-84d1-cbbecf87442b">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-80b7-8f7c-cd92705a40d7">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-80b0-8d57-c36737c65a23">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11ee264a-0fdc-8013-bb00-fbec59d6b749">7. 할 말 없음</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-8058-9447-d40612094d19">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-8073-a79a-f843bc6b452a">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-802b-af59-dcfad76013c1">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-80d0-9270-c865702afcb0">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11ee264a-0fdc-80d4-9c31-f30a2edd51b8">8. 정치적 투표</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-8063-8e77-f48ea0ac2abf">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-808b-9889-f536a4196898">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-8080-a99d-c5e55264f723">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-8071-8bb7-e010cca518da">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11ee264a-0fdc-80d3-b99a-ec60d500a5fd">계획 안티패턴</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11ee264a-0fdc-8005-b362-e26246e319c4">9. 팀 정말?</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-8046-9bc8-d12ecf1d9604">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-80da-81ad-e20920153345">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-8052-8237-f93bba412ebd">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-80a8-93da-e069c351d1db">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11ee264a-0fdc-8043-95bf-de76e3f4b45e">10. 직접 해</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-80d1-ab71-e69356b7d082">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-80c2-bd45-c2320b553458">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-8082-a982-de16c79ff28b">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-8029-a903-e17ea7c2f05d">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11fe264a-0fdc-8002-9cf2-d147c23c7425">11. 지연사</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-806f-a595-e3187f079f17">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-80bd-ae44-fafff75e4360">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-808a-a123-e4a46895448d">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-8038-aa28-de4b1da56440">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11fe264a-0fdc-8035-9369-dac2426ba622">12. 끝장내기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-80fc-acd3-ce89ab7ae07d">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-8092-a606-fdc19075778e">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-8056-955c-e64c11e5c8b2">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11ee264a-0fdc-806e-a9fa-fccc80d6bdb7">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11fe264a-0fdc-80ee-bbe9-dbf1fd857818">13. 준비무시</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8047-a18a-c81fc4f7e543">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80e2-9ca7-ccedd50bfb93">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8050-8e2f-cf494c3b00f2">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80af-b4a9-fb444bec6930">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11fe264a-0fdc-80e1-860c-c3e0426e61c4">14. 질식</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80a1-87e7-e54cfbcf84fa">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80aa-84fc-e89a56a1ca53">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8030-a23e-eb466e875101">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-803f-886a-f0eed3ff61f9">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11fe264a-0fdc-807c-a0f9-e3e59276935d">15. 호기심 가득한 관리자</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80ae-9a05-d70c04dc3ab5">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80b8-b879-e578604b5a9e">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8072-9daf-e41756d6aa1e">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8003-9261-eb0a8a78d982">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11fe264a-0fdc-80c0-baf5-ef657f7e323c">16. 눈치보기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8025-abee-cb519a454d3d">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8091-9949-ca4d17800e76">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80c0-afbb-ebe75ff90aa6">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-809b-a1b1-db5987ed5574">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11fe264a-0fdc-80ab-ad26-f69ad019fb7f">인적 안티패턴</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11fe264a-0fdc-803f-a894-c59d36c2516b">17. 조롱당한 퍼실리티테이터</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80fc-b035-c189316cd536">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80f9-86cc-f9615e410e58">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8090-beeb-f8047c00ef91">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8033-8f99-e64bb908922a">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11fe264a-0fdc-8076-a0cf-daae4c2bd5d7">18. 거대한 입</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8030-8940-fc8503f7e8e6">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-802c-aaa9-febd079ecb57">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8091-a7f1-fff97a77941d">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-808c-8dd0-daef261201b0">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11fe264a-0fdc-8007-bae2-ebd5a6f6e3c9">19. 침묵하는 사람</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8010-a5cc-dac1d782b1e7">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8083-8d18-e27a77cbcee9">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80b1-aa78-ef86469fa1e5">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8020-a016-eca62e39df50">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11fe264a-0fdc-8016-9e76-e1bfe7cabdcc">20. 부정적인 사람</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80bd-b067-ef94ccd99d00">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80cb-8398-e59d731e027f">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80dd-a57a-e5568f64adbb">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8060-91ea-c5b9a8c12602">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11fe264a-0fdc-80bf-aa79-ea31d9a2d55b">21. 부정적인 팀</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80dd-9b39-f5294eb89cca">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-800b-9007-e7cfe28df729">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-804b-ab83-c37a04c86185">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80bd-85ae-d1682d098e39">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11fe264a-0fdc-80dc-aadc-c97e289d9de6">22. 신뢰 결여</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-803e-bee1-c1fc9cf4e149">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80d0-a8b9-d45857a82633">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8077-81cf-f167fd1d46b2">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8010-8c60-d12c81e9e8ec">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11fe264a-0fdc-80a5-8488-e4045e9696ca">23. 다른 문화</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8074-8371-c28130571917">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8053-b28b-f95245e67e10">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8062-b241-d46ee80a95f1">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8085-a2a4-fd37ac35246a">리팩터된 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#11fe264a-0fdc-802b-aef0-c2d3b1b997d7">24. 죽음의 침묵</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8071-a6e7-d8dd6157aaf2">안티패턴 해결책</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8081-964f-fb606106833a">결과</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-80ee-9d4e-de41bf457629">징후</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#11fe264a-0fdc-8091-a086-f636e35327e0">리팩터된 해결책</a></div></nav><h1 id="28bd2229-2738-46f2-bb5d-fc80184b944e" class="" dir="auto">회고의 5단계</h1><ul id="a948c678-5343-4e19-a7d2-3b2188947cf9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">무대 만들기 - 모두가 말 할 수 있는 무대를 만들어 놓아야 함. 지난 실험을 확인하고 회고를 위한 주제를 결정 및 시작하는데 필요한 태스크 관리</li></ul><ul id="5342ced8-1231-43f4-a27f-44740d6a33c6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">자료 수집하기 - 집중적으로 다룰 자료를 수집</li></ul><ul id="a63b6a73-ef02-4ade-99a9-7c29e3a9bbd6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">인사이트 만들기 - 수집한 자료의 밑바닥에 있는 스토리와 그 너머에 있는 원인을 찾음 → 과정은 토론이나 원인분석</li></ul><ul id="8943a22f-b049-44ce-ae91-925578d1b87a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">할 일 결정 - 문제를 해결하기 위해 함께 수행할 일을 결정</li></ul><ul id="7895868c-8932-44a2-aa0e-34add5b2b836" class="bulleted-list" dir="auto"><li style="list-style-type:disc">마무리 - 결정한 실험에 관한 후속 조치를 할 사람을 결정 + 회고에 대한 회고</li></ul><p id="11ee264a-0fdc-80c8-9b16-e56b6bb41dcc" class="" dir="auto">
+</p><h1 id="793f3549-9a63-44d4-a882-67361a8662a4" class="" dir="auto">구조적 안티패턴</h1><h1 id="1ec1245b-fa1e-4a89-8d51-713894b91424" class="" dir="auto">1. 운명의 수레바퀴</h1><p id="d290010d-0431-4c87-9f34-9b2b404e99f3" class="" dir="auto">팀은 문제를 해결하는 것이 아니라 징후를 성급하게 회고의 결론을 내리며, 퍼실리테이터는 팀원들이 이 징후들의 배경이 되는 것들에 시간을 쓰도록 도와야 하는 패턴</p><p id="7e10a3cd-80fe-4d77-8602-12460bb46ae3" class="" dir="auto">
+</p><ul id="11669e68-3d23-4a34-b6bf-766ebcd43353" class="bulleted-list" dir="auto"><li style="list-style-type:disc">회고를 했고 액션아이템을 뽑았지만 실행하기가 수월하지 않음</li></ul><ul id="b9395cbf-a863-41f2-a86d-efb9c4515c82" class="bulleted-list" dir="auto"><li style="list-style-type:disc">회고가 필요 없다는 사람을 만나게 됨 그래서 최소한의 시간을 써야한다고 주장함</li></ul><p id="40c3184a-3780-4431-92fa-81e8a958add5" class="" dir="auto">
+</p><h2 id="1068b20a-2ff7-4172-b2fc-bfaf90008e5a" class="" dir="auto">안티패턴 해결책</h2><p id="296a604b-b46a-4442-a214-3336bd298679" class="" dir="auto">회고는 15분이면 끝이나고 진짜 일을 하러 갈 수 있다</p><p id="6fe8ba94-40ec-49df-96a5-c71115018471" class="" dir="auto">포스트잇은 카테고라이징하면 끝</p><p id="cecfeb72-9c8d-4b2b-affd-8e4e1ad6418e" class="" dir="auto">의견이 없거나 액션아이템이 없으면 바로 해산</p><p id="08dcaf9e-0861-4a90-930a-5e32f1a8d79a" class="" dir="auto">
+</p><h2 id="7b22fca5-435b-4c09-9d3d-924b1bf85747" class="" dir="auto">안티패턴의 결과</h2><p id="9a6b9849-582a-419d-b843-3f00b1f7120c" class="" dir="auto">회고를 수행할 수 있다는 장점</p><p id="28805b51-b400-463d-9dbd-738f5123d1b1" class="" dir="auto">문제의 징후를 찾아내지는 못 함</p><p id="24e89866-d783-4833-9d51-da54430ce71c" class="" dir="auto">거대한 입과 침묵하는 사람이 발생</p><p id="ce865c7b-3c17-401b-97ba-1456c4a9baad" class="" dir="auto">
+</p><h2 id="cfab93c9-ee3e-4199-b608-d938aa339190" class="" dir="auto">징후</h2><p id="b5bc2a8c-77d9-4e11-b089-fd00e9532460" class="" dir="auto">회고에서는 왜 항상 이 이야기를 해야하나요?</p><p id="1f6e0cb3-b333-4b6b-97e3-3ab34e1089b4" class="" dir="auto">회고는 쓸모없어요 문제를 해결해주지 못 해요</p><p id="dd0c1eb4-637e-45c9-9ab1-7f14174c5421" class="" dir="auto">
+</p><h2 id="1982bc79-8ac8-4faa-bfc0-29adfa5ddc20" class="" dir="auto">리팩터된 해결책</h2><p id="bf278ce7-1c12-4dc9-a1fd-07adffc849d9" class="" dir="auto">개발자는 문제가 발생하면 그 문제를 해결하도록 훈련받음</p><p id="e3de95eb-610b-4415-84c9-a961d70d990a" class="" dir="auto">인사이트 만들기를 생략해서는 안됨</p><p id="756ed6ce-7285-4e0e-88a0-84473bd43428" class="" dir="auto">적용할 수 있는 액티비티들이 있음</p><ul id="669ae212-0d97-4948-902e-300bbc7b1375" class="bulleted-list" dir="auto"><li style="list-style-type:disc">피쉬본<ul id="feb12899-f6fc-4e05-8bb7-7d05d1b2cea2" class="bulleted-list" dir="auto"><li style="list-style-type:circle">인과분석 액티비티</li></ul><ul id="76e1e433-d509-4421-a11b-e9c7512a96d8" class="bulleted-list" dir="auto"><li style="list-style-type:circle">사람 프로세스 경제 등의 카테고리를 그림</li></ul><ul id="fffe264a-0fdc-807b-adca-eecb55d35879" class="bulleted-list" dir="auto"><li style="list-style-type:circle">이 문제가 가진 한 가지 숨은 원인을 붙여 봄</li></ul><ul id="8b178a41-8b12-47ba-afb3-13750be130a3" class="bulleted-list" dir="auto"><li style="list-style-type:circle">이시카와 다이어그램분석</li></ul></li></ul><ul id="fffe264a-0fdc-8049-921c-f320be16fc6a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">5하우즈<ul id="d1b37a3e-d1fe-4069-9114-6ecbac1870c1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">왜로 시작하는 질문은 원인만 찾으려 하거나 비난으로 이어질 수 있음</li></ul><ul id="42c406f0-ef0d-4394-a502-75d7dc98eb19" class="bulleted-list" dir="auto"><li style="list-style-type:circle">어떻게로 시작하는 질문은 서사적인 원인으로 이어질 수 있음</li></ul><ul id="2a657bdd-de6d-481b-9e64-2e664c1c5a59" class="bulleted-list" dir="auto"><li style="list-style-type:circle">어떻게 이 일이 발생했는가?</li></ul></li></ul><p id="43745721-dc16-4a4b-9540-ba0ef2a22113" class="" dir="auto">발산과 수렴이라는 수명주기가 있음</p><p id="3bbd9348-0516-4d11-b7d3-ec6b43796044" class="" dir="auto">
+</p><p id="6867cee0-cbb5-4a8e-9393-70add423126d" class="" dir="auto">우리의 합의된 회의주제</p><p id="197dc8ec-e06a-45d8-b5aa-5884451df1fe" class="" dir="auto">이후에는 신음 영역으로 진입</p><p id="fffe264a-0fdc-8040-b567-c4277222e9b0" class="" dir="auto">마지막에 수렴</p><p id="8db0791c-fa15-41a2-93bb-83f4b2a42ea4" class="" dir="auto">
+</p><h1 id="e5d9839d-4b46-4475-9a92-27008d9c3a44" class="" dir="auto">2. 제1원칙 무시</h1><p id="0606615f-87b6-4b6f-b724-19d150577c41" class="" dir="auto">팀원들은 제1원칙인 “우리가 찾아낸 게 무엇이든 간에 당시 우리의 지식, 스킬과 역량, 사용할 수 있는 자원, 주어진 상황을 활용할 수 있는 한 최선을 다했다는 점을 이해하며 실제로 그렇게 믿는다” 를 무시한다. 이 원칙이 우스꽝스럽다고 여길 것을 알기 때문이다. 이 마인드 셋이 얼마나 중요한지 알려준다.</p><p id="5a11598c-2506-43f5-a2e4-e113e08f9405" class="" dir="auto">
+</p><ul id="e7e501b6-e3f6-4c8d-955b-32889b5bb991" class="bulleted-list" dir="auto"><li style="list-style-type:disc">최선을 다한 사람과 다하지 않은 사람이 있을 때</li></ul><ul id="9fb0eabc-cc64-4336-a083-31f4321dc89b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">확증편향을 물리치기를 원한다</li></ul><p id="d35a6567-b8fb-414f-8eda-f5ded6fc17a3" class="" dir="auto">
+</p><h2 id="42de3585-47f9-40f4-aa75-bae35c0be84a" class="" dir="auto">안티패턴 해결책</h2><p id="34390c68-b931-487a-8811-29ae6f028b40" class="" dir="auto">1원칙을 잊어라 - 프로그래머에게 1원칙은 너무 감상적이다</p><p id="208f32f4-938e-4f7c-85bc-9319bfdbe3fb" class="" dir="auto">모두에게 이 것을 잊어도 된다는 신호를 보내기만 하면 된다</p><p id="6f4729a6-0578-4999-891e-3662831b20ed" class="" dir="auto">
+</p><h2 id="e169c323-5b24-4e51-83ab-37330c2664b0" class="" dir="auto">안티패턴의 결과</h2><p id="759f54ff-757c-47c5-ad30-a4c026dcc497" class="" dir="auto">비난의 화살을 돌릴 희생양만 찾을 것</p><p id="d6024d99-37ce-41ce-b141-bc7d4b9a6adf" class="" dir="auto">회고가 자칫 잘 못 하면 비난과 조롱의 장이 된다</p><p id="f8bce6e5-0a56-42cc-ae14-1dbf4cd07031" class="" dir="auto">
+</p><h2 id="cc02d16b-52be-4451-abab-012989644f9a" class="" dir="auto">징후</h2><p id="f1f7adca-4449-438b-8ccd-475552fe3dbd" class="" dir="auto">회고에 참여하길 두려워한다. 방어적으로 참여하며 공격성과 그에 대한 반론으로 무장한 채 이슈를 다룬다</p><p id="44a43322-e96a-48fd-aac6-f88db6c2b296" class="" dir="auto">
+</p><h2 id="74d7c925-75cf-48bd-84d9-0aa1669adf27" class="" dir="auto">리팩터 된 해결책</h2><p id="3a3439d4-e29f-43ba-aa11-120327ea7b8f" class="" dir="auto">제1원으로 회고를 시작한다. 문제를 사람이 아닌 시스템에서 찾아야 한다는 아이디어를 유지. 팀원들 사이에 신뢰를 구축하는 기반.</p><p id="b6862bdc-fb7c-4c85-8b72-0fa8541aeaa0" class="" dir="auto">우리는 시스템의 일부이고 그 시스템을 개선할 방법을 찾아야 함</p><p id="6ecda867-c78e-4815-a931-fa20bd298077" class="" dir="auto">어떤 사람들이 의도적으로 최선을 다하지 않았다고 생각한다면 그 회고에서는 어떠한 결실도 보지 못할 것이다.</p><p id="375640b7-583e-48b5-bbf3-3b972e3a74fa" class="" dir="auto">
+</p><h1 id="d2984c3e-5cc0-4151-8067-aefa6164481a" class="" dir="auto">3. 인 더 스프</h1><p id="f6e11dcb-8bd1-4c69-8fbc-b7c70f1fdcfe" class="" dir="auto">팀원들은 스스로 바꿀 수 있는 권한 밖의 대상을 논의한다. 퍼실리테이터는 팀원들이 바꿀 수 있는 것에 집중하게 하며 바꿀 수 없는 것을 받아들이게 한다.</p><p id="0d60b4d5-248e-40e6-8670-ed0c4f75c305" class="" dir="auto">
+</p><ul id="99ca57e0-d17f-4266-a9a3-19f8006124eb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">실질적인 장애물 즉 자신들의 능력 볌위를 넘어선 문제를 만나게된다</li></ul><ul id="881db459-2bc5-4945-82f6-0061af14fbf3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">인지하지 못 하고 해결책을 이야기 한 다음에 해결하지 못 하는 것을 반복</li></ul><p id="484609f8-9938-41b2-8dcb-39895e8d2cef" class="" dir="auto">
+</p><h2 id="2d492b8c-94b4-4f4f-bb7b-b66c927738a4" class="" dir="auto">안티패턴 해결책</h2><p id="d65195ed-f09c-4468-a576-4971e1c7e5cd" class="" dir="auto">이슈를 다양한 각도에서 수없이 논의한다</p><p id="2bc97a27-8e61-4ad0-9e80-35a774fc6001" class="" dir="auto">더 큰 장애물이 무엇인지 결정하고 그에관해 논의하게 함</p><p id="c2debd01-cd6d-4979-86ee-6a1bbd0068c5" class="" dir="auto">
+</p><h2 id="d712ba50-ca18-4a74-aaf0-d83c351b5059" class="" dir="auto">결과</h2><p id="4fde1c61-50a4-4c77-b05a-d7f2ff161633" class="" dir="auto">스스로 바꿀수 없는 상황을 만남. 역량문제보다는 권한의 문제.</p><p id="b52290e6-f272-40cf-a382-23bc13f37cdc" class="" dir="auto">결국 권한없이 이어지는 회의는 비생산적이라는 부정적인 관점형성</p><p id="17c32217-0ac4-4cac-8242-42599c3367f8" class="" dir="auto">결국 회고는 불평을 늘어놓는자리가 됨</p><p id="28076908-1f57-4d2d-95da-d0b9c148d452" class="" dir="auto">
+</p><h2 id="8cc77817-8a6a-495f-8194-c24e249bc776" class="" dir="auto">징후</h2><p id="ec8ca211-1c44-4e4c-98cc-d2f5a248f3eb" class="" dir="auto">우린 정말 중요한 무언가를 하고싶다. 어떤 커피를 사야할지 따위를 결정하는 것이 아니다</p><p id="3061af3a-78f4-4352-be8d-9524e477b6d6" class="" dir="auto">우린 늘 같은 문제를 논의한다</p><p id="08e24697-e858-4794-89f4-b6faf6779a5e" class="" dir="auto">
+</p><h2 id="20a73f2c-3b2b-4a32-9ee8-97e99c091567" class="" dir="auto">리팩터된 해결책</h2><p id="a2131c07-f345-4c19-ad3b-f5042449b2ac" class="" dir="auto">두 개의 원을 그리고 스스로 바꿀 수 있는 것과 바꾸지 못하는 것들을 나누는 작업으로 채운다</p><p id="e939801f-9d68-40c9-97ad-32d6712c260b" class="" dir="auto">큰 원이 - 팀이 영향을 미칠 수 있는 것 이자 설득행동이고</p><p id="537d952b-2be2-4a54-8c60-cc7c5e62ed4c" class="" dir="auto">작은 원이 - 팀이 통제할 수 있음 이자 직접행동이다</p><p id="a709bef7-91e2-415d-8eb2-d6c7dadee4a2" class="" dir="auto">
+</p><p id="2a6b16f6-5588-440a-a97a-74fc3b1ef395" class="" dir="auto">제가 바꿀 수 없는 것은 받아들일 수 있는 평안을 주시고</p><p id="9be58df3-16ca-4626-9f86-8a12568dc21a" class="" dir="auto">제가 바꿀 수 있는 것은 바꿀 수 있는 용기를 주시고</p><p id="1544354b-4319-4d37-9b38-3fec68f405c4" class="" dir="auto">그 두가지를 구분할 수 있는 지혜를 주십시오</p><p id="7fbd8305-dbef-427d-8178-8521aa892cb2" class="" dir="auto">
+</p><figure id="df5a1411-1d39-4b1f-8b76-ea771a2ba5ba" class="image" data-notion-image="../../../../../../attachments/19a80477-a5c1-491e-972f-520862057da1/818e37a6-c362-4c69-b679-e6af2803864e.png" dir="ltr"><a href="../../../../../../attachments/19a80477-a5c1-491e-972f-520862057da1/818e37a6-c362-4c69-b679-e6af2803864e.png"><img style="width:419.12246234446627px" src="../../../../../../attachments/19a80477-a5c1-491e-972f-520862057da1/818e37a6-c362-4c69-b679-e6af2803864e.png"/></a></figure><p id="7cc84f87-2c0c-49b0-a01a-7a5a55dc1108" class="" dir="auto">
+</p><p id="94304a27-3de8-4502-93c8-b078ff57311e" class="" dir="auto">원 안으로 끌어들이는 방법에 대한 논의</p><p id="80958647-e22b-4158-b9cc-3eb947556268" class="" dir="auto">어떻게 하면 더 나쁜 상황으로 만들 수 있을까? → 그 것을 알면 좋은 상황으로도 만들 수 있기에</p><ul id="d42ac37c-eb76-4260-a5f3-acb20a6d7f41" class="bulleted-list" dir="auto"><li style="list-style-type:disc">역설적 개입</li></ul><p id="c4733d4c-e7a2-4131-af05-e1afef828319" class="" dir="auto">
+</p><h1 id="37244b27-2fc7-43a8-a1ea-92cb2cced60b" class="" dir="auto">4. 시간초과</h1><p id="cd3c51d9-c43a-4979-87a7-56f0700c8553" class="" dir="auto">팀은 회고에서 팀 전체에 덜 중요한 문제를 이야기하며 한쪽으로 치우친다. 퍼실리테이터는 팀이 올바른 위치로 돌아오도록 돕닌다.</p><p id="ea83e3a4-6d99-424c-9501-a9a637aff97f" class="" dir="auto">
+</p><ul id="26b11a64-bd1a-46c9-90eb-863c7f472d7d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">새로운 주제나 흥미로운 사건이 발생</li></ul><ul id="209337f9-190c-45ce-a687-09280cffa75d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">논의를 중단하기 어렵다고 판단하거나 에너지가 충분하지 않음</li></ul><p id="5d74dbe0-17b7-42cc-b5c4-be35d49ec3d0" class="" dir="auto">
+</p><h2 id="9650c1a6-8062-425a-b357-839fe4c822a2" class="" dir="auto">안티패턴 해결책</h2><p id="8aa83c38-f36e-49ee-a91d-fcdb1ef21103" class="" dir="auto">시간이 필요하다는 의견에 시간을 연장한다</p><p id="26ba18be-48b3-4806-834a-62c7871109a5" class="" dir="auto">새로 생긴 이슈는 일부에게만 중요할 수 있다</p><p id="c9fe58d0-5ac8-4e3c-92e3-720b4ce6ea76" class="" dir="auto">일부 구성원은 더 이상 회의에 참여하려하지 않는다</p><p id="775035d2-948e-4899-9142-86a24e5a0cbe" class="" dir="auto">
+</p><h2 id="9a7afb5a-58c8-4783-904a-753e518ad5ab" class="" dir="auto">결과</h2><p id="055590f5-df0d-4367-9bd2-10a364c18402" class="" dir="auto">논의에 소수만 참여하고 나머지 인원은 답답함을 느낀다</p><p id="eb5de293-8ceb-42f5-a717-6a4550c33526" class="" dir="auto">팀원의 일부는 정신적이든 물리적이든 회고에 참여하지 않으려고한다</p><p id="c2e7025c-0eb8-403a-8532-5fc841107d7e" class="" dir="auto">
+</p><h2 id="c51d4fc7-e087-41b9-bb48-a99dae981946" class="" dir="auto">징후</h2><p id="c4eb1a95-d127-4d0f-b89f-fcc4b449c4e6" class="" dir="auto">회고 시간을 늘렸음에도 회고가 계속 길어짐</p><p id="3546d95b-895e-4946-be2c-ffd6234af1a9" class="" dir="auto">
+</p><h2 id="676e35b1-0b78-45d6-8515-5043ecb6fd68" class="" dir="auto">리팩터된 해결책</h2><p id="37839ca6-555f-4382-aba6-d37d71e7c5e1" class="" dir="auto">회고에 아젠다를 가지고 가야하며 시간사용 계획을 해야한다</p><p id="e67d8389-1bf6-4bbb-94d4-eaf336b613c3" class="" dir="auto">논의를 마친 뒤에는 내용을 요약해 참여하지 못한 사람들이 무언가 놓쳤다는 느낌을 받지 않도록 해야함</p><p id="d804b1e1-1615-498a-90d0-325bac614df9" class="" dir="auto">논의를 중단시키거나 백로그를 활용하는 것도 방법</p><p id="957fd912-ddb0-462d-bc6d-3f8e1f9799de" class="" dir="auto">6-8명의 팀은 매주 한 시간 정도</p><p id="caec5d45-f0d2-4400-bd9f-99a2303edb87" class="" dir="auto">
+</p><h3 id="b88282fa-c1a3-486a-bb05-59990ab71860" class="" dir="auto">디브리핑</h3><p id="496022a8-863a-45b8-b009-dc05cce86563" class="" dir="auto">회고 전체를 디브리핑이라고 볼 수 있다. 여기서 무슨 일이 있었나요?, 여기서 우리가 무엇을 배웠나요?, 우리가 이것을 누구에게 알려야 하며 그 이유는 무엇인가요?</p><p id="0c5a560d-6d9e-4126-aecf-5d546fe06887" class="" dir="auto">디브리핑의 목적은 팀이 액티비티를 통한 최고의 학습과 이해를 얻기위해 무엇을 했는지 한 걸음 물러서서 살피도록 돕는 것이다</p><p id="c6aa871e-d25e-4f08-8f42-703312cdd3da" class="" dir="auto">
+</p><h1 id="f236e5a9-52fe-4dfd-bbd0-b23265dd70f6" class="" dir="auto">5. 수다</h1><p id="fe6bf9ee-4da2-4b74-a6de-b88c0ab1f634" class="" dir="auto">팀은 공유와 학습에 집중하지 않고 소그룹에서 단편적인 대화에 시간을 사용한다. 퍼실리테이터는 액티비티를 바꿔 팀 전체가 다시 협업하도록 한다.</p><p id="f2c0d9f8-2ea8-44b9-9873-c4db4d062d5b" class="" dir="auto">
+</p><ul id="92981eb2-b2d1-4628-9f19-968f2a06e355" class="bulleted-list" dir="auto"><li style="list-style-type:disc">힘든 프로젝트를 보내고 회고를 시작하기 전 스몰토크를 진행</li></ul><ul id="2ac3fdce-ecad-4f45-80cb-7f8388ae9d66" class="bulleted-list" dir="auto"><li style="list-style-type:disc">대화를 어떻게 멈춰야 할지를 고민</li></ul><p id="e823bc8f-1335-4a0d-bccc-ba66833bf42f" class="" dir="auto">
+</p><h2 id="020316ab-d09b-455a-8260-d159bd1718ba" class="" dir="auto">안티패턴 해결책</h2><p id="4e75d033-f3fa-4e81-a5d4-825843929ce6" class="" dir="auto">회고 퍼실리테이터로서 스스로 좋은사람이길 바람</p><p id="63940665-9796-4568-aa71-1efb30b78b4f" class="" dir="auto">시간의 일부를 미리 빼우고 원한다면 활용한다</p><p id="0474118a-6220-4f49-8a7a-3d60e4d645ec" class="" dir="auto">
+</p><h2 id="7a65b2f1-ffd9-4754-a776-44bd646b5580" class="" dir="auto">결과</h2><p id="f740b0e9-ed0e-403c-a5fb-2c8ebded5e04" class="" dir="auto">연대는 강화할 수 있으나 시간을 앗아간다</p><p id="11ee264a-0fdc-80f7-a890-cdded5ebcdef" class="" dir="auto">
+</p><h2 id="11ee264a-0fdc-8031-b018-e535b3e496c4" class="" dir="auto">징후</h2><p id="11ee264a-0fdc-8082-a853-e7765591487d" class="" dir="auto">한 켠에서 수다를 떠는 모습이 발견된다</p><p id="11ee264a-0fdc-8011-bfba-cc60df7fd9c2" class="" dir="auto">
+</p><h2 id="11ee264a-0fdc-80ec-b443-e22daf3d901e" class="" dir="auto">리팩터된 해결책</h2><p id="11ee264a-0fdc-8086-a5ce-f99b93ed63ab" class="" dir="auto">집중하자고 이야기 하기가 쉽지 않음 액티비티를 바꾸어보자. 다른 태스크를 할당해보자 </p><p id="11ee264a-0fdc-808c-a5e6-c1b31273d18b" class="" dir="auto">그라운드 룰을 만들어서 진행하는 것도 방법</p><ul id="11ee264a-0fdc-801f-bfbf-c3ccc6b71b10" class="bulleted-list" dir="auto"><li style="list-style-type:disc">팀의 전체합의된 규칙</li></ul><ul id="11ee264a-0fdc-80e4-b448-d075271759e1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개인을 위한 그라운드 룰도 존재할 수 있음</li></ul><p id="11ee264a-0fdc-8064-bc61-e48ec2da38c2" class="" dir="auto">직접가서 이야기 하는 것도 방법</p><p id="11ee264a-0fdc-8047-8b8e-ff7d69e60c2d" class="" dir="auto">
+</p><p id="11ee264a-0fdc-8069-8cef-cae1b7a5d804" class="" dir="auto">
+</p><h1 id="11ee264a-0fdc-8040-94c6-dc86b6712fff" class="" dir="auto">6. 열매없는 민주주의</h1><p id="11ee264a-0fdc-8060-aded-e9e3b829db0a" class="" dir="auto">팀 내에 목소리가 작은 몇 사람들의 좌절에서 비롯된 주제를 민주주의를 통해 논의한다. 퍼실리테이터는 모두가 행복해지는 다른 방법을 찾는다</p><h2 id="11ee264a-0fdc-8008-beee-f63fc8575455" class="" dir="auto">안티패턴 해결책</h2><p id="11ee264a-0fdc-8071-b10f-f7198c041786" class="" dir="auto">지루해 하는 사람들에게 다른 주제를 이야기하도록 허락하면서 논의 주제가 그들에게 흥미로운 것으로 바뀌었을 때 돌아올 것을 희망한다</p><h2 id="11ee264a-0fdc-8083-84d1-cbbecf87442b" class="" dir="auto">결과</h2><p id="11ee264a-0fdc-805a-948f-fa4b5e2e46c4" class="" dir="auto">나는 집중할 필요가 없으며, 내가 이야기 하고싶은 주제를 내가 결정할 수 있다고 믿는다. 갈라진 주제는 다른 사람에게 무례함이기도 하다. 팀 소수는 항상 소수가 되어버린다</p><h2 id="11ee264a-0fdc-80b7-8f7c-cd92705a40d7" class="" dir="auto">징후</h2><p id="11ee264a-0fdc-8050-927b-dbecfac73c05" class="" dir="auto">자신들의 관심 주제가 논의되지 않는다고 느낀다</p><h2 id="11ee264a-0fdc-80b0-8d57-c36737c65a23" class="" dir="auto">리팩터된 해결책</h2><p id="11ee264a-0fdc-80fc-be89-ed7a897bb970" class="" dir="auto">관련없는 이야기를 따로 논의하는 것은 바람직하지 않다. 민주주의적 프로세스는 소수의 의견이 간과될 때가 많다 합의를 통한 의사결정을 통해 이 문제를 해결할 수 있다 모든 참여자에게 의견을 요청할 수 있다</p><p id="11ee264a-0fdc-809b-ae53-f7281790ecc9" class="" dir="auto">
+</p><p id="11ee264a-0fdc-8072-a8af-e7f3bf3b9a25" class="" dir="auto">소수투표 - 소수가 투표한 이슈에도 귀를 기울일 수 있게한다</p><p id="11ee264a-0fdc-8011-8e56-e9f644ea6fc1" class="" dir="auto">타임박싱을 한 후에 병렬적으로 다른 주제를 논의할 수 있게한다</p><p id="11ee264a-0fdc-80d2-a307-e5b04b1f3a11" class="" dir="auto">
+</p><p id="11ee264a-0fdc-803b-b83a-c6c57d72a176" class="" dir="auto">
+</p><h1 id="11ee264a-0fdc-8013-bb00-fbec59d6b749" class="" dir="auto">7. 할 말 없음</h1><p id="11ee264a-0fdc-8020-85cc-edbd6fec6ff0" class="" dir="auto">현재 팀이 너무 좋아서 회고가 더 이상 필요하지 않다고 믿는다. 퍼실리테이터는 팀을 지속적으로 개선할 수 있는 방법을 학습할 수 있음을 보여준다</p><h2 id="11ee264a-0fdc-8058-9447-d40612094d19" class="" dir="auto">안티패턴 해결책</h2><p id="11ee264a-0fdc-8020-b0ee-e5df1e8b2743" class="" dir="auto">회고를 계획할 때마다 팀에게 나누고싶은 주제를 물어본다 아무 답이 없으면 회고를 취소한다</p><h2 id="11ee264a-0fdc-8073-a79a-f843bc6b452a" class="" dir="auto">결과</h2><p id="11ee264a-0fdc-804a-8796-d265572324d9" class="" dir="auto">회고를 취소했을 때 결과를 이해하려면 가장 먼저 회고로 얻으려 했던 이익을 살펴보아야 한다 </p><ul id="11ee264a-0fdc-80be-bd22-c3819deb786c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이미 일어났거나 현재 진행 중인 사건에 대한 스토리 공유</li></ul><ul id="11ee264a-0fdc-8028-9a7a-ef420f3fb1fd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스트레스를 발산하는 방법</li></ul><ul id="11ee264a-0fdc-804b-b3f5-c01845fd853a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">공동 의사 결정</li></ul><p id="11ee264a-0fdc-80a1-aa58-de3bc51e3874" class="" dir="auto">올바른 방법으로 퍼실리테이션한 회고는 팀으로서의 학습과 성장을 도울 수 있다</p><p id="11ee264a-0fdc-8032-9bf8-f18f9df4601c" class="" dir="auto">모든 결정과 행동에는 공식적인 이유와 실질적인 이유가 존재한다</p><h2 id="11ee264a-0fdc-802b-af59-dcfad76013c1" class="" dir="auto">징후</h2><p id="11ee264a-0fdc-80e4-81e4-f6824567a9b4" class="" dir="auto">우린 이제 회고가 필요없어요</p><p id="11ee264a-0fdc-8044-838e-e57b963f87c9" class="" dir="auto">이야기 하고 싶은게 없어요</p><p id="11ee264a-0fdc-8001-a27a-c64c815ced30" class="" dir="auto">문제를 찾느라 시간을 낭비하고 싶지 않아요</p><h2 id="11ee264a-0fdc-80d0-9270-c865702afcb0" class="" dir="auto">리팩터된 해결책</h2><p id="11ee264a-0fdc-8088-8179-c1f5b3d4ca4e" class="" dir="auto">좋은 팀을 위대하게 만들기</p><p id="11ee264a-0fdc-8016-950e-d0c271373512" class="" dir="auto">우리는 언제나 지금 하는 일을 더 잘할 수 있다</p><p id="11ee264a-0fdc-8095-bac4-f246cc018999" class="" dir="auto">good to great</p><p id="11ee264a-0fdc-8078-a05f-d6f85ce95261" class="" dir="auto">긍정 회고 또는 팀 레이더 회고</p><ul id="11ee264a-0fdc-8014-8bb1-c03d48aa8d30" class="bulleted-list" dir="auto"><li style="list-style-type:disc">여러개의 축으로 살펴보는 회고</li></ul><p id="11ee264a-0fdc-80ed-ba88-cb4717042039" class="" dir="auto">그들이 두려워 하거나 바라는 것들이 일어난 상태를 보여주는 미래회고</p><p id="11ee264a-0fdc-80d5-8e97-f076173798e9" class="" dir="auto">배회고</p><ul id="11ee264a-0fdc-803d-a8bf-f2d19f499196" class="bulleted-list" dir="auto"><li style="list-style-type:disc">우리의 목표와 비전</li></ul><ul id="11ee264a-0fdc-80c8-ac66-c970f0511f71" class="bulleted-list" dir="auto"><li style="list-style-type:disc">우리를 전진시키는 것</li></ul><ul id="11ee264a-0fdc-802b-a468-c083a162fd1d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">우리의 감춰진 문제 미래</li></ul><p id="11ee264a-0fdc-80e7-b981-e4f6b9dab49d" class="" dir="auto">
+</p><p id="11ee264a-0fdc-8042-8cf1-d7fdcd5dec64" class="" dir="auto">결국 위기의 순간에 익숙한 방법으로 돌아가는 것이 문제</p><p id="11ee264a-0fdc-805d-95ff-fc4bc787ba03" class="" dir="auto">
+</p><h1 id="11ee264a-0fdc-80d4-9c31-f30a2edd51b8" class="" dir="auto">8. 정치적 투표</h1><p id="11ee264a-0fdc-80f3-b254-fc6fdf6934c9" class="" dir="auto">팀원들은 투표 시스템을 장악하기 위해 마지막 순간까지 투표하지 않고 기다린다. 퍼실리테이터는 투표 시스템을 공정하게 만들 방법을 찾는다.</p><h2 id="11ee264a-0fdc-8063-8e77-f48ea0ac2abf" class="" dir="auto">안티패턴 해결책</h2><p id="11ee264a-0fdc-8005-9a44-c4a9ccb256f6" class="" dir="auto">자신의 표를 던지기 전에 다른사람이 어디에 투표하는지 보려고한다</p><h2 id="11ee264a-0fdc-808b-9889-f536a4196898" class="" dir="auto">결과</h2><p id="11ee264a-0fdc-8032-8595-f2889218cf5c" class="" dir="auto">자신이 정말원하는 것이 아닌 정치적으로 정정된 투표를하게된다. 팀에서 안전하지 못하다고 느끼며 익명으로 진행하더라도 자신이 표를 던진 결과를 논의하고자 하지 않는다. 내부의 긴장 요인이 생긴다</p><h2 id="11ee264a-0fdc-8080-a99d-c5e55264f723" class="" dir="auto">징후</h2><p id="11ee264a-0fdc-8011-abce-c20a6f357158" class="" dir="auto">난 모든 사람이 투표를 마칠 때까지 기다릴 거에요 그리고 나서 제가 이야기하고 싶은 주제에 가장 큰 차이를 만드는 곳에 투표할 꺼에요</p><h2 id="11ee264a-0fdc-8071-8bb7-e010cca518da" class="" dir="auto">리팩터된 해결책</h2><p id="11ee264a-0fdc-8027-8c24-f4081eb8b8e5" class="" dir="auto">모든 사람이 동시에 투표하도록 하는 것. 투표한 뒤에 다른 사람의 투표를 볼 수 있는 온라인 장치</p><p id="11ee264a-0fdc-8092-84e7-d53bf251ca49" class="" dir="auto">
+</p><h1 id="11ee264a-0fdc-80d3-b99a-ec60d500a5fd" class="" dir="auto">계획 안티패턴</h1><h1 id="11ee264a-0fdc-8005-b362-e26246e319c4" class="" dir="auto">9. 팀 정말?</h1><p id="11ee264a-0fdc-8061-9e50-f3b557e1e05f" class="" dir="auto">팀의 경계가 모호하며 팀원들은 회고에 누가 참여해야하는지 고민하기에 바쁘다</p><p id="11ee264a-0fdc-802e-9020-fff77c712af7" class="" dir="auto">회고 초대 대상을 결정하는 방법</p><p id="11ee264a-0fdc-807b-828c-ffc3c88cf99b" class="" dir="auto">
+</p><h2 id="11ee264a-0fdc-8046-9bc8-d12ecf1d9604" class="" dir="auto">안티패턴 해결책</h2><p id="11ee264a-0fdc-8081-9009-d48e21fd4f9f" class="" dir="auto">협업하는 전문가들을 회고에 초대하지 않음으로써 그들의 시간을 절약하도록한다</p><h2 id="11ee264a-0fdc-80da-81ad-e20920153345" class="" dir="auto">결과</h2><p id="11ee264a-0fdc-80de-a38d-c89dd420f2c5" class="" dir="auto">퍼즐의 중요한 부분이 빠진 회고는 최선이 아니다. 우와 난 이거 전혀 몰랐는데. 라고 말을 듣는 것. 수행하기로 했던 실험들의 결과</p><p id="11fe264a-0fdc-805a-b674-c8bd9f2868d6" class="" dir="auto">검사와 적응은 애자일 개발의 핵심</p><p id="11fe264a-0fdc-80ca-ae49-fd0a5b97e251" class="" dir="auto">회고에 참여하지 않는 사람은 그룹의 소속감을 덜 느낄 수 있다</p><h2 id="11ee264a-0fdc-8052-8237-f93bba412ebd" class="" dir="auto">징후</h2><p id="11fe264a-0fdc-8082-b300-d83a144180b2" class="" dir="auto">의견을 참고해야 할 사람과 상의하지 않고 의사결정이 이루어진다</p><h2 id="11ee264a-0fdc-80a8-93da-e069c351d1db" class="" dir="auto">리팩터된 해결책</h2><p id="11fe264a-0fdc-807c-8d70-c0584fd30b03" class="" dir="auto">모든 사람이 팀 회고에 참여한다. 필요한 사람들은 어떻게 알 수 있는가? 관리자가 알아야 할 이슈가 있다면 관리자가 참석해야 할 것이다. 업무에 관한 정보를 교환하려면 전문가들이 모든 회고에 참여해야한다.</p><p id="11fe264a-0fdc-80d4-af84-c94b8728b05d" class="" dir="auto">
+</p><h1 id="11ee264a-0fdc-8043-95bf-de76e3f4b45e" class="" dir="auto">10. 직접 해</h1><p id="11fe264a-0fdc-8051-8b47-ece661b9d5cc" class="" dir="auto">퍼실리테이터는 여려 역할을 담당하는데 이는 퍼실리테이터는 물론 회고에도 적합하지 않다. 팀은 때때로 다른 퍼실리테이터를 찾는다</p><h2 id="11ee264a-0fdc-80d1-ab71-e69356b7d082" class="" dir="auto">안티패턴 해결책</h2><p id="11fe264a-0fdc-80fd-9b5a-ec2310b6309d" class="" dir="auto">회고 퍼실리테이션은 누가 해야하는가? 주로 스크럼마스터가 된다. 일반적으로 사람들은 퍼시리테이션을 시도하지 않는다. 한 명의 진행자가 진행을 계속한다.</p><h2 id="11ee264a-0fdc-80c2-bd45-c2320b553458" class="" dir="auto">결과</h2><p id="11fe264a-0fdc-80c4-8ba3-d03e18977bb5" class="" dir="auto">한 회고에서 두 개의 모자를 동시에 쓸 수 없다. 회고의 퍼실리테이터는 참여자가 될 수 없다. 두 역할 모두 온전한 참여를 요구하기 때문이다. 객관성을 유지하기 어렵고 타임박싱 또한 어렵다.</p><p id="11fe264a-0fdc-8094-9754-e1c3a0edbf37" class="" dir="auto">역할을 수행하느라 나머지 투표나 브레인스토밍에서의 자신의 역할을 잊는다. 결국 팀에게 손해가 되어서 돌아온다.</p><h2 id="11ee264a-0fdc-8082-a982-de16c79ff28b" class="" dir="auto">징후</h2><p id="11fe264a-0fdc-8016-b491-dedd69743627" class="" dir="auto">퍼시리테이터가 시간 혹은 회고가 진행되는 장소의 분위기를 눈치채지 못 한다. 지루해요. 시간 낭비에요. 더 나은 퍼실리테이터가 필요해요. 퍼실리테이터 조차 불만에 빠진다</p><h2 id="11ee264a-0fdc-8029-a903-e17ea7c2f05d" class="" dir="auto">리팩터된 해결책</h2><p id="11fe264a-0fdc-8024-814d-f0ef2f89f138" class="" dir="auto">팀원들이 차례로 회고 퍼실리테이션을 함으로써 모두가 이익을 얻게하는 것. 학습으로 충분히 익힐 수 있는 영역. 관찰을 하고 새로운 사람이 퍼실리테이터가 될 수 있게 나누어준다. </p><ul id="11ee264a-0fdc-80f9-9fc3-e3d085786aa7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><a href="https://www.retrium.com/">https://www.retrium.com/</a></li></ul><ul id="11fe264a-0fdc-8061-b9ff-e822ee533958" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><a href="https://recesskit.com/">https://recesskit.com/</a></li></ul><ul id="11fe264a-0fdc-8073-af36-c417f8993a5e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><a href="https://retromat.org/en/?id=52-141-94-73-138">https://retromat.org/en/?id=52-141-94-73-138</a></li></ul><ul id="11fe264a-0fdc-80c4-bcef-d4d8c723d2de" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><a href="https://www.allankelly.net/dialogue-sheets/">https://www.allankelly.net/dialogue-sheets/</a></li></ul><p id="11fe264a-0fdc-8008-a387-dcadb3127ba0" class="" dir="auto">
+</p><h1 id="11fe264a-0fdc-8002-9cf2-d147c23c7425" class="" dir="auto">11. 지연사</h1><p id="11fe264a-0fdc-8036-8f32-f1c9b08a8076" class="" dir="auto">팀이 진짜 업무를 하느라 바쁜 나머지 회고는 번번이 지연된다. 퍼시리테이터는 팀이 회고의 진정한 가치를 깨닫고 회고 또한 진짜 업무임을 알도록 돕는다.</p><h2 id="11ee264a-0fdc-806f-a595-e3187f079f17" class="" dir="auto">안티패턴 해결책</h2><p id="11fe264a-0fdc-80cb-b398-d22c5de361bd" class="" dir="auto">회고가 문제나 사고를 공유하는 장이라고 학습함. 스프린트가 진행되는 동안 문제에 대한 논의로 시간낭비하기를 원하지 않음. 화가나거나 두려운 일이 생겨도 다음 회고 때 까지 잊으려한다.</p><h2 id="11ee264a-0fdc-80bd-ae44-fafff75e4360" class="" dir="auto">결과</h2><p id="11fe264a-0fdc-80a3-89d0-e9147502d5b1" class="" dir="auto">부정적인 결과를 낳음. 문제를 해결하기 위해서 다음 회고까지 기대려야한다. 회고할 때까지 모든 것을 미룬다면 회고에서 다룰 것이 너무 많아짐. 사건 전체적인 그림 혹은 다름 사람의 관점으로 보는 것이 회고의 묘미. </p><h2 id="11ee264a-0fdc-808a-a123-e4a46895448d" class="" dir="auto">징후</h2><p id="11fe264a-0fdc-809d-bd23-e0b6888a33b8" class="" dir="auto">데이터 수집단계에서 소수의 몇몇 주제에 집중되고 있음을 느낌. 이건 회고 때 논의하자 이건 회고에서 다룰 문제야. </p><h2 id="11ee264a-0fdc-8038-aa28-de4b1da56440" class="" dir="auto">리팩터된 해결책</h2><p id="11ee264a-0fdc-8092-a545-f27b3b278fab" class="" dir="auto">히고의 간격을 줄어들게한다. 기간이 길어지면 잊어버리기 때문이다. 문제를 논의하기 위해서 회고하는 대신에 문제가 일어난 시점에 바로 해결하라. 지속적인 회고 타임라인. 린다 라이징은 이것을 실시간 회고 Real time retrospective라고 부름. 애자일 회고에서 오는 방법. 익명으로 진행해야한다. </p><p id="11fe264a-0fdc-80b8-a749-c4829f02d8e6" class="" dir="auto">
+</p><h1 id="11fe264a-0fdc-8035-9369-dac2426ba622" class="" dir="auto">12. 끝장내기</h1><p id="11fe264a-0fdc-80fe-af4f-fbdb03c3a8be" class="" dir="auto">퍼실리테이터는 팀이 낭비하는 시간을 줄이려고 회고를 가능한 서둘러 진행한다. 그리고 적절한 회고를 위해서는 논의를 위한 충분한 시간이 필요하다고 결론짓는다.</p><h2 id="11ee264a-0fdc-80fc-acd3-ce89ab7ae07d" class="" dir="auto">안티패턴 해결책</h2><p id="11fe264a-0fdc-80b8-b18a-d541e46db97b" class="" dir="auto">회고에 쓰는 시간을 줄인다. 불만을 토로하는 세션 혹은 상태 공유회의가 됨. 업무의 개선은 밀접하게 협업하는 팀 사이에서만 일어난다</p><h2 id="11ee264a-0fdc-8092-a606-fdc19075778e" class="" dir="auto">결과</h2><p id="11fe264a-0fdc-80b2-bcab-e86875d21881" class="" dir="auto">결국 회고에 쓰는시간이 점점 줄어든다 그렇게 절약한 시간은 회고를 통해 개선할 수 있는 부분을 해결하는데 쓰인다 추가적인 시간은 사람들이 각자의 지식과 기술을 들고 떠나면 사라져 버린다</p><h2 id="11ee264a-0fdc-8056-955c-e64c11e5c8b2" class="" dir="auto">징후</h2><p id="11fe264a-0fdc-8030-891c-e7a7073bf9c1" class="" dir="auto">이번 회고는 생략하죠. 지금 무척 바빠요. 이번 것 완성하고 나면 회고할 수 있을 것 같아요. 시간을 줄일 수는 없을까요? 라는 말을 듣거나 전화기로 일을 하거나 중요한 일이 일어나기를 기다린다</p><h2 id="11ee264a-0fdc-806e-a9fa-fccc80d6bdb7" class="" dir="auto">리팩터된 해결책</h2><p id="11fe264a-0fdc-80da-86fc-f8992c9faea7" class="" dir="auto">회고를 통해 얻은 것이나 놀랐던 것에 관해 질문한다</p><p id="11fe264a-0fdc-80f7-9f7d-d3e0fb58dbc7" class="" dir="auto">퍼실리테이션 했던 회고에서의 액션포인트 실험 놀라움 혹은 주요사항을 빠짐없이 기록해두어야 한다</p><p id="11fe264a-0fdc-80c2-b4be-e6f57dd696c6" class="" dir="auto">회고를 마치고 하기로 했던 것들을 잘 정리한다</p><p id="11fe264a-0fdc-8056-9dbe-c99b1dc903eb" class="" dir="auto">
+</p><h1 id="11fe264a-0fdc-80ee-bbe9-dbf1fd857818" class="" dir="auto">13. 준비무시</h1><p id="11fe264a-0fdc-8083-a514-f7fa21d87723" class="" dir="auto">퍼실리테이터는 첫 온라인 회고에 준비가 얼마나 필요한지 잘못 판단한 후에야 회고를 현명하게 준비하는 방법을 학습한다</p><h2 id="11fe264a-0fdc-8047-a18a-c81fc4f7e543" class="" dir="auto">안티패턴 해결책</h2><p id="11fe264a-0fdc-80c8-80d1-fbacf41dfb59" class="" dir="auto">문서와 링크를 주고 참석해보면 알꺼야 와 같은 진행방식</p><h2 id="11fe264a-0fdc-80e2-9ca7-ccedd50bfb93" class="" dir="auto">결과</h2><p id="11fe264a-0fdc-8001-9082-f09f88a1a9bb" class="" dir="auto">기술적인 알람이 전부. 준비를 하면서 시간을 계속 깎아먹는다</p><h2 id="11fe264a-0fdc-8050-8e2f-cf494c3b00f2" class="" dir="auto">징후</h2><p id="11fe264a-0fdc-8020-b144-c063052aab55" class="" dir="auto">카메라를 켜지 못 하거나 말없이 참석, 액티비티가 없기 때문에 다루어야 했던 아젠다가 다루어지지 않음</p><h2 id="11fe264a-0fdc-80af-b4a9-fb444bec6930" class="" dir="auto">리팩터된 해결책</h2><p id="11fe264a-0fdc-80f7-8e23-d143d9880520" class="" dir="auto">미리 준비해서 시간에 맞게 진행되도록 한다</p><p id="11fe264a-0fdc-80f7-bcc4-ea55fb40fdbe" class="" dir="auto">
+</p><h1 id="11fe264a-0fdc-80e1-860c-c3e0426e61c4" class="" dir="auto">14. 질식</h1><p id="11fe264a-0fdc-80f6-8067-e83e5d854bb0" class="" dir="auto">팀원들은 피곤하고 허기진 나머지 회고에 집중하지 못한다. 퍼실리테이터는 충분한 간식과 환기를 제공해 집중력을 끌어 올린다.</p><h2 id="11fe264a-0fdc-80a1-87e7-e54cfbcf84fa" class="" dir="auto">안티패턴 해결책</h2><p id="11fe264a-0fdc-802a-8f3d-e18364f3bf6a" class="" dir="auto">휴식 대신에 회고를 마무리한다. 쉬어야 하는 상황을 잘 생각하자.</p><h2 id="11fe264a-0fdc-80aa-84fc-e89a56a1ca53" class="" dir="auto">결과</h2><p id="11fe264a-0fdc-80b7-bf1c-fbbcad9d82d3" class="" dir="auto">두통과 집중력을 잃거나 분노하게된다.</p><h2 id="11fe264a-0fdc-8030-a23e-eb466e875101" class="" dir="auto">징후</h2><p id="11fe264a-0fdc-8077-8732-ef7e22946a30" class="" dir="auto">졸음에 빠지거나 민감하게 반응하는 사람이 생긴다</p><h2 id="11fe264a-0fdc-803f-886a-f0eed3ff61f9" class="" dir="auto">리팩터된 해결책</h2><p id="11fe264a-0fdc-8073-809a-d79fe7654ba5" class="" dir="auto">창문을 열거나 45분 만에 휴식을 한다거나 간식을 추가한다 휴식을 계획하는 것은 매우 중요하다 일정이 바빠도.</p><p id="11fe264a-0fdc-8079-bfc6-c6ad9dc0f326" class="" dir="auto">
+</p><h1 id="11fe264a-0fdc-807c-a0f9-e3e59276935d" class="" dir="auto">15. 호기심 가득한 관리자</h1><p id="11fe264a-0fdc-80c0-8b1e-f283e1013ec8" class="" dir="auto">관리자는 회고에서 일어나는 일이 구금한 나머지 현장에 참여해 내용을 듣고 싶어 한다. 퍼실리테이터는 부드럽지만 확고하게 관리차의 참여를 막는다.</p><h2 id="11fe264a-0fdc-80ae-9a05-d70c04dc3ab5" class="" dir="auto">안티패턴 해결책</h2><p id="11fe264a-0fdc-80dc-8ca6-f0d761bedc03" class="" dir="auto">관리자가 참관만 하겠다는 약속을 받아 참석을 시킨다. 상사 참석여부를 팀에게 알린다</p><h2 id="11fe264a-0fdc-80b8-b879-e578604b5a9e" class="" dir="auto">결과</h2><p id="11fe264a-0fdc-808a-aa76-ef25841c1c9c" class="" dir="auto">상사와의 관계에 따라 결과가 달라진다. 두려움과 안전함의 정도에 따라 다양함을 보인다</p><h2 id="11fe264a-0fdc-8072-9daf-e41756d6aa1e" class="" dir="auto">징후</h2><p id="11fe264a-0fdc-8013-8202-d6989703ebb2" class="" dir="auto">팀 외부의 사람이 팀의 감정과 관계없이 회고에 초대된다. 팀은 긍정적인 것에 대해서만 이야기 한다</p><h2 id="11fe264a-0fdc-8003-9261-eb0a8a78d982" class="" dir="auto">리팩터된 해결책</h2><p id="11fe264a-0fdc-8000-8cd1-e95385689fb8" class="" dir="auto">상사를 참여시키지 않는 것. 관리자 레벨에서의 회고를 열기. 회고의 결과물을 공유하도록 합의하고 진행하기</p><p id="11fe264a-0fdc-8052-ba0f-f67e89a5d2ec" class="" dir="auto">
+</p><h1 id="11fe264a-0fdc-80c0-baf5-ef657f7e323c" class="" dir="auto">16. 눈치보기</h1><p id="11fe264a-0fdc-803d-abd2-f470c4222d6b" class="" dir="auto">온라인 회고에서 팀원들은 얼굴을 드러내지 않으려 한다. 퍼실리테이터는 이유를 이해하고 팀원들이 얼굴을 보일만큼 안전한 환경을 조성할 방법을 찾는다.</p><h2 id="11fe264a-0fdc-8025-abee-cb519a454d3d" class="" dir="auto">안티패턴 해결책</h2><p id="11fe264a-0fdc-8000-92d1-ebfc0aa22a90" class="" dir="auto">비디오를 끄는 것을 허용. 마음을 편하게 해준다고 생각</p><h2 id="11fe264a-0fdc-8091-9949-ca4d17800e76" class="" dir="auto">결과</h2><p id="11fe264a-0fdc-80bb-82ec-effa31e0f608" class="" dir="auto">누가 지루해하는지 어떤 상태인지 알기가 어려움. 음소거까지 진행했다면 부재와 같음</p><p id="11fe264a-0fdc-80e2-ae1b-f476c3737762" class="" dir="auto">가끔은 귀 기울이지 않다가 무례한 상황까지 발생</p><h2 id="11fe264a-0fdc-80c0-afbb-ebe75ff90aa6" class="" dir="auto">징후</h2><p id="11fe264a-0fdc-8098-8852-cca07d4fa8e7" class="" dir="auto">비디오를 켜지않은채로 회의에 참석</p><h2 id="11fe264a-0fdc-809b-a1b1-db5987ed5574" class="" dir="auto">리팩터된 해결책</h2><p id="11fe264a-0fdc-80d2-8ec9-d1e73ccd507f" class="" dir="auto">회고에서 벗어나 직접 이유를 물어보고 참여해줄 것을 부탁해야한다. 중요성을 설명하고 불편하게 할 만한 요소들이 있다면 제거함으로써 환경을 만들어 주어야한다</p><p id="11fe264a-0fdc-8016-ac40-c73cfaf9f269" class="" dir="auto">밴 프랭클린 효과</p><p id="11fe264a-0fdc-8028-8a8d-f73085a6305c" class="" dir="auto">
+</p><h1 id="11fe264a-0fdc-80ab-ad26-f69ad019fb7f" class="" dir="auto">인적 안티패턴</h1><h1 id="11fe264a-0fdc-803f-a894-c59d36c2516b" class="" dir="auto">17. 조롱당한 퍼실리티테이터</h1><p id="11fe264a-0fdc-8017-8930-c0d5dfc0d793" class="" dir="auto">팀은 퍼실리테이터가 우스꽝스러운 액태비티를 이용한다며 조롱한다. 퍼실리테이터는 해당 액티비티가 유용한 이유를 설명한다.</p><h2 id="11fe264a-0fdc-80fc-b035-c189316cd536" class="" dir="auto">안티패턴 해결책</h2><p id="11fe264a-0fdc-8095-8384-dd76234a9ee6" class="" dir="auto">이 액티비티가 우스꽝스럽게 들린다는 거 알아요. 하지만 사람들이 좋다고 말했어요. </p><p id="11fe264a-0fdc-80da-a39f-f310db74f70d" class="" dir="auto">확신은 없지만 이렇게 하라고 책에 나와있어요 라고 말하면서 진행한다</p><h2 id="11fe264a-0fdc-80f9-86cc-f9615e410e58" class="" dir="auto">결과</h2><p id="11fe264a-0fdc-80f2-b93e-d2cb63ba5faf" class="" dir="auto">퍼실리테이터는 자신감을 잃고 팀은 액티비티에 대한 반감이 생기고 회고는 멈춘다</p><h2 id="11fe264a-0fdc-8090-beeb-f8047c00ef91" class="" dir="auto">징후</h2><p id="11fe264a-0fdc-8026-b792-df640d11fb36" class="" dir="auto">퍼실리테이터 스스로가 확신하는지 불안함을 느끼지는 않는지?</p><h2 id="11fe264a-0fdc-8033-8f99-e64bb908922a" class="" dir="auto">리팩터된 해결책</h2><p id="11fe264a-0fdc-805a-937b-ccf9f275772f" class="" dir="auto">성공할 때까지 속여라! 최고의 미소만으로는 성공시킬 수 없다. 설득하고 효용을 느끼게 해야한다</p><p id="11fe264a-0fdc-8021-9202-e89d8397470d" class="" dir="auto">스스로 믿지 않는 액티비티는 누구도 믿지 않는다</p><p id="11fe264a-0fdc-80c9-a1e3-fb40fa72da49" class="" dir="auto">디 브리핑으로 팀이 얻은 내용을 보강하자</p><p id="11fe264a-0fdc-80ed-a1e5-cbc4ae5e14f6" class="" dir="auto">
+</p><h1 id="11fe264a-0fdc-8076-a0cf-daae4c2bd5d7" class="" dir="auto">18. 거대한 입</h1><p id="11fe264a-0fdc-809f-945e-df18df327d38" class="" dir="auto">팀원 중 누군가가 자신의 의견을 쉴 새 없이 늘어놓는다. 퍼실리테이터는 다양한 기법을 사용해 다른 팀원들이 의견을 낼 수 있도록 한다.</p><h2 id="11fe264a-0fdc-8030-8940-fc8503f7e8e6" class="" dir="auto">안티패턴 해결책</h2><p id="11fe264a-0fdc-80b4-beec-ce34d1309028" class="" dir="auto">거대한입이 그대로 이야기하도록 둔다. 무례한 사람이 되고싶지 않기 때문에 명분을 만들 수 없다. 거대한 입이 이야기를 시작하면 사람들이 자리를 떠나는 경우도 많다</p><h2 id="11fe264a-0fdc-802c-aaa9-febd079ecb57" class="" dir="auto">결과</h2><p id="11fe264a-0fdc-80b7-bbeb-d5dab4a55053" class="" dir="auto">발언 시간을 독점하며 다른 사람들은 아무말도 하지 않는다. 스토리 텔러와 브레이커 유형의 거대한입이 있다.</p><p id="11fe264a-0fdc-8091-998e-cef7a8170719" class="" dir="auto">시간을 참여자 전체수로 나누어보면 한 명이 소비할 수 있는 시간이 나온다. 순서를 무시하고 발언하며 거의 모든 이슈에서 자신에게 적절한 의견이 있다고 믿는다.</p><h2 id="11fe264a-0fdc-8091-a7f1-fff97a77941d" class="" dir="auto">징후</h2><p id="11fe264a-0fdc-80f3-b281-c91aadd5a734" class="" dir="auto">누군가 혼자서 내내 이야기 하는 것, 그러려고 노력하는 것</p><h2 id="11fe264a-0fdc-808c-8dd0-daef261201b0" class="" dir="auto">리팩터된 해결책</h2><p id="11fe264a-0fdc-80f1-b918-e49ed760f9e0" class="" dir="auto">토킹스틱으로 시간을 제한한다. 이슈를 나중에 다룰 수 있는 주차장을 만들자</p><p id="11fe264a-0fdc-8055-a8d2-cfd9c52b035f" class="" dir="auto">글을 쓰는 방법으로 진행한다</p><p id="11fe264a-0fdc-8051-8767-c8a214e790a6" class="" dir="auto">상황을 인지시켜준다</p><p id="11fe264a-0fdc-8042-8391-fd2594ded447" class="" dir="auto">
+</p><h1 id="11fe264a-0fdc-8007-bae2-ebd5a6f6e3c9" class="" dir="auto">19. 침묵하는 사람</h1><p id="11fe264a-0fdc-80fc-b152-d7d223540eea" class="" dir="auto">말을 거의 하지 않는 팀원이 있다. 퍼실리테이터는 다양한 기법을 사용해 침묵하는 사람이 의견을 제시할 수 있도록 해야 한다.</p><h2 id="11fe264a-0fdc-8010-a5cc-dac1d782b1e7" class="" dir="auto">안티패턴 해결책</h2><p id="11fe264a-0fdc-8047-a9a5-d7ac08486829" class="" dir="auto">침묵하는 사람을 발견하지 못한다. 할 말이 없다고 한다.</p><h2 id="11fe264a-0fdc-8083-8d18-e27a77cbcee9" class="" dir="auto">결과</h2><p id="11fe264a-0fdc-806d-8eae-f4c03e652157" class="" dir="auto">논의와 결정과정에서 효과적으로 빠져나간다 입을 열게하는데 노력이 필요하다. 팀은 다양한 인사이트를 놓친다. 침묵하는 사람의 이탈 사실은 알기가 어렵다.</p><h2 id="11fe264a-0fdc-80b1-aa78-ef86469fa1e5" class="" dir="auto">징후</h2><p id="11fe264a-0fdc-80af-8d82-c451626d7ff2" class="" dir="auto">침묵하는 사람이 이야기 할 때 방해요소가 존재한다</p><h2 id="11fe264a-0fdc-8020-a016-eca62e39df50" class="" dir="auto">리팩터된 해결책</h2><p id="11fe264a-0fdc-8012-a888-dd67e5ee79c6" class="" dir="auto">모든 사람이 이야기 할 수 있는 환경을 만든다 활성화 현상을 만들어서 입을 열게 만들어야 한다. 침묵하는 사람이 말하기를 꺼린다면 생각하기 짝 짓기 공유하기 접근 방법을 사용한다. think pair share</p><p id="11fe264a-0fdc-80e9-a167-ed2ab0c9670e" class="" dir="auto">
+</p><p id="11fe264a-0fdc-80ba-a37c-c3fdf86138a3" class="" dir="auto">
+</p><h1 id="11fe264a-0fdc-8016-9e76-e1bfe7cabdcc" class="" dir="auto">20. 부정적인 사람</h1><p id="11fe264a-0fdc-80a6-bbd2-ee13fba189be" class="" dir="auto">팀원 중 누군가의 태도가 회고 전체에 부정적인 영향을 크게 미친다. 퍼실리테이터는 부정적인 영향이 확산되지 않도록 다른 팀원들을 보호해야 한다.</p><h2 id="11fe264a-0fdc-80bd-b067-ef94ccd99d00" class="" dir="auto">안티패턴 해결책</h2><p id="11fe264a-0fdc-807d-b510-d62ea99b520a" class="" dir="auto">부정적인 사람을 무시하기로 마음먹고 지나가기를 기다린다. 팀 전체에 영향을 미친다.</p><h2 id="11fe264a-0fdc-80cb-8398-e59d731e027f" class="" dir="auto">결과</h2><p id="11fe264a-0fdc-8007-a594-ff609cbe27dd" class="" dir="auto">인기있거나 존경받는 사람이라면 팀 전체에 부정성이 퍼질 것이다. 불편함을 느끼고 회고는 즐겁지 않게된다. 화를 잘 내고 쉽게 분노하는 퍼실리테이터라면 부정적인 사람을 잘 살펴야한다.</p><h2 id="11fe264a-0fdc-80dd-a57a-e5568f64adbb" class="" dir="auto">징후</h2><p id="11fe264a-0fdc-80ca-b8d2-c08eaac45406" class="" dir="auto">항상 팔짱을 끼고있다. 피상적인 이벤트만 공유하거나 회고가 진행되는 도중 액티비티에 참여하지 않기도 한다</p><h2 id="11fe264a-0fdc-8060-91ea-c5b9a8c12602" class="" dir="auto">리팩터된 해결책</h2><p id="11fe264a-0fdc-8076-a128-f2be654d81f8" class="" dir="auto">부정적인 사람이 다른 사람에게 상처를 입힐 만큼 악하지는 않다 두려움을 만들어내고있지는 않은지 확인하자</p><p id="11fe264a-0fdc-800c-8ee7-f67c935f6b87" class="" dir="auto">애자일 방식은 업무의 투명성을 높인다. 부정적인 사람을 의도에 맞게 챔피언 스켑틱 해본다</p><p id="11fe264a-0fdc-80c4-87eb-c0544dad66d7" class="" dir="auto">
+</p><h1 id="11fe264a-0fdc-80bf-aa79-ea31d9a2d55b" class="" dir="auto">21. 부정적인 팀</h1><p id="11fe264a-0fdc-8005-80ba-e81a22bdaacd" class="" dir="auto">팀은 부정적인 것 위주로 이야기하고 싶어하는데 부정적인 것을 통해서만 배울 것이 있다고 생각하기 때문이다. 퍼실리테이터는 긍정적인 측면에 집중하는 것에도 동등한 가치가 있음을 알려준다</p><h2 id="11fe264a-0fdc-80dd-9b39-f5294eb89cca" class="" dir="auto">안티패턴 해결책</h2><p id="11fe264a-0fdc-80b9-ad68-c6385f00f49f" class="" dir="auto">가능한 많은 문제를 해결하고자 부정적인 측면에 집중할 수 있다. 그것에 동의하고 부정적인 데이터를 다루기 시작한다</p><h2 id="11fe264a-0fdc-800b-9007-e7cfe28df729" class="" dir="auto">결과</h2><p id="11fe264a-0fdc-80ab-8c1c-f736e5685f11" class="" dir="auto">회고는 굉장히 만족스럽다 하지만 훌륭한 팀을 놀라운 팀으로 만드는 과정이라는 것을 잊으면 안된다</p><h2 id="11fe264a-0fdc-804b-ab83-c37a04c86185" class="" dir="auto">징후</h2><p id="11fe264a-0fdc-8087-b3c5-cae394369012" class="" dir="auto">회고에서 보이는 많은 부정적인 포스트잇 노트 팀과 팀의 업무관련 긍정적인 논의 결여, 부정적인 분위기들</p><h2 id="11fe264a-0fdc-80bd-85ae-d1682d098e39" class="" dir="auto">리팩터된 해결책</h2><p id="11fe264a-0fdc-801f-838a-d6ec82a5e4c0" class="" dir="auto">오늘은 과거의 긍정적인 측면에 시간을 더 쓸꺼에요 라고 말하기</p><p id="11fe264a-0fdc-804d-8ff8-dac6a761a692" class="" dir="auto">무엇이 효과가 있었나요?</p><p id="11fe264a-0fdc-80ae-8449-e536576ce099" class="" dir="auto">긍정회고 설계하기</p><p id="11fe264a-0fdc-800e-ac77-fb22978d8927" class="" dir="auto">
+</p><h1 id="11fe264a-0fdc-80dc-aadc-c97e289d9de6" class="" dir="auto">22. 신뢰 결여</h1><p id="11fe264a-0fdc-80ac-bb7a-f976d2b4499b" class="" dir="auto">팀원들은 서로 충분히 신뢰하지 못하기 때문에 회고에서 중요한 것들을 공유하지 못한다. 퍼실리테이터는 팀원들이 신뢰를 구축하도록 돕는다</p><p id="11fe264a-0fdc-8007-91e2-d6ceece8e79f" class="" dir="auto">안전도 측정 액티비티 → 온도읽기 / 익명으로 진행</p><h2 id="11fe264a-0fdc-803e-bee1-c1fc9cf4e149" class="" dir="auto">안티패턴 해결책</h2><p id="11fe264a-0fdc-8021-b126-c8c6cd49b36e" class="" dir="auto">솔직하게 말하는 것을 요청하는 것. 익명성을 보장함으로써 말하도록 시도하는 것</p><h2 id="11fe264a-0fdc-80d0-a8b9-d45857a82633" class="" dir="auto">결과</h2><p id="11fe264a-0fdc-80e8-9955-cf91187108af" class="" dir="auto">중요한 것은 공유되지 않는다</p><h2 id="11fe264a-0fdc-8077-81cf-f167fd1d46b2" class="" dir="auto">징후</h2><p id="11fe264a-0fdc-80ed-983b-da51dddafb95" class="" dir="auto">피상적인 것 말고는 공유하려 하지 않는다</p><p id="11fe264a-0fdc-8051-8d04-cee9c989e8c5" class="" dir="auto">말하는 발 - 발끝이 가리키는 곳</p><h2 id="11fe264a-0fdc-8010-8c60-d12c81e9e8ec" class="" dir="auto">리팩터된 해결책</h2><p id="11fe264a-0fdc-80b9-ba44-c0e7afa53137" class="" dir="auto">호손 효과 고려해보기</p><p id="11fe264a-0fdc-80dd-8c0b-e6b4ba9000c5" class="" dir="auto">신뢰 수준을 바꾸는데 흥미가 있는지 확인</p><p id="11fe264a-0fdc-802d-9481-f53f5e6f3df6" class="" dir="auto">신뢰가 무엇인지 왜 중요한지 확인</p><p id="11fe264a-0fdc-8046-9e3a-fb7f229f9e73" class="" dir="auto">자비심, 온전함, 능숙함, 예측가능성</p><p id="11fe264a-0fdc-8055-a79c-fc5a1e3ac92a" class="" dir="auto">진진가</p><p id="11fe264a-0fdc-80b0-bddc-c3e16b1345c8" class="" dir="auto">
+</p><h1 id="11fe264a-0fdc-80a5-8488-e4045e9696ca" class="" dir="auto">23. 다른 문화</h1><p id="11fe264a-0fdc-809b-980c-f12d48e01f0d" class="" dir="auto">퍼실리테이터 또는 팀원들은 각자의 문화에서 비롯된 선입관으로 인해 다른 사람들이 회고를 경험하는 방식을 보지 못한다. 퍼실리테이터는 회고 참여자들이 더욱 정렬될 수 있도록 방법을 찾는다</p><h2 id="11fe264a-0fdc-8074-8371-c28130571917" class="" dir="auto">안티패턴 해결책</h2><p id="11fe264a-0fdc-80a4-9ffd-e04583ecb78d" class="" dir="auto">문화가 달라서 발생할 수 있는 문제를 고려하지 않고 평소대로 하기</p><h2 id="11fe264a-0fdc-8053-b28b-f95245e67e10" class="" dir="auto">결과</h2><p id="11fe264a-0fdc-80bb-bff3-dd4fb036f9e9" class="" dir="auto">말하기를 두려워하고 피상적인 이슈만 다루게 됨</p><h2 id="11fe264a-0fdc-8062-b241-d46ee80a95f1" class="" dir="auto">징후</h2><p id="11fe264a-0fdc-80a4-be0c-fd8deb4946f5" class="" dir="auto">문자 그대로 이해할 수 없는 행동을 보게 됨</p><h2 id="11fe264a-0fdc-8085-a2a4-fd37ac35246a" class="" dir="auto">리팩터된 해결책</h2><p id="11fe264a-0fdc-8061-b911-c7dc912f72f1" class="" dir="auto">신뢰를 만드는 여러 방법을 진행</p><p id="11fe264a-0fdc-806b-911b-ed128758789c" class="" dir="auto">
+</p><h1 id="11fe264a-0fdc-802b-aef0-c2d3b1b997d7" class="" dir="auto">24. 죽음의 침묵</h1><p id="11fe264a-0fdc-801e-8740-c22215187382" class="" dir="auto">온라인 회고에서는 팀 전체가 침묵하는 일이 자주 일어난다. 퍼실리테이터는 다양한 기법을 활용해 팀원들이 의견을 내도록 돕는다. </p><h2 id="11fe264a-0fdc-8071-a6e7-d8dd6157aaf2" class="" dir="auto">안티패턴 해결책</h2><p id="11fe264a-0fdc-80af-8207-ff89cbe0c630" class="" dir="auto">침묵을 유지하도록 허락한다. 발언을 강요하지 않음.</p><h2 id="11fe264a-0fdc-8081-964f-fb606106833a" class="" dir="auto">결과</h2><p id="11fe264a-0fdc-80aa-8049-eb06ff73e2ae" class="" dir="auto">극 소수의 의견만 오가거나 장기적으로는 회고가 취소됨</p><h2 id="11fe264a-0fdc-80ee-9d4e-de41bf457629" class="" dir="auto">징후</h2><p id="11fe264a-0fdc-8005-a89e-cbf5f42722f8" class="" dir="auto">침묵</p><h2 id="11fe264a-0fdc-8091-a086-f636e35327e0" class="" dir="auto">리팩터된 해결책</h2><p id="11fe264a-0fdc-8079-8132-ef40bd1ddf98" class="" dir="auto">라운드 로빈 기법 - 모든 사람에게 동일한 질문 던지기, 모든 사람이 중요하다고 느끼게 만들고, 예 아니오로 끝나지 않게 함</p><p id="11fe264a-0fdc-80b8-8de5-d519203a9bfc" class="" dir="auto">대화 인원 줄이기</p><p id="11fe264a-0fdc-80c9-97e4-f67ac9e81e8f" class="" dir="auto">
+</p><p id="11fe264a-0fdc-806c-8e3d-d32277a42541" class="" dir="auto">
+</p></div></article></body></html>

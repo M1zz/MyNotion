@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>1. 컴퓨터에게 명령하기 (1)</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="281e264a-0fdc-8033-a242-fdeba4de6baa" class="page sans" data-notion-page-icon="🕚"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🕚"></span></div><h1 class="page-title" dir="auto">1. 컴퓨터에게 명령하기 (1)</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><nav id="281e264a-0fdc-812a-967c-cd8d8f72919b" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#281e264a-0fdc-814f-97d1-d4de626eddc3">작성자 참고</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#281e264a-0fdc-804e-8b3a-ee62e5e039a6">Setting Up the Learning Environment</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#281e264a-0fdc-81dc-97e7-e0c422c0b357">0. Getting Started</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#281e264a-0fdc-81c3-b1c9-d68d00fe470d">1-1. 컴퓨터에게 일 시켜보기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#281e264a-0fdc-817f-9496-efecc1a7d0e6">학습의 목표</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#281e264a-0fdc-8112-8e60-d964079f48c9">컴퓨터에게 일을 시키는 방법인 명령어란 무엇인가?</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#281e264a-0fdc-8172-adcc-c5ccad0f17da">간단한 명령어 써보기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#281e264a-0fdc-8104-b58e-cd22b65bf091">명령의 순서 적어보기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#281e264a-0fdc-8108-ae6e-c2ba2cae1554">나의 생각을 코드로 옮겨보기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#281e264a-0fdc-8115-8bda-ded42724edbb">컴퓨터에게 일을 시켜서 목적 달성하기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#281e264a-0fdc-81bf-bc44-f845843d616c">리이오의 생각</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#281e264a-0fdc-8119-9810-ce8e628b79a3">연습해보기</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#281e264a-0fdc-814f-9fe7-f8bfe9b0c52c">1-2. 나의 생각 검증하기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#281e264a-0fdc-8134-9be2-c35ce0f296d8">학습의 목표</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#281e264a-0fdc-8117-a92d-d9b00926d905">나의 생각은 왜 검증해야할까?</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#281e264a-0fdc-8179-b9cf-e7a33787d759">간단한 버그를 수정해보는 경험</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#281e264a-0fdc-8188-9d28-ec3908dbb2a8">로직을 수정하는 순서</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#281e264a-0fdc-81b1-8416-ddf44ac7fe9f">리이오의 생각</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#281e264a-0fdc-8177-ba91-fedcdfac843d">연습해보기</a></div></nav><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.875em;line-height:1.3;margin:0"><h1 id="281e264a-0fdc-814f-97d1-d4de626eddc3" style="display:inline-block">작성자 참고</h1></summary><div class="indented"><ul id="281e264a-0fdc-8196-981c-c7d1817b0986" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제 해결 과정을 말로 표현하는 능력 향상</li></ul><ul id="281e264a-0fdc-812c-afb8-ca8db3413aaf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사고 흐름을 단계별로 인식하고 정리하는 훈련</li></ul><ul id="281e264a-0fdc-816a-848e-ef7678c23fea" class="bulleted-list" dir="auto"><li style="list-style-type:disc">메타인지(내가 무엇을, 왜 했는지 인식하는 능력) 향상</li></ul><p id="281e264a-0fdc-81e5-ba12-e9201e60849a" class="" dir="auto">
+</p></div></details><h1 id="281e264a-0fdc-804e-8b3a-ee62e5e039a6" class="" dir="auto">Setting Up the Learning Environment</h1><p id="281e264a-0fdc-8066-9f25-d65ef3bb9689" class="" dir="auto">We’re going to start <strong>“Learn to Code 1”</strong> right from the beginning.</p><p id="281e264a-0fdc-8087-b2a3-e1a368993ad3" class="" dir="auto">Please open Swift Playgrounds and get started with that section!</p><p id="281e264a-0fdc-8096-b04d-efaeb1d47cbb" class="" dir="auto">
+</p><figure id="281e264a-0fdc-8053-a3fc-f1d108761e3b" class="image" data-notion-image="../../../../../../../../attachments/7f9bc806-e5bd-4a0d-a381-819be3a80428/Screenshot_2025-10-04_at_6%2037%2047_AM.png" dir="ltr"><a href="../../../../../../../../attachments/7f9bc806-e5bd-4a0d-a381-819be3a80428/Screenshot_2025-10-04_at_6%2037%2047_AM.png"><img style="width:709.984375px" src="../../../../../../../../attachments/7f9bc806-e5bd-4a0d-a381-819be3a80428/Screenshot_2025-10-04_at_6%2037%2047_AM.png"/></a></figure><p id="281e264a-0fdc-8067-9faf-f358b2b8b7fc" class="" dir="auto">On this screen, select <em>Learn to Code</em>.</p><figure id="281e264a-0fdc-80be-8489-e34a9df95683" class="image" data-notion-image="../../../../../../../../attachments/151b3775-6466-4773-9394-1c9e18292425/Screenshot_2025-10-04_at_6%2038%2013_AM.png" dir="ltr"><a href="../../../../../../../../attachments/151b3775-6466-4773-9394-1c9e18292425/Screenshot_2025-10-04_at_6%2038%2013_AM.png"><img style="width:709.984375px" src="../../../../../../../../attachments/151b3775-6466-4773-9394-1c9e18292425/Screenshot_2025-10-04_at_6%2038%2013_AM.png"/></a></figure><p id="281e264a-0fdc-805b-9a6c-eed21ef5aa38" class="" dir="auto">On the yellow background, tap <em>Get</em> to download <em>Learn to Code 1</em>.</p><figure id="281e264a-0fdc-8081-8b90-f145932ac3c6" class="image" data-notion-image="../../../../../../../../attachments/514d56bd-a05f-4ed0-bfd2-7f62fe4f6f58/Screenshot_2025-10-04_at_6%2038%2033_AM.png" dir="ltr"><a href="../../../../../../../../attachments/514d56bd-a05f-4ed0-bfd2-7f62fe4f6f58/Screenshot_2025-10-04_at_6%2038%2033_AM.png"><img style="width:413.9765625px" src="../../../../../../../../attachments/514d56bd-a05f-4ed0-bfd2-7f62fe4f6f58/Screenshot_2025-10-04_at_6%2038%2033_AM.png"/></a></figure><figure id="281e264a-0fdc-8017-9d80-c8abd245ca5b" class="image" data-notion-image="../../../../../../../../attachments/ea3879ec-b7ab-41d6-8854-e1930b26f925/Screenshot_2025-10-04_at_6%2040%2022_AM.png" dir="ltr"><a href="../../../../../../../../attachments/ea3879ec-b7ab-41d6-8854-e1930b26f925/Screenshot_2025-10-04_at_6%2040%2022_AM.png"><img style="width:710px" src="../../../../../../../../attachments/ea3879ec-b7ab-41d6-8854-e1930b26f925/Screenshot_2025-10-04_at_6%2040%2022_AM.png"/></a></figure><p id="281e264a-0fdc-80a8-a479-de81fcac90d7" class="" dir="auto">
+</p><p id="281e264a-0fdc-813a-bfa8-f5809977a575" class="" dir="auto">
+</p><h1 id="281e264a-0fdc-81dc-97e7-e0c422c0b357" class="" dir="auto">0. Getting Started</h1><p id="281e264a-0fdc-8113-ac5d-c8fe64ee8af2" class="" dir="auto"><strong>Question</strong></p><p id="281e264a-0fdc-81af-b442-dd32726d2b56" class="" dir="auto">“There are balls in a box with the numbers 3, 6, 7, and 8.” Which one is the biggest? Explain how you got your answer.</p><p id="281e264a-0fdc-81a9-97be-dfde67648bc4" class="" dir="auto"><strong>Answer</strong></p><p id="281e264a-0fdc-813c-bfea-cb724c35c31a" class="" dir="auto">👉 The biggest number is <strong>8</strong>. And…</p><p id="281e264a-0fdc-815d-9c02-d16841e67fd3" class="" dir="auto">
+</p><p id="281e264a-0fdc-810b-8c65-eac804bdc8cb" class="" dir="auto">Getting “8” is easy. But if someone asks you to explain the <strong>steps</strong> one by one, it suddenly feels harder.</p><p id="281e264a-0fdc-8189-9407-c8791538c123" class="" dir="auto">
+</p><p id="281e264a-0fdc-81b9-b91e-c7b092591734" class="" dir="auto">
+</p><p id="281e264a-0fdc-8122-95c1-f4b41cd4b5d4" class="" dir="auto">What we are missing here is not the ability to solve the problem, but the ability to give <strong>clear instructions</strong>—the kind of instructions a computer can follow. We often know what we want the computer to do, but it’s not easy to turn our own thinking into step-by-step commands.</p><p id="281e264a-0fdc-817e-b1ff-de7d55c4413d" class="" dir="auto">
+</p><p id="281e264a-0fdc-81fc-a8fa-f2042ab9eb77" class="" dir="auto">위 문제에 정답이 8이라고 나오는데까지는 오래걸리지 않습니다. 하지만 그 과정을 하나씩 다 설명하라고 하면 뭐 부터 어떻게 설명해야할지 감이 오지 않습니다. 우리에게는 프로그래밍에 필요한 능력이 부족한데요. 바로 “명령어”로 명령하는 능력입니다. 컴퓨터에게 명령하고 싶은 내용은 산더미 이지만 나의 생각을 기반으로 어떻게 명령어로 바꾸어야 하는지 감이 오지 않습니다.</p><p id="281e264a-0fdc-8113-897f-f05d43e5cd1f" class="" dir="auto">
+</p><p id="281e264a-0fdc-8161-ad84-c71a0e797c52" class="" dir="auto">
+</p><p id="281e264a-0fdc-8193-aa97-f7593df7a620" class="" dir="auto">
+</p><p id="281e264a-0fdc-8161-ac80-d2d331d0e40a" class="" dir="auto">
+</p><p id="281e264a-0fdc-81d7-9dab-d1ef31032c3e" class="" dir="auto"><strong>How to explain it like a computer would do it</strong></p><ol type="1" id="281e264a-0fdc-811e-9ed9-f0c7b73d84ca" class="numbered-list" start="1" dir="auto"><li>Look at the numbers in the box one by one.</li></ol><ol type="1" id="281e264a-0fdc-81f5-963d-f9b02d3dfc8d" class="numbered-list" start="2" dir="auto"><li>Start by assuming the first number you see is the biggest.</li></ol><ol type="1" id="281e264a-0fdc-819d-a7e1-d61cd6e1a283" class="numbered-list" start="3" dir="auto"><li>Compare the next number with the one you think is biggest.<ul id="281e264a-0fdc-81c0-8f83-c5692437ce7d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">If it’s bigger, update your “biggest” number.</li></ul><ul id="281e264a-0fdc-8139-8e29-eeb6e7119d4a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">If it’s smaller, keep the current one.</li></ul></li></ol><ol type="1" id="281e264a-0fdc-813d-9d31-fa979b912b5b" class="numbered-list" start="4" dir="auto"><li>Keep doing this until you’ve checked all the numbers.</li></ol><ol type="1" id="281e264a-0fdc-81d5-abc4-ee7c46755234" class="numbered-list" start="5" dir="auto"><li>In the end, the number left as “the biggest” is the answer.</li></ol><p id="281e264a-0fdc-8187-9d06-c483eee35f4a" class="" dir="auto">
+</p><p id="281e264a-0fdc-8193-9bc5-f8c80bcf76b5" class="" dir="auto"> This way, the computer doesn’t just <em>know</em> the answer. It has a <strong>process</strong> it can follow to get there.</p><p id="281e264a-0fdc-8184-8de1-e46b49084578" class="" dir="auto">
+</p><p id="281e264a-0fdc-816c-a4f8-cd0d98aad3b3" class="" dir="auto">
+</p><p id="281e264a-0fdc-8195-bf93-cdfbc70e375d" class="" dir="auto">위의 일을 컴퓨터한테 시켜보겠습니다.</p><p id="281e264a-0fdc-81e6-bbda-d33965c87199" class="" dir="auto">
+</p><p id="281e264a-0fdc-812a-9e42-da99272a0fdd" class="" dir="auto">상자안의 숫자들을 하나씩 꺼내어 보면서, 처음 본 숫자를 제일 크다고 생각해.<br/>그리고 다음 숫자를 보면서 ‘얘가 더 큰가?’ 하고 비교해봐.<br/>더 크면 제일 크다고 생각하는 숫자를 바꾸고, 아니면 그대로 둬.<br/>그걸 반복하다 보면, 마지막에는 정말로 제일 큰 숫자 하나만 남아.<br/>마지막까지 남아있는 그 숫자를 나에게 알려주면 돼.</p><p id="281e264a-0fdc-81b8-bc86-f9e8dc19be04" class="" dir="auto">
+</p><p id="281e264a-0fdc-8172-8f08-e48913634569" class="" dir="auto">Does that match the way you thought about it in your head?</p><p id="281e264a-0fdc-8116-9bd4-ee9424d8b226" class="" dir="auto">
+</p><p id="281e264a-0fdc-817f-a3b6-f9f25094b9e9" class="" dir="auto">The human brain is like a very powerful computer—it can quickly see the problem and figure out the solution. But breaking down that solution into <strong>commands a computer can follow</strong> is not something we are naturally born with. It’s a skill we need to practice.</p><p id="281e264a-0fdc-81c3-b43a-c0239229255a" class="" dir="auto">
+</p><p id="281e264a-0fdc-814c-99e5-d7f690db6d70" class="" dir="auto">In this unit, we’ll focus on developing that skill.</p><p id="281e264a-0fdc-8176-8c16-ef2c2a5201df" class="" dir="auto">
+</p><p id="281e264a-0fdc-81bc-9141-f864250e0654" class="" dir="auto">Are you ready to start giving instructions to a computer?</p><p id="281e264a-0fdc-815e-9cf9-e0f6dd59c4cc" class="" dir="auto">
+</p><p id="281e264a-0fdc-8141-911b-f29334f3678c" class="" dir="auto">
+</p><p id="281e264a-0fdc-8123-9092-e1c672b39634" class="" dir="auto">어떤가요? 내 머릿속에 있었던 내용과 같은가요?</p><p id="281e264a-0fdc-8149-8af1-cb42673cfcae" class="" dir="auto">사람의 머리는 굉장히 성능이 좋은 컴퓨터와 같아서 문제를 보고 해결하는데에는 탁월합니다. 하지만 내가 해결한 문제를 명령어 단위로 쪼개서 컴퓨터에게 일을 시키는 능력은 원래부터 가지고있지 않기에 발전 시켜야 합니다.</p><p id="281e264a-0fdc-8193-8368-e5de0c29c2d0" class="" dir="auto">
+</p><p id="281e264a-0fdc-81e7-b0e2-d19ac2508188" class="" dir="auto">그래서 이 번 단원에서는 이 능력을 키워볼 것 입니다.</p><p id="281e264a-0fdc-8169-98fe-d13dd21de84e" class="" dir="auto">컴퓨터에게 일 시킬 준비 되었나요?</p><p id="281e264a-0fdc-816f-85fe-d8cc11277814" class="" dir="auto">
+</p><details id="281e264a-0fdc-813e-a034-e2f5724bdd2d" open="" class="toggle" dir="auto"><summary>참고</summary><div class="indented"><h2 id="281e264a-0fdc-81f4-a329-fe9131ef1098" class="" dir="auto"><strong>🧭 훈련 방식:</strong></h2><h2 id="281e264a-0fdc-8143-b918-ea6a203af110" class="" dir="auto"><strong>“내가 내린 명령을 설명하게 하기” (Explain Your Instructions)</strong></h2><h3 id="281e264a-0fdc-8137-a1d8-d6d13a1319b7" class="" dir="auto"><strong>🎯 목적</strong></h3><ul id="281e264a-0fdc-816b-bad6-d9c19d5cba6f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">명령어를 내리는 사고의 흐름을 설명할 수 있도록 훈련</li></ul><ul id="281e264a-0fdc-812e-9d5d-c22b22cfdbaf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">“왜 그렇게 명령을 내렸는가?“에 대한 이유화</li></ul><ul id="281e264a-0fdc-81aa-965f-d13f9726c65f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>숨겨진 전략 인식 → 언어화</strong></li></ul><hr id="281e264a-0fdc-8104-a9e6-dc321ed4fa62" dir="auto"/><h3 id="281e264a-0fdc-81f4-9f4f-eabd81ea907f" class="" dir="auto"><strong>🧩 예제 컨텐츠</strong></h3><blockquote id="281e264a-0fdc-8125-8638-d76424ce9720" class="" dir="auto">“보석이 있는 좌표는 (2,3), (4,1), (5,5) 입니다.</blockquote><blockquote id="281e264a-0fdc-81d8-b422-c7b03c6aa957" class="" dir="auto">캐릭터는 (0,0)에서 시작합니다.</blockquote><blockquote id="281e264a-0fdc-8160-a57c-d1f2a419f9d5" class="" dir="auto">보석을 모두 먹도록 명령어를 만들어보세요.”</blockquote><blockquote id="281e264a-0fdc-81f0-98ad-fa3665eede53" class="" dir="auto">(<p id="281e264a-0fdc-81fe-9a28-d34d1606d34c" class="" dir="auto"><em>이동은 위, 아래, 왼쪽, 오른쪽 한 칸씩 이동 가능</em></p></blockquote><hr id="281e264a-0fdc-810f-a81b-c1f8a94af5ed" dir="auto"/><h2 id="281e264a-0fdc-81ff-99da-ee3349415e5c" class="" dir="auto"><strong>🏋️ 훈련 과정</strong></h2><h3 id="281e264a-0fdc-81c2-9343-d1c010377210" class="" dir="auto"><strong>🔹1단계: 명령어 쓰기</strong></h3><ul id="281e264a-0fdc-8198-b846-ed080475d8b8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Learner는 다음과 같이 작성할 수 있습니다:</li></ul><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="281e264a-0fdc-81b8-a30b-ca9b8f773aab" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">오른쪽 → 오른쪽 → 오른쪽 → 위 → 위 → 위
+보석 먹기
+왼쪽 → 왼쪽 → 아래 → 아래 → 아래
+보석 먹기
+오른쪽 → 오른쪽 → 위 → 위 → 위 → 위
+보석 먹기</code></pre><hr id="281e264a-0fdc-81e0-a990-d5881b326f8e" dir="auto"/><h3 id="281e264a-0fdc-81a1-bbd2-ee6d421ea09a" class="" dir="auto"><strong>🔹2단계: “왜 이렇게 했는지” 설명하기</strong></h3><p id="281e264a-0fdc-8111-8a96-ddd73c9b653a" class="" dir="auto"><strong>→ 자신의 명령을 ‘다른 사람에게 가르친다’는 마음으로 말하게 하기</strong></p><blockquote id="281e264a-0fdc-8114-99be-c281d39e2329" class="" dir="auto">🎙️ “왜 오른쪽으로 먼저 갔나요?”</blockquote><blockquote id="281e264a-0fdc-810a-963a-c35df326bbf7" class="" dir="auto">🎙️ “(2,3)을 먼저 간 이유는 무엇인가요?”</blockquote><blockquote id="281e264a-0fdc-81be-908e-d1877c795aa2" class="" dir="auto">🎙️ “경로를 짧게 만들기 위해 생각한 게 있었나요?”</blockquote><blockquote id="281e264a-0fdc-81c9-8615-d06ac03a0bf7" class="" dir="auto">🎙️ “한 방향으로 쭉 간 다음 다음 좌표로 갔는데, 그건 우연인가요 전략인가요?”</blockquote><p id="281e264a-0fdc-8134-be6f-f91bab30283c" class="" dir="auto">이 단계에서 본인이 생각한 경로 최적화 전략, 좌표 거리 개념 등을 <strong>스스로 꺼내게 유도</strong>합니다.</p><hr id="281e264a-0fdc-817b-9661-f3dc4d8cc026" dir="auto"/><h3 id="281e264a-0fdc-8104-917a-d236ba910b5e" class="" dir="auto"><strong>🔹3단계: 명령어와 생각의 흐름을</strong></h3><h3 id="281e264a-0fdc-815c-bc03-f957bfae7d08" class="" dir="auto"><strong>매칭시켜 보기</strong></h3><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="281e264a-0fdc-8145-8d04-fd58170f9c8a" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">→ 오른쪽 x3 → 위 x3 = (3,3) (→ 사실은 보석이 있는 (2,3)을 지나쳤음!)
+→ 이게 실수인지 전략인지 점검하게 하기</code></pre><p id="281e264a-0fdc-8152-b23d-e9950cef51df" class="" dir="auto">이렇게 하면 <strong>무의식적으로 지나쳤던 오류</strong>나 <strong>우연히 성공한 명령</strong>들을 다시 돌아볼 수 있게 됩니다.</p><hr id="281e264a-0fdc-8112-a24d-c21b5fb76678" dir="auto"/><h2 id="281e264a-0fdc-8135-b2bd-eb12cd7d0dbd" class="" dir="auto"><strong>🔁 확장 훈련 방식</strong></h2><h3 id="281e264a-0fdc-817a-87b7-f03aceb6b0d1" class="" dir="auto"><strong>1.</strong></h3><h3 id="281e264a-0fdc-81d2-8361-d57f644ece6b" class="" dir="auto"><strong>잘못된 명령을 보고 오류 찾기</strong></h3><blockquote id="281e264a-0fdc-81e9-8c39-facd46b42996" class="" dir="auto">“아래는 누군가가 낸 명령입니다. 보석을 못 먹는 이유를 찾아주세요.”</blockquote><p id="281e264a-0fdc-81d4-9abc-f62dcfa3a93c" class="" dir="auto">→ <strong>디버깅 훈련 (Error Tracing)</strong> + 사고 언어화</p><hr id="281e264a-0fdc-8116-9329-ce02c5374a18" dir="auto"/><h3 id="281e264a-0fdc-810c-929f-d04b4ebe7ff7" class="" dir="auto"><strong>2.</strong></h3><h3 id="281e264a-0fdc-81b0-a3f3-f8acc0569f81" class="" dir="auto"><strong>다른 사람이 준 명령을 ‘해석’하기</strong></h3><blockquote id="281e264a-0fdc-816e-86ea-ca94c731d4f4" class="" dir="auto">누군가가 낸 명령을 보고 “이 명령은 어떤 경로를 의미하는가?” 를 말로 설명</blockquote><p id="281e264a-0fdc-8168-bd34-ed0a7827001d" class="" dir="auto">→ <strong>명령어 ↔ 실행결과 사이의 연결성</strong>을 이해시키는 훈련</p><hr id="281e264a-0fdc-8171-b174-fa42390552aa" dir="auto"/><h3 id="281e264a-0fdc-816f-a5fe-eee10a01f4f6" class="" dir="auto"><strong>3.</strong></h3><h3 id="281e264a-0fdc-813b-8b13-d949c4b08dd2" class="" dir="auto"><strong>최적 경로를 찾는 전략을 말로 설명</strong></h3><blockquote id="281e264a-0fdc-81b3-9dc8-ef8baa16b59a" class="" dir="auto">“가장 적은 이동으로 보석을 다 먹는 경로는 어떤가요? 왜 그렇게 생각했나요?”</blockquote><p id="281e264a-0fdc-8116-808f-cda252d15c37" class="" dir="auto">→ 수학적 사고(거리 계산) + 전략적 언어화</p><hr id="281e264a-0fdc-81aa-b53c-c17ce6973438" dir="auto"/><h2 id="281e264a-0fdc-8169-9c4c-f1895c7a383b" class="" dir="auto"><strong>✅ 요약: 보석 줍기 명령 기반 훈련 유형 3가지</strong></h2><table id="281e264a-0fdc-813b-89e1-fcf922f97d82" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="281e264a-0fdc-8146-8a8f-c7800f44e98d" dir="ltr"><th id="{JkB" class="simple-table-header-color simple-table-header"><strong>훈련 유형</strong></th><th id="LRt`" class="simple-table-header-color simple-table-header"><strong>핵심 활동</strong></th><th id="BpRR" class="simple-table-header-color simple-table-header"><strong>강화되는 사고</strong></th></tr></thead><tbody><tr id="281e264a-0fdc-8141-9a2f-e28d436c6231" dir="ltr"><td id="{JkB" class="">내가 명령하고 설명</td><td id="LRt`" class="">명령 작성 후 말로 설명</td><td id="BpRR" class="">절차화, 추론, 전략 인식</td></tr><tr id="281e264a-0fdc-81ae-a89e-fb7f8a33274f" dir="ltr"><td id="{JkB" class="">남의 명령을 분석</td><td id="LRt`" class="">명령 보고 흐름/의도 파악</td><td id="BpRR" class="">해석력, 메타인지</td></tr><tr id="281e264a-0fdc-8166-8409-eaff2ce6a8d5" dir="ltr"><td id="{JkB" class="">잘못된 명령 디버깅</td><td id="LRt`" class="">오류 찾고 설명</td><td id="BpRR" class="">오류 인식력, 논리 구조 이해</td></tr></tbody></table><hr id="281e264a-0fdc-8199-96c9-c882b6c5a705" dir="auto"/><p id="281e264a-0fdc-81a8-9f94-ffc30e50f98c" class="" dir="auto">이런 방식으로 “명령을 낼 수는 있지만 설명은 못하는 사람”이 점점 <strong>자기 생각을 외부로 꺼내고 정리하는 훈련</strong>을 할 수 있어요.</p><p id="281e264a-0fdc-81e2-96c6-dead68c7e053" class="" dir="auto">필요하다면 실제 예시 문제와 학습지 형태로 정리해드릴 수도 있어요. 원하시면 알려주세요!</p><p id="281e264a-0fdc-812a-bbb4-c3ab656541b8" class="" dir="auto">…</p><p id="281e264a-0fdc-81a9-8504-f1aad8d1b184" class="" dir="auto">
+</p></div></details><p id="281e264a-0fdc-81ef-a08c-e91521ec9d05" class="" dir="auto">
+</p><h1 id="281e264a-0fdc-81c3-b1c9-d68d00fe470d" class="" dir="auto">1-1. 컴퓨터에게 일 시켜보기</h1><h2 id="281e264a-0fdc-817f-9496-efecc1a7d0e6" class="" dir="auto">학습의 목표</h2><p id="281e264a-0fdc-814a-aadb-ebfbffe45fa9" class="" dir="auto">컴퓨터에게 어떻게 일을 시켜야할지 모르는 상태에서 아주 단순한 일을 시킬 줄 아는 상태</p><p id="281e264a-0fdc-81bb-8494-dfab0152b4ca" class="" dir="auto">
+</p><h2 id="281e264a-0fdc-8112-8e60-d964079f48c9" class="" dir="auto">컴퓨터에게 일을 시키는 방법인 명령어란 무엇인가?</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="281e264a-0fdc-8101-bd4a-f54190447a2e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="281e264a-0fdc-816f-95e8-cd46745fbe51" class="" dir="auto">명령어는 컴퓨터에게 어떤 일을 하라고 지시하는 단위입니다. 사람이 원하는 작업을 컴퓨터가 이해하고 실행할 수 있도록 구체적으로 표현한 것입니다.</p></div></aside><ul id="281e264a-0fdc-812c-a5ec-ecf1ed3e58cc" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">명령 - 소개 읽어보기</span><div class="indented"></div></li></ul><p id="281e264a-0fdc-8156-ac35-d64fbc034eee" class="" dir="auto">
+</p><h2 id="281e264a-0fdc-8172-adcc-c5ccad0f17da" class="" dir="auto">간단한 명령어 써보기</h2><p id="281e264a-0fdc-8115-a2df-f4dd0d4e69dd" class="" dir="auto">“명령 실행하기” 챕터로 이동해주세요. 설명을 보고 우리가 컴퓨터에게 일을 시킬 수 있는 새로운 명령어를 익혀보세요. 그리고 배운 명령어를 사용해서 일을 시켜보세요.</p><ul id="281e264a-0fdc-81e9-9b65-d41e173f21b7" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">moveForward() 작성하고 실행해보기</span><div class="indented"></div></li></ul><ul id="281e264a-0fdc-81e3-8c4a-d2c943ab85ed" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">collectGem() 작성하고 실행해보기</span><div class="indented"></div></li></ul><p id="281e264a-0fdc-812a-b7b4-d57f876e8369" class="" dir="auto">
+</p><h2 id="281e264a-0fdc-8104-b58e-cd22b65bf091" class="" dir="auto">명령의 순서 적어보기</h2><p id="281e264a-0fdc-8122-a1a0-c3f60f44aaea" class="" dir="auto">캐릭터가 잘 움직이나요? 우리가 이 캐릭터에게 일을 시켜서 원하는 목적을 달성하는건 어렵지 않습니다. 하지만 핵심은 그게 아닙니다. 핵심은 <strong>내가 시킬 일을 하나씩 적어보는 것</strong>입니다. 어떻게 명령해야 목적을 달성할 수 있을지 아래 예시처럼 적어보세요. </p><p id="281e264a-0fdc-819c-add6-c788dd88fb33" class="" dir="auto">
+</p><p id="281e264a-0fdc-81e6-9159-fa290d035a74" class="" dir="auto">코드에 “//” 입력하면 메모를 남길 수 있습니다. 나의 생각을 코드에 적을 때는 “//”를 활용해주세요.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="281e264a-0fdc-814c-8804-f7609b2cd136" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">// 앞 &gt; 앞 &gt; 앞 &gt; 앞 &gt; 보석 먹기
+// 앞 &gt; 보석 먹기 &gt; 앞 &gt; 보석 먹기</code></pre><div id="281e264a-0fdc-81ae-8ab9-dcb4824f0b0c" class="column-list" data-notion-column-list="" dir="auto"><div id="281e264a-0fdc-812d-8b7f-e10fd80b1ee2" style="width:56.25%" class="column" data-notion-column-ratio="0.5625" dir="auto"><figure id="281e264a-0fdc-81c5-b2c0-f3a29c5ba627" class="image" data-notion-image="../../../../../../../../attachments/1dc12b0c-6008-4236-a4cf-107851ae054b/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-09-21_%EC%98%A4%ED%9B%84_6%2028%2052.png" dir="ltr"><a href="../../../../../../../../attachments/1dc12b0c-6008-4236-a4cf-107851ae054b/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-09-21_%EC%98%A4%ED%9B%84_6%2028%2052.png"><img style="width:709.9921875px" src="../../../../../../../../attachments/1dc12b0c-6008-4236-a4cf-107851ae054b/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-09-21_%EC%98%A4%ED%9B%84_6%2028%2052.png"/></a></figure></div><div id="281e264a-0fdc-81ab-83a3-d1a847fecb21" style="width:43.74999999999999%" class="column" data-notion-column-ratio="0.43749999999999994" dir="auto"><figure id="281e264a-0fdc-814c-b309-fcefa29864a4" class="image" data-notion-image="../../../../../../../../attachments/d75d5995-1b7b-4017-b483-63074d9d0931/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-09-21_%EC%98%A4%ED%9B%84_6%2028%2046.png" dir="ltr"><a href="../../../../../../../../attachments/d75d5995-1b7b-4017-b483-63074d9d0931/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-09-21_%EC%98%A4%ED%9B%84_6%2028%2046.png"><img style="width:331.9921875px" src="../../../../../../../../attachments/d75d5995-1b7b-4017-b483-63074d9d0931/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-09-21_%EC%98%A4%ED%9B%84_6%2028%2046.png"/></a></figure></div></div><p id="281e264a-0fdc-81c1-9285-d889939cec3e" class="" dir="auto">
+</p><h2 id="281e264a-0fdc-8108-ae6e-c2ba2cae1554" class="" dir="auto">나의 생각을 코드로 옮겨보기</h2><p id="281e264a-0fdc-81fd-baa8-d03fd565ffe1" class="" dir="auto">내가 적은 한 줄 한 줄의 생각은 주석(”//”)으로 잘 메모 해두셨을 것 이라고 생각합니다. 이제 잘 쪼갠 나의 생각의 흐름을 코드로 옮겨적어 봅시다.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="281e264a-0fdc-81fb-8350-c297204f9c54" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">앞 → moveForward()
+보석 먹기 → collectGem() </code></pre><p id="281e264a-0fdc-816d-ba56-fe8258f5459b" class="" dir="auto">위처럼 코드로 옮겨 적으면 됩니다.</p><p id="281e264a-0fdc-811a-8c97-cbaa3c04980a" class="" dir="auto">
+</p><h2 id="281e264a-0fdc-8115-8bda-ded42724edbb" class="" dir="auto">컴퓨터에게 일을 시켜서 목적 달성하기</h2><p id="281e264a-0fdc-816e-aa69-dd5afd5b4691" class="" dir="auto">이제 “명령 실행하기”를 클리어해 보세요. 어렵지 않았죠? 중요한 것은 보석을 먹고 다음 스테이지로 넘어가는 것이 아닙니다. <strong>나의 생각을 정리하고 적은 뒤에 코드를 작성해 문제를 해결하는 것</strong> 입니다.  </p><p id="281e264a-0fdc-81c6-bac2-d00ee282db56" class="" dir="auto">로직이 어려워질수록 이 단계는 하나의 동작이 하나의 코드로 대응되지 않을 정도로 복잡해집니다. 그러니 이 프로세스를 잊지 말고, 반복해서 수련한다고 생각해주세요.</p><p id="281e264a-0fdc-8146-92d6-e67d49ce26f3" class="" dir="auto">
+</p><h2 id="281e264a-0fdc-81bf-bc44-f845843d616c" class="" dir="auto">리이오의 생각</h2><p id="281e264a-0fdc-8125-802c-e3eac2364842" class="" dir="auto">우리는 무언가를 학습한 뒤 평가가 필요합니다. 학교에서는 시험으로 등수를 매기지만, 생존을 위한 학습에서는 등수가 없습니다. 다만 내가 잘 이해했는지 확인하기 위해 평가를 합니다.</p><p id="281e264a-0fdc-81c4-bfcf-ccb10eba7002" class="" dir="auto">새로운 명령어를 익혔는지 평가하려면 평가의 기준이 필요합니다.</p><p id="281e264a-0fdc-81b3-a1ae-eeb3fbc75c89" class="" dir="auto">앞으로 스스로 이 기준을 만드는 연습을 해야합니다. 기준을 제안하면 다음과 같습니다.</p><ul id="281e264a-0fdc-81a8-a6d3-f666aa93dfec" class="bulleted-list" dir="auto"><li style="list-style-type:disc">moveForward가 캐릭터를 어떻게 움직이는지 이해했다</li></ul><ul id="281e264a-0fdc-8180-a5de-c80e8a1fc5ef" class="bulleted-list" dir="auto"><li style="list-style-type:disc">moveForward를 언제 써야하는지 이해했다</li></ul><p id="281e264a-0fdc-8128-8e09-d1a83bd34a90" class="" dir="auto">지금은 간단한 것을 배우고 있기에 기준도 간단하지만, 배울 내용이 복잡해질수록 평가 기준도 복잡해집니다. 그럼 이제 연습을 통해서 나의 학습이 잘 이루어 졌는지 스스로 평가해봅시다.</p><p id="281e264a-0fdc-81a0-90bb-fdf3dfa45575" class="" dir="auto">
+</p><h2 id="281e264a-0fdc-8119-9810-ce8e628b79a3" class="" dir="auto">연습해보기</h2><p id="281e264a-0fdc-8132-bfcc-d7a4c3df3a48" class="" dir="auto">우리가 배운 내용을 그대로 연습해봅시다.</p><ul id="281e264a-0fdc-818a-9180-c41e9c32f8e8" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">나의 생각을 주석으로 적기</span><div class="indented"></div></li></ul><ul id="281e264a-0fdc-8107-bd2b-c5ddab5f487c" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">주석으로 적은 생각을 코드로 옮겨적기</span><div class="indented"></div></li></ul><ul id="281e264a-0fdc-81eb-9aa0-f12b2a3497b2" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">문제 해결이 되는지 확인하기</span><div class="indented"></div></li></ul><p id="281e264a-0fdc-81d5-b7c3-c6869dbb988a" class="" dir="auto">
+</p><p id="281e264a-0fdc-8139-b2be-f335bb669ef3" class="" dir="auto">아래의 챕터들을 사용해서 연습해보세요</p><ul id="281e264a-0fdc-81f3-9f61-ee286c1a9056" class="bulleted-list" dir="auto"><li style="list-style-type:disc">새로운 명령 추가하기</li></ul><ul id="281e264a-0fdc-817a-9afe-c48004293179" class="bulleted-list" dir="auto"><li style="list-style-type:disc">스위치 작동시키기</li></ul><ul id="281e264a-0fdc-81b8-9e1b-e61f489e04c5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">포털 연습</li></ul><p id="281e264a-0fdc-814a-91ca-d20b669faab7" class="" dir="auto">
+</p><p id="281e264a-0fdc-81d1-85c1-df5fe7fe4e82" class="" dir="auto">
+</p><h1 id="281e264a-0fdc-814f-9fe7-f8bfe9b0c52c" class="" dir="auto">1-2. 나의 생각 검증하기</h1><h2 id="281e264a-0fdc-8134-9be2-c35ce0f296d8" class="" dir="auto">학습의 목표</h2><p id="281e264a-0fdc-81e3-b8ce-f2c182fce500" class="" dir="auto">내가 머릿속에서 해결한 방법과 실제로 작성한 로직이 일치하는지 검증할 수 있는 상태</p><p id="281e264a-0fdc-81a0-9d8d-cc3d4ba8a42b" class="" dir="auto">
+</p><h2 id="281e264a-0fdc-8117-a92d-d9b00926d905" class="" dir="auto">나의 생각은 왜 검증해야할까?</h2><p id="281e264a-0fdc-819f-b8fa-d45fe943e7e9" class="" dir="auto">내가 올바른 로직을 작성하더라도 그대로 코드로 옮겨지지 못 할 수 있습니다. 마치 레시피를 완벽히 알아도 항상 맛있는 요리를 만들기 어려운 것 처럼요. 그래서 <strong>우리는 필연적으로 내가 만든 코드와 로직을 다시 들여다보면서 고치는 작업</strong>을 하게됩니다. </p><p id="281e264a-0fdc-8196-82a9-f8e13873a19d" class="" dir="auto">오늘 우리가 연습할 것은, 이미 해결해야 할 문제를 알고있고, 누군가가 이미 만들어놓은 로직을 볼 때 <strong>어느 지점에서 손을 댈 수 있을지 고민하며 수정 해보는 것</strong> 입니다.</p><p id="281e264a-0fdc-8188-bf0e-ed05f0e04735" class="" dir="auto">즉, 이미 어느 정도 완성되었지만 <strong>정상적으로 동작하지 않는 로직을 보고 제대로 돌아가도록 고치는 연습</strong>을 해볼겁니다.</p><p id="281e264a-0fdc-816c-a30e-f5d9de145bef" class="" dir="auto">방법은 두 가지가 있습니다. </p><ul id="281e264a-0fdc-813a-af10-de5a3e808883" class="bulleted-list" dir="auto"><li style="list-style-type:disc">기존의 로직을 이해하고, 잘못된 부분을 바로잡는다</li></ul><ul id="281e264a-0fdc-8120-b768-feb45ef48c07" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제를 읽고, 처음부터 새로 해결해본다</li></ul><p id="281e264a-0fdc-813e-ad40-ddc11f6c317c" class="" dir="auto">
+</p><h2 id="281e264a-0fdc-8179-b9cf-e7a33787d759" class="" dir="auto">간단한 버그를 수정해보는 경험</h2><figure id="281e264a-0fdc-817d-83ee-fdfda5a920b9" class="image" data-notion-image="../../../../../../../../attachments/9063c075-4c35-4fc4-8d27-512ed2eb9175/image.png" dir="ltr"><a href="../../../../../../../../attachments/9063c075-4c35-4fc4-8d27-512ed2eb9175/image.png"><img style="width:609.9921875px" src="../../../../../../../../attachments/9063c075-4c35-4fc4-8d27-512ed2eb9175/image.png"/></a></figure><p id="281e264a-0fdc-81d1-9072-f48546c7a59f" class="" dir="auto">그림과 같이 3칸 앞에 있는 보석을 먹도록 명령하려고 합니다. </p><p id="281e264a-0fdc-81c6-80bc-e925e29ef2e0" class="" dir="auto">이미 작성된 로직에서 잘못 된 부분을 수정하여 정상적으로 동작하게 하고, 수정한 이유를 작성해보세요.</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="281e264a-0fdc-8160-97c4-fbf53d07e5dc" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">// 앞 &gt; 앞 &gt; 앞 &gt; 앞 &gt; 보석 먹기</code></pre><details id="281e264a-0fdc-813d-af6d-ec388c6a8ce6" open="" class="toggle" dir="auto"><summary>정답</summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="281e264a-0fdc-8146-ad8d-f94cc8845a5e" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">// 앞 &gt; 앞 &gt; 앞 &gt; 앞 &gt; 보석 먹기</code></pre></div></details><p id="281e264a-0fdc-8146-9c90-d4c97507ac74" class="" dir="auto">
+</p><h1 id="281e264a-0fdc-8188-9d28-ec3908dbb2a8" class="" dir="auto">로직을 수정하는 순서</h1><p id="281e264a-0fdc-813c-b4c3-c249c6336557" class="" dir="auto">잘 못 작성된 코드를 볼 때 드는 생각은 “도대체 왜 이런 코드를 작성했을까?” 입니다. 때로는 그 이유가 추측이 되면서도 또 때로는 감도 안오는 경우도 많습니다. 지금 같은 경우에는 “아 바닥의 칸수가 4칸이라서 앞으로 4번 가라고 했나 보다. 하지만 3칸만 가도 보석에 도달할 수 있는데? 그럼 ‘앞’ 명령 하나를 제거하면 정상적으로 동작하겠구나. 오케이 잘 동작하네” 이렇게 <strong>생각의 흐름을 따라가며 수정하는 과정을 경험</strong>할 수 있습니다. 여러분은 이 과정을 어떻게 하셨나요?</p><p id="281e264a-0fdc-815f-bfd2-c8c2462ba3f2" class="" dir="auto">
+</p><p id="281e264a-0fdc-8167-a4f8-ff695a0cb2d0" class="" dir="auto">그렇다면 이 단계를 조금 더 잘게 쪼개보겠습니다.</p><ul id="281e264a-0fdc-8159-a122-fbab5a4aecdb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">보석 먹기를 기대했지만 그냥 지나쳐 버림</li></ul><ul id="281e264a-0fdc-8101-acd8-f579bbae559c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">내 머릿속 알고리즘과 실제 작성된 코드의 불일치를 확인</li></ul><ul id="281e264a-0fdc-816f-8665-edd9c4ca8c38" class="bulleted-list" dir="auto"><li style="list-style-type:disc">‘앞’ 명령이 하나 더 들어간 것이 원인임을 찾아냄</li></ul><ul id="281e264a-0fdc-811c-939a-f3edff6bee94" class="bulleted-list" dir="auto"><li style="list-style-type:disc">마지막 “앞”을 제거해야 의도와 일치</li></ul><ul id="281e264a-0fdc-8171-88ca-d9576972ca21" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다시 실행해서 확인</li></ul><p id="281e264a-0fdc-81f1-935c-f6814a22c783" class="" dir="auto">
+</p><p id="281e264a-0fdc-81aa-8d22-cf59f2f4dcec" class="" dir="auto">여러분도 이러한 단계를 인지하지는 못 했지만 머릿속에서 빠르게 경험했을 것 입니다. 우리는 앞으로 아래와 같은 단계를 반복하면서 버그를 찾아내고 수정하려고 합니다.</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="281e264a-0fdc-81a0-af07-ebf04300c91c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="281e264a-0fdc-8183-a7da-fc83af6c2964" class="" dir="auto"><strong>단계 1: 실행을 통해 결과와 기대를 비교한다.</strong></p><p id="281e264a-0fdc-81ed-8ba7-da49a11d04bc" class="" dir="auto"><strong>단계 2: 머릿속 로직과 코드 로직을 나란히 비교한다.</strong></p><p id="281e264a-0fdc-8164-a4c1-d36fcfd830c2" class="" dir="auto"><strong>단계 3: 차이가 발생한 지점을 찾는다.</strong></p><p id="281e264a-0fdc-81b5-b392-c0d9e505c3c0" class="" dir="auto"><strong>단계 4: 불필요하거나 잘못된 명령을 제거/수정한다.</strong></p><p id="281e264a-0fdc-813a-9bc5-c19c3dfad6aa" class="" dir="auto"><strong>단계 5: 다시 실행해 검증한다.</strong></p></div></aside><p id="281e264a-0fdc-8181-bec0-e7b030820e13" class="" dir="auto">
+</p><h2 id="281e264a-0fdc-81b1-8416-ddf44ac7fe9f" class="" dir="auto">리이오의 생각</h2><p id="281e264a-0fdc-81b9-b228-e5d470c89e5b" class="" dir="auto">어떤 로직을 실행했을 때 원하는 결과가 나오지 않는다면, 우리는 반드시 그 로직을 수정해야 합니다. 흥미로운 점은, 과거에 내가 직접 작성한 코드조차도 시간이 조금만 지나면 마치 남이 짠 코드처럼 낯설게 느껴진다는 것입니다. 그렇기 때문에 <strong>이미 작성된 코드를 이해하고 고치는 방법</strong>을 아는 것이 중요하며, 이를 많이 연습해 두는 것이 결국 더 좋은 코드를 만드는 방법 중 하나가 됩니다.</p><p id="281e264a-0fdc-8142-ac88-fabf699963e0" class="" dir="auto">여기서 꼭 짚고 넘어가야 할 포인트는 “이미 작성된 코드의 의도를 읽어보는 연습”입니다. 우리는 목표를 알게 되면, 다른 사람이 어떻게 짰는지는 신경 쓰지 않고 “차라리 내가 새로 짜는 게 더 빠르겠다”는 충동을 쉽게 느끼곤 합니다. 그러나 언제나 모든 코드를 처음부터 다시 짤 수 있는 것은 아닙니다. 그래서 기존 코드가 가진 <strong>의도를 최대한 충분히 이해하려는 시도</strong>가 매우 중요합니다.</p><p id="281e264a-0fdc-8131-99d2-cafed07fa5d5" class="" dir="auto">따라서 앞으로는 <strong>이전에 작성된 코드를 먼저 읽고</strong>, 그중에서 정말 수정이 필요한 부분을 정확히 찾아내는 연습을 꾸준히 해봅시다.</p><p id="281e264a-0fdc-8169-b81f-c8ffadae919f" class="" dir="auto">
+</p><h2 id="281e264a-0fdc-8177-ba91-fedcdfac843d" class="" dir="auto">연습해보기</h2><p id="281e264a-0fdc-819d-9aef-ced76f948c06" class="" dir="auto">이미 짜여진 코드를 보고 로직을 수정하는 연습을 해봅시다.</p><ul id="281e264a-0fdc-819c-8928-f93433d1ecd3" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">이미 작성된 코드의 목표 알기</span><div class="indented"></div></li></ul><ul id="281e264a-0fdc-8177-a849-c3d66309211d" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">코드 읽고 내용 파악하기</span><div class="indented"></div></li></ul><ul id="281e264a-0fdc-8157-acd9-eb697db60677" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">잘못된 부분 찾기</span><div class="indented"></div></li></ul><ul id="281e264a-0fdc-81dd-9334-e351f2ba2ca6" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">수정해서 정상적으로 동작하게 만들기</span><div class="indented"></div></li></ul><p id="281e264a-0fdc-813f-8eae-d3244c614723" class="" dir="auto">
+</p><p id="281e264a-0fdc-8127-9223-c4505f682537" class="" dir="auto">아래의 챕터들을 사용해서 연습해보세요</p><ul id="281e264a-0fdc-81d2-aad2-e57af73c405a" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">버그 찾고 수정하기</span><div class="indented"></div></li></ul><ul id="281e264a-0fdc-81bf-8f82-ec4466188ba7" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">버그 잡기 연습</span><div class="indented"></div></li></ul><p id="281e264a-0fdc-8144-b4b9-cc8031b94fc8" class="" dir="auto">
+</p><p id="281e264a-0fdc-81d2-a137-d05d04a58998" class="" dir="auto">
+</p><p id="281e264a-0fdc-819b-80c0-ef08c8e14522" class="" dir="auto">
+</p><p id="281e264a-0fdc-8173-8e80-dfcbbce8245f" class="" dir="auto">
+</p><p id="281e264a-0fdc-8141-b986-e1a8fe63fe46" class="" dir="auto">
+</p><p id="281e264a-0fdc-813c-8e92-f9d3ddaa3d62" class="" dir="auto">
+</p><p id="281e264a-0fdc-8136-ad04-c9f4ae3bb339" class="" dir="auto">
+</p></div></article></body></html>

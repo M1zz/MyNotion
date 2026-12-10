@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>SMART</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="914f4f6f-9086-4695-abf5-fe31d3a0668a" class="page sans" data-notion-page-icon="🗄️"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🗄️"></span></div><h1 class="page-title" dir="auto">SMART</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-created_time"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/clock_gray.svg" style="width:14px;height:14px;display:block"/></span>생성일</th><td><time datetime="2024-12-09T23:25">December 9, 2024 11:25 PM</time></td></tr><tr class="property-row property-row-multi_select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/list_gray.svg" style="width:14px;height:14px;display:block"/></span>태그</th><td><span class="selected-value select-value-color-default">Document</span></td></tr><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>상태</th><td><span class="status-value select-value-color-green"><div class="status-dot status-dot-color-green"></div>완료</span></td></tr><tr class="property-row property-row-last_edited_time"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/clock_gray.svg" style="width:14px;height:14px;display:block"/></span>최종 편집 일시</th><td><time datetime="2024-12-10T20:26">December 10, 2024 8:26 PM</time></td></tr></tbody></table></header><div class="page-body"><h1 id="2a3b231b-7a95-4786-a562-f81ec74ea4e8" class="" dir="auto">SMART란 무엇인가?</h1><ul id="a4b13a43-ce5a-4a04-8c64-fbb6609cd4ec" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Specific : 구체적인</li></ul><ul id="79bf568d-2a05-41a2-bf47-5932a2c9605e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Measurable : 측정 가능한</li></ul><ul id="4b37b783-aa95-42c0-8d3c-7529b287b0cf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Achievable : 달성 가능한</li></ul><ul id="4fa6f5a3-2ab3-47e1-a6d4-28b506b335c9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Realistic : 현실적인</li></ul><ul id="aa14f085-5e76-49b7-b8f3-5cd0385ba75e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Time-Bound : 기한이 있는</li></ul><blockquote id="cb1893be-243a-4717-a005-4c509c6c3c47" class="" dir="auto">매출 증가가 아닌 ㅁㅁ의 2월 프리미엄 구독 매출을 전년 대비 4% 증가와 같은 구체적인 목표</blockquote><h2 id="97159d36-a374-4aec-8c0e-42f952a3ee73" class="" dir="auto">Specific</h2><p id="65aafe94-0b85-4381-9598-fcd24667e1ff" class="" dir="auto">지금까지 내가 세웠던 목표</p><ul id="29185cdb-6286-4ac5-893d-0384517e084b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개발을 잘하고 싶다</li></ul><ul id="b214b82c-fae1-40e0-887c-af3dbc5ee5b2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">취업하고 싶다</li></ul><p id="60f04a8d-9f54-4192-becd-f8931978171b" class="" dir="auto">위와 같은 목표는 구체적이지 않고 모호하며 누군가가 목표를 위해서 무엇을 하고 있냐고 물어본다면<br/>명확한 대답을 하기도 어려운 목표들이다.</p><p id="26affebb-7122-41b2-857d-c849b40c1463" class="" dir="auto">만약 내가 개발을 잘하고 싶다면 무엇을 지표로 삼을 것인지,<br/>만약 취업을 하고 싶다면 어떤 회사를 목표로 삼을 것인지<br/>이와 같은 구체적인 지표가 있어야만 관측 가능한 목표라 할 수 있다.</p><h3 id="21551bd1-ee5d-48c4-b7a2-19e535b9fd2d" class="" dir="auto">참고할 지표</h3><ul id="ee50fa6e-6d1f-4abf-93bf-db7086c3c5ef" class="bulleted-list" dir="auto"><li style="list-style-type:disc">계획의 구체적인 단계는 무엇인가?</li></ul><ul id="fdcb5b14-15aa-4d34-b121-3c3eea262846" class="bulleted-list" dir="auto"><li style="list-style-type:disc">목표 실현에 필요한 사람은 누구인가?</li></ul><ul id="bb01ef7b-fae4-4c96-bef0-0e2cc69b4164" class="bulleted-list" dir="auto"><li style="list-style-type:disc">노력을 투입해야 하는 곳은 어디인가?</li></ul><ul id="441e78ea-548a-466a-940c-cdc2ddd5d724" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 목표가 장기 전략에 가치가 있는 이유는 무엇인가?</li></ul><ul id="4a02ca3b-c8ae-41d0-8342-1d48f08b5786" class="bulleted-list" dir="auto"><li style="list-style-type:disc">다른 목표 대비 이 목표의 우선순위는 어떻게 되는가?</li></ul><h2 id="b8ca21e6-1266-4d85-bd74-3fe946f3cfa1" class="" dir="auto">Measurable</h2><p id="4ff0463e-8f19-4d39-8dd0-c2ec8e333743" class="" dir="auto">내가 세울 목표에 있어서 측정가능한 지표가 있어야 한다. 어떤 데이터가 내 목표에 있어서 도움이 되고<br/>현 상황을 파악하고 성과를 측정할 수 있게 하는지 알아야 한다.</p><p id="405d9e21-a42f-4b09-bc3d-5714d87d2756" class="" dir="auto">어떤 데이터가 필요한지를 안다면, 그 데이터에 대한 신빙성을 검증하고 어떤 식으로 활용할 수 있을지<br/>정할 수 있다.</p><p id="63e548b6-f401-4bc1-a492-d38410b26b9a" class="" dir="auto">개발자가 되기 위해서는 어떤 데이터가 필요한지 그것을 정의해야한다.</p><h3 id="c3d75965-f146-4466-93c7-01f7f43af577" class="" dir="auto">참고할 지표</h3><ul id="9ffd051b-8797-497c-87b0-621ae6af719c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><mark class="highlight-red" data-notion-highlight="red">필요한 데이터는 무엇인가?</mark></li></ul><ul id="adb8fce5-c8bf-4bc1-9030-a59451eb4f5e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">데이터가 어디에 있고 어떻게 접근할 것인가?</li></ul><ul id="c4c5df3b-b3ec-41c6-b01c-eaf5d4ab0002" class="bulleted-list" dir="auto"><li style="list-style-type:disc">믿을 수 있고 검증 가능한 데이터인가?</li></ul><ul id="8c560119-97d5-45cf-8492-4d29f26ef393" class="bulleted-list" dir="auto"><li style="list-style-type:disc">합리적인 단계별 목표는 무엇인가?</li></ul><ul id="102ba12f-33c5-46f4-bbf1-026b0aa3e82a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어느 정도가 충분하고 어느 정도가 부족한가?</li></ul><ul id="20c5bb64-a0ee-46f7-9e44-955b6dcd186c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">목표 달성 여부를 어떻게 알 수 있는가?</li></ul><h2 id="1e1aea9d-cb4d-4839-a13a-9d2e3a1645d7" class="" dir="auto">Achievable</h2><p id="98b33b62-297c-4363-9836-97376b7cf07c" class="" dir="auto">내가 세울 목표는 달성가능해야한다. 현재 능력과 상황에 맞게 목표를 설정해야하며 그 목표는 달성 가능해야<br/>성과를 얻고 그 성과로 인해서 만족감과 동기부여를 얻을 수 있다.</p><p id="1cc666b6-2a06-40e0-96ed-ca9e496f1d8b" class="" dir="auto">성취는 지속가능 해야하며, 이를 위해 목표는 현실가능성이 높아야 한다.</p><blockquote id="3d3ed1e1-eabb-4bb8-b328-fc1af458dfeb" class="" dir="auto">지나치게 감정에 휩쓸려서도 안 되고, 설득력이 없거나 달성할 수 없는 목표를 동기 요인으로 삼아서도 안 되며, 지극히 고상한 목표만 추구해서도 안된다.</blockquote><h3 id="d1cbe6c2-da5d-4d94-a209-78f7d1ec7a9c" class="" dir="auto">참고할 지표</h3><ul id="51cf8f30-6344-40bd-83e5-e70032a742e6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">목표 달성에 필요한 단계는 무엇인가?</li></ul><ul id="c4fc95ce-d5b3-41c0-8996-7def6028de9f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">목표 달성에 있어 어느 정도 직접 통제 가능한가?</li></ul><ul id="0e76d92f-d3c6-4699-8a11-70bb705edfae" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><mark class="highlight-red" data-notion-highlight="red">목표가 이전 성과와 비교해 현실적인가?</mark></li></ul><ul id="a1d8ed38-7b46-4bb9-84ea-cdd5a2712f59" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이전 사례는 무엇인가?</li></ul><ul id="1a4d5b5f-af7e-4b17-886d-22e5b020a2aa" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><mark class="highlight-red" data-notion-highlight="red">목표가 달성 가능하다고 생각하는 이유는?</mark></li></ul><ul id="58c2c407-648c-4bdc-bdd7-685cdbc58a5e" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><mark class="highlight-red" data-notion-highlight="red">목표 달성을 방해할 수 있는 외부 요인과 내부 요인은 무엇인가?</mark></li></ul><h2 id="3af5e0ee-5b66-4334-848d-4a3c7228cf0e" class="" dir="auto"><strong>Realistic &amp; Relevant</strong></h2><p id="3c49fa1b-f016-4b2c-9b3a-7bc0eda3b86d" class="" dir="auto">앞서 나온 기준들과 동일하게 목표는 현실적이면서 관련성이 있어야한다.</p><p id="b668e69d-2aa3-45ca-9efb-703ce0dce96a" class="" dir="auto">결코 도달할 수 없는 목표를 세우면 팀/개인은 열심히 노력하지 않을 것이고<br/>너무나 쉬운 목표를 세우면 팀/개인은 더 이상 발전하지 않을 것이다.</p><p id="60dd8a13-8492-4184-b60a-6e3274a38270" class="" dir="auto">또한 시간이 지남에 따라서 목표가 장기/단기 전략에 관련이 되어있는지 확인해야 한다.</p><p id="77661d41-c8bc-486d-9d1f-a8eccc085c44" class="" dir="auto">영원한 것은 없기 때문에 시간이 지나면서 단기 전략에 대해서 수정하는 것은 필요할 수 있다.<br/>단기 전략을 수정하는 것을 기패해서는 안되며, 비즈니스와 목표 달성에 있어서 </p><p id="01d81b1a-e43b-4cf6-b556-4a2b3645ec12" class="" dir="auto">변화의 시점을 아는 것이 중요하다.</p><h3 id="73e49c66-fcd0-4d3e-8a9c-239557bd182b" class="" dir="auto">참고할 지표</h3><ul id="2d31b7f6-cbf3-44ac-89b1-ea378cf8dc4c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">왜 지금 이것이 목표인가?</li></ul><ul id="615fd062-b6c8-4b52-b81f-9c6eae2853c0" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><mark class="highlight-red" data-notion-highlight="red">왜 과거에는 이것이 목표가 되지 않았는가?</mark></li></ul><ul id="f35e3803-da84-4513-8439-ef9822e4d72b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 목표를 추진하는 데 적합한 인물은 누구인가?</li></ul><ul id="a43cf0e2-3041-4c82-8ce2-4564499c6110" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 목표가 장기 전략을 어떻게 촉진하는가?</li></ul><ul id="3309f7bc-5206-486f-bc32-8276785f900b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">예상되는 투자 수익률(ROI)은 어떠한가?</li></ul><ul id="706ea460-0170-4a82-8f8c-ebe43e9cdba1" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><mark class="highlight-red" data-notion-highlight="red">목표 달성에 실패하면 어떤 결과가 발생하는가?</mark></li></ul><h2 id="bf7b629d-cd96-4153-ab8a-5b3638b6f8e8" class="" dir="auto">Time-Bound</h2><p id="79f00ea0-ddb4-4051-8d52-e934a1d4c39e" class="" dir="auto">위에 나열된 것 중 자주 간과되는 요소는 바로 목표에 기간을 두는 것이다. </p><p id="c164e235-8477-42da-94f3-b7f6296af06f" class="" dir="auto">기한이 정해진 목표는 시작, 끝, 단계별 목표의 모음으로 구성할 수 있으며, 계획에서 벗어나지 않게<br/>특정 목표에 도달할 수 있는 기한을 정할 수 있어야한다.</p><p id="03f431ab-c06c-4325-9aa1-601a12a43701" class="" dir="auto">또한 일별, 월별 또는 분기별로 성과를 측정할 수 있다.</p><h3 id="0dc9502c-d18b-421a-a1df-c680bbfa36f2" class="" dir="auto">참고할 지표</h3><ul id="eb9233cc-1cec-43ae-93d1-695027251938" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><mark class="highlight-red" data-notion-highlight="red">주어진 기간에 성취 가능한 목표인가?</mark></li></ul><ul id="aa31e0ec-4e7f-4db8-8723-4f9b31e2abd9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">목표 달성까지 가능한 가장 긴 기간과 가장 짧은 기간은 어느 정도인가?</li></ul><ul id="c0d94f56-ffc6-495c-991a-05ec00db21c0" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><mark class="highlight-red" data-notion-highlight="red">진척을 지연시킬 수 있는 잠재적 방해 요소나 시간 관련 요소에는 어떤 것이 있는가?</mark></li></ul><ul id="6510513a-ffa1-4bd7-afc1-3a304f20428c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">과거에 비슷한 기간 내에 어떠한 성취를 이루었는가?</li></ul><ul id="0b93eafc-5d69-4549-91dd-4725ef769b8a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">진척 상황을 언제 어떻게 점검할 것인가?</li></ul><ul id="8f76a489-294e-4576-89c5-f99ac17504a5" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><mark class="highlight-red" data-notion-highlight="red">절반 정도 지났을 때 계획에서 벗어나 있다면 어떻게 할 것인가?</mark></li></ul><ul id="631c0080-d351-4f8b-8e62-0ca5d9a42ecd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">자연적으로 진척이 느려지거나 빨라질 수 있는 시기가 있는가?</li></ul></div></article></body></html>

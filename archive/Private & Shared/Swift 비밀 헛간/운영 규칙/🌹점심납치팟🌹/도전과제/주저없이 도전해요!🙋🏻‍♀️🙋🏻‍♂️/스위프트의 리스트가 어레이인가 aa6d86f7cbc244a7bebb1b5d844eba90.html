@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>스위프트의 리스트가 어레이인가?</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="aa6d86f7-cbc2-44a7-bebb-1b5d844eba90" class="page sans" data-notion-page-icon="💡"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="💡"></span></div><h1 class="page-title" dir="auto">스위프트의 리스트가 어레이인가?</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-multi_select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/list_gray.svg" style="width:14px;height:14px;display:block"/></span>속성</th><td><span class="selected-value select-value-color-green">도전과제</span></td></tr><tr class="property-row property-row-created_by"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/user-circle_gray.svg" style="width:14px;height:14px;display:block"/></span>Created by</th><td><span class="user"><img src="https://lh3.googleusercontent.com/-fTdCkFuCyKA/AAAAAAAAAAI/AAAAAAAAAAA/AMZuucnod-CrtkA5tNh1ojPU7ubCDJYRMw/photo.jpg" class="icon user-icon"/>이주원</span></td></tr><tr class="property-row property-row-checkbox"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/checkmark-square_gray.svg" style="width:14px;height:14px;display:block"/></span>답변 여부</th><td><input type="checkbox" class="checkbox checkbox-on" disabled="" checked=""/></td></tr><tr class="property-row property-row-multi_select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/list_gray.svg" style="width:14px;height:14px;display:block"/></span>분야</th><td><span class="selected-value select-value-color-yellow">Swift</span></td></tr><tr class="property-row property-row-created_time"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/clock_gray.svg" style="width:14px;height:14px;display:block"/></span>생성 일시</th><td><time datetime="2023-04-14T15:50">April 14, 2023 3:50 PM</time></td></tr></tbody></table></header><div class="page-body"><aside class="callout" data-notion-callout="" data-notion-callout-icon="💁🏻" style="white-space:pre-wrap;display:flex" id="1c856648-d4dd-4730-8c56-3679581066c4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💁🏻"></span></div><div style="width:100%"><p id="8d7d9401-e884-46f9-91cb-891067bc7b81" class="" dir="auto"><a href="https://developer.apple.com/documentation/swift/array">https://developer.apple.com/documentation/swift/array</a></p><figure id="fe06cc00-af10-45c5-9f07-20d2699b8a42" class="image" data-notion-image="../../../../../../attachments/793de512-1ff5-4fae-8c7c-7aa522286627/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-04-14_%EC%98%A4%ED%9B%84_3%2027%2026.png" dir="ltr"><a href="../../../../../../attachments/793de512-1ff5-4fae-8c7c-7aa522286627/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-04-14_%EC%98%A4%ED%9B%84_3%2027%2026.png"><img style="width:1894px" src="../../../../../../attachments/793de512-1ff5-4fae-8c7c-7aa522286627/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2023-04-14_%EC%98%A4%ED%9B%84_3%2027%2026.png"/></a></figure><p id="c257c3ae-9990-4391-9a52-1b894ea5c21d" class="" dir="auto">스위프트는 어레이이다. 스위프트에서 array를 사용하게되면 미리 공간을 할당해 놓는다. 만약 공간을 넘겨야 한다면 그떄는 list처럼 새로운 주소 공간에 다시쓰는 O(n)의 시간복잡도를 가지지만. 사실상 최적화를 잘해놔서 이럴일이 없을거라 한다.</p><figure id="593f8863-cc01-49b6-80e3-dd73ac814ac7" dir="ltr"><a href="https://velog.io/@yeahg_dev/08.11.21-릴리-TIL" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">08.11.21 릴리 TIL : Swift array는 어떤 자료구조일까</div><div class="bookmark-description">✅ 자료구조 🧐Swift array는 배열인가? 리스트인가?</div></div><div class="bookmark-href"><img src="https://static.velog.io/favicons/apple-icon-152x152.png" class="icon bookmark-icon"/>https://velog.io/@yeahg_dev/08.11.21-릴리-TIL</div></div><img src="https://images.velog.io/velog.png" class="bookmark-image"/></a></figure></div></aside><aside class="callout" data-notion-callout="" data-notion-callout-icon="💁🏻" style="white-space:pre-wrap;display:flex" id="749e553e-43ca-4233-86ba-63328778852c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💁🏻"></span></div><div style="width:100%"><h2 id="f40e0385-9e79-406e-bf30-f147e9a846c2" class="" dir="auto">규니’s 생각</h2><h3 id="06e827a3-f916-4b7c-bac3-4a9812d959a3" class="" dir="auto">의문의 시작점</h3><p id="bbc98e3e-f8dd-4b2a-892e-7ec31cd2b05e" class="" dir="auto">Swift에서 순서가 있는 기본 자료구조를 Array라고 지칭한다. Array의 메모리 할당 방식은 메모리에 연속적인 공간을 고정적으로 할당 받아 사용하는 방식인데, 어떻게 append, remove와 같은 메서드를 사용하여 동적으로 값을 대입하고, 제거할 수 있을까? 동적으로 할당 받을 수 있다는 점에서 Linked List라고 불려야 되지 않을까?</p><h3 id="0e38c91a-7aa5-4a90-ade0-0aa5ca7d3422" class="" dir="auto">사전 지식</h3><p id="b9a06b21-c752-4663-88bd-62746cde91a1" class="" dir="auto"><strong>List란?</strong></p><p id="60b3f2fb-daa3-407c-8b63-b42cc21ae248" class="" dir="auto">List는 순서가 있는 자료의 모임이다. 따라서 Array, Linked List 모두 List라고 이야기할 수 있다.</p><details id="8adac695-4fc8-4c1d-94dc-211836c9c44b" open="" class="toggle" dir="auto"><summary><em>참고 자료</em></summary><div class="indented"><figure id="f5e082bc-51c7-4993-a407-2dafc5e3b6b4" class="image" data-notion-image="../../../../../../attachments/13c9619e-52b4-443e-96c5-700f502c2cf8/Untitled.png" dir="ltr"><a href="../../../../../../attachments/13c9619e-52b4-443e-96c5-700f502c2cf8/Untitled.png"><img style="width:1298px" src="../../../../../../attachments/13c9619e-52b4-443e-96c5-700f502c2cf8/Untitled.png"/></a></figure><figure id="916f2a89-10ec-4158-962a-7a9dd18611d6" dir="ltr"><a href="https://opentutorials.org/module/1335/8636" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">리스트 (List) - Data Structure (자료구조)</div></div><div class="bookmark-href"><img src="https://opentutorials.org/static/img/common/favicon/android-icon-192x192.png" class="icon bookmark-icon"/>https://opentutorials.org/module/1335/8636</div></div></a></figure></div></details><p id="f43523c7-fd65-47b2-96f6-f52f4d828182" class="" dir="auto">
+</p><p id="4c723f38-ea15-4ca4-93ae-536b698bea59" class="" dir="auto"><strong>Array와 Linked List의 차이는?</strong></p><p id="7bd55660-82a1-4155-bedb-5aa37ce73f4b" class="" dir="auto">그렇다면 Array와 Linked List의 차이는 무엇일까? 가장 큰 차이는 메모리 할당 방식일 것이다. Array와 Linked List의 차이를 표로 한 눈에 보기 쉽게 간단하게 표현하였다.</p><table id="050611f8-ece4-4d6f-9570-f7a2f01bc10b" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="a34c0ca6-da25-4de0-b764-c5bc6d08c2b3" dir="ltr"><th id="MMq\" class="simple-table-header-color simple-table-header" style="width:349px">Array</th><th id="KRPX" class="simple-table-header-color simple-table-header" style="width:349px">Linked List</th></tr></thead><tbody><tr id="c415fbc8-29c5-4954-8924-56ca9025f5dc" dir="ltr"><td id="MMq\" class="" style="width:349px">고정 크기 할당 방식 (= 정적 메모리 할당 방식)</td><td id="KRPX" class="" style="width:349px">동적 메모리 할당 방식</td></tr><tr id="c400859c-b0f9-49df-9453-5b0496c180c7" dir="ltr"><td id="MMq\" class="" style="width:349px">추가, 삭제가 불가능하다. 혹은 매우 비효율적이다.</td><td id="KRPX" class="" style="width:349px">자료의 추가, 삭제가 용이하다.</td></tr><tr id="757c50e0-e58e-41ac-9183-9c264f46b569" dir="ltr"><td id="MMq\" class="" style="width:349px">메모리 주소에 직접 접근한다. 시간 복잡도 = O(1)</td><td id="KRPX" class="" style="width:349px">이전 자료에 다음 자료 위치 정보가 함께 저장되어, 특정 요소에 접근하기 위해서는 리스트의 시작에서 부터 검사 해야 한다. 시간 복잡도 = O(n)</td></tr><tr id="444a1267-d5ad-4959-bbf3-e3d9aee42e05" dir="ltr"><td id="MMq\" class="" style="width:349px">연속적인 메모리 공간을 할당 받는다.</td><td id="KRPX" class="" style="width:349px">불연속적인 메모리 공간을 할당 받는다.</td></tr></tbody></table><p id="e8d75208-292d-47af-8f03-a32bb15ae3df" class="" dir="auto">위와 같은 차이가 존재하며, 우리가 가지는 의문점은 <strong>추가, 삭제가 가능하다는 점</strong>에서 시작한다. 고정 크기로 메모리를 할당 받을 경우, 추가 삭제를 위해서는 연속적으로 할당된 메모리 공간 전체를 새로운 공간으로 할당해야 할 것이다. 따라서, 추가, 삭제가 용이한 Linked List 방식으로 구현되었을 가능성이 높을 것이라는 추측이다.</p><details id="b9cb69c2-6a59-4c2f-ae95-2d62adac63af" open="" class="toggle" dir="auto"><summary><em>참고 자료</em></summary><div class="indented"><figure id="0393c339-d7f8-440b-aeb6-0bc4d10cbe49" class="image" data-notion-image="../../../../../../attachments/da042b65-c228-43d6-8fe4-ade145bdfeb4/Untitled.png" dir="ltr"><a href="../../../../../../attachments/da042b65-c228-43d6-8fe4-ade145bdfeb4/Untitled.png"><img style="width:1522px" src="../../../../../../attachments/da042b65-c228-43d6-8fe4-ade145bdfeb4/Untitled.png"/></a></figure><figure id="1c48cea4-7900-4958-97b7-faac2578699f" dir="ltr"><a href="https://re-code-cord.tistory.com/entry/자료구조-대표적인-자료구조-정리" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">[자료구조] 대표적인 자료구조 정리</div><div class="bookmark-description">면접을 보면서 느꼈던 점은 자료구조와 알고리즘은 기본적인 것이라고 생각하는데, 막상 대답하고자 하면 명확하지 않았던 경우가 많았던 것 같다. 이번 기회에 확실히 공부해서 기초를 단단히 해서 보다 논리적으로 문제를 해결하고 싶다. 저번 글에서 자료구조에 대한 전반적인 내용을 다뤘다면, 이번에는 대표적인 자료구조들을 살펴보고 각각의 장단점과 특징을 비교해보자. 배열 (Array) 배열은 가장 기본적인 데이터 구조다. 배열은 인덱스(Index)와 인덱스에 해당하는 요소(Element)로 구성된다. 특징 길이가 고정되어 생성된다. (정적 메모리 할당) Random Access를 지원한다. 즉, 인덱스를 통해서 각 요소에 직접 접근할 수 있는 특징이 있다. 배열은 논리적 순서와 물리적 순서가 일치한다. 인접한 메..</div></div><div class="bookmark-href"><img src="https://t1.daumcdn.net/tistory_admin/favicon/tistory_favicon_32x32.ico" class="icon bookmark-icon"/>https://re-code-cord.tistory.com/entry/자료구조-대표적인-자료구조-정리</div></div><img src="https://img1.daumcdn.net/thumb/R800x0/?scode=mtistory2&amp;fname=https%3A%2F%2Ft1.daumcdn.net%2Ftistory_admin%2Fstatic%2Fimages%2FopenGraph%2Fopengraph.png" class="bookmark-image"/></a></figure></div></details><h3 id="8c60ab1e-ed58-4fc8-9d5e-69a035a7d388" class="" dir="auto">문제에 대한 답변</h3><p id="1c3e75c8-a347-4031-8c89-67c6365c8051" class="" dir="auto">문제의 해답은 공식 문서에 명시되어 있다. 결론부터 말하자면, 공식 문서에서는 Swift에서 기본적으로 제공하는 List 자료구조는 Array가 맞다. 지금부터 왜 그런지에 대해 분석해보자.</p><ol type="1" id="42f99b24-55cc-427b-ae33-a436cdd2e6df" class="numbered-list" start="1" dir="auto"><li><strong>Array는 연속적인 메모리를 할당받는다.</strong><blockquote id="ec2e2fbe-9b43-4cdb-a2f8-ec94983e9e31" class="" dir="auto">Every array reserves a specific amount of memory to hold its contents.<br/><em>- Apple Developer Documentation</em></blockquote><p id="b64966ce-e2bf-4864-b24f-3aa8e14904e3" class="" dir="auto">위의 인용구와 같이, 모든 Array는 메모리 공간을 예약 받아 사용한다. Array라는 것의 가장 확실한 증거는 다음과 같다.</p><blockquote id="d1370823-e8c3-4ec1-ab30-6994436bcdce" class="" dir="auto">For arrays of most <code>Element</code> types, this storage is a contiguous block of memory.<br/><em>- Apple Developer Documentation</em></blockquote><p id="08842a0d-6152-4b18-8a43-504e4ac236e6" class="" dir="auto">공식 문서에 따르면, Array는 연속적인 메모리 블럭을 할당 받는다고 명시되어 있다.</p></li></ol><ol type="1" id="5bc8456b-5347-4d31-9591-4ba4164c28ba" class="numbered-list" start="2" dir="auto"><li><strong>그렇다면 어떻게 Array에 자료를 추가하고 제거할 수 있을까?</strong><p id="4c2fc392-b65f-402d-af81-1750731c62a2" class="" dir="auto">놀랍게도, 내가 비효율적이라고 생각한 방식을 그대로 사용하고 있었다.</p><blockquote id="8db3f906-4299-4026-b961-2a8514449c9f" class="" dir="auto">When you add elements to an array and that array begins to exceed its reserved capacity, the array allocates a larger region of memory and copies its elements into the new storage. The new storage is a multiple of the old storage’s size.<br/><em>- Apple Developer Documentation</em></blockquote><p id="a51853d6-ad2e-4c5d-9c82-126ec6b8c9a9" class="" dir="auto">위의 설명에 따르면, 이미 할당된(예약된) 메모리 공간을 초과하는 추가(append) 동작이 요구될 경우, 새로운 메모리 공간을 다시 할당시킨다는 것이다. 위 예시의 이해를 쉽게 하기 위해 코드로 작성해보았다.</p><figure id="698057fc-ac74-4d8e-ad59-7ebb87137802" class="image" data-notion-image="../../../../../../attachments/b08192df-c4af-4384-9b2d-66eefa4c0530/Untitled.png" dir="ltr"><a href="../../../../../../attachments/b08192df-c4af-4384-9b2d-66eefa4c0530/Untitled.png"><img style="width:2362px" src="../../../../../../attachments/b08192df-c4af-4384-9b2d-66eefa4c0530/Untitled.png"/></a></figure><p id="2f0bbda3-858e-48bf-a3cf-d4c1a60743ac" class="" dir="auto">이 경우 메모리 재할당 동작을 수행하기 위해 자원을 너무 많이 소모하지는 않을까?라는 의문점이 든다.</p><blockquote id="81629e54-487b-42b5-ad13-8329619c1954" class="" dir="auto">This exponential growth strategy means that appending an element happens in constant time, averaging the performance of many append operations. Append operations that trigger reallocation have a performance cost, but they occur less and less often as the array grows larger.<br/><em>- Apple Developer Documentation</em></blockquote><p id="36873a66-697f-4e77-82f8-0dd560da7b32" class="" dir="auto">Apple은 이미 이런 방식이 performance cost가 소비되는 것을 알고 있고, <span style="border-bottom:0.05em solid">*exponential growth 전략</span>을 선정함으로 인해, 추가 동작이 반복적으로 이뤄질 때 마다, 재할당 동작의 빈도가 줄어, 성능에는 큰 영향을 끼치지 않을 것이라 설명하고 있다.</p><p id="338ae6fc-4834-4632-a160-b3569ff0404c" class="" dir="auto"><mark class="highlight-blue" data-notion-highlight="blue">* exponential growth strategy : 메모리 공간을 2의 제곱으로 계속 늘리는 방법</mark></p><details id="a4d9e07f-6878-4c21-b10c-a158adf483a5" open="" class="toggle" dir="auto"><summary><em>참고 자료</em></summary><div class="indented"><figure id="e6d08170-d279-4afe-a50a-ff1b8b37ee85" dir="ltr"><a href="https://developer.apple.com/documentation/swift/array#Growing-the-Size-of-an-Array" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">Array | Apple Developer Documentation</div><div class="bookmark-description">An ordered, random-access collection.</div></div><div class="bookmark-href"><img src="https://developer.apple.com/favicon.ico" class="icon bookmark-icon"/>https://developer.apple.com/documentation/swift/array#Growing-the-Size-of-an-Array</div></div><img src="https://docs.developer.apple.com/tutorials/developer-og.jpg" class="bookmark-image"/></a></figure></div></details></li></ol><h3 id="b9fc83f8-f128-4293-b244-93945ea9c044" class="" dir="auto">Array를 조금 더 효율적으로 사용하는 메서드 - reserveCapacity(_:)</h3><blockquote id="d6b88a00-ad3e-439b-bcc3-5988ae45ced9" class="" dir="auto">If you know approximately how many elements you will need to store, use the <code>reserveCapacity(_:)</code> method before appending to the array to avoid intermediate reallocations. Use the <code>capacity</code> and <code>count</code> properties to determine how many more elements the array can store without allocating larger storage.<br/><em>- Apple Developer Documentation</em></blockquote><p id="4af003cb-b325-482d-9f31-9f03d00acb1a" class="" dir="auto">reserveCapacity(_:)를 사용하면 메모리 예약 공간을 명시하여 지정할 수 있다고 한다. 이렇게 하면 C언어에서 Array를 선언하듯이, 선언 시점부터 메모리 공간을 명시하여 추가(append)동작 마다 발생하는 재할당 동작을 줄일 수 있다. 하지만, C언어와 다른점이 있다면, 명시된 메모리 공간이상의 추가동작이 발생한다면, 컴파일 오류를 배출하는 것이 아니라, 위에서 설명한 메모리 공간 증가 방식을 이용하여 더 추가가 가능하다. <strong>따라서, 이 메서드는 메모리 공간을 고정하여 예약하는 것이 아니라, 미리 개발자가 예상 가능한 추가 공간을 미리 할당하여, 불필요한 재할당 과정을 줄이는 데 사용할 수 있다.</strong></p><h3 id="aa2ed1f8-5ebb-44ad-a0b7-3d7d3afbc297" class="" dir="auto">결론</h3><p id="49a6459a-d81b-4e33-b0a8-1e3003243c0c" class="" dir="auto">Swift에서 제공하는 List 자료구조의 기본은 Array의 형태로 동작한다. C와 같은 언어와 다른 점은 예약된 메모리 공간을 넘어서는 추가(append)동작이 발생하면 현재 할당된 Array의 공간을 2배로 늘려 다시 할당한다. 이 경우 재할당에 퍼포먼스 비용(성능 이슈)이 들지만, Linked List와 달리 자료에 직접 접근이 가능하여, 값 접근 측면에서 효율을 증가시키려는 의도로 해석된다. 그 이유를 추측하건대, 리스트의 사용 용도는 값의 추가, 삭제 동작보다, 값에 접근하는 동작이 더 많기 때문으로 예상된다.</p><p id="625b495d-99a4-4c85-b91f-638458b3fed1" class="" dir="auto">
+</p></div></aside></div></article></body></html>

@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>CherryPick&amp;RollBack</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="1dee264a-0fdc-80f8-8bf9-c0cf5f04e961" class="page sans"><header><h1 class="page-title" dir="auto">CherryPick&amp;RollBack</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>상태</th><td><span class="status-value select-value-color-green"><div class="status-dot status-dot-color-green"></div>완료</span></td></tr><tr class="property-row property-row-created_time"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/clock_gray.svg" style="width:14px;height:14px;display:block"/></span>생성 일시</th><td><time datetime="2025-04-23T20:41">April 23, 2025 8:41 PM</time></td></tr><tr class="property-row property-row-multi_select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/list_gray.svg" style="width:14px;height:14px;display:block"/></span>태그</th><td><span class="selected-value select-value-color-green">1.0.5</span><span class="selected-value select-value-color-yellow">작업기록</span></td></tr></tbody></table></header><div class="page-body"><h1 id="1dee264a-0fdc-801d-bf1d-fb7d0d5b9fa5" class="" dir="auto">시작</h1><figure id="1dee264a-0fdc-8006-b084-e184a5d16b90" class="image" data-notion-image="../../../../attachments/7674ad6d-8ed1-4684-b91f-5fcb747c3c49/IMG_EE3E90135CFB-1.jpeg" dir="ltr"><a href="../../../../attachments/7674ad6d-8ed1-4684-b91f-5fcb747c3c49/IMG_EE3E90135CFB-1.jpeg"><img style="width:240px" src="../../../../attachments/7674ad6d-8ed1-4684-b91f-5fcb747c3c49/IMG_EE3E90135CFB-1.jpeg"/></a></figure><p id="1dee264a-0fdc-807c-8ae7-f9116a66b9db" class="" dir="auto">처음 생각했던 그림은 매우 간단했다. 문제 있는 커밋은 넘기고 그 이후의 커밋만 넣어주면 그 이후 변경사항이 그대로 반영될 것이라 간단할 줄 알았다.</p><p id="1dee264a-0fdc-8016-8a67-f140823ac73c" class="" dir="auto">역시나 간단할 줄 알았던 것은 무지에서 온 예상이었다.</p><figure id="1dfe264a-0fdc-80b0-b5f9-d34c1d5ecc33" class="image" data-notion-image="../../../../attachments/c94c3866-66a8-4634-b807-fa1baea0d54c/IMG_5485EFB9D522-1.jpeg" dir="ltr"><a href="../../../../attachments/c94c3866-66a8-4634-b807-fa1baea0d54c/IMG_5485EFB9D522-1.jpeg"><img style="width:240px" src="../../../../attachments/c94c3866-66a8-4634-b807-fa1baea0d54c/IMG_5485EFB9D522-1.jpeg"/></a></figure><p id="1dfe264a-0fdc-801e-8c32-f2c39e78d27e" class="" dir="auto">최상위 커밋을 체리픽을 하면 프로젝트의 상태가 동일하게 될 줄 알았는데 생각해보면 특정 변경사항만 가져오는 것이라 정상적으로 동작하지 않는다.(= 쉽게 안된다.)</p><figure id="1dfe264a-0fdc-8008-b8f4-e4346f714acf" class="image" data-notion-image="../../../../attachments/9a81021b-5625-4466-aa77-660463d39594/image.png" dir="ltr"><a href="../../../../attachments/9a81021b-5625-4466-aa77-660463d39594/image.png"><img style="width:634.9739379882812px" src="../../../../attachments/9a81021b-5625-4466-aa77-660463d39594/image.png"/></a></figure><p id="1dfe264a-0fdc-80de-9f50-d0719d3e45ab" class="" dir="auto">즉, 이 커밋들에서 내가 원하는 변경사항을 체리 픽해서 프로젝트에 적용해야 한다. <br/>거의 Rebase하는 것과 비슷한 작업인 것 같다.</p><p id="1dfe264a-0fdc-805c-ac01-ce3b07f50785" class="" dir="auto">근데 이게 혼자만의 커밋이라서 그나마 식별이 가능한데 회사였으면 브랜치도 커밋도 엄청 많을건데 나중에 체리픽한다고 하면 너무 헷갈릴 것 같다. 일단 지금부터 연습해보자.</p><figure id="1dfe264a-0fdc-805f-bff3-caceaefea0b7" class="image" data-notion-image="../../../../attachments/daf3a40c-c671-4cc2-ae5d-c20781a00ae3/image.png" dir="ltr"><a href="../../../../attachments/daf3a40c-c671-4cc2-ae5d-c20781a00ae3/image.png"><img style="width:634.9739379882812px" src="../../../../attachments/daf3a40c-c671-4cc2-ae5d-c20781a00ae3/image.png"/></a></figure><p id="1dfe264a-0fdc-805d-ab3b-e5bb5aaf096a" class="" dir="auto">일단 깃 크라켄의 브랜치 골라서 보는 기능 덕분에 그나마 가독성은 높아졌다. </p><hr id="1dfe264a-0fdc-8022-9f3e-f5cbec8ed90b" dir="auto"/><p id="1dfe264a-0fdc-8042-a941-e1e417957aaf" class="" dir="auto">뭔가 잘 안되고 있는 것 같아서 처음부터 다시 시작해보자.</p><h3 id="1dfe264a-0fdc-80f6-b6f5-dea0301952a6" class="" dir="auto">체리픽 시작</h3><figure id="1dfe264a-0fdc-80c1-a457-d3caef36427c" class="image" data-notion-image="../../../../attachments/5b7bbb9d-f027-4910-a195-526a536e03d9/image.png" dir="ltr"><a href="../../../../attachments/5b7bbb9d-f027-4910-a195-526a536e03d9/image.png"><img style="width:621.9791259765625px" src="../../../../attachments/5b7bbb9d-f027-4910-a195-526a536e03d9/image.png"/></a></figure><ul id="1dfe264a-0fdc-8058-a224-ce9089a116a0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">먼저 문제의 작업 이전 커밋으로 체크아웃</li></ul><figure id="1dfe264a-0fdc-809a-ba5f-f3081f5dc68e" class="image" data-notion-image="../../../../attachments/cd0e1ada-12a8-4fb6-bdfc-4f08aa0e3456/image.png" dir="ltr"><a href="../../../../attachments/cd0e1ada-12a8-4fb6-bdfc-4f08aa0e3456/image.png"><img style="width:621.9270629882812px" src="../../../../attachments/cd0e1ada-12a8-4fb6-bdfc-4f08aa0e3456/image.png"/></a></figure><ul id="1dfe264a-0fdc-8060-9d5c-dc41fd39587a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">브랜치를 생성</li></ul><figure id="1dfe264a-0fdc-8044-a327-db0f9bb1f4bc" class="image" data-notion-image="../../../../attachments/82440428-1a77-4ab8-98c0-f42e90180940/image.png" dir="ltr"><a href="../../../../attachments/82440428-1a77-4ab8-98c0-f42e90180940/image.png"><img style="width:621.9921875px" src="../../../../attachments/82440428-1a77-4ab8-98c0-f42e90180940/image.png"/></a></figure><ul id="1dfe264a-0fdc-80be-b5e3-e673f353b0bc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">체리픽할 커밋을 선택</li></ul><figure id="1dfe264a-0fdc-805d-976e-c2553585e9fe" class="image" data-notion-image="../../../../attachments/615b4be8-0a9b-49f1-b215-7d9a86682635/image.png" dir="ltr"><a href="../../../../attachments/615b4be8-0a9b-49f1-b215-7d9a86682635/image.png"><img style="width:688.9713134765625px" src="../../../../attachments/615b4be8-0a9b-49f1-b215-7d9a86682635/image.png"/></a></figure><ul id="1dfe264a-0fdc-80e2-a489-e07e2b1aa621" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Cherry pick commit을 선택</li></ul><figure id="1dfe264a-0fdc-8008-8ccd-d4cc21109733" class="image" data-notion-image="../../../../attachments/546d5110-27c0-4204-8135-5305b89c10c1/image.png" dir="ltr"><a href="../../../../attachments/546d5110-27c0-4204-8135-5305b89c10c1/image.png"><img style="width:625.8333129882812px" src="../../../../attachments/546d5110-27c0-4204-8135-5305b89c10c1/image.png"/></a></figure><ul id="1dfe264a-0fdc-80a3-9850-fb9a14a9f410" class="bulleted-list" dir="auto"><li style="list-style-type:disc">위의 선택지는 다음과 같다.<ul id="1dfe264a-0fdc-80ef-9870-cf2920084850" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Yes: 변경사항을 적용하자마자 커밋</li></ul><ul id="1dfe264a-0fdc-8034-9fff-d6d3c0664371" class="bulleted-list" dir="auto"><li style="list-style-type:circle">No: 변경사항을 적용</li></ul><ul id="1dfe264a-0fdc-80d0-a45a-d5598e40d194" class="bulleted-list" dir="auto"><li style="list-style-type:circle">Cancel: 해당 작업 취소</li></ul></li></ul><figure id="1dfe264a-0fdc-8010-8407-f15298313d2a" class="image" data-notion-image="../../../../attachments/30ae7c25-9cf1-432b-b256-fcf999c9b2cf/Simulator_Screen_Recording_-_iPhone_16_Pro_Max_-_2.gif" dir="ltr"><a href="../../../../attachments/30ae7c25-9cf1-432b-b256-fcf999c9b2cf/Simulator_Screen_Recording_-_iPhone_16_Pro_Max_-_2.gif"><img style="width:144px" src="../../../../attachments/30ae7c25-9cf1-432b-b256-fcf999c9b2cf/Simulator_Screen_Recording_-_iPhone_16_Pro_Max_-_2.gif"/></a></figure><ul id="1dfe264a-0fdc-80dd-b0a8-d3e4bd938a32" class="bulleted-list" dir="auto"><li style="list-style-type:disc">컨플릭트 해결 후 정상 빌드 확인</li></ul><figure id="1dfe264a-0fdc-80fd-a69e-f6877b96eefa" class="image" data-notion-image="../../../../attachments/edb5362f-7710-4c77-8cdd-fbb84a300058/image.png" dir="ltr"><a href="../../../../attachments/edb5362f-7710-4c77-8cdd-fbb84a300058/image.png"><img style="width:625.8333129882812px" src="../../../../attachments/edb5362f-7710-4c77-8cdd-fbb84a300058/image.png"/></a></figure><ul id="1dfe264a-0fdc-8069-b4c3-ced3c518374b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">적용한 커밋 이름을 적고 커밋하기</li></ul><figure id="1dfe264a-0fdc-8093-b157-e6c7ef8ac970" class="image" data-notion-image="../../../../attachments/32ac7608-9ab0-4a88-9351-ae4b49008b6e/image.png" dir="ltr"><a href="../../../../attachments/32ac7608-9ab0-4a88-9351-ae4b49008b6e/image.png"><img style="width:607.9036254882812px" src="../../../../attachments/32ac7608-9ab0-4a88-9351-ae4b49008b6e/image.png"/></a></figure><ul id="1dfe264a-0fdc-807d-bba8-eb64ed2b0e4e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">컨플릭트 해결할 때, 반드시 검토하면서 적용할 것. 문제가 될 수 있는 부분은 제외하고 적용할 것.<ul id="1dfe264a-0fdc-8039-a06f-eab72997e855" class="bulleted-list" dir="auto"><li style="list-style-type:circle">본 작업은 본인이 했기 때문에 이렇게 가능한 것 같다. 만약 타인의 작업이라면 너무 어려운 작업일 것 같다.</li></ul></li></ul><figure id="1dfe264a-0fdc-801f-854e-d5364ffdaea4" class="image" data-notion-image="../../../../attachments/051bb760-f018-4b5c-94bf-6971fdabf45c/image.png" dir="ltr"><a href="../../../../attachments/051bb760-f018-4b5c-94bf-6971fdabf45c/image.png"><img style="width:596.9140625px" src="../../../../attachments/051bb760-f018-4b5c-94bf-6971fdabf45c/image.png"/></a></figure><ul id="1dfe264a-0fdc-8094-a971-d71f9105aefa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이런 파일은 파인더에서 보이지 않는데 내용을 보면 1.0.5 이름의 데이터모델에 대한 내용이 나와 있다. 즉, 이 파일을 포함시키면 에러가 발생할 것으로 예상된다.<ul id="1dfe264a-0fdc-803c-9aaf-f3b67acd5650" class="bulleted-list" dir="auto"><li style="list-style-type:circle">그런데 CoreData에 대한 내용은 너무 깊숙한 부분까지 수정해버려서 현재 컨플릭트는 없지만 빌드는 되지 않는 현상이 있다. 즉, 무언가 잘못 적용되었다는 이야기이다.</li></ul></li></ul><figure id="1dfe264a-0fdc-805e-90d9-e6192b523f11" class="image" data-notion-image="../../../../attachments/d19b65d5-b048-4524-b5f2-a7064007fc88/image.png" dir="ltr"><a href="../../../../attachments/d19b65d5-b048-4524-b5f2-a7064007fc88/image.png"><img style="width:697.421875px" src="../../../../attachments/d19b65d5-b048-4524-b5f2-a7064007fc88/image.png"/></a></figure><ul id="1dfe264a-0fdc-80be-8b98-ca73b32af085" class="bulleted-list" dir="auto"><li style="list-style-type:disc">에러 문구를 보면 Database.xcdatamodeld에 1.0.5.xcdatamodel을 읽을 수 없다고 되어있다.<ul id="1dfe264a-0fdc-80ba-8315-cd63106c3171" class="bulleted-list" dir="auto"><li style="list-style-type:circle">내가 원하는 결과는 1.0.5.xcdatamodel에 대한 내용이 아예 존재하지 않아야하는데 읽을 수 없다고 한다면 이는 CoreData 내부에서는 해당 파일에 대해 알고 있다는 것이다.<figure id="1dfe264a-0fdc-80d4-8dff-da1ccba45ea5" class="image" style="text-align:center" data-notion-image="../../../../attachments/1907e839-7675-42dc-8ac2-c5c16035a719/image.png" dir="ltr"><a href="../../../../attachments/1907e839-7675-42dc-8ac2-c5c16035a719/image.png"><img style="width:336px" src="../../../../attachments/1907e839-7675-42dc-8ac2-c5c16035a719/image.png"/></a></figure></li></ul><ul id="1dfe264a-0fdc-8092-980c-f101ac76824f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">그래서 Database안에 내용을 수정하고 싶어도 이런 식으로 밖에 나오지 않아 수정이 불가능하다.</li></ul><ul id="1dfe264a-0fdc-80fb-b0f4-e42d910f24e6" class="bulleted-list" dir="auto"><li style="list-style-type:circle">분명 체리픽 컨플릭트를 해결하면 Database에 대한 내용은 없게끔 작업했는데 왜 이렇게 된걸까?</li></ul><ul id="1dfe264a-0fdc-8034-9bcd-f2f606fc684b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">그래서 아예 Database를 수정하지 않은 커밋으로 이동해서 빌드를 했더니 <br/>1.0.5에 대한 에러가 발생한다.(???) 그렇다는 것은 뭔가 로컬 프로젝트 파일의 문제인 것 같다.</li></ul><ul id="1dfe264a-0fdc-805a-af9a-f07e68ebaa3c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">그래서 로컬에 있는 Database파일을 지우고 Discard Changes 즉, 원상복귀 시켰더니 에러는 사라졌다. 그렇다는 것은 버젼 관리로는 접근 및 수정이 불가능한 파일이 존재하고 이상이 없는 파일을 그대로 가져와야하는 작업이 필요하다는 것이다.</li></ul><ul id="1dfe264a-0fdc-8029-b96d-ea5965521bc4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">따라서 본 에러는 해결하였다.</li></ul></li></ul><figure id="1dfe264a-0fdc-8089-a721-cbcd06df2a0f" class="image" data-notion-image="../../../../attachments/c13bb919-68e7-4188-b32d-c68184e6a99b/image.png" dir="ltr"><a href="../../../../attachments/c13bb919-68e7-4188-b32d-c68184e6a99b/image.png"><img style="width:697.5px" src="../../../../attachments/c13bb919-68e7-4188-b32d-c68184e6a99b/image.png"/></a></figure><ul id="1dfe264a-0fdc-8011-8749-caa04644ac52" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Reference가 남아있지만 존재하지 않는 파일들을 제거하고, 이전에 발생했던 Database삭제 후 원복하니 해당 에러는 사라졌다.</li></ul><h3 id="1dfe264a-0fdc-8013-a9e3-c5a0547a9eb6" class="" dir="auto"><time datetime="2025-04-24T19:00" data-notion-date-format="relative">@April 24, 2025 7:00 PM</time> 체리픽 완료</h3></div></article></body></html>

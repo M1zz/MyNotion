@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>챕터 4-4: 완료 체크 및 즐겨찾기 표시 기능 + 간단한 애니메이션</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="1bbe264a-0fdc-8041-abd0-f5a06c864366" class="page sans" data-notion-page-icon="📕"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="📕"></span></div><h1 class="page-title" dir="auto">챕터 4-4: <strong>완료 체크 및 즐겨찾기 표시 기능</strong> + 간단한 애니메이션</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8056-9524-cc64b3cd3449" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/94dbaed9-349c-449d-bc43-25de3ae5a780/SpartaIconScale9.png"/></div><div style="width:100%"><strong>수업 목표</strong><ul id="1c6e264a-0fdc-80e4-b7c5-fcfe8b0860a2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">할 일을 완료했는지 체크할 수 있는 기능을 구현합니다.</li></ul><ul id="1c6e264a-0fdc-80e1-8f54-f7161c23744a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">중요한 할 일을 즐겨찾기로 표시하는 기능을 추가합니다.</li></ul><ul id="1c6e264a-0fdc-80cc-bf17-c4b6c4436e73" class="bulleted-list" dir="auto"><li style="list-style-type:disc">상태 변경 시 간단한 셀 애니메이션 효과를 적용합니다.</li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-803c-8aa5-db4b2bcf31d0" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/393cd135-1603-4797-8fa6-42abcfedd782/SpartaIconS24.png"/></div><div style="width:100%"><strong>목차</strong><nav id="1c6e264a-0fdc-8072-8426-c59cdc052556" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c6e264a-0fdc-80d7-b150-f194e0af3f3b">이전까지 구현된 흐름 요약</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c6e264a-0fdc-8091-a576-e1195ee0bfff">이번 장에서 구현할 흐름</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c6e264a-0fdc-8067-8826-c3025e5b9e70">1단계. 데이터 모델 개선</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c6e264a-0fdc-80a3-9ec1-c57dcb0d8120">Todo 모델로 리팩터링</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c6e264a-0fdc-803a-a1b2-fc5d27022af4">2단계. 커스텀 셀 만들기</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c6e264a-0fdc-80f2-9b32-e6f004e7c2c2">새로운 UITableViewCell 클래스 생성</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c6e264a-0fdc-802b-81b9-f5fd67a40cf1">Main.storyboard에서 커스텀 셀 설정</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c6e264a-0fdc-8087-9bbd-f14f459fc2f7">Auto Layout은 다음과 같이 배치</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c6e264a-0fdc-80b4-ae45-ea86d3ca1f86">3단계. 커스텀 셀 코드 구성</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c6e264a-0fdc-8085-8155-c68280694d6d">4단계. 셀 데이터 연결 및 토글 기능 구현</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c6e264a-0fdc-80cd-9a85-d74c6f186c56">ViewController.swift 수정</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c6e264a-0fdc-8000-9a3d-ef6ae275f67f">5단계. 셀 애니메이션 구현</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c6e264a-0fdc-802a-bd1b-fea2aea4d3ea"><strong>전체 코드</strong></a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c6e264a-0fdc-80a5-9a3b-c2c2da2c4aa9">도움창고</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#1c6e264a-0fdc-80ba-a7e8-e8ba037bcc2d">중요 코드 키워드</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#1c6e264a-0fdc-808f-bfba-d6772f91b046">다음 장 예고 (5장)</a></div></nav></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="/icons/code_red.svg" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-809a-b9f9-eca62558c15c" dir="ltr"><div style="font-size:1.5em"><img class="icon notion-static-icon" src="https://app.notion.com/icons/code_red.svg"/></div><div style="width:100%">모든 토글을 열고 닫는 단축키<br/>Windows : <code>Ctrl</code> + <code>alt</code> + <code>t</code> <br/>Mac : <code>⌘</code> + <code>⌥</code> + <code>t</code> </div></aside><p id="1c6e264a-0fdc-80ed-8823-eff2add0f890" class="" dir="auto">
+</p><hr id="1c6e264a-0fdc-8056-8afc-cc48527103f2" dir="auto"/><h2 id="1c6e264a-0fdc-80d7-b150-f194e0af3f3b" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">이전까지 구현된 흐름 요약</h2><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-804b-b210-e5410a24f3ba" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-80c9-9273-d68f2b69d518" class="" dir="auto">할 일을 입력하고 리스트에 표시할 수 있어요.</p><p id="1c6e264a-0fdc-8083-baa7-dcbd17e60e44" class="" dir="auto">셀을 밀어서 삭제하거나, 탭해서 수정할 수 있어요.</p></div></aside><p id="1c6e264a-0fdc-809c-a463-da8be2bc8bef" class="" dir="auto">
+</p><h3 id="1c6e264a-0fdc-8091-a576-e1195ee0bfff" class="" dir="auto">이번 장에서 구현할 흐름</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8021-a2a6-c6e56fce50c3" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8074-9ce5-e8f3767b5097" class="" dir="auto">셀 왼쪽에 <strong>체크 버튼</strong>을 만들어 완료 상태를 표현해요.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80f2-8448-d27a4d4f9b07" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8030-9700-dab1d0d92729" class="" dir="auto">셀 오른쪽에 <strong>즐겨찾기 버튼</strong>을 만들어 중요 표시를 해요.</p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80a7-9080-cc6a09600e5b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-80cc-939c-f6a653e85f78" class="" dir="auto">상태가 바뀔 때 셀에 <strong>애니메이션 효과</strong>를 적용해요.</p></div></aside><p id="1c6e264a-0fdc-80f4-910f-d698e276fde1" class="" dir="auto">
+</p><hr id="1c6e264a-0fdc-80c0-bce1-c7c1e5130a96" dir="auto"/><h2 id="1c6e264a-0fdc-8067-8826-c3025e5b9e70" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">1단계. 데이터 모델 개선</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80a9-99a4-cc559661c20c" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c6e264a-0fdc-80a4-9845-c56088bf2a7f" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] Todo 모델로 리팩터링 - Todo.swift</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-806e-ac79-ccd3231dc859" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">struct Todo {
+    var title: String
+    var isDone: Bool
+    var isFavorite: Bool
+}</code></pre></div></details><details id="1c6e264a-0fdc-801b-9053-fb83dfb46e83" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] Todo 모델로 리팩터링 - ViewController.swift에서 배열 변경</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8093-a226-d86f8363ec57" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var todos: [Todo] = [
+    Todo(title: &quot;운동하기&quot;, isDone: false, isFavorite: false),
+    Todo(title: &quot;책 읽기&quot;, isDone: true, isFavorite: false),
+    Todo(title: &quot;영화 보기&quot;, isDone: false, isFavorite: true)
+]</code></pre></div></details></div></aside><h3 id="1c6e264a-0fdc-80a3-9ec1-c57dcb0d8120" class="" dir="auto">Todo 모델로 리팩터링</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80bb-941b-fa6e06618fa4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-801b-bd58-e2a4a7737d65" class="" dir="auto"><strong>Todo.swift</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-802f-9b33-d11515568de8" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">struct Todo {
+    var title: String
+    var isDone: Bool
+    var isFavorite: Bool
+}</code></pre><details id="1c6e264a-0fdc-80e4-8f35-f6b11ea8d423" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] Todo 모델로 리팩터링 - Todo.swift</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-80a2-b1b2-c5d41c1f9ee5" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">struct Todo {
+    var title: String
+    var isDone: Bool
+    var isFavorite: Bool
+}</code></pre></div></details></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80b8-920e-c2df661ec715" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8040-b50b-f2f07e159988" class="" dir="auto"><strong>ViewController.swift에서 배열 변경</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-802f-81fc-fb217a339be4" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var todos: [Todo] = [
+    Todo(title: &quot;운동하기&quot;, isDone: false, isFavorite: false),
+    Todo(title: &quot;책 읽기&quot;, isDone: true, isFavorite: false),
+    Todo(title: &quot;영화 보기&quot;, isDone: false, isFavorite: true)
+]</code></pre><details id="1c6e264a-0fdc-8033-8800-fc7ccf81b9ab" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] Todo 모델로 리팩터링 - ViewController.swift에서 배열 변경</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-806c-a4f8-c312e94eaf53" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var todos: [Todo] = [
+    Todo(title: &quot;운동하기&quot;, isDone: false, isFavorite: false),
+    Todo(title: &quot;책 읽기&quot;, isDone: true, isFavorite: false),
+    Todo(title: &quot;영화 보기&quot;, isDone: false, isFavorite: true)
+]</code></pre></div></details></div></aside><p id="1c6e264a-0fdc-805f-9c6e-f9e3fe4d4164" class="" dir="auto">
+</p><hr id="1c6e264a-0fdc-8034-8df0-c68cb91b90fc" dir="auto"/><h2 id="1c6e264a-0fdc-803a-a1b2-fc5d27022af4" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">2단계. 커스텀 셀 만들기</h2><h3 id="1c6e264a-0fdc-80f2-9b32-e6f004e7c2c2" class="" dir="auto">새로운 UITableViewCell 클래스 생성</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8056-a882-e9ee0e006959" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8081-8de0-c774f63b5eb3" class="" dir="auto"><strong>File &gt; New &gt; File &gt; Cocoa Touch Class</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80c2-b3f1-fa391035a980" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-804c-90d9-dd49088bb632" class="" dir="auto"><strong>이름: </strong><code><strong>TodoTableViewCell</strong></code></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-806a-a962-d5c7d73d58a7" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8030-8303-e791b568900a" class="" dir="auto"><strong>Subclass of: </strong><code><strong>UITableViewCell</strong></code></p></div></aside><p id="1c6e264a-0fdc-809b-8abc-cfd8a3a1127a" class="" dir="auto">
+</p><h3 id="1c6e264a-0fdc-802b-81b9-f5fd67a40cf1" class="" dir="auto">Main.storyboard에서 커스텀 셀 설정</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-801b-b126-c54c6a131a9d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-80fe-8d84-d932497e58af" class="" dir="auto"><strong>기존 TableViewCell을 선택</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-800f-93bd-db4f39f451a4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8089-a56b-e24894d8a18e" class="" dir="auto"><strong>Class를 </strong><code><strong>TodoTableViewCell</strong></code><strong>로 설정</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80ee-8c77-e658db06bbb7" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-805d-9e3b-fc65f9e5c098" class="" dir="auto"><strong>Identifier는 </strong><code><strong>&quot;TodoCell&quot;</strong></code><strong>로 유지</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="4️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8029-acec-e95df298b713" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="4️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8087-b4eb-e472deae0d06" class="" dir="auto"><strong>안에 다음 요소 추가</strong></p><ul id="1c6e264a-0fdc-80b3-969e-c2789ea7d54a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">UILabel (할 일 제목)</li></ul><ul id="1c6e264a-0fdc-806c-b92a-f645531c87a3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">UIButton (완료 체크용)</li></ul><ul id="1c6e264a-0fdc-8021-9d6d-c1e6729a6d84" class="bulleted-list" dir="auto"><li style="list-style-type:disc">UIButton (즐겨찾기용)</li></ul></div></aside><p id="1c6e264a-0fdc-8071-b8ea-c9df78a0042c" class="" dir="auto">
+</p><h3 id="1c6e264a-0fdc-8087-9bbd-f14f459fc2f7" class="" dir="auto">Auto Layout은 다음과 같이 배치</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="1️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80fd-be53-f0696d37c529" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="1️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-806a-85ba-c631ffa201ae" class="" dir="auto"><strong>왼쪽: 체크 버튼</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="2️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80c6-a2d5-e41c893845b2" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="2️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8091-a599-de383631ccee" class="" dir="auto"><strong>가운데: 제목 Label</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="3️⃣" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8000-ae95-f68e83e90f2d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="3️⃣"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-80dd-9103-c3d038bd6122" class="" dir="auto"><strong>오른쪽: 즐겨찾기 버튼</strong></p></div></aside><p id="1c6e264a-0fdc-802d-9267-f08a3b148161" class="" dir="auto">
+</p><hr id="1c6e264a-0fdc-80b4-8668-fff97bfb1e03" dir="auto"/><h2 id="1c6e264a-0fdc-80b4-ae45-ea86d3ca1f86" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">3단계. 커스텀 셀 코드 구성</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8047-83a5-db842e402d82" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c6e264a-0fdc-80ec-aaa9-e454938c87a4" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] 커스텀 셀 코드 구성</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8044-9c8c-c759f5a8347f" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import UIKit
+
+class TodoTableViewCell: UITableViewCell {
+
+    @IBOutlet weak var titleLabel: UILabel!
+    @IBOutlet weak var doneButton: UIButton!
+    @IBOutlet weak var favoriteButton: UIButton!
+
+    var toggleDone: (() -&gt; Void)?
+    var toggleFavorite: (() -&gt; Void)?
+
+    @IBAction func didTapDone(_ sender: UIButton) {
+        toggleDone?()
+    }
+
+    @IBAction func didTapFavorite(_ sender: UIButton) {
+        toggleFavorite?()
+    }
+}</code></pre></div></details></div></aside><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8024-ba47-f93a3caf551d" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import UIKit
+
+class TodoTableViewCell: UITableViewCell {
+
+    @IBOutlet weak var titleLabel: UILabel!
+    @IBOutlet weak var doneButton: UIButton!
+    @IBOutlet weak var favoriteButton: UIButton!
+
+    var toggleDone: (() -&gt; Void)?
+    var toggleFavorite: (() -&gt; Void)?
+
+    @IBAction func didTapDone(_ sender: UIButton) {
+        toggleDone?()
+    }
+
+    @IBAction func didTapFavorite(_ sender: UIButton) {
+        toggleFavorite?()
+    }
+}</code></pre><details id="1c6e264a-0fdc-80db-9e34-f7d938b686a8" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] 커스텀 셀 코드 구성</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-80ae-8601-e1b0d5fa0dda" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import UIKit
+
+class TodoTableViewCell: UITableViewCell {
+
+    @IBOutlet weak var titleLabel: UILabel!
+    @IBOutlet weak var doneButton: UIButton!
+    @IBOutlet weak var favoriteButton: UIButton!
+
+    var toggleDone: (() -&gt; Void)?
+    var toggleFavorite: (() -&gt; Void)?
+
+    @IBAction func didTapDone(_ sender: UIButton) {
+        toggleDone?()
+    }
+
+    @IBAction func didTapFavorite(_ sender: UIButton) {
+        toggleFavorite?()
+    }
+}</code></pre></div></details><p id="1c6e264a-0fdc-8011-a3d8-f57775caf44b" class="" dir="auto">
+</p><hr id="1c6e264a-0fdc-808a-9ce4-ed1e61758d74" dir="auto"/><h2 id="1c6e264a-0fdc-8085-8155-c68280694d6d" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">4단계. 셀 데이터 연결 및 토글 기능 구현</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-807f-ac4e-ec21ca3f6916" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c6e264a-0fdc-8005-8263-ca88a7f723a4" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] ViewController.swift 수정 - 셀 구성</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8049-bbc0-cb1b4781b9db" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+    let todo = todos[indexPath.row]
+    let cell = tableView.dequeueReusableCell(withIdentifier: &quot;TodoCell&quot;, for: indexPath) as! TodoTableViewCell
+    cell.titleLabel.text = todo.title
+    let doneImage = todo.isDone ? &quot;checkmark.circle.fill&quot; : &quot;circle&quot;
+    let favImage = todo.isFavorite ? &quot;star.fill&quot; : &quot;star&quot;
+    cell.doneButton.setImage(UIImage(systemName: doneImage), for: .normal)
+    cell.favoriteButton.setImage(UIImage(systemName: favImage), for: .normal)
+
+    // 클로저로 상태 변경 연결
+    cell.toggleDone = { [weak self] in
+        self?.todos[indexPath.row].isDone.toggle()
+        self?.animateCell(cell)
+    }
+
+    cell.toggleFavorite = { [weak self] in
+        self?.todos[indexPath.row].isFavorite.toggle()
+        self?.animateCell(cell)
+    }
+
+    return cell
+}</code></pre></div></details></div></aside><h3 id="1c6e264a-0fdc-80cd-9a85-d74c6f186c56" class="" dir="auto">ViewController.swift 수정</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80ff-a617-e016ab341729" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-80ec-82ef-c390e64f9709" class="" dir="auto"><strong>셀 구성</strong></p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8056-8bb8-cee89b3ea27e" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+    let todo = todos[indexPath.row]
+    let cell = tableView.dequeueReusableCell(withIdentifier: &quot;TodoCell&quot;, for: indexPath) as! TodoTableViewCell
+    cell.titleLabel.text = todo.title
+    let doneImage = todo.isDone ? &quot;checkmark.circle.fill&quot; : &quot;circle&quot;
+    let favImage = todo.isFavorite ? &quot;star.fill&quot; : &quot;star&quot;
+    cell.doneButton.setImage(UIImage(systemName: doneImage), for: .normal)
+    cell.favoriteButton.setImage(UIImage(systemName: favImage), for: .normal)
+
+    // 클로저로 상태 변경 연결
+    cell.toggleDone = { [weak self] in
+        self?.todos[indexPath.row].isDone.toggle()
+        self?.animateCell(cell)
+    }
+
+    cell.toggleFavorite = { [weak self] in
+        self?.todos[indexPath.row].isFavorite.toggle()
+        self?.animateCell(cell)
+    }
+
+    return cell
+}</code></pre><details id="1c6e264a-0fdc-8025-8f49-cd6ce13d6760" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] ViewController.swift 수정 - 셀 구성</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8098-9ba8-f466abbffcbf" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+    let todo = todos[indexPath.row]
+    let cell = tableView.dequeueReusableCell(withIdentifier: &quot;TodoCell&quot;, for: indexPath) as! TodoTableViewCell
+    cell.titleLabel.text = todo.title
+    let doneImage = todo.isDone ? &quot;checkmark.circle.fill&quot; : &quot;circle&quot;
+    let favImage = todo.isFavorite ? &quot;star.fill&quot; : &quot;star&quot;
+    cell.doneButton.setImage(UIImage(systemName: doneImage), for: .normal)
+    cell.favoriteButton.setImage(UIImage(systemName: favImage), for: .normal)
+
+    // 클로저로 상태 변경 연결
+    cell.toggleDone = { [weak self] in
+        self?.todos[indexPath.row].isDone.toggle()
+        self?.animateCell(cell)
+    }
+
+    cell.toggleFavorite = { [weak self] in
+        self?.todos[indexPath.row].isFavorite.toggle()
+        self?.animateCell(cell)
+    }
+
+    return cell
+}</code></pre></div></details></div></aside><p id="1c6e264a-0fdc-80a0-b43b-d4ad53fcbb15" class="" dir="auto">
+</p><hr id="1c6e264a-0fdc-8057-8b10-cdfad923bf16" dir="auto"/><h2 id="1c6e264a-0fdc-8000-9a3d-ef6ae275f67f" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">5단계. 셀 애니메이션 구현</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80df-8919-ca27d1c6d97f" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="../../../../../../../../../../attachments/15776b05-b3c6-48dc-83fc-7f3199f4cc00/SpartaIconS28_1.png"/></div><div style="width:100%"><strong>코드스니펫</strong><details id="1c6e264a-0fdc-80cb-8328-fdae26e73fd6" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] 셀 애니메이션 구현</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-80b9-ae38-d4ee03f5f8f3" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func animateCell(_ cell: UITableViewCell) {
+    UIView.animate(withDuration: 0.2, animations: {
+        cell.contentView.alpha = 0.5
+    }) { _ in
+        UIView.animate(withDuration: 0.2) {
+            cell.contentView.alpha = 1.0
+        }
+    }
+    tableView.reloadData()
+}</code></pre></div></details><details id="1c6e264a-0fdc-8094-b5c1-c020d1d80c3e" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] 전체 코드 요약 – ViewController.swift 주요 수정 부분</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-802e-80fc-fcad61375f40" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var todos: [Todo] = [
+    Todo(title: &quot;운동하기&quot;, isDone: false, isFavorite: false),
+    Todo(title: &quot;책 읽기&quot;, isDone: true, isFavorite: false),
+    Todo(title: &quot;영화 보기&quot;, isDone: false, isFavorite: true)
+]
+
+func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+    let todo = todos[indexPath.row]
+    let cell = tableView.dequeueReusableCell(withIdentifier: &quot;TodoCell&quot;, for: indexPath) as! TodoTableViewCell
+    cell.titleLabel.text = todo.title
+    ...
+    cell.toggleDone = { [weak self] in
+        self?.todos[indexPath.row].isDone.toggle()
+        self?.animateCell(cell)
+    }
+    cell.toggleFavorite = { [weak self] in
+        self?.todos[indexPath.row].isFavorite.toggle()
+        self?.animateCell(cell)
+    }
+    return cell
+}</code></pre></div></details><details id="1c6e264a-0fdc-807f-913d-db7b7aa3f1f3" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] 전체 코드 - Todo.swift</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8056-8756-c1db9dc16f94" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import Foundation
+
+struct Todo {
+    var title: String
+    var isDone: Bool
+    var isFavorite: Bool
+}</code></pre></div></details><details id="1c6e264a-0fdc-8057-b1de-ee662f6860ed" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] 전체 코드 - TodoTableViewCell.swift</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8003-a510-d6556d70049b" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import UIKit
+
+class TodoTableViewCell: UITableViewCell {
+
+    @IBOutlet weak var titleLabel: UILabel!
+    @IBOutlet weak var doneButton: UIButton!
+    @IBOutlet weak var favoriteButton: UIButton!
+
+    var toggleDone: (() -&gt; Void)?
+    var toggleFavorite: (() -&gt; Void)?
+
+    @IBAction func didTapDone(_ sender: UIButton) {
+        toggleDone?()
+    }
+
+    @IBAction func didTapFavorite(_ sender: UIButton) {
+        toggleFavorite?()
+    }
+}</code></pre></div></details><details id="1c6e264a-0fdc-8005-858f-c58a86dc7e6c" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] 전체 코드 - ViewController.swift </strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8068-9967-cc1ebddd5b08" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import UIKit
+
+class ViewController: UIViewController, UITableViewDataSource, UITableViewDelegate, AddTodoDelegate, EditTodoDelegate {
+
+    @IBOutlet weak var tableView: UITableView!
+
+    var todos: [Todo] = [
+        Todo(title: &quot;운동하기&quot;, isDone: false, isFavorite: false),
+        Todo(title: &quot;책 읽기&quot;, isDone: true, isFavorite: false),
+        Todo(title: &quot;영화 보기&quot;, isDone: false, isFavorite: true)
+    ]
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        tableView.dataSource = self
+        tableView.delegate = self
+    }
+
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -&gt; Int {
+        return todos.count
+    }
+
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+        let todo = todos[indexPath.row]
+        let cell = tableView.dequeueReusableCell(withIdentifier: &quot;TodoCell&quot;, for: indexPath) as! TodoTableViewCell
+        cell.titleLabel.text = todo.title
+
+        let doneImage = todo.isDone ? &quot;checkmark.circle.fill&quot; : &quot;circle&quot;
+        let favImage = todo.isFavorite ? &quot;star.fill&quot; : &quot;star&quot;
+        cell.doneButton.setImage(UIImage(systemName: doneImage), for: .normal)
+        cell.favoriteButton.setImage(UIImage(systemName: favImage), for: .normal)
+
+        cell.toggleDone = { [weak self] in
+            self?.todos[indexPath.row].isDone.toggle()
+            self?.animateCell(cell)
+        }
+
+        cell.toggleFavorite = { [weak self] in
+            self?.todos[indexPath.row].isFavorite.toggle()
+            self?.animateCell(cell)
+        }
+
+        return cell
+    }
+
+    func animateCell(_ cell: UITableViewCell) {
+        UIView.animate(withDuration: 0.2, animations: {
+            cell.contentView.alpha = 0.5
+        }) { _ in
+            UIView.animate(withDuration: 0.2) {
+                cell.contentView.alpha = 1.0
+            }
+        }
+        tableView.reloadData()
+    }
+
+    // 할 일 추가 버튼 눌렀을 때
+    @IBAction func didTapAddTodo(_ sender: UIButton) {
+        let storyboard = UIStoryboard(name: &quot;Main&quot;, bundle: nil)
+        let addVC = storyboard.instantiateViewController(withIdentifier: &quot;AddTodoViewController&quot;) as! AddTodoViewController
+        addVC.delegate = self
+        present(addVC, animated: true, completion: nil)
+    }
+
+    func didAddNewTodo(_ todoText: String) {
+        let newTodo = Todo(title: todoText, isDone: false, isFavorite: false)
+        todos.append(newTodo)
+        tableView.reloadData()
+    }
+
+    // 스와이프 삭제
+    func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
+        if editingStyle == .delete {
+            todos.remove(at: indexPath.row)
+            tableView.deleteRows(at: [indexPath], with: .automatic)
+        }
+    }
+
+    // 셀 선택 → 수정 화면 이동
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        let storyboard = UIStoryboard(name: &quot;Main&quot;, bundle: nil)
+        let editVC = storyboard.instantiateViewController(withIdentifier: &quot;EditTodoViewController&quot;) as! EditTodoViewController
+        editVC.originalText = todos[indexPath.row].title
+        editVC.index = indexPath.row
+        editVC.delegate = self
+        present(editVC, animated: true, completion: nil)
+    }
+
+    func didEditTodo(text: String, at index: Int) {
+        todos[index].title = text
+        tableView.reloadData()
+    }
+}</code></pre></div></details></div></aside><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-80e1-939b-dac7235b2e32" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func animateCell(_ cell: UITableViewCell) {
+    UIView.animate(withDuration: 0.2, animations: {
+        cell.contentView.alpha = 0.5
+    }) { _ in
+        UIView.animate(withDuration: 0.2) {
+            cell.contentView.alpha = 1.0
+        }
+    }
+    tableView.reloadData()
+}</code></pre><details id="1c6e264a-0fdc-809e-9c8d-e45c25af240d" open="" class="block-color-default_background toggle" data-notion-highlight="default_background" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] 셀 애니메이션 구현</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-80ef-9035-f32fc4c0ac4c" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">func animateCell(_ cell: UITableViewCell) {
+    UIView.animate(withDuration: 0.2, animations: {
+        cell.contentView.alpha = 0.5
+    }) { _ in
+        UIView.animate(withDuration: 0.2) {
+            cell.contentView.alpha = 1.0
+        }
+    }
+    tableView.reloadData()
+}</code></pre></div></details><details id="1c6e264a-0fdc-8089-854b-c751b10474e2" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] 전체 코드 요약 – ViewController.swift 주요 수정 부분</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-8098-af77-fc3e322fd8f2" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">var todos: [Todo] = [
+    Todo(title: &quot;운동하기&quot;, isDone: false, isFavorite: false),
+    Todo(title: &quot;책 읽기&quot;, isDone: true, isFavorite: false),
+    Todo(title: &quot;영화 보기&quot;, isDone: false, isFavorite: true)
+]
+
+func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+    let todo = todos[indexPath.row]
+    let cell = tableView.dequeueReusableCell(withIdentifier: &quot;TodoCell&quot;, for: indexPath) as! TodoTableViewCell
+    cell.titleLabel.text = todo.title
+    ...
+    cell.toggleDone = { [weak self] in
+        self?.todos[indexPath.row].isDone.toggle()
+        self?.animateCell(cell)
+    }
+    cell.toggleFavorite = { [weak self] in
+        self?.todos[indexPath.row].isFavorite.toggle()
+        self?.animateCell(cell)
+    }
+    return cell
+}</code></pre></div></details><p id="1c6e264a-0fdc-806d-800c-e54e9119a291" class="" dir="auto">
+</p><h3 id="1c6e264a-0fdc-802a-bd1b-fea2aea4d3ea" class="" dir="auto"><strong>전체 코드</strong></h3><details id="1c6e264a-0fdc-8048-8e4c-e7e5607d3edd" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] 전체 코드 - Todo.swift</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-80bd-afdb-f62a6d635a17" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import Foundation
+
+struct Todo {
+    var title: String
+    var isDone: Bool
+    var isFavorite: Bool
+}</code></pre></div></details><details id="1c6e264a-0fdc-80d4-ae1e-cc9a8a8519d8" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] 전체 코드 - TodoTableViewCell.swift</strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-801a-b01a-f60b7b258672" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import UIKit
+
+class TodoTableViewCell: UITableViewCell {
+
+    @IBOutlet weak var titleLabel: UILabel!
+    @IBOutlet weak var doneButton: UIButton!
+    @IBOutlet weak var favoriteButton: UIButton!
+
+    var toggleDone: (() -&gt; Void)?
+    var toggleFavorite: (() -&gt; Void)?
+
+    @IBAction func didTapDone(_ sender: UIButton) {
+        toggleDone?()
+    }
+
+    @IBAction func didTapFavorite(_ sender: UIButton) {
+        toggleFavorite?()
+    }
+}</code></pre></div></details><details id="1c6e264a-0fdc-8049-9cb5-f4e89282d44f" open="" class="toggle" dir="auto"><summary><mark class="highlight-red" data-notion-highlight="red"><strong>[코드스니펫] 전체 코드 - ViewController.swift </strong></mark></summary><div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js" integrity="sha512-7hhh8A+k7FG1Ine2Wam8hOMFqU+jcLg3XA/ITEY2EG9iY2LCgrg8GYsJbwy2w6vyMuIUZE+Pk1ZsvqkwVkw4kA==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="1c6e264a-0fdc-80ff-807b-d8ea9ce54dda" class="code code-wrap" data-notion-code-syntax="swift"><code class="language-swift" style="white-space:pre-wrap;word-break:break-all">import UIKit
+
+class ViewController: UIViewController, UITableViewDataSource, UITableViewDelegate, AddTodoDelegate, EditTodoDelegate {
+
+    @IBOutlet weak var tableView: UITableView!
+
+    var todos: [Todo] = [
+        Todo(title: &quot;운동하기&quot;, isDone: false, isFavorite: false),
+        Todo(title: &quot;책 읽기&quot;, isDone: true, isFavorite: false),
+        Todo(title: &quot;영화 보기&quot;, isDone: false, isFavorite: true)
+    ]
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        tableView.dataSource = self
+        tableView.delegate = self
+    }
+
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -&gt; Int {
+        return todos.count
+    }
+
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+        let todo = todos[indexPath.row]
+        let cell = tableView.dequeueReusableCell(withIdentifier: &quot;TodoCell&quot;, for: indexPath) as! TodoTableViewCell
+        cell.titleLabel.text = todo.title
+
+        let doneImage = todo.isDone ? &quot;checkmark.circle.fill&quot; : &quot;circle&quot;
+        let favImage = todo.isFavorite ? &quot;star.fill&quot; : &quot;star&quot;
+        cell.doneButton.setImage(UIImage(systemName: doneImage), for: .normal)
+        cell.favoriteButton.setImage(UIImage(systemName: favImage), for: .normal)
+
+        cell.toggleDone = { [weak self] in
+            self?.todos[indexPath.row].isDone.toggle()
+            self?.animateCell(cell)
+        }
+
+        cell.toggleFavorite = { [weak self] in
+            self?.todos[indexPath.row].isFavorite.toggle()
+            self?.animateCell(cell)
+        }
+
+        return cell
+    }
+
+    func animateCell(_ cell: UITableViewCell) {
+        UIView.animate(withDuration: 0.2, animations: {
+            cell.contentView.alpha = 0.5
+        }) { _ in
+            UIView.animate(withDuration: 0.2) {
+                cell.contentView.alpha = 1.0
+            }
+        }
+        tableView.reloadData()
+    }
+
+    // 할 일 추가 버튼 눌렀을 때
+    @IBAction func didTapAddTodo(_ sender: UIButton) {
+        let storyboard = UIStoryboard(name: &quot;Main&quot;, bundle: nil)
+        let addVC = storyboard.instantiateViewController(withIdentifier: &quot;AddTodoViewController&quot;) as! AddTodoViewController
+        addVC.delegate = self
+        present(addVC, animated: true, completion: nil)
+    }
+
+    func didAddNewTodo(_ todoText: String) {
+        let newTodo = Todo(title: todoText, isDone: false, isFavorite: false)
+        todos.append(newTodo)
+        tableView.reloadData()
+    }
+
+    // 스와이프 삭제
+    func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
+        if editingStyle == .delete {
+            todos.remove(at: indexPath.row)
+            tableView.deleteRows(at: [indexPath], with: .automatic)
+        }
+    }
+
+    // 셀 선택 → 수정 화면 이동
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        let storyboard = UIStoryboard(name: &quot;Main&quot;, bundle: nil)
+        let editVC = storyboard.instantiateViewController(withIdentifier: &quot;EditTodoViewController&quot;) as! EditTodoViewController
+        editVC.originalText = todos[indexPath.row].title
+        editVC.index = indexPath.row
+        editVC.delegate = self
+        present(editVC, animated: true, completion: nil)
+    }
+
+    func didEditTodo(text: String, at index: Int) {
+        todos[index].title = text
+        tableView.reloadData()
+    }
+}</code></pre></div></details><p id="1c6e264a-0fdc-80e8-929e-f6b877d2fd3b" class="" dir="auto">
+</p><h3 id="1c6e264a-0fdc-80a5-9a3b-c2c2da2c4aa9" class="" dir="auto">도움창고</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80f4-8a43-cc0b1c18882d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-800d-acee-c2a355a1109f" class="" dir="auto"><strong>꼭 알아야 할 개념</strong></p><table id="1c6e264a-0fdc-80ba-b7da-f5e0f7329af1" class="simple-table" dir="ltr"><tbody><tr id="1c6e264a-0fdc-802c-9834-f6fd29c45e15" dir="ltr"><td id="Y;qY" class="">개념</td><td id="eTSB" class="">설명</td></tr><tr id="1c6e264a-0fdc-8019-87fe-cb9d37a7e888" dir="ltr"><td id="Y;qY" class="">커스텀 셀</td><td id="eTSB" class="">기본 셀 대신 직접 만든 디자인의 셀 사용</td></tr><tr id="1c6e264a-0fdc-8019-9a12-e0c46c38346d" dir="ltr"><td id="Y;qY" class="">UIButton의 이미지</td><td id="eTSB" class="">버튼에 텍스트 대신 아이콘 넣기</td></tr><tr id="1c6e264a-0fdc-80c6-8902-c4d15aba3089" dir="ltr"><td id="Y;qY" class="">클로저(Closure)</td><td id="eTSB" class="">캡처된 값을 가진 일회용 함수, 셀 내부 동작 전달에 사용</td></tr><tr id="1c6e264a-0fdc-80f4-a19b-f1bb8099c3fd" dir="ltr"><td id="Y;qY" class="">애니메이션</td><td id="eTSB" class="">UI 요소의 변화를 부드럽게 보여줌</td></tr></tbody></table></div></aside><p id="1c6e264a-0fdc-809c-a27b-fb38b165ac9c" class="" dir="auto">
+</p><h3 id="1c6e264a-0fdc-80ba-a7e8-e8ba037bcc2d" class="" dir="auto">중요 코드 키워드</h3><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8000-b646-c3499101c2fa" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-804a-8129-f81215a5dae5" class="" dir="auto"><code><strong>UITableViewCell</strong></code><strong> 커스텀 클래스</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8002-8701-e961bdec8d2f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8053-8ba0-e0df2d53405c" class="" dir="auto"><code><strong>UIButton</strong></code><strong> + </strong><code><strong>setImage(_:for:)</strong></code></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80dc-8a4c-c022fa791285" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-80af-a3e1-f0de6206b4d1" class="" dir="auto"><code><strong>var toggleDone: (() -&gt; Void)?</strong></code><strong> (클로저 속성)</strong></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-8098-bae0-c527fe9ebfa5" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-8052-8bee-ef3f05fabaee" class="" dir="auto"><code><strong>UIView.animate(...)</strong></code></p></div></aside><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-800b-8fba-f77e3762391a" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-80cf-8757-deee4bcfb1ec" class="" dir="auto"><code><strong>cell.contentView.alpha</strong></code></p></div></aside><p id="1c6e264a-0fdc-8032-b3a3-d0c39cca1c35" class="" dir="auto">
+</p><hr id="1c6e264a-0fdc-8060-b99c-d8dd2d421dc1" dir="auto"/><h2 id="1c6e264a-0fdc-808f-bfba-d6772f91b046" class="block-color-gray_background" data-notion-highlight="gray_background" dir="auto">다음 장 예고 (5장)</h2><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-icon="❗" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="1c6e264a-0fdc-80f6-96d6-c490ecaafdca" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❗"></span></div><div style="width:100%"><p id="1c6e264a-0fdc-807d-91cd-f73714c1f9a6" class="" dir="auto">앱을 껐다 켜도 데이터가 유지되도록 <strong>UserDefaults를 사용해 영구 저장</strong>하는 기능을 구현할 거예요.</p></div></aside><p id="1c6e264a-0fdc-8042-ad16-f9288b89bfd3" class="" dir="auto">
+</p><p id="1c6e264a-0fdc-80d9-89fd-d4446dfd0f28" class="" dir="auto">
+</p><hr id="1c6e264a-0fdc-805f-9b2e-d6b3b493ed21" dir="auto"/><p id="1c6e264a-0fdc-80b8-b2c8-e6bd997d1fcb" class="" dir="auto"><mark class="highlight-gray" data-notion-highlight="gray">Copyright ⓒ TeamSparta All rights reserved.</mark></p></div></article></body></html>

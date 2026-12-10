@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>오프라인 회고</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="62dfe7ae-abd9-4ad8-9add-edd96f481ad2" class="page sans" data-notion-page-icon="⭐"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="⭐"></span></div><h1 class="page-title" dir="auto">오프라인 회고</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><h2 id="fa300719-a1af-47ff-8cb6-93effc06ac8d" class="" dir="auto">생각보다 다양한 사람이 왔다</h2><p id="396e1bc5-c150-4ae6-b475-100ed82b2ad4" class="" dir="auto">1기 멤버 로이와 햄식. 3기 멤버 알드와 만도 말고는 모두 비회원(?)인 사람들이었고</p><p id="7584c917-1217-4d27-8e55-a0405fafc250" class="" dir="auto">아티같은 경우 코로나 때문에 출석하지 못했다. 여튼 총 13명 중에서 4명을 제외하고 9명은 커뮤니티를</p><p id="b772c530-8367-4866-9e54-15dcd68ed6bb" class="" dir="auto">하고 싶은 사람들이었고 iOS단톡방이나 디스코드를 통해 행사를 알게 되어 참석했다고 한다.</p><h2 id="4e3d5730-30d9-41ae-9888-d5a6694b5c01" class="" dir="auto">어떤 사람들이었나?</h2><ul id="a1a6d84d-30a8-4f56-b813-18ed40ed9ea8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">취직한지 2주 지난 사람</li></ul><ul id="f52c5d66-0ebf-4250-ab57-b4d3cc97924e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">대학생 4학년</li></ul><ul id="47312396-4c32-4732-95de-e1b91bbf7f18" class="bulleted-list" dir="auto"><li style="list-style-type:disc">iOS 현업 개발자</li></ul><ul id="f6765824-cb07-44c8-8799-864af465afdf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이직준비 직장인</li></ul><ul id="f48de4a3-1312-446e-a9a9-54eaa6b4b927" class="bulleted-list" dir="auto"><li style="list-style-type:disc">취준생</li></ul><p id="5a3a13da-ab89-4a87-9197-a30036715624" class="" dir="auto">으로 구성되어있었다.</p><h2 id="f16abcfb-2523-4ae0-9f01-51f65d59121f" class="" dir="auto">어떤 목적으로 왔는가?</h2><ul id="1e4030ac-d0b8-42d4-9504-8c8eed44a6ed" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개발을 해봤지만 커뮤니티는 안해봐서 궁금한 사람</li></ul><ul id="9d2300d8-267b-4abf-b7d7-313b9adf2028" class="bulleted-list" dir="auto"><li style="list-style-type:disc">회사에서의 소통은 너무 딱딱하고 재미없어서 이야기하러 온 사람</li></ul><ul id="b2ac4f84-e7b8-43b8-86bc-496576f1f75a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">iOS를 개발하고자 하는데 어떻게 해야할지 모르는 사람</li></ul><ul id="d0ad6580-5eb5-439a-9447-bf35f635d679" class="bulleted-list" dir="auto"><li style="list-style-type:disc">모임에 나와서 팀 프로젝트를 만들고 싶은 사람</li></ul><h2 id="9224aaa4-8160-45ec-bfc5-2213604fcc52" class="" dir="auto">어떻게 진행했는가?</h2><ul id="264a50da-60fa-4e26-860b-296a88b325d1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">행사를 시작하고 1~20분은 스위프트 코딩 클럽 소개와 각자 자기소개를 진행했다.<ul id="22918c79-c759-431c-9350-165e75a6b421" class="bulleted-list" dir="auto"><li style="list-style-type:circle">한명씩 일어나서 소개하였음</li></ul></li></ul><ul id="6a5aaee1-6035-42bf-95a4-a8a89290e3f7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">로이의 발표를 진행하였다. 발표 시간 자체는 짧았지만 질문을 하며 소통을 하였음</li></ul><ul id="80426a9f-6c79-4680-83a4-c2abb9213222" class="bulleted-list" dir="auto"><li style="list-style-type:disc">현장에서 배달음식을 시켜서 간단하게 1차를 하였음</li></ul><ul id="a47a5548-a3fd-4f83-8049-5162c2307acc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">6시50분 즈음 행사장 뒷정리 후 근처의 술집에서 2차를 가짐</li></ul><ul id="d7c9dd9d-f279-4d1b-93bc-a311273bcc4e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">9시 정도에 마무리 되었음</li></ul><h2 id="0e57dba6-2bd7-400f-beb4-03c3f2b4e1e1" class="" dir="auto">어떤 이야기가 오갔는가?</h2><ul id="1ce14c23-06c1-4baf-8d96-548002476904" class="bulleted-list" dir="auto"><li style="list-style-type:disc">개발을 하는데 어떻게 하면 좋을지 모르겠다</li></ul><ul id="e199950a-705f-4798-825d-713d0762448f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><span style="border-bottom:0.05em solid">토요일에 ZEP에 갔었는데 아무도 없었다</span></li></ul><ul id="bae7a577-8b06-472e-b30e-adb3cf4f9acf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">최근 어떤 기술에 관심이 있는가?</li></ul><ul id="6832820d-ca5b-404e-9b4e-b1d88b66503b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">프로젝트는 어떻게 시작하는게 좋은가?</li></ul><ul id="63b456c8-45f8-4ced-bf61-627a118d5baf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이직을 어떻게 해야하는가?</li></ul><ul id="873e8793-3d93-4650-b51b-0e3a59e22da8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">어떻게 개발을 시작하게 되었는가?</li></ul><ul id="7a2a5eb9-aaa9-43b3-a9ac-17c7f3291941" class="bulleted-list" dir="auto"><li style="list-style-type:disc">커뮤니티는 처음 참석해보지만 재미있는 것 같다</li></ul><ul id="edfe9f95-7080-4228-8aaf-b4e4a957cce2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이런 오프라인이 자주 있었으면 좋겠다</li></ul><h2 id="9450e4fb-0614-4d5c-89c6-76f6d8297031" class="" dir="auto">마음에 걸렸던 이야기</h2><ul id="4b49e5fe-a9ca-48ac-b68b-e28a43a1c332" class="bulleted-list" dir="auto"><li style="list-style-type:disc">팀이 빌딩되고나서 멘토나 리드하는 사람이 없어서인지 체계없이 개발하다보니 어려운 것 같다</li></ul><ul id="68ce7a72-7f5b-4e14-a380-2035865bd639" class="bulleted-list" dir="auto"><li style="list-style-type:disc">토요일에 ZEP에 갔는데 아무도 없었다</li></ul><p id="716b085f-4741-4dfb-b5fb-c3f6c821da65" class="" dir="auto">스위프트 코딩클럽이란 장소를 어떻게 활용하면 좋을지에 대한 고민을 해봐야한다.</p><details id="e1da2343-bd42-4a6b-a619-24521386cc62" open="" class="toggle" dir="auto"><summary>개인적인 생각</summary><div class="indented"><p id="e11f7269-3ba2-40da-a026-5669f1873063" class="" dir="auto">기수제로 사람을 모았을 때에는 케어를 하지않거나 푸쉬를 하지않으면 이탈율이 높다. 이탈율을 줄이기 위해서는 당연히 관리가 들어가야하는데 그 관리는 누가 할 것이며 책임은 어떻게 질 것인가?</p><p id="a9e9fdb1-6930-4604-81f0-1060ec92b439" class="" dir="auto">그리고 개발자들끼리 말고도 다양한 직군이 모여서 팀 프로젝트를 하는 것. 다른 직군과 소통하는 방법을 알아가는 과정은 매우 귀하다고 생각한다. </p><p id="054b4e36-3245-4ab9-b3b0-05f6321d1175" class="" dir="auto">그렇다면 기수제로 모집하지말고 프로젝트성으로 모집해보는 건 어떨까? 주제를 정하여 팀을 만들고 역할과 기간을 정하고 마지막에는 지금까지의 프로젝트를 발표할 수 있는 자리를 만들어 주는 것. 그리고 그 발표는 모두의 포트폴리오로 쓸 수 있게끔 해주면 좋지않을까? 라는 생각을 해보았다.</p><p id="a51b9195-8516-4c88-90d6-7b5b3310065a" class="" dir="auto">이는 기간과 역할을 명확히 해서 책임감을 가지게끔 하고 기약없는 프로젝트보다는 기한이 있으면 의미있는 시간이 되지않을까라는 생각에서 나온 아이디어이다.</p></div></details><h2 id="02eb03f1-c96d-459d-b488-38aa3f6a8e4c" class="" dir="auto">아쉬웠던 점</h2><ul id="5dbe695e-ce54-450b-88af-1937a7312636" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사람들을 전부 챙기지 못했다.</li></ul><ul id="1e46cb02-4b87-4750-9189-c3d9c4f6d426" class="bulleted-list" dir="auto"><li style="list-style-type:disc">모든 사람들의 이야기를 들어보지 못했다.(인사만 나누고 대화를 못해본 사람도 있었다)</li></ul><ul id="6eb4de2c-9ecb-4490-b2b4-b6063e69db32" class="bulleted-list" dir="auto"><li style="list-style-type:disc">시기적으로 대학생들 시험기간으로 인해 타이밍을 잘못 잡았다</li></ul><h2 id="15b0020d-2930-4b21-bee4-ec46094e6c78" class="" dir="auto">좋았던 점</h2><ul id="9f71c1d3-1075-49e0-84eb-8de7333fd83a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">시간 선택은 좋았던 것 같다.<ul id="5738c15a-15ae-46d0-bf2d-04e6ba3266fb" class="bulleted-list" dir="auto"><li style="list-style-type:circle">토요일이고 행사가 진행되면 딱 저녁먹을 시간이어서 좋았다는 평이 있었다.</li></ul></li></ul><ul id="77529ab7-d460-4ad9-a111-0475d974f3ea" class="bulleted-list" dir="auto"><li style="list-style-type:disc">장소도 좋았다.<ul id="f462e7f7-c854-49c1-aa2c-39a88204719c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">강남이어서 접근성이 좋았고 주변에 식당들도 있어서 괜찮았다.</li></ul></li></ul><ul id="a26758ce-49d4-4708-9034-2363bb55e299" class="bulleted-list" dir="auto"><li style="list-style-type:disc">총 13명이었는데 확실히 인원이 적을수록 더 가까이 이야기할 수 있고 케어하기에도 좋다고 생각한다.</li></ul><ul id="6df2b9e3-e669-4499-9222-a46ef98dfba7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">처음 보는 사람들이 왔어서 더 좋았던 것 같다. 다음에는 더 다양한 사람들이 모이게 하고 싶다.</li></ul><details open="" class="" dir="auto"><summary style="font-weight:600;font-size:1.875em;line-height:1.3;margin:0"><h1 id="aed1f33f-ae90-4586-903c-98cd209464d4" style="display:inline-block">뜻 밖의 제의</h1></summary><div class="indented"><p id="a5f4b0ed-2693-4d74-b552-904857e98b7b" class="" dir="auto">오프라인 모임이 생각보다 없고 막상 와보면 재미있는데 취준생과 현업자가 모이면 일방적으로 취준생이 현업자에게 질문공세를 하지않을까 걱정이 된다고 했었는데</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="🗣" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="8561c0e9-0c21-4cce-921a-2edd005a1724" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="🗣"></span></div><div style="width:100%">그럼 처음부터 그렇게 모아봐요. 질문 받는 사람들에게 무언가 보상을 주고 취준생들이 와서 질문을 할 수 있는 자리를 만들면 많이 오지않을까요?</div></aside><p id="7a97b407-e4fc-4937-9a9f-e3ec7290d157" class="" dir="auto">회사에서는 사람을 추천해주고 고용하게 되면 추천받은 사람과 추천한 사람에게 상여금을 준다고 한다. 그래서 생각보다 이런 자리가 있으면 맘에 드는 사람을 만날 수도 있고 취준생에게도 너무 좋은 기회일테니 한번 해보는게 어떠냐고 제의가 들어왔다.</p><p id="ebc26c49-fd52-4ba7-9101-fbaef3aace40" class="" dir="auto">이번에 했던 모임보다는 규모는 크지만 재미있을 것 같기도 하다.</p><p id="59b74405-b669-4e02-8a32-c627f4c2fbf7" class="" dir="auto">정리하자면… <strong><mark class="highlight-yellow" data-notion-highlight="yellow">취준생들을 위한 자리를 만들어봐요!</mark></strong> 인거죠?</p></div></details><p id="c0654f3f-e2c1-4ede-bcb2-c6fb2af363a6" class="" dir="auto">
+</p></div></article></body></html>

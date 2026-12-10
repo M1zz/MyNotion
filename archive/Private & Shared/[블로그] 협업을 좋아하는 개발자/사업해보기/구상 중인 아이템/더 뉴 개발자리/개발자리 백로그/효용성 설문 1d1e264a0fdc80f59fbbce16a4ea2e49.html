@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>효용성 설문</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="1d1e264a-0fdc-80f5-9fbb-ce16a4ea2e49" class="page sans" data-notion-page-icon="✏️"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="✏️"></span></div><h1 class="page-title" dir="auto">효용성 설문</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="status-value select-value-color-blue"><div class="status-dot status-dot-color-blue"></div>In progress</span></td></tr></tbody></table></header><div class="page-body"><p id="1d1e264a-0fdc-80c1-863d-fe02f9120171" class="" dir="auto">
+</p><p id="1d1e264a-0fdc-8047-962f-f871f8ff918c" class="" dir="auto">
+</p><details id="1d1e264a-0fdc-8017-986e-e0c64d11678b" open="" class="toggle" dir="auto"><summary>홍보-후기 레퍼런스 </summary><div class="indented"><figure id="1d1e264a-0fdc-809c-9983-ca68e7894f38" class="image" data-notion-image="../../../../../../attachments/77563581-8a28-48a3-979a-fc44b4f3d223/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-04-10_%EC%98%A4%ED%9B%84_10%2008%2011.png" dir="ltr"><a href="../../../../../../attachments/77563581-8a28-48a3-979a-fc44b4f3d223/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-04-10_%EC%98%A4%ED%9B%84_10%2008%2011.png"><img style="width:3024px" src="../../../../../../attachments/77563581-8a28-48a3-979a-fc44b4f3d223/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-04-10_%EC%98%A4%ED%9B%84_10%2008%2011.png"/></a><figcaption>이분야 대명사 자청</figcaption></figure><figure id="1d1e264a-0fdc-80a7-801e-c30a9c6ed8f6" class="image" data-notion-image="../../../../../../attachments/6d7c7584-9564-4cb6-a8ca-e71f6089fe19/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-04-10_%EC%98%A4%ED%9B%84_10%2009%2054.png" dir="ltr"><a href="../../../../../../attachments/6d7c7584-9564-4cb6-a8ca-e71f6089fe19/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-04-10_%EC%98%A4%ED%9B%84_10%2009%2054.png"><img style="width:767.01171875px" src="../../../../../../attachments/6d7c7584-9564-4cb6-a8ca-e71f6089fe19/%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7_2025-04-10_%EC%98%A4%ED%9B%84_10%2009%2054.png"/></a></figure><p id="1d1e264a-0fdc-80fd-bf2b-c8766e6e2eac" class="" dir="auto">추종자들 - 글쓰기 챌린지 - 묶어서 - 무료 전자책 발행</p><p id="1d1e264a-0fdc-808e-8437-c49115a4ee9a" class="" dir="auto">
+</p></div></details><p id="1d1e264a-0fdc-80e3-b5bb-c9b7d7ee6e93" class="" dir="auto">
+</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="1d1e264a-0fdc-8011-baf7-ca1daaa13b95" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="d3029d98-71e6-4980-b803-4dabb281b702" class="" dir="auto">홍보 자체가 목적이라면..<br/>- 블로그 글쓰기를 부탁하고, 링크를 남겨달라하는 건? → 부담스러겠죵</p></div></aside><p id="1d1e264a-0fdc-8060-af69-f4e8b361ea6d" class="" dir="auto">
+</p><h1 id="1d1e264a-0fdc-80b1-af81-f38604dacfd2" class="" dir="auto">목적 </h1><ol type="1" id="1d1e264a-0fdc-8036-8974-d8844eee39dc" class="numbered-list" start="1" dir="auto"><li>홍보용 - 강의의 가치 높이기</li></ol><ol type="1" id="1d1e264a-0fdc-80a0-965c-cca1e496de5b" class="numbered-list" start="2" dir="auto"><li>피드백 받아 보완점 발견하기</li></ol><p id="1d1e264a-0fdc-8034-b00d-c4bf023087ac" class="" dir="auto">
+</p><hr id="1d1e264a-0fdc-8071-b5f8-df36f01a74e4" dir="auto"/><p id="1d1e264a-0fdc-80e4-9714-c035bb4067d8" class="" dir="auto">
+</p><h1 id="c1f864c7-476d-4463-96eb-4f609b294f8c" class="" dir="auto">개발자리 강의를 들은 분들께 궁금한 점</h1><blockquote id="e27e955f-d8b9-4cf0-828e-4b83126c355d" class="" dir="auto">소중한 시간을 내어 설문에 참여해주셔서 감사합니다! <p id="85849804-5f9e-4e9c-91bc-e50ec8eaf6ee" class="" dir="auto">추후 더 나은 강의를 준비하기 위해 피드백을 수집하고 있습니다.</p><p id="95ad151d-66a0-44c3-80d8-2f23a11e64d9" class="" dir="auto">본 설문은 익명으로 진행되오니 솔직하고 진솔한 의견 부탁드립니다!</p><p id="8032d2b6-9cf9-4aa7-8efa-f27027bf5142" class="" dir="auto">응답해주신 내용은 강의 개선 및 홍보 자료로 활용될 수 있습니다.</p><p id="f489ba3f-f1ef-4468-9735-2aa3d693510f" class="" dir="auto">설문 완료 시, 감사의 마음을 담아 소정의 선물을 보내드릴게요 🎁</p></blockquote><hr id="3411b147-917c-4db5-8494-90caf7c1ff37" dir="auto"/><h3 id="de4a833f-fb9a-4436-9e7f-c0d1545ef039" class="" dir="auto">📌 기본 정보</h3><ol type="1" id="0339c5a4-c0ff-4bb1-bea6-dc02e613c325" class="numbered-list" start="1" dir="auto"><li>현재 직업을 선택해주세요.<ul id="df3867cd-77a5-423d-b81a-41ef54f0d700" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">학생</span><div class="indented"></div></li></ul><ul id="af57bc5e-72c0-44bc-91ac-6795a7174689" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">직장인</span><div class="indented"></div></li></ul><ul id="0b380a06-dcb1-468e-969d-40a6afa6d279" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">창업가</span><div class="indented"></div></li></ul><ul id="62ebf5c4-96b4-4343-8422-eaf063704982" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">프리랜서</span><div class="indented"></div></li></ul><ul id="f96092d6-c45e-4699-8d6b-e66bf233da47" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">기타 (직접 입력)</span><div class="indented"></div></li></ul></li></ol><ol type="1" id="b49febb8-47c0-4391-843a-a1f6d5a028b6" class="numbered-list" start="2" dir="auto"><li>현재 공부하거나 일하고 있는 분야는 무엇인가요?<ul id="42c4f0d0-0b2d-410e-92ce-0cc37cea4206" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">개발</span><div class="indented"></div></li></ul><ul id="71fce11b-1d08-4553-b878-286fa4c73cf8" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">디자인</span><div class="indented"></div></li></ul><ul id="c3884655-8c6b-424e-9e4e-1bc9a70a20a2" class="to-do-list" dir="auto"><li><input type="checkbox" class="checkbox checkbox-off" disabled=""/> <span class="to-do-children-unchecked">기타 (직접 입력)</span><div class="indented"></div></li></ul></li></ol><hr id="3e292cf7-b7f8-47ac-a312-506522c304fa" dir="auto"/><h3 id="0b1d4941-f127-4d8e-9f67-4c2c0c612aa5" class="" dir="auto">🚀 강의를 듣게 된 계기</h3><ol type="1" id="03cd0648-6cd7-4eeb-a85e-786040f8a34f" class="numbered-list" start="1" dir="auto"><li>처음 이 강의를 어떻게 알게 되셨나요?</li></ol><ol type="1" id="8a0a8d32-1699-49b0-99e1-f61b6d37e554" class="numbered-list" start="2" dir="auto"><li>당시 어떤 점을 개선하고 싶었나요?</li></ol><ol type="1" id="03485cdf-3bf6-461d-8cbe-bf26836ab065" class="numbered-list" start="3" dir="auto"><li>강의를 듣기 전, ‘이런 사람이 되었으면 좋겠다’ 하고 기대한 내 모습은 어떤 모습이었나요?</li></ol><hr id="59bf60b4-efef-4af0-985f-0c47264aa715" dir="auto"/><h3 id="55abcadb-677e-41df-a29d-a7672dd8ad9e" class="" dir="auto">🎯 수강 중 경험</h3><ol type="1" id="9203154b-8336-4d00-a40b-38d323c04548" class="numbered-list" start="1" dir="auto"><li>강의 내용 중 가장 인상 깊었던 부분은 무엇이었나요?</li></ol><ol type="1" id="5076082a-fe14-467a-9c94-5404b9711a55" class="numbered-list" start="2" dir="auto"><li>이해가 어렵거나 헷갈렸던 내용이 있다면 무엇이었나요?</li></ol><ol type="1" id="fdc4a227-098a-4182-a761-4502d9fa803a" class="numbered-list" start="3" dir="auto"><li>어떤 이유 때문에 계속해서 다음 강의를 듣게 되었나요?</li></ol><ol type="1" id="8ee77d14-055d-4072-8541-a1ee9a338ea1" class="numbered-list" start="4" dir="auto"><li>‘아, 이렇게 하면 스스로도 잘 배울 수 있겠다’는 느낌을 받았던 순간이 있었나요?<p id="b2afc2bb-6467-40bb-aa14-123aaceaa1e6" class="" dir="auto">있다면 언제, 어떤 상황이었는지 구체적으로 말씀해주세요.</p></li></ol><hr id="0b735639-7954-4373-a50b-37c56df701bc" dir="auto"/><h3 id="d5bf9bbd-ebca-4bce-92ef-e6339541ddea" class="" dir="auto">🌱 수강 후 변화</h3><ol type="1" id="f2ee7d1c-684e-4a89-a2d3-89e92568324c" class="numbered-list" start="1" dir="auto"><li>강의 전 기대했던 내 모습과, 지금의 나는 얼마나 비슷한가요?<ul id="4e2cd5c3-6a43-4c6d-ac8c-a6d7e7eda78b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">(1: 전혀 닮지 않음 ~ 10: 거의 일치함)</li></ul><ul id="a798bce9-87b2-4c19-ab10-a197063cd872" class="bulleted-list" dir="auto"><li style="list-style-type:disc">[숫자 선택]</li></ul><ul id="1eb50f41-72b6-4cdb-a4dc-6611c09ec9a8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그렇게 느낀 이유는 무엇인가요?</li></ul></li></ol><ol type="1" id="931540ed-18dd-4572-86ac-068901abe64a" class="numbered-list" start="2" dir="auto"><li>기대하지 않았지만, 덤으로 얻게 된 것이 있다면 무엇인가요?</li></ol><ol type="1" id="edafa863-552b-4bf3-af88-ace00da114ae" class="numbered-list" start="3" dir="auto"><li>일상, 공부, 업무에 적용해본 구체적인 사례가 있다면 소개해주세요.<p id="f465b7a8-4a50-45ef-acd4-c3380bb66a12" class="" dir="auto"><em>(예: 코드를 작성할 때 에러를 보는 관점이 달라졌어요, 팀 회의에서 문제 정의를 먼저 꺼내게 됐어요 등)</em></p></li></ol><ol type="1" id="65d8c5d8-77d1-4d4b-9165-79e27342da53" class="numbered-list" start="4" dir="auto"><li>강의 전후를 비교했을 때, ‘새로운 것을 학습하는 프로세스’를 스스로 얼마나 갖췄다고 느끼시나요?<ul id="d71e3c00-39cc-49ba-a3b6-66b4ffa47368" class="bulleted-list" dir="auto"><li style="list-style-type:disc">(1: 전혀 효용 없음 ~ 10: 나만의 체계가 확실히 생김)</li></ul></li></ol><ol type="1" id="665e3325-425b-408e-afed-6cba80b2d61d" class="numbered-list" start="5" dir="auto"><li>‘전략적 사고’는 어느 정도 익숙해졌나요?<ul id="3570b226-7341-4618-a1e6-eee856a08957" class="bulleted-list" dir="auto"><li style="list-style-type:disc">(1: 전혀 익숙하지 않음 ~ 10: 체계적으로 사고하고 행동할 수 있음)</li></ul></li></ol><ol type="1" id="2deb4205-b0ef-49ec-918c-00f0e8cc78ee" class="numbered-list" start="6" dir="auto"><li>이 강의를 친구, 동료, 지인에게 추천하고 싶은 마음은 어느 정도인가요?<ul id="6813e4f9-f006-462f-b1d7-1ca0aba5cebc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">(0: 절대 추천하지 않음 ~ 10: 강력히 추천하고 싶음)</li></ul></li></ol><hr id="3a62dd72-193c-437b-b6c1-3997b0c1d8c9" dir="auto"/><h3 id="e623f8f6-3122-4dc7-a5e3-d9cdc2741acb" class="" dir="auto">💬 자유롭게 나누는 이야기</h3><ol type="1" id="6ff6abc5-e5f2-402a-a11a-08e84fd1db30" class="numbered-list" start="1" dir="auto"><li>지금 이 강의를 듣기 시작하려는 분들에게 조언을 해주신다면요?<p id="b4c434a8-7f28-4580-822b-05e52aca844f" class="" dir="auto"><em>(경험자 입장에서 작은 팁이나 준비 방법도 좋아요)</em></p></li></ol><ol type="1" id="2cf1a29c-14d2-4028-9a74-e9d92e48e020" class="numbered-list" start="2" dir="auto"><li>강의에서 아쉬웠던 점이나 개선되면 좋겠다고 느낀 점이 있다면 자유롭게 적어주세요.</li></ol><hr id="49a1ee51-a70b-464b-8458-a6c82d9fbf17" dir="auto"/><h3 id="5adf7e7b-6dbf-4f99-b39f-14d94688126e" class="" dir="auto">🎁 선물 발송을 위한 정보 (선택사항)</h3><blockquote id="dd892ed9-e92c-4abc-bbee-69ecdcec1e2c" class="" dir="auto">감사의 마음으로 작은 선물을 드립니다.<p id="29c7ba89-edcc-48e6-a70b-203c62de8a85" class="" dir="auto">원하실 경우, 아래 정보를 기입해주세요. (선택사항)</p></blockquote><ul id="2e25464f-88d8-4102-8aa6-bc103d3f8750" class="bulleted-list" dir="auto"><li style="list-style-type:disc">주소:</li></ul><ul id="f35161cf-8754-471a-9515-2e457a097e0f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">연락처 (예: 010-1234-5678):</li></ul></div></article></body></html>

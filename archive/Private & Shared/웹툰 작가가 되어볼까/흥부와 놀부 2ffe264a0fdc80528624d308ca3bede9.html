@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>흥부와 놀부</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="2ffe264a-0fdc-8052-8624-d308ca3bede9" class="page sans"><header><h1 class="page-title" dir="auto">흥부와 놀부</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><details id="2ffe264a-0fdc-8099-9b85-c6c82fe313ff" open="" class="toggle" dir="auto"><summary><strong>그때 당시의 시대상과 흥부 그리고 놀부 각자의 상황이 그들의 행동이 이해가 되도록 해석해봐 왜 놀부는 돈이 많은데 흥부에게 한 푼도 주지 않았을까 가족인데?</strong></summary><div class="indented"><p id="2ffe264a-0fdc-8061-8ed6-c2b5c3da64ce" class="" dir="auto">흥부와 놀부 이야기를 단순히 &#x27;착한 동생과 나쁜 형&#x27;의 권선징악 구조가 아닌, <strong>조선 후기의 급변하는 시대상과 경제 구조</strong>를 바탕으로 재해석해 드리겠습니다.</p><p id="2ffe264a-0fdc-800d-8d1e-c6d5fcf00813" class="" dir="auto">이 관점에서 보면 놀부의 행동은 단순한 &#x27;탐욕&#x27;이 아니라 **&#x27;변화하는 시대에서 가문을 지키려는 가장의 냉철한 생존 전략&#x27;**으로, 흥부의 가난은 **&#x27;구시대의 가치관에 갇힌 몰락한 계층의 비극&#x27;**으로 읽을 수 있습니다.</p><hr id="2ffe264a-0fdc-80d3-a74d-e64a3058bafa" dir="auto"/><h3 id="2ffe264a-0fdc-8051-af5b-c68a4fd067c5" class="" dir="auto">1. 시대적 배경: 조선 후기, 생존의 법칙이 바뀌다</h3><p id="2ffe264a-0fdc-80cb-b97e-f3383378a3d4" class="" dir="auto">이 이야기의 배경인 조선 후기(18~19세기)는 사회 경제적으로 거대한 지각 변동이 일어난 시기입니다.</p><ul id="2ffe264a-0fdc-80ed-9925-d53db51cb91b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>장자 상속의 정착:</strong> 조선 전기만 해도 자녀들이 재산을 똑같이 나누는 &#x27;균분 상속&#x27;이 흔했지만, 후기로 갈수록 제사를 지내고 가문을 이끌 **장남에게 재산을 몰아주는 &#x27;장자 우대 상속&#x27;**이 강화되었습니다.</li></ul><ul id="2ffe264a-0fdc-80be-9760-cab2639bbdde" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>화폐 경제와 신분제 동요:</strong> 돈이 양반보다 중요한 시대가 도래했습니다. 능력이 있으면 평민도 부자가 되고(신흥 부농), 능력이 없으면 양반도 굶어 죽는(몰락 양반, 잔반) 시대였습니다.</li></ul><hr id="2ffe264a-0fdc-8099-b108-e0ebeb2b77c7" dir="auto"/><h3 id="2ffe264a-0fdc-803f-b0f2-d55839e13d14" class="" dir="auto">2. 인물 재해석</h3><h3 id="2ffe264a-0fdc-8056-b9d2-c627cfe0fb2a" class="" dir="auto">🤵‍♂️ 놀부: 냉철한 자본가이자 가문의 수호자</h3><p id="2ffe264a-0fdc-80d7-98c2-dfdbcc0d71f7" class="" dir="auto">놀부를 단순히 &#x27;욕심쟁이&#x27;가 아니라 **&#x27;변화한 경제 관념을 가장 먼저 받아들인 신흥 부농&#x27;**으로 봅니다.</p><ul id="2ffe264a-0fdc-8044-8af3-d7fa26fab6ba" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>상황:</strong> 놀부는 장남으로서 합법적으로 가문의 모든 재산을 상속받았습니다. 당시 법과 관습(종법 질서)에 따른 정당한 권리입니다.</li></ul><ul id="2ffe264a-0fdc-80b4-94e0-c45d3443e838" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>심리:</strong> 그는 &quot;이 재산은 내 개인의 것이 아니라, <strong>&#x27;놀부 가문&#x27;이라는 기업을 유지하기 위한 자본</strong>&quot;이라고 생각합니다. 조상 제사를 모시고 가문의 위세를 유지하려면 막대한 비용이 들기 때문에, 재산을 쪼개는 것을 극도로 경계합니다.</li></ul><ul id="2ffe264a-0fdc-800f-806b-d8ca09a0193c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>흥부를 보는 시선:</strong> 놀부에게 흥부는 &#x27;사랑하는 동생&#x27;이기 이전에 **&#x27;밑 빠진 독&#x27;**이자 **&#x27;경제적 무능력자&#x27;**입니다. 대책 없이 자식만 많이 낳고(가족계획 실패), 경제 활동 능력은 없으면서 &quot;형제니까 도와달라&quot;며 손을 벌리는 존재는 가문의 자산을 갉아먹는 리스크(Risk)일 뿐입니다.</li></ul><h3 id="2ffe264a-0fdc-805a-9b98-dcec79baed53" class="" dir="auto">🙇‍♂️ 흥부: 구조적 빈곤에 빠진 몰락한 지식인(혹은 소농)</h3><p id="2ffe264a-0fdc-806e-aa75-f4e3c69e7981" class="" dir="auto">흥부를 단순히 &#x27;착한 사람&#x27;이 아니라 **&#x27;현실 감각 없이 옛 도덕만 쫓다 도태된 인물&#x27;**로 봅니다.</p><ul id="2ffe264a-0fdc-8023-92e9-c274deed2a2b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>상황:</strong> 차남으로 태어나 재산 상속에서 배제되었습니다. 농사지을 땅(생산 수단)이 없는 상태에서 노동력(몸)만 가지고 시장에 던져졌습니다.</li></ul><ul id="2ffe264a-0fdc-80cb-892a-e8489fb3b98b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>심리:</strong> &quot;형제끼리 우애가 있어야 한다&quot;는 유교적 가치관을 굳게 믿고 있습니다. 하지만 시장 경제는 도덕이 아닌 능력으로 움직인다는 사실을 간과했습니다.</li></ul><ul id="2ffe264a-0fdc-80eb-8e3d-c9e17cd91bdb" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>행동의 모순:</strong> 흥부의 가장 큰 실책은 **&#x27;생산 능력 부재&#x27;**와 **&#x27;과도한 부양가족&#x27;**입니다. 흥부의 많은 자식들은 노동력이 되기보다 소비의 주체가 되어 빈곤의 악순환을 가속화했습니다.</li></ul><hr id="2ffe264a-0fdc-803d-9667-cc507f035533" dir="auto"/><h3 id="2ffe264a-0fdc-801f-a750-f01bf31aea76" class="" dir="auto">3. 핵심 질문: &quot;왜 놀부는 돈이 썩어나는데 흥부에게 한 푼도 안 줬을까?&quot;</h3><p id="2ffe264a-0fdc-8011-9bd5-d91bf7a2d2f1" class="" dir="auto">가족임에도 불구하고 놀부가 그토록 매정했던 이유는 세 가지로 해석할 수 있습니다.</p><h3 id="2ffe264a-0fdc-8012-8634-d9e4736dee28" class="" dir="auto">① &quot;이건 낭비가 아니라 &#x27;투자 실패&#x27;다&quot; (경제적 합리성)</h3><p id="2ffe264a-0fdc-80f6-bb81-f9c3e3494ee0" class="" dir="auto">놀부 입장에서 흥부에게 쌀을 주는 것은 &#x27;기부&#x27;가 아니라 **&#x27;회수 불가능한 매몰 비용(Sunk Cost)&#x27;**입니다. 흥부는 쌀을 받아도 그걸 불려서 자립할 능력이 없습니다. 먹고 나면 또다시 손을 벌릴 것이 뻔합니다.<br/>놀부는 **&quot;물고기를 잡아주는 것(원조)은 의존성만 키운다&quot;**고 판단했을 것입니다. (물론 물고기 잡는 법을 안 가르쳐준 건 놀부의 잘못입니다.)</p><h3 id="2ffe264a-0fdc-80b0-9d78-cace33aeedaf" class="" dir="auto">② &quot;가문의 자본(Capital)을 쪼갤 수 없다&quot; (장자 상속의 의무)</h3><p id="2ffe264a-0fdc-8037-97c9-fb393c4a1d95" class="" dir="auto">당시 장남의 의무는 재산을 불려 가문을 빛내는 것입니다. 만약 놀부가 흥부에게 재산을 떼어주기 시작하면, 나중에 흥부의 자식들이 또 찾아올 것이고, 결국 본가(本家)의 재산 규모가 줄어들어 가문의 격이 떨어집니다. 놀부는 <strong>자신의 평판이 나빠지더라도 가문의 자본을 독점하여 지키는 것</strong>을 최우선 과제로 삼은 것입니다.</p><h3 id="2ffe264a-0fdc-8022-b1d7-ffdac5d4551a" class="" dir="auto">③ 흥부의 &#x27;무대책&#x27;에 대한 징벌적 태도</h3><p id="2ffe264a-0fdc-80ad-95fb-e1aad13fcf8a" class="" dir="auto">놀부의 대사를 보면 흥부의 무능력과 무계획성을 비난하는 대목이 많습니다.</p><blockquote id="2ffe264a-0fdc-8044-bc40-f60c58cd50cf" class="" dir="auto"><em>&quot;너는 팔다리 멀쩡한 놈이 일할 생각은 안 하고 자식만 줄줄이 낳아놓고 나한테 손을 벌리느냐?&quot;</em><br/>이는 당시 <strong>게으르고 무능한 양반들에 대한 비판 의식</strong>이 놀부의 입을 통해 표출된 것입니다. 놀부는 흥부가 굶주림이라는 극한 상황에 몰려야만 비로소 정신을 차리고 막노동이라도 할 것이라고(실제로 흥부는 매품팔이까지 하게 됨) 생각했을지 모릅니다.</blockquote><hr id="2ffe264a-0fdc-8000-93fa-cf0eb4fd32fa" dir="auto"/><h3 id="2ffe264a-0fdc-8088-bdeb-f40da6e4852c" class="" dir="auto">📝 요약</h3><p id="2ffe264a-0fdc-80b5-9839-d5d5f14028a0" class="" dir="auto"><strong>&quot;놀부는 나쁜 놈이 아니라, 자본주의적 인간형의 시초였다.&quot;</strong></p><p id="2ffe264a-0fdc-80fb-b26a-cffcf1a6e26b" class="" dir="auto">놀부가 흥부에게 한 푼도 주지 않은 것은 단순한 악행이 아니라, **&quot;능력 없는 혈육에게 자산을 분배하느니, 차라리 독점하여 가문의 경쟁력을 키우겠다&quot;**는 냉혹한 <strong>조선 후기 신흥 부유층의 경제 논리</strong>였습니다.</p><p id="2ffe264a-0fdc-804d-b493-e1c337b1796c" class="" dir="auto">반면 흥부는 변화된 세상에서 적응하지 못하고 옛 도덕에 호소하다가 처참하게 실패한 인물상을 보여줍니다. 결국 흥부전은 <strong>&#x27;전통적 윤리(흥부)&#x27;와 &#x27;새로운 물질적 욕망(놀부)&#x27;이 충돌하던 시대의 보고서</strong>라고 할 수 있습니다.</p><p id="2ffe264a-0fdc-8034-a69c-c41494ba0e3d" class="" dir="auto">&lt;!-- tools: web_search</p></div></details><details id="2ffe264a-0fdc-8015-ab63-eb405e19c1a1" open="" class="toggle" dir="auto"><summary><strong>사회 경제적으로 거대한 지각 변동이 일어난 시기란 어떤 일들이 있어 구체적으로 조사해줘 그리고 장자 우대 상속&#x27;**이 강화의 이유는 뭐야</strong></summary><div class="indented"><p id="2ffe264a-0fdc-80a8-959a-e1891369eccf" class="" dir="auto">흥부와 놀부 이야기의 배경이기도 한 **조선 후기(17세기~19세기)**는 그야말로 ‘격변의 시기’였습니다. 질문하신 대로 사회·경제적으로 거대한 지각 변동이 일어난 구체적인 사건들과, 그 흐름 속에서 왜 ‘장자(맏아들) 우대 상속’이 강화되었는지 정리해 드립니다.</p><hr id="2ffe264a-0fdc-809d-bed8-fb155b91b53b" dir="auto"/><h3 id="2ffe264a-0fdc-8096-93e8-c335adb53ac2" class="" dir="auto">1. 사회·경제적 거대한 지각 변동: 구체적 현상들</h3><p id="2ffe264a-0fdc-801c-8bcb-c6a7dc3164dc" class="" dir="auto">조선 후기는 임진왜란과 병자호란 이후, 기존의 질서가 무너지고 새로운 욕망과 자본이 꿈틀대던 시기입니다.</p><h3 id="2ffe264a-0fdc-80f8-8ee7-dfd0a2985d34" class="" dir="auto">① 농업의 혁명: 모내기법(이앙법)과 광작(廣作)</h3><ul id="2ffe264a-0fdc-8029-9386-f443a844b78a" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>사건:</strong> 전국적으로 <strong>모내기법</strong>이 보급되었습니다.</li></ul><ul id="2ffe264a-0fdc-8031-8ae7-eb404cbc55fe" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>변화:</strong> 잡초 제거 일손이 획기적으로 줄어들면서, 한 사람이 농사지을 수 있는 땅의 면적이 넓어졌습니다. 이를 **광작(넓게 짓는다)**이라고 합니다.</li></ul><ul id="2ffe264a-0fdc-80b0-a42a-c5439d8f2947" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>결과:</strong> 소수의 농민은 넓은 땅을 경작해 **부농(부자 농민)**이 되었지만, 대다수 농민은 땅을 빌리지 못해 <strong>임노동자</strong>로 전락하거나 고향을 떠났습니다. (흥부가 빈민이 된 경제적 배경입니다.)</li></ul><h3 id="2ffe264a-0fdc-809e-97ca-c7358a1a05ab" class="" dir="auto">② 상업의 발달과 화폐 유통</h3><ul id="2ffe264a-0fdc-806d-be01-ee0f0595de29" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>사건:</strong> <strong>대동법</strong>(특산물 대신 쌀/동전으로 세금 납부) 시행과 <strong>상평통보</strong>의 전국적 유통.</li></ul><ul id="2ffe264a-0fdc-806f-8558-e6a28f4d70fa" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>변화:</strong> 세금을 걷어 물건을 사다 나르는 관허 상인인 **공인(貢人)**이 등장했고, 사상(사설 상인)들이 성장하여 전국적인 유통망을 장악했습니다. (예: 한강의 경강상인, 개성의 송상)</li></ul><ul id="2ffe264a-0fdc-8051-9a69-fd5af17ba9ee" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>결과:</strong> 농업보다 상업으로 돈을 버는 것이 빠르다는 인식이 생겼고, 돈이면 양반 신분도 살 수 있는 <strong>금권 만능주의</strong> 풍조가 생겨났습니다.</li></ul><h3 id="2ffe264a-0fdc-8085-a93a-f63de85c0ba2" class="" dir="auto">③ 신분제의 붕괴 (양반의 급증)</h3><ul id="2ffe264a-0fdc-801d-8d6b-ce23e5185824" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>사건:</strong> <strong>공명첩</strong>(이름이 비어 있는 관직 임명장) 판매와 족보 위조.</li></ul><ul id="2ffe264a-0fdc-80ff-b5d6-f5f1a4a33a13" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>변화:</strong> 임란 이후 국가 재정이 바닥나자 정부는 돈을 받고 신분을 팔았습니다. 부유해진 농민과 상인들은 돈을 내고 양반이 되었습니다.</li></ul><ul id="2ffe264a-0fdc-809a-9404-e72786040001" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>결과:</strong> 조선 초기 10% 남짓하던 양반 인구가 후기에는 60~70%까지 치솟았습니다. 이로 인해 &#x27;가난한 양반(잔반)&#x27;과 &#x27;돈 많은 평민&#x27;이 뒤섞이며 기존 신분 질서가 힘을 잃었습니다.</li></ul><hr id="2ffe264a-0fdc-80e2-9499-d9e256791a0c" dir="auto"/><h3 id="2ffe264a-0fdc-809a-b399-c8690fb0d186" class="" dir="auto">2. 장자 우대 상속이 강화된 이유</h3><p id="2ffe264a-0fdc-80a6-a8b4-fbff436014f1" class="" dir="auto">조선 전기까지만 해도 아들·딸 구분 없이 재산을 똑같이 나누는 <strong>균분 상속</strong>이 원칙이었습니다. (제사도 돌아가며 지냈습니다.) 그러나 <strong>17세기 후반</strong>부터 장자(맏아들)에게 몰아주는 방식으로 급격히 변했습니다. 그 이유는 다음과 같습니다.</p><h3 id="2ffe264a-0fdc-80d0-8e90-d4b56d4d94bd" class="" dir="auto">① 성리학적 종법(宗法) 질서의 강화</h3><ul id="2ffe264a-0fdc-8000-bf3d-c71ee821842c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">전란 이후 사회가 혼란해지자, 양반 사대부들은 사회 기강을 잡기 위해 성리학 예법인 <strong>주자가례</strong>를 더욱 엄격하게 적용하기 시작했습니다.</li></ul><ul id="2ffe264a-0fdc-801f-9570-cccbb0f1c6c1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">가문의 혈통을 중시하는 <strong>부계 중심 사회</strong>로 굳어지면서, 가문의 대를 잇는 &#x27;장자&#x27;의 권위가 절대적으로 높아졌습니다.</li></ul><h3 id="2ffe264a-0fdc-80d2-a315-c96ea5f7f35c" class="" dir="auto">② 가문의 경제력 보존 (생존 전략)</h3><ul id="2ffe264a-0fdc-80b8-b096-e02226332e48" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>재산 분산 방지:</strong> 자식들에게 재산을 똑같이 나누어 주다 보니(N분의 1), 대를 거듭할수록 가문의 경제적 기반이 약해지는 문제가 발생했습니다.</li></ul><ul id="2ffe264a-0fdc-8098-9d6c-ea64c0ce3857" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>집중 투자:</strong> 급변하는 경제 상황 속에서 가문이 살아남으려면, <strong>재산을 맏아들에게 집중</strong>시켜 &#x27;종가(본가)&#x27;의 위세를 유지하는 것이 유리하다고 판단했습니다. 즉, 가문의 몰락을 막기 위한 고육지책이기도 했습니다.</li></ul><h3 id="2ffe264a-0fdc-805d-9c1c-ea437c2d0988" class="" dir="auto">③ 제사 비용의 부담</h3><ul id="2ffe264a-0fdc-80f6-8344-e2da4ae71fb1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">양반의 수가 급증하면서, 자신이 &#x27;진짜 뼈대 있는 가문&#x27;임을 과시하기 위해 <strong>조상 제사</strong>와 족보 관리에 엄청난 돈을 썼습니다.</li></ul><ul id="2ffe264a-0fdc-806d-8e55-db7894038282" class="bulleted-list" dir="auto"><li style="list-style-type:disc">제사를 주관하는 맏아들이 그 막대한 비용을 감당해야 했으므로, 그 보상 차원에서 재산의 대부분(토지와 노비)을 맏아들에게 상속하게 되었습니다.</li></ul><hr id="2ffe264a-0fdc-80a4-9c41-e40c4f181647" dir="auto"/><h3 id="2ffe264a-0fdc-809c-b74d-d060b2b09987" class="" dir="auto">3. 요약 및 연결 (흥부전과의 관계)</h3><p id="2ffe264a-0fdc-8040-a702-e7b2d2c18dc7" class="" dir="auto">조선 후기는 <strong>&quot;능력 있으면 평민도 부자가 되고, 무능하면 양반도 거지가 되는&quot;</strong> 무한 경쟁의 시대였습니다.</p><p id="2ffe264a-0fdc-8021-a51b-fe9659f11710" class="" dir="auto">이러한 불안 속에서 가문들은 **&quot;재산을 흩어지게 하느니 맏아들(장자)에게 몰아주어 가문이라도 지키자&quot;**는 전략을 택했습니다.</p><ul id="2ffe264a-0fdc-8058-ad7a-e3440bcd3942" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>놀부:</strong> 장자 프리미엄으로 부모의 재산을 독차지하고, 광작과 상업적 마인드로 부를 증식한 인물.</li></ul><ul id="2ffe264a-0fdc-8011-8e18-c86e0dc9a26c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>흥부:</strong> 장자가 아니라는 이유로 상속에서 배제되고, 농토를 잃고 임노동자로 전락한 몰락 양반.</li></ul><p id="2ffe264a-0fdc-80e3-bf02-fcd3c573760d" class="" dir="auto">결국 장자 우대 상속의 강화는 단순한 욕심 때문이 아니라, <strong>급변하는 사회 경제적 위기 속에서 가문을 유지하기 위한 당시 지배층의 생존 전략</strong>이었다고 볼 수 있습니다.</p><p id="2ffe264a-0fdc-800c-b00c-f89fb27ac992" class="" dir="auto">&lt;!-- tools: none</p></div></details><details id="2ffe264a-0fdc-80ce-b8ab-f712704e1292" open="" class="toggle" dir="auto"><summary><strong>왜 아버지는 놀부에게 흥부와 재산을 반반 나눠가지라고 했을까?</strong></summary><div class="indented"><p id="2ffe264a-0fdc-8038-b60c-ea726f84533c" class="" dir="auto">질문하신 내용은 <strong>&lt;흥부전&gt;이라는 소설이 가진 문학적 장치</strong>와 <strong>당대 사람들의 심리</strong>를 이해하는 데 매우 중요한 포인트입니다.</p><p id="2ffe264a-0fdc-80b3-90bc-fb4cf8fb7e2d" class="" dir="auto">역사적으로는 &#x27;장자(큰아들) 몰빵&#x27; 상속이 굳어지던 시기였음에도 불구하고, 왜 작품 속 아버지는 **&quot;형제가 화목하게 재산을 반반 나누라&quot;**는 유언을 남겼을까요? 여기에는 몇 가지 핵심적인 이유가 있습니다.</p><hr id="2ffe264a-0fdc-80ca-804d-e7747dab23ca" dir="auto"/><h3 id="2ffe264a-0fdc-80df-a3a5-ebacd0334d5e" class="" dir="auto">1. 놀부를 &#x27;확실한 악인&#x27;으로 만들기 위한 장치 (명분) 😈</h3><p id="2ffe264a-0fdc-8000-a56d-e4bc78812469" class="" dir="auto">만약 아버지가 아무 말 없이 돌아가셨거나, 당시 사회 분위기대로 &quot;장남인 놀부가 제사를 모셔야 하니 재산을 다 가져라&quot;라고 했다면 어떻게 될까요?</p><ul id="2ffe264a-0fdc-804b-9db7-d585afae083f" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>놀부의 행동에 정당성이 생깁니다:</strong> 놀부가 흥부를 쫓아내는 것은 너무 매정한 일이지만, 당시 법과 관습(장자 우대 상속)을 따랐을 뿐이라고 변명할 여지가 생깁니다.</li></ul><ul id="2ffe264a-0fdc-8054-8fe6-fe51af226cfa" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>유언의 효과:</strong> 하지만 아버지가 명확하게 **&quot;나누라&quot;**고 유언을 남김으로써, 놀부는 단순히 욕심 많은 형이 아니라 **&#x27;부모의 말씀을 어긴 불효자&#x27;**가 됩니다. 조선 시대에 &#x27;불효&#x27;는 가장 큰 죄악 중 하나였습니다.<ul id="2ffe264a-0fdc-8053-b152-e6fb676401d0" class="bulleted-list" dir="auto"><li style="list-style-type:circle">즉, 이 설정은 독자들로 하여금 놀부를 **&#x27;변명의 여지가 없는 나쁜 놈&#x27;**으로 인식하게 만드는 가장 강력한 장치입니다.</li></ul></li></ul><h3 id="2ffe264a-0fdc-80a8-b2cb-cc0cab30a090" class="" dir="auto">2. 작품의 핵심 주제: &#x27;형제간의 우애&#x27; 강조 👨‍❤️‍👨</h3><p id="2ffe264a-0fdc-800a-a047-e4278b5e3a8c" class="" dir="auto">&lt;흥부전&gt;의 표면적인 주제는 권선징악이지만, 그 내면에는 유교적 덕목인 **&#x27;우애(형제간의 사랑)&#x27;**가 깔려 있습니다.</p><ul id="2ffe264a-0fdc-80c8-8269-c856ec2496d4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">아버지는 재산 그 자체보다 **&quot;너희 둘이 싸우지 말고 화목하게 지내라&quot;**는 가치를 더 중요하게 여긴 인물로 그려집니다.</li></ul><ul id="2ffe264a-0fdc-800c-b174-ed42dcdd20ca" class="bulleted-list" dir="auto"><li style="list-style-type:disc">아버지가 재산을 반반 나누라고 한 것은 <strong>&#x27;물질적 공평함&#x27;이 &#x27;형제간의 화목&#x27;을 유지하는 기반</strong>이라고 보았기 때문입니다. 이를 어기고 독차지한 놀부는 가정의 화목을 깨뜨린 파괴자가 되는 구조입니다.</li></ul><h3 id="2ffe264a-0fdc-807f-817d-c23310c354ed" class="" dir="auto">3. 변화하는 시대에 대한 민중들의 반감과 아쉬움 반영 😢</h3><p id="2ffe264a-0fdc-80b9-9f1a-d5297a3e295d" class="" dir="auto">앞선 답변에서 말씀드린 것처럼, 조선 후기는 <strong>&#x27;자녀 균분 상속(똑같이 나누기)&#x27;에서 &#x27;장자 우대 상속(큰아들 몰빵)&#x27;으로 넘어가던 과도기</strong>였습니다.</p><ul id="2ffe264a-0fdc-800b-8895-ea928fccc2b6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이 소설을 읽거나 듣던 당시의 평범한 둘째, 셋째 아들들(민중들) 입장을 생각해 볼까요? 갑자기 형이 제사를 핑계로 재산을 다 가져가는 사회 분위기가 억울하고 야속했을 것입니다.</li></ul><ul id="2ffe264a-0fdc-8011-b529-e4a15f8ecf13" class="bulleted-list" dir="auto"><li style="list-style-type:disc">사람들은 마음속으로 **&quot;그래도 옛날처럼, 혹은 부모님 마음처럼 형제가 똑같이 나누는 게 정의로운 것 아닌가?&quot;**라는 생각을 가지고 있었을 겁니다.</li></ul><ul id="2ffe264a-0fdc-80b0-96a2-e420e57a9287" class="bulleted-list" dir="auto"><li style="list-style-type:disc">작품 속 아버지의 유언은 이러한 **민중들의 보편적인 바람(공평한 분배에 대한 향수)**을 대변합니다.</li></ul><h3 id="2ffe264a-0fdc-8028-9621-ca23411a55ab" class="" dir="auto">4. 갈등의 극대화를 통한 카타르시스 💥</h3><p id="2ffe264a-0fdc-80e8-a1b6-f1b71e026d3c" class="" dir="auto">이야기 구조상, 아버지가 공평함을 주문했음에도 놀부가 이를 무참히 짓밟고 흥부를 &#x27;빈털터리&#x27;로 내쫓아야 갈등이 극대화됩니다.</p><ul id="2ffe264a-0fdc-80eb-bece-f9da5ecc956d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">가장 공평해야 할 부모님의 명령(유언)이 있었음에도, 가장 불공평한 처사(빈손 축출)를 당했기에 흥부의 비극이 강조됩니다.</li></ul><ul id="2ffe264a-0fdc-80b8-8dc4-ec120ae4fe81" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이러한 바닥까지 떨어진 비극이 있어야, 나중에 흥부가 제비 박을 타서 부자가 되었을 때의 **반전 쾌감(카타르시스)**이 훨씬 커지게 됩니다.</li></ul><hr id="2ffe264a-0fdc-8058-aaab-dae9a7d58464" dir="auto"/><h3 id="2ffe264a-0fdc-8021-ae87-d647a685c662" class="" dir="auto">요약</h3><p id="2ffe264a-0fdc-80e0-b8a3-f7273f81d896" class="" dir="auto">아버지가 재산을 반반 나누라고 한 이유는 단순히 착해서가 아니라, <strong>놀부의 탐욕을 &#x27;불효&#x27;라는 절대악으로 규정</strong>하고, 당시 점차 사라져가는 <strong>&#x27;공평한 분배&#x27;라는 이상적인 가치를 옹호</strong>하기 위해서였다고 볼 수 있습니다.</p><p id="2ffe264a-0fdc-80d9-995c-d8cc450995f1" class="" dir="auto">&lt;!-- tools: none</p></div></details><details id="2ffe264a-0fdc-8091-b5a9-c480b542378e" open="" class="toggle" dir="auto"><summary><strong>흥부가 만난 제비가 상징하는 건 뭐야 흥부는 스스로 돈을 벌 수 없었던 이유가 있나?</strong></summary><div class="indented"><p id="2ffe264a-0fdc-80af-b30f-f19239098759" class="" dir="auto">흥부와 놀부 이야기의 핵심을 꿰뚫는 아주 날카로운 질문입니다. 단순히 &#x27;착한 사람은 복을 받는다&#x27;는 교훈 너머에 있는 <strong>상징성</strong>과 <strong>시대적 현실</strong>을 파악하면, 웹툰으로 재해석할 때 훨씬 입체적인 캐릭터를 만들 수 있습니다.</p><p id="2ffe264a-0fdc-8051-9d67-d914a1e153fe" class="" dir="auto">질문하신 두 가지 포인트에 대해 문학적·역사적 관점에서 분석해 드리겠습니다.</p><hr id="2ffe264a-0fdc-800b-8856-fd4c8f5c1dc1" dir="auto"/><h3 id="2ffe264a-0fdc-8030-b39b-eeed717a6ab3" class="" dir="auto">1. 제비(Swallow)는 무엇을 상징하는가?</h3><p id="2ffe264a-0fdc-80d6-90b9-ca76b37f0b93" class="" dir="auto">전통적인 해석과 현대적(재해석) 관점에서 제비는 단순한 새 이상의 의미를 가집니다.</p><p id="2ffe264a-0fdc-8078-9345-c6f055ff818b" class="" dir="auto"><strong>① 신의 사자(Messenger)와 심판관</strong></p><ul id="2ffe264a-0fdc-8006-ad26-df279f332783" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>전통적 의미:</strong> 제비는 인간계와 신계(강남)를 연결하는 매개체입니다. 흥부의 선행과 놀부의 악행을 하늘(신)에게 전달하고, 그에 합당한 대가(박씨)를 가져오는 &#x27;권선징악의 집행관&#x27; 역할을 합니다.</li></ul><ul id="2ffe264a-0fdc-80f1-b9ad-da2a5737d7d2" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>봄과 희망:</strong> 겨울이 지나고 봄에 찾아오는 철새로, 춥고 배고픈 흥부에게 새로운 시작과 생명력을 알리는 상징입니다.</li></ul><p id="2ffe264a-0fdc-8036-bcd7-d506849cb377" class="" dir="auto"><strong>② 외부의 조력자 혹은 &#x27;기회&#x27; (재해석 관점)</strong></p><ul id="2ffe264a-0fdc-8031-897d-f791260cf1bd" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>무역상/중개인:</strong> 당시 조선 후기는 상품 화폐 경제가 발달하던 시기였습니다. 제비가 가져온 &#x27;박씨&#x27;는 단순한 씨앗이 아니라, <strong>외부 세계(강남)에서 들여온 새로운 문물, 기술, 혹은 무역 아이템</strong>을 상징할 수 있습니다.</li></ul><ul id="2ffe264a-0fdc-80c5-bbbf-c9ec33ba85dc" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>뜻밖의 횡재(Luck):</strong> 노력으로 해결되지 않는 가난을 한방에 해결해주는 로또 같은 &#x27;운&#x27;을 상징합니다. 이는 당대 민중들이 구조적 가난을 벗어날 방법이 &#x27;기적&#x27; 밖에 없었다는 슬픈 현실을 보여주기도 합니다.</li></ul><blockquote id="2ffe264a-0fdc-8043-9cb9-c694fab7aabb" class="" dir="auto"><strong>💡 웹툰 재해석 아이디어:</strong><br/>제비를 **&#x27;해외 투자자&#x27;**나 <strong>&#x27;새로운 비즈니스 파트너&#x27;</strong>, 혹은 <strong>&#x27;미래에서 온 정보&#x27;</strong> 등으로 설정해볼 수 있습니다. 흥부는 이들이 주는 작은 기회(박씨)를 성실함으로 대박(금은보화)으로 키워낸 인물로 묘사할 수 있습니다.</blockquote><hr id="2ffe264a-0fdc-801b-b8e8-ec331a880f40" dir="auto"/><h3 id="2ffe264a-0fdc-80b6-8f7c-eeae55c3188d" class="" dir="auto">2. 흥부는 왜 스스로 돈을 벌 수 없었나?</h3><p id="2ffe264a-0fdc-80af-8d6f-f01d44d481be" class="" dir="auto">흥부가 단순히 게을러서 가난했던 것은 아닙니다. 판소리 원문이나 시대적 배경을 보면 흥부는 **&#x27;돈을 벌 수 없는 구조적 한계&#x27;**를 가진 인물 유형(몰락 양반)을 대변합니다.</p><p id="2ffe264a-0fdc-80d2-98e1-d159f8cb31b1" class="" dir="auto"><strong>① &#x27;몰락 양반&#x27;의 딜레마 (체면 vs 생존)</strong></p><ul id="2ffe264a-0fdc-80ad-9aed-f7fa3c5721e1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">흥부는 뼈대 있는 양반 가문의 자손입니다. 조선 시대 양반은 육체노동이나 장사를 천하게 여겼습니다.</li></ul><ul id="2ffe264a-0fdc-80db-9ace-f04730449bea" class="bulleted-list" dir="auto"><li style="list-style-type:disc">가세가 기울었음에도 불구하고, <strong>&#x27;글 읽는 선비&#x27;라는 정체성</strong> 때문에 적극적으로 농사를 짓거나 장사를 하기 어려웠습니다. 이는 당시 급변하는 경제 상황에 적응하지 못한 무능력한 지식인을 풍자합니다.</li></ul><p id="2ffe264a-0fdc-806e-9485-fc11d5e4ed9f" class="" dir="auto"><strong>② 할 줄 아는 것이 없는 &#x27;무능력&#x27;</strong></p><ul id="2ffe264a-0fdc-80ea-b494-d7223e431d39" class="bulleted-list" dir="auto"><li style="list-style-type:disc">판소리 사설을 보면 흥부가 돈을 벌기 위해 시도한 일들이 나옵니다. (짚신 삼기, 남의 집 물 길어주기, 멍석 짜기 등)</li></ul><ul id="2ffe264a-0fdc-80cc-8c8c-ff3d615bbf43" class="bulleted-list" dir="auto"><li style="list-style-type:disc">하지만 평생 공부만 했기에 <strong>기술이 서툴러서</strong> 품삯을 제대로 받지 못했습니다. 육체적으로도 노동을 감당할 만큼 건강하지 못했거나 요령이 없었던 것으로 묘사됩니다.</li></ul><p id="2ffe264a-0fdc-8016-a908-f2b1b4a13929" class="" dir="auto"><strong>③ 매품팔이 (비극적 현실)</strong></p><ul id="2ffe264a-0fdc-80b7-a4f0-c450535cf758" class="bulleted-list" dir="auto"><li style="list-style-type:disc">흥부가 돈을 벌기 위해 **&#x27;매품(남 대신 곤장을 맞아주고 돈을 받는 일)&#x27;**까지 하려 했다는 대목은 매우 중요합니다.</li></ul><ul id="2ffe264a-0fdc-8016-8760-dfc4ec9de097" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이는 흥부가 노력을 안 한 것이 아니라, <strong>할 수 있는 모든 처절한 수단을 썼음에도</strong> 대가족(자식 20~30명 설정)을 부양하기엔 역부족이었음을 보여줍니다. 당시 사회가 가난한 자에게 얼마나 가혹했는지를 보여주는 장치입니다.</li></ul><p id="2ffe264a-0fdc-80df-be00-d8bfd7d151b2" class="" dir="auto"><strong>④ 토지 소유 구조의 변화</strong></p><ul id="2ffe264a-0fdc-8042-8f1c-e27ccde4c01d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">형 놀부는 장자 상속의 관습을 이용해 부모의 유산을 독차지했습니다. (조선 후기, 장자 우대 상속으로 변화하던 시기 반영)</li></ul><ul id="2ffe264a-0fdc-80a3-b83a-f090967fa1ca" class="bulleted-list" dir="auto"><li style="list-style-type:disc">농경 사회에서 **땅(생산 수단)**이 없는 흥부는 아무리 노력해도 소작농 신세를 벗어날 수 없었습니다. 즉, <strong>자본과 생산 수단의 부재</strong>가 가난의 근본 원인입니다.</li></ul><hr id="2ffe264a-0fdc-80f1-a32e-cd23820f27f1" dir="auto"/><h3 id="2ffe264a-0fdc-80f6-8bfb-d06706d33405" class="" dir="auto">📝 요약 및 재해석 팁</h3><table id="2ffe264a-0fdc-80a7-a8c4-cb97ef4d5da1" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="2ffe264a-0fdc-80d6-956f-ff255cdd764d" dir="ltr"><th id="nmYd" class="simple-table-header-color simple-table-header">구분</th><th id="w|&lt;a" class="simple-table-header-color simple-table-header">흥부 (Heungbu)</th><th id="bpS&gt;" class="simple-table-header-color simple-table-header">놀부 (Nolbu)</th></tr></thead><tbody><tr id="2ffe264a-0fdc-803b-adf7-f2be645eb2fa" dir="ltr"><td id="nmYd" class=""><strong>상징</strong></td><td id="w|&lt;a" class="">몰락한 양반, 도덕적 이상주의자</td><td id="bpS&gt;" class="">신흥 부농, 자본주의적 현실주의자</td></tr><tr id="2ffe264a-0fdc-80ae-8f9d-eae8f118de3a" dir="ltr"><td id="nmYd" class=""><strong>경제관</strong></td><td id="w|&lt;a" class="">유교적 명분 중시 (실리 부족)</td><td id="bpS&gt;" class="">이익과 축재 중시 (수단 방법 안 가림)</td></tr><tr id="2ffe264a-0fdc-8091-bebf-ccbfdd4df754" dir="ltr"><td id="nmYd" class=""><strong>제비</strong></td><td id="w|&lt;a" class="">기적, 구원, 선행에 대한 보상</td><td id="bpS&gt;" class="">착취의 대상, 더 큰 욕심의 도구</td></tr></tbody></table><p id="2ffe264a-0fdc-8077-98f8-dd4d8080b76d" class="" dir="auto"><strong>웹툰 작가적 시점의 결론:</strong><br/>흥부는 단순히 착해서 가난한 것이 아니라, **&quot;변화하는 세상(자본주의 맹아기)에 적응하지 못한 고학력 무능력자&quot;**였고, 제비는 그런 그에게 시스템 밖에서 날아온 **&quot;초자연적인 구제책&quot;**이었습니다.</p><p id="2ffe264a-0fdc-80c9-96f1-c92f50b00a6b" class="" dir="auto">이 설정을 현대물로 가져온다면, 흥부를 **&#x27;고스펙이지만 실무 능력 없는 만년 고시생&#x27;**이나 **&#x27;사양 산업에 종사하는 가장&#x27;**으로, 제비를 **&#x27;유튜브 알고리즘&#x27;**이나 <strong>&#x27;비트코인&#x27;</strong> 같은 예측 불가능한 성공의 기회로 비유해봐도 재미있을 것입니다.</p><p id="2ffe264a-0fdc-8089-b3ca-c4b2c18ddda4" class="" dir="auto">&lt;!-- tools: web_search</p></div></details><p id="2ffe264a-0fdc-8035-9fa9-c94e71523313" class="" dir="auto">
+</p><p id="2ffe264a-0fdc-80cb-95b6-c7bd6b20609b" class="" dir="auto">
+</p><p id="2ffe264a-0fdc-8081-8b2b-dbcd692004f4" class="" dir="auto">
+</p></div></article></body></html>

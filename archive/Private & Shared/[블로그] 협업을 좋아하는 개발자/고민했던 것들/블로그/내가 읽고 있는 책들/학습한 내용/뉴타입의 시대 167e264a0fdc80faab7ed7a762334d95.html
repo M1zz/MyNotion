@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>뉴타입의 시대</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="167e264a-0fdc-80fa-ab7e-d7a762334d95" class="page sans" data-notion-page-icon="🆕"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="🆕"></span></div><h1 class="page-title" dir="auto">뉴타입의 시대</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/arrow-circle-down_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="selected-value select-value-color-default">배우는 방법</span></td></tr><tr class="property-row property-row-select"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/arrow-circle-down_gray.svg" style="width:14px;height:14px;display:block"/></span>카테고리</th><td><span class="selected-value select-value-color-orange">미래학</span></td></tr></tbody></table></header><div class="page-body"><nav id="168e264a-0fdc-80ba-804c-f7cf7bb7f7a5" class="block-color-gray table_of_contents" data-notion-highlight="gray" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#168e264a-0fdc-8022-8661-c4f7bbab7c26">변화를 만드는 6가지 트렌드</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#168e264a-0fdc-804d-b9ab-c6a29d769032">물질은 풍요롭지만 삶의 방향성을 잃어간다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#168e264a-0fdc-8028-8135-f9783a91e22b">정답을 찾는 일보다 문제를 발견하는 일이 중요해졌다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#168e264a-0fdc-803e-83b5-f84c5058597b">수요를 넘어서는 쓸모없는 일자리와 노동의 대두</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#168e264a-0fdc-80a6-a228-c6f88f5bd11d">사회 전반에 변동성, 불확실성, 복잡성, 모호성이 넘친다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#168e264a-0fdc-80a3-8e26-dc8e2a99a834">규모의 경제가 더 이상 통하지 않는다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#168e264a-0fdc-80e3-b906-cbac7b4eb596">인생은 길어지고 기업의 수명은 짧아졌다</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#168e264a-0fdc-8025-824f-dfca4e47be49">뉴타입은 어떻게 가치를 만들어 내는가?</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#168e264a-0fdc-80e0-969a-f474e9979c7f">문제 발견 - 문제를 풀기보다 발견해 제안한다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#168e264a-0fdc-8019-99d4-d7dd600dadf3">과제 설정 - 혁신적인 해결책보다 탁월한 과제를 만들어낸다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-80b7-985a-f641bb2318d7">무엇이 혁신의 발목을 붙잡는가</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#168e264a-0fdc-80d1-90ce-d9ce6c8d08ba">구상력 - 미래에 대한 예측 대신 미래를 구상한다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-8069-bb33-e1f4fa19dcd0">인공지능에 대체될 직업을 생각해봐야 소용없다</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#168e264a-0fdc-8087-b74e-c0542cd1a88b">뉴타입은 어떻게 경쟁하는가</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#168e264a-0fdc-8036-99f9-fcd558f93ded">의미의 힘 - 일의 의미를 제시해 동기를 부여한다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-80d5-b0b3-ce96382d1dce">동기부여 없이 일하는 현대인들</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-80bb-8170-e708533495d1">의욕은 의미에 따라 증감된다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-809a-b6b8-f60f2e9e05bb">밀레니얼 세대와 의미라는 동기부여</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-80a6-b65b-fb7c0de246b2">전쟁을 없애겠다는 미션을 내건 저가 항공사</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#168e264a-0fdc-8082-82db-fc090b608da6">한계비용 제로 - 하고 싶은 일에 철저하게 집중한다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#168e264a-0fdc-803f-b30d-dddd3de10b6c">포지셔닝 - 의미 있는 상품으로 독자적 시장을 공략한다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-809f-9eb5-ed8fca5cfbaa">도움이 되지만 의미는 없는 상품 시장</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-8042-b523-f12dcfba9d9d">의미 있는 제품이 비싸게 팔린다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-8093-b993-e9a85ce5fcb0">의미는 모방할 수 없다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#168e264a-0fdc-80bf-94c5-f14051f60970">리더십 - 공감할 수 있는 목적과 이유를 제시한다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-8099-ae1a-cbc9796734b6">리더십은 배경 의존적이다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-80e1-86d4-cce68cd11bb4">목적과 이유는 왜 중요한가</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-80ee-a9d1-dfa4b442a656">What의 요건은 공감</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-8041-bf64-da36f6f25938">명료한 비전을 제시하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-80d6-b7d2-d498e812bf49">전쟁의 의미와 스토리를 부여한 처칠의 명연설</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#168e264a-0fdc-808b-a2c0-e27427f6437e">뉴타입은 어떻게 사고하는가</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#168e264a-0fdc-801e-9f65-e1465e387489">논리와 직감 - 논리와 직감으로 의사결정의 질을 높인다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-80a7-92f3-c85b12b4b108">왜 기업은 분석 마비에 빠졌을까?</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-803e-bd86-f9ca90ceda2b">논리와 직감을 유연하게 활용한다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#169e264a-0fdc-80ad-ba35-e54ae9e4d6e2">우연성 - 의도적으로 전략적 우연성을 채택한다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-805e-a65b-ebb9a71633fa">자연계에는 왜 오류가 존재하는가</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8077-a9b4-fa756e4a557f">혁신 기업들의 전략적 우연성</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-80fa-b7c9-ced5f6b4665a">혁신과 상업의 딜레마</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-801d-b25f-dc617a756a4f">혁신에 요구되는 야생적 사고</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#169e264a-0fdc-8024-ab56-e72aced4b4d7">미의식 - 규칙보다 자신의 감각을 따른다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8053-aa9e-c8a992acb202">제 뜻대로 판단하고 행동해야 하는 이들</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80ac-95fb-f7f1b5b4eac9">규칙만 지키면 된다는 사고가 파멸을 부른다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-80d6-919a-d8022f053719">불확실한 시대의 판단 기준</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80c0-91d7-f0567ccb621b">구글의 전략적 판단의 기준</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#169e264a-0fdc-803c-8016-db84b875f288">의사결정 - 여러 기준을 살피며 동시에 균형을 잡는다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8037-998c-e81ff06a8019">양적 지표는 무의미해지고 있다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#168e264a-0fdc-8026-8184-dd17c67b2154">GDP라는 지표가 엉터리 일자리를 늘린다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80a5-9fca-dbeeca90a49a">의미는 양적 지표로 측정할 수 없다</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#169e264a-0fdc-80b3-a9d3-f48f6f8f6a62">뉴타입은 어떻게 일하는가</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#169e264a-0fdc-8092-a86e-dd7a139d3efb">이동성 - 복수의 조직을 넘나들며 일한다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80ce-8679-cd2c2c80831d">왜 기업은 사라지지 않는가?</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-808b-8e84-f1aa651d392f">과점화와 분산화의 양극화가 동시에 진행된다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8041-9fff-f812916a1bb7">이익률과 규모의 V자 곡선</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80d1-90b6-ef4d9368c029">바벨 전략으로 인생의 보험을</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#169e264a-0fdc-8061-836c-f17a158c1811">노력과 성과 - 자신의 가치가 높아지는 곳에서 노력한다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80e2-8568-c7ef7e78883b">노력하면 꿈은 이루어진다는 오해</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-807d-b18f-e4ddd7ad8389">1만 시간의 법칙에 숨은 오류</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80c4-b6ea-ea2d971d0647">노력의 층을 바꾸지 않는 한 노력은 무의미하다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8092-a188-e8c88476b0aa">새로운 포지셔닝으로 노벨상을 수상하다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#169e264a-0fdc-80b9-a261-cb9b17ee9ba1">동기부여 - 하고 싶은 일을 할 수 있는 자리를 찾는다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8017-ab54-fe9f04ae6dd8">왜 대기업은 인터넷 비지니스에 실패했을까</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-809a-abef-e007ac88ebf7">엘레트가 벤처기업가를 뛰어넘지 못하는 이유</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8028-8710-e0367f71d847">아마추에가 프로를 이기는 이유</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#169e264a-0fdc-807d-ba43-d375795ee4ba">지식과 경험 - 프로와 아마추어의 의견을 동등하게 대한다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80f4-a9d0-ca49d30ba9fb">전문가들은 왜 추락하고 있는가?</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-809d-be8f-c0670ebf6ba5">아마추어가 활약할 수 있는 구조적 요인</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-806c-ae6e-de78ac64bebe">전문가의 아집이 참신한 아이디어를 막는다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-804e-8527-efac155bbf1a">조직 내 역량과 크라우드를 어떻게 조합할까</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#169e264a-0fdc-80c3-b8f4-edf4a805f7de">뉴타입의 비지니스 전략은 무엇인가</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#169e264a-0fdc-809c-8938-f6c09b78c549">커리어 - 방대하게 시도하고 잘된 것만 남긴다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-800f-8af7-c74f2b941667">현자란 인생을 즐길 줄 아는 사람</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8038-903d-ef481f5c0982">코나투스를 높이려면 우선 시도하라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80a6-9433-cdb784cc4006">성공의 80퍼센트는 우연의 산물</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8068-afbe-d6af941bb5dc">수없이 시도해서 성공한 것만 남기다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80cf-b5c7-c1b949cdc2f2">철저한 계획은 왜 성공률을 낮출까</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80e5-ba00-d007522a3789">엑시트 타이밍이 비지니스 성공의 열쇠</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#169e264a-0fdc-80d2-88c4-daab70cf3f6f">엑시트 - 인생의 풍요로움은 탈출을 잘하느냐에 달려 있다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80a1-8926-daf1fa1cb5d8">통증은 왜 존재하는가</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80c1-8145-e2f453686f60">전략상 탈출은 가장 효과적인 전략</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80ec-b82e-f65801850c7e">도망치는 용기의 필요성</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8043-a773-c23cb30082d6">엑시트가 활발할수록 사회는 건전해진다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#169e264a-0fdc-8049-8a64-d1923e53d099">공유와 증여 - 굥유하고 나누는 사람의 최종 이익이 커진다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80d7-a1b2-f71fafd625f5">공유는 선인가 악인가</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8081-804c-d67e229d3281">공유가 손해라는 환상</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80b4-a77a-de1c4189038f">마라톤 같은 인생에서는 공유와 증여가 성공 요인</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#169e264a-0fdc-8002-90fb-caa688d967e4">뉴타입의 학습력은 어떻게 다른가?</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#169e264a-0fdc-80ab-81d4-db125df13cf5">기초교양 - 상식을 상대화하여 양질의 질문을 만든다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8070-a659-d3af2fbe1472">기초 교양으로 구상력을 높여라</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8092-ae74-f720efc02cf8">리더는 문제를 설정하는 사람</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80f4-ae43-f7bb64a129fe">눈앞의 상식을 의심하는 기술</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#169e264a-0fdc-807c-8915-f8535f46b25e">깨달음 - 타인을 자신을 바꾸는 계기로 삼는다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8064-bc98-d92e19a0f305">쉽게 이해하면 새로운 발견을 놓친다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8035-b9dd-df64683e6867">진정으로 이해한다는 것은</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#169e264a-0fdc-8076-9160-ed0392b4066c">언런 - 고생해가며 익힌 지식의 패턴을 버린다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80f8-bba0-f888bd73c234">과거의 지식이 족쇄가 된다</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#169e264a-0fdc-8098-ade7-fe1af5d9fb5a">뉴타입은 어떻게 조직을 운영하는가</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#169e264a-0fdc-80e8-907a-f941c7d86477">권력 - 이동성을 높여 쇠퇴한 조직을 없앤다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8000-a915-d7cb51657da2">권력을 쥔 올드타입의 도덕적 붕괴</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80ea-822c-c8f0feee4107">의견을 말해도 개선되지 않는 조직은 떠난다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-804a-b347-d5f8d087443d">사소한 의견이 세상을 바꾼다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80a7-a597-f1597ec3be37">작은 힘들을 모을 수 있는 사회로</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#169e264a-0fdc-80b1-84f9-c9f86914a184">상사와 부하 - 권위가 아닌 문제 해결로 행동한다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80ca-b2e4-c16a75f0d916">경험의 양에 따른 의사결정의 위험성</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80c9-a459-f5b26c0ee82a">기장의 비행사고율이 부기장보다 높은 까닭</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8038-ac04-d2c18512af11">리더쉽은 권위에서 생기지 않는다</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#169e264a-0fdc-80d9-8041-c422f87e0409">탈구조 - 시스템에 굴복하지 않고 시나리오를 다시 쓴다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8090-8b14-f2ab4aa371a1">견고해지는 잔혹한 사회 시스템</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-805b-9aad-ca6a81e0177c">올드타입은 과잉 최적화를 일으킨다</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-80d8-a343-c70d336fbf6f">왜 자본주의의 탈구축이 필요한가</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#169e264a-0fdc-8022-86fd-f9447b0d2680">세계의 시나리오를 다시 써야할 때</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#169e264a-0fdc-80e6-bc1a-efa8a2ad256f">의미 없는 일을 하는 자는 반드시 무너진다</a></div></nav><p id="161e264a-0fdc-80e2-8c15-d27962e78fb1" class="" dir="auto">올드타입 → 뉴타입</p><p id="161e264a-0fdc-80bf-b8e6-fb9553ea314a" class="" dir="auto">정답을 찾는다 → 문제를 찾는다</p><p id="161e264a-0fdc-8024-ad29-c657c340a1b6" class="" dir="auto">예측한다 → 구상한다</p><p id="161e264a-0fdc-8083-b848-e070499e1852" class="" dir="auto">성과지표로 관리한다 → 의미를 부여한다</p><p id="161e264a-0fdc-8039-8a05-db8aa86ad8e1" class="" dir="auto">생산성을 높인다 → 놀이를 접목한다</p><p id="161e264a-0fdc-80fe-be55-f95c2947ad6f" class="" dir="auto">규칙에 따른다 → 자신의 철학에 따른다</p><p id="161e264a-0fdc-809e-8669-d769b12e9e9d" class="" dir="auto">한 조직에 머문다 → 조직 사이를 넘나든다</p><p id="161e264a-0fdc-80da-8726-c60656e69b04" class="" dir="auto">철저히 계획해서 실행한다 → 우선 시도한다</p><p id="161e264a-0fdc-80c6-8e29-f862fc1eeb56" class="" dir="auto">빼앗고 독점한다 → 나눠주고 공유한다</p><p id="161e264a-0fdc-8051-9a55-c79e0db62985" class="" dir="auto">경험에 의지한다 → 학습에 의지한다</p><p id="168e264a-0fdc-8004-9534-dc52da1d772d" class="" dir="auto">
+</p><h1 id="168e264a-0fdc-8022-8661-c4f7bbab7c26" class="" dir="auto">변화를 만드는 6가지 트렌드</h1><h2 id="168e264a-0fdc-804d-b9ab-c6a29d769032" class="" dir="auto">물질은 풍요롭지만 삶의 방향성을 잃어간다</h2><p id="168e264a-0fdc-80c0-a488-ebeb77ec273c" class="" dir="auto">물질의 풍요가 마주하게 한 허무주의와 방향의 상실</p><p id="168e264a-0fdc-80e2-8dd0-dd3cfba1a7c0" class="" dir="auto">무엇을 위해서 라는 질문에 답을 하지 못 함</p><p id="168e264a-0fdc-80e6-a06a-ffbe4df084ce" class="" dir="auto">물질이 불러온 가치의 희소성</p><p id="168e264a-0fdc-80bb-b447-f6f9317f7dc6" class="" dir="auto">
+</p><h2 id="168e264a-0fdc-8028-8135-f9783a91e22b" class="" dir="auto">정답을 찾는 일보다 문제를 발견하는 일이 중요해졌다</h2><p id="168e264a-0fdc-80fd-afab-f729ce335bfd" class="" dir="auto">불편이 줄어들다보니 문제의 희소화가 생김</p><p id="168e264a-0fdc-8091-92e5-c6a3b95d9b95" class="" dir="auto">문제를 해결하는 것보다 찾는데 보틀넥이 생김</p><p id="168e264a-0fdc-8061-9d57-f0134353316d" class="" dir="auto">problem solver → agenda shaper (과제설정자)</p><p id="168e264a-0fdc-801e-969b-d09256e37060" class="" dir="auto">
+</p><h2 id="168e264a-0fdc-803e-83b5-f84c5058597b" class="" dir="auto">수요를 넘어서는 쓸모없는 일자리와 노동의 대두</h2><p id="168e264a-0fdc-80e0-915d-e0fc9412298a" class="" dir="auto">엉터리 일자리, 돈을 위한 일자리</p><p id="168e264a-0fdc-8030-b6f6-eca38e2129fc" class="" dir="auto">내가 하는 일이 아무런 사회적 가치가 없는 일</p><p id="168e264a-0fdc-8075-aec5-f9783dd7c2c3" class="" dir="auto">본질적인 가치를 언어화 구조화하는 인재를 필요로 할 것임</p><p id="168e264a-0fdc-800d-9cb8-e7574437370d" class="" dir="auto">
+</p><h2 id="168e264a-0fdc-80a6-a228-c6f88f5bd11d" class="" dir="auto">사회 전반에 변동성, 불확실성, 복잡성, 모호성이 넘친다</h2><p id="168e264a-0fdc-80cb-a6fb-ca0f967b1a37" class="" dir="auto">VUCA = Volatility, Uncertainty, Complexity, Ambiguity</p><p id="168e264a-0fdc-8012-9f13-e25f2cd9aae8" class="" dir="auto">경험의 무가치화 - 경험이 많은 것이 가치있었지만 과거에 경험에 의존하는 것이 의미가 없어짐, 새로운 환경에서 유연하게 배우는 사람은 가치를 창출해 냄</p><p id="168e264a-0fdc-80af-ac54-e5c7245e46cc" class="" dir="auto">예측의 무가치화 - 예측에 근거하여 계획을 세우는 것이 좋다고 여겼음, 불안정 해질수록 예측이 가치없어짐</p><p id="168e264a-0fdc-80b5-8d1c-d329a07b053a" class="" dir="auto">최적화의 무가치화 - 환경이 지속적으로 변화하기 때문에 어느 시점, 어느 환경에 뛰어나게 최적화 한다해도 다음 순간에 또다시 시대에 뒤쳐지고만다</p><p id="168e264a-0fdc-80ee-a0ac-e260cf073997" class="" dir="auto">
+</p><h2 id="168e264a-0fdc-80a3-8e26-dc8e2a99a834" class="" dir="auto">규모의 경제가 더 이상 통하지 않는다</h2><p id="168e264a-0fdc-80c5-aae5-c0176ee1a2ab" class="" dir="auto">산업혁명이후 큰 비지니스는 강한 비지니스였다</p><p id="168e264a-0fdc-8026-bc32-d25281f85dd9" class="" dir="auto">한계비용의 제로화 (생산량 한 단위를 추가할 때 마다 늘어나는 비용) → 더 많이 만드는 것이 더 이득이 되지 않는 시점이 생김</p><p id="168e264a-0fdc-8004-9c9b-d5162b417c7c" class="" dir="auto">
+</p><h2 id="168e264a-0fdc-80e3-b906-cbac7b4eb596" class="" dir="auto">인생은 길어지고 기업의 수명은 짧아졌다</h2><p id="168e264a-0fdc-80d1-991c-ee2c964678cb" class="" dir="auto">오직 한 길이라는 표현이 무색해진다</p><p id="168e264a-0fdc-8063-b1c0-dd517964cca2" class="" dir="auto">끈기가 없다 지조가 없다 일관성이 없다고 비판 받았던 사람들의 시대가 갔다</p><p id="168e264a-0fdc-8077-991b-cec47a27ddea" class="" dir="auto">
+</p><h1 id="168e264a-0fdc-8025-824f-dfca4e47be49" class="" dir="auto">뉴타입은 어떻게 가치를 만들어 내는가?</h1><h2 id="168e264a-0fdc-80e0-969a-f474e9979c7f" class="" dir="auto">문제 발견 - 문제를 풀기보다 발견해 제안한다</h2><p id="168e264a-0fdc-808b-a411-f98b01a9c537" class="" dir="auto">문제를 찾아내서 제안하는 사람이 높이 평가받는 시대가 왔다</p><p id="168e264a-0fdc-8095-a7ab-c80162c037eb" class="" dir="auto">MBA 지원자가 감소하는 이유 → 해결할 사람은 이미 많아졌다</p><p id="168e264a-0fdc-80e8-811c-e5a460bc9f81" class="" dir="auto">인공지능의 공격을 어떻게 받아들일 것인가 → 문제를 해결해주는 로봇들</p><p id="168e264a-0fdc-805d-b2fd-c71a3d4b07c5" class="" dir="auto">구상력의 쇠퇴가 문제의 희소화를 초래한다 → 아무도 알아차리지 못 하는 문제를 어떻게 찾아내는걸까?</p><p id="168e264a-0fdc-80aa-921f-ff6306ff8d19" class="" dir="auto">문제란? 이상적인 상태와 형재의 상태가 일치하지 않는 상황</p><ul id="168e264a-0fdc-80d8-895c-e82872b50759" class="bulleted-list" dir="auto"><li style="list-style-type:disc">이상적인 상태를 그릴 수 없다면? → 문제를 명확하게 정의할 수 없음</li></ul><ul id="168e264a-0fdc-80e6-b8d8-f9aaa9d9b8dd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">문제가 부족한 상황은 “세상은 이래야하지 않을까?” 라는 부족한 비전을 제시</li></ul><p id="168e264a-0fdc-80c6-8f39-d50d91245719" class="" dir="auto">
+</p><p id="168e264a-0fdc-80eb-ad9d-f471ea763ef3" class="" dir="auto">뉴타입은 바람직한 이상형을 마음에 간직하고 있는 사람</p><p id="168e264a-0fdc-80f2-ab2d-fbe3921b2fcc" class="" dir="auto">
+</p><h2 id="168e264a-0fdc-8019-99d4-d7dd600dadf3" class="" dir="auto">과제 설정 - 혁신적인 해결책보다 탁월한 과제를 만들어낸다</h2><h3 id="168e264a-0fdc-80b7-985a-f641bb2318d7" class="" dir="auto">무엇이 혁신의 발목을 붙잡는가</h3><p id="168e264a-0fdc-80a8-a0fb-c91365159718" class="" dir="auto">혁신을 한다라는 것 자체는 목표가 될 수 없다 → 이건 컨시퀀스(Consequence)</p><p id="168e264a-0fdc-8053-bb40-d2a03b4a1c94" class="" dir="auto">간절히 해결하고 싶은 문제가 있는 사람들이 혁신을 한다</p><p id="168e264a-0fdc-80fe-b684-fe43e2f208c9" class="" dir="auto">혁신을 추구하는 사람들의 목적은 혁신가라는 칭호와 인정</p><p id="168e264a-0fdc-8011-9ccc-f5dd77cffe68" class="" dir="auto">
+</p><p id="168e264a-0fdc-80c5-aa25-fb7fba1350f2" class="" dir="auto">혁신을 만드는 방법론 만들기</p><p id="168e264a-0fdc-802d-9d0f-de42a7b1059a" class="" dir="auto">혁신으로 인식되기 위한 두 가지 문제적 요건</p><ul id="168e264a-0fdc-805e-9d78-cd653e0b78b8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">경제적 가치의 크기 는 사전에 예측하기 어렵고 불확실하다 → 이를 통제하는 방법의 존재 자체가 불가능</li></ul><ul id="168e264a-0fdc-805d-8cc7-e3ded8464838" class="bulleted-list" dir="auto"><li style="list-style-type:disc">방법론으로서의 혁신성은 “방법”에 관한 평가지표이며 이를 목적으로 하는 것은 본말이 전도된 것</li></ul><p id="168e264a-0fdc-8038-8cd9-e271139ba329" class="" dir="auto">
+</p><p id="168e264a-0fdc-8043-bf80-f5fac631daeb" class="" dir="auto">첨단 기술의 덩이리이지만 아무 문제도 해결하지 못 하면 혁신이 될 수 없다</p><p id="168e264a-0fdc-80b7-88dd-f63601b6e723" class="" dir="auto">
+</p><h2 id="168e264a-0fdc-80d1-90ce-d9ce6c8d08ba" class="" dir="auto">구상력 - 미래에 대한 예측 대신 미래를 구상한다</h2><p id="168e264a-0fdc-8010-87b8-c4a6c9a8a489" class="" dir="auto">미래가 어떻게 될까? → 어떤 미래를 만들고 싶은가?</p><p id="168e264a-0fdc-80ac-8726-e38184b5337b" class="" dir="auto">어떤 미래가 올 지는 아무도 모르지만 어떤 미래를 만들고 싶은지를 정하면 문제를 만날 수 있다</p><p id="168e264a-0fdc-80fe-b7a2-c27a55c8bf31" class="" dir="auto">
+</p><h3 id="168e264a-0fdc-8069-bb33-e1f4fa19dcd0" class="" dir="auto">인공지능에 대체될 직업을 생각해봐야 소용없다</h3><p id="168e264a-0fdc-804f-a6e5-c14e67b09edf" class="" dir="auto">정확히 맞지도 않고 혼란만 야기함</p><p id="168e264a-0fdc-809a-aff4-cdf591f9a00b" class="" dir="auto">
+</p><h1 id="168e264a-0fdc-8087-b74e-c0542cd1a88b" class="" dir="auto">뉴타입은 어떻게 경쟁하는가</h1><h2 id="168e264a-0fdc-8036-99f9-fcd558f93ded" class="" dir="auto">의미의 힘 - 일의 의미를 제시해 동기를 부여한다</h2><p id="168e264a-0fdc-8014-b9b1-d7bb1683aa08" class="" dir="auto">노동은 일주일에 15시간이면 충분 → 실제 노동 시간은 줄지 않았지만 의미를 만들어 내는 시간이 줄어들고 있는 것은 사실</p><p id="168e264a-0fdc-80af-a098-d5023b580608" class="" dir="auto">동기부여가 희소해지는 이유 → 일의 의미를 찾지 못 함</p><h3 id="168e264a-0fdc-80d5-b0b3-ce96382d1dce" class="" dir="auto">동기부여 없이 일하는 현대인들</h3><p id="168e264a-0fdc-8055-b30e-c12dcbe72ac4" class="" dir="auto">대부분의 노동이 실질적인 가치를 생산해내지 못하는 엉터리 일에 낭비되고 있다는 가설은 다양한 연구 결과가 뒷받침 해줌</p><p id="168e264a-0fdc-8016-bc6f-db425e00f247" class="" dir="auto">경영자원인 동기부여가 희소해진다</p><p id="168e264a-0fdc-8053-9013-ed5a437685b2" class="" dir="auto">KPI를 끌어올리는 것을 동기로 놓는다면 전형적인 올드타입</p><p id="168e264a-0fdc-80d4-93d8-e1875de5c3b2" class="" dir="auto">
+</p><h3 id="168e264a-0fdc-80bb-8170-e708533495d1" class="" dir="auto">의욕은 의미에 따라 증감된다</h3><p id="168e264a-0fdc-80a6-a7ba-cb2dd6166070" class="" dir="auto">목표와 의미를 인식시킴으로써 동기를 부여하는 곳</p><p id="168e264a-0fdc-80e1-98df-decd90f4eb02" class="" dir="auto">에너지와 성과에 차이가 있다</p><p id="168e264a-0fdc-8062-a7b2-f97a37c84bf3" class="" dir="auto">의미는 동기부여에 결정적 역할을 하기 때문이다</p><p id="168e264a-0fdc-8065-b679-edc5c6a2655a" class="" dir="auto"><strong>동기부여가 된 사람과 되지 않은 사람의 능력과 역량은 차이가 생긴다</strong></p><p id="168e264a-0fdc-8060-891e-dfad4dccf0f2" class="" dir="auto">부하직원이 일을 제대로 잘 하지 못 한다라는 푸념은 매니저로서 본인의 역량이 부족함을 인정하는 말</p><p id="168e264a-0fdc-804b-bfe5-df0d2346cd83" class="" dir="auto">
+</p><h3 id="168e264a-0fdc-809a-b6b8-f60f2e9e05bb" class="" dir="auto">밀레니얼 세대와 의미라는 동기부여</h3><p id="168e264a-0fdc-80d0-8413-f317a626fcb3" class="" dir="auto">근무하는 회사가 사회 공헐할 때 일할 의욕이 커짐</p><p id="168e264a-0fdc-80bd-8699-d0f769975a7b" class="" dir="auto">수단과 방향성이 기성세대와 다름</p><p id="168e264a-0fdc-8045-89b7-d7dd43f60fc5" class="" dir="auto">
+</p><h3 id="168e264a-0fdc-80a6-b65b-fb7c0de246b2" class="" dir="auto">전쟁을 없애겠다는 미션을 내건 저가 항공사</h3><p id="168e264a-0fdc-80df-8e1b-f66bfff21966" class="" dir="auto">21세기에 큰 존재감을 보여주고 있는 회사는 대게 미션을 정확하게 정의한다</p><p id="168e264a-0fdc-80e3-890f-ff1f50e54781" class="" dir="auto">인재를 모으려면 가장 중요한 것은 의미이기 때문</p><p id="168e264a-0fdc-8080-b9cd-e903b8339993" class="" dir="auto">
+</p><h2 id="168e264a-0fdc-8082-82db-fc090b608da6" class="" dir="auto">한계비용 제로 - 하고 싶은 일에 철저하게 집중한다</h2><p id="168e264a-0fdc-8074-b07f-f3e58b960b45" class="" dir="auto">무엇을 내놓을까를 고민하고 어떻게 내놓을까는 마케팅에 맡겨야하는데</p><p id="168e264a-0fdc-8099-86a2-c45bcb2d4da8" class="" dir="auto">무엇을 내놓을까를 데이터로 정하고 어떻게 내놓을까를 고민하는 실정</p><p id="168e264a-0fdc-8001-b0c7-c3a33d5f24fe" class="" dir="auto">
+</p><p id="168e264a-0fdc-8041-8cc3-dca6e634df58" class="" dir="auto">도움이된다 → 의미가 있다로 전환되면</p><p id="168e264a-0fdc-80ab-b689-fde21e5f8d8d" class="" dir="auto">불특정 다수를 대상으로 무언가를 하던 올드 타입은 자신만의 분야에 철저하게 초점을 맞춘 뉴타입에게 고객을 빼앗긴다</p><p id="168e264a-0fdc-80b8-938f-ebeef86c6796" class="" dir="auto">
+</p><h2 id="168e264a-0fdc-803f-b30d-dddd3de10b6c" class="" dir="auto">포지셔닝 - 의미 있는 상품으로 독자적 시장을 공략한다</h2><h3 id="168e264a-0fdc-809f-9eb5-ed8fca5cfbaa" class="" dir="auto">도움이 되지만 의미는 없는 상품 시장</h3><h3 id="168e264a-0fdc-8042-b523-f12dcfba9d9d" class="" dir="auto">의미 있는 제품이 비싸게 팔린다</h3><p id="168e264a-0fdc-8065-93e4-f1f8f9e4f763" class="" dir="auto">의미가 있다 ↔ 없다</p><p id="168e264a-0fdc-8052-ba28-c7416f55deac" class="" dir="auto">도움이 된다 ↔ 되지 않는다</p><p id="168e264a-0fdc-80b3-86f9-c7a03c83d6e3" class="" dir="auto">
+</p><h3 id="168e264a-0fdc-8093-b993-e9a85ce5fcb0" class="" dir="auto">의미는 모방할 수 없다</h3><p id="168e264a-0fdc-80dc-b04d-f3037a67a642" class="" dir="auto">
+</p><h2 id="168e264a-0fdc-80bf-94c5-f14051f60970" class="" dir="auto">리더십 - 공감할 수 있는 목적과 이유를 제시한다</h2><h3 id="168e264a-0fdc-8099-ae1a-cbc9796734b6" class="" dir="auto">리더십은 배경 의존적이다</h3><p id="168e264a-0fdc-805e-8d1b-eca54342c50c" class="" dir="auto">위기에서 구원해주는 How와는 다르게 변화가 다양한 배경에서는 What과 Why가 중요하다</p><h3 id="168e264a-0fdc-80e1-86d4-cce68cd11bb4" class="" dir="auto">목적과 이유는 왜 중요한가</h3><p id="168e264a-0fdc-80b2-a182-c361d4ab0bc7" class="" dir="auto">양동이의 물을 옮기는 것과 같이 의미 없는 일은 가혹한 형벌</p><p id="168e264a-0fdc-8033-84ff-c725172fe993" class="" dir="auto">양에 집착하는 올드타입과 질에 집착하는 뉴타입</p><h3 id="168e264a-0fdc-80ee-a9d1-dfa4b442a656" class="" dir="auto">What의 요건은 공감</h3><p id="168e264a-0fdc-806d-b31f-e319a91b8c2e" class="" dir="auto">공감할 수 있어야 하는 비전을 제시하는가?</p><p id="168e264a-0fdc-80e6-a410-f5832c42f1b8" class="" dir="auto">목표 달성을 위해 나의 시간과 능력을 투자하고 싶다라는 생각이 들게 만드는 팔로쉽</p><p id="168e264a-0fdc-803f-b811-db23cee49c6b" class="" dir="auto">그것과 짝을 이루는 리더십</p><h3 id="168e264a-0fdc-8041-bf64-da36f6f25938" class="" dir="auto">명료한 비전을 제시하라</h3><p id="168e264a-0fdc-80c2-9742-e8125c598c33" class="" dir="auto">What 1960 안에 인류를 달에 보내겠다</p><p id="168e264a-0fdc-80a7-89b6-da5655863e72" class="" dir="auto">Why 가장 어려운 도전이기에 많은 성장을 할 수 있다</p><p id="168e264a-0fdc-80c9-b553-f918c8b79f63" class="" dir="auto">How 모든 투자를 아끼지 않겠다</p><h3 id="168e264a-0fdc-80d6-b7d2-d498e812bf49" class="" dir="auto">전쟁의 의미와 스토리를 부여한 처칠의 명연설</h3><p id="168e264a-0fdc-8004-a1b3-c3238b1b236c" class="" dir="auto">어떤 의미인지 인지하지 못 하는 것</p><p id="168e264a-0fdc-8089-abd7-c97cbc0001ca" class="" dir="auto">스토리를 통해 의미를 부여하기</p><p id="168e264a-0fdc-80bd-8c02-f106975a5f7c" class="" dir="auto">
+</p><h1 id="168e264a-0fdc-808b-a2c0-e27427f6437e" class="" dir="auto">뉴타입은 어떻게 사고하는가</h1><h2 id="168e264a-0fdc-801e-9f65-e1465e387489" class="" dir="auto">논리와 직감 - 논리와 직감으로 의사결정의 질을 높인다</h2><h3 id="168e264a-0fdc-80a7-92f3-c85b12b4b108" class="" dir="auto">왜 기업은 분석 마비에 빠졌을까?</h3><p id="168e264a-0fdc-80c0-bf21-c7cf031c74ed" class="" dir="auto">합리성을 지나치게 추구함으로써 기헙의 의사결정이 정세 상태에 빠질 수 있다 → 분석마비</p><p id="169e264a-0fdc-80fa-a68b-f2a5c67a0d5f" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-803e-bd86-f9ca90ceda2b" class="" dir="auto">논리와 직감을 유연하게 활용한다</h3><p id="169e264a-0fdc-80c8-86ec-c868c5e85a80" class="" dir="auto">시스템을 다른 시스템으로 해결하는 것은 올드타입 </p><p id="169e264a-0fdc-801a-a07f-ed4b6fcab0f1" class="" dir="auto">유연한 사고가 필요함</p><p id="169e264a-0fdc-800d-b3eb-e631bd6a5475" class="" dir="auto">원인과 문제의 인과관계가 명확, 정서적인 차별화가 별로 요구되지 않는 상황에서는 논리</p><p id="169e264a-0fdc-8047-bca9-e2e2fef01bfd" class="" dir="auto">의미가 매우 중요한 상황에서는 논리만을 추구하는 경우 양질의 결과를 얻을 수 없다</p><p id="169e264a-0fdc-8087-ac15-d0df6f9644f5" class="" dir="auto">
+</p><p id="169e264a-0fdc-8045-bf3b-d4459e7602b8" class="" dir="auto">과잉한 것과 희소한 것</p><p id="169e264a-0fdc-805d-a075-ca1a904842a3" class="" dir="auto">정답 → 문제</p><p id="169e264a-0fdc-80d0-a12c-dcfabde27d7a" class="" dir="auto">물건 → 의미</p><p id="169e264a-0fdc-8086-b82a-d46b61bca9e9" class="" dir="auto">데이터 → 스토리</p><p id="169e264a-0fdc-803f-af5c-e49553178b2b" class="" dir="auto">편익성 → 로망</p><p id="169e264a-0fdc-804d-a301-e151c819c3e8" class="" dir="auto">설득 → 공감</p><p id="169e264a-0fdc-803d-8e1d-ebbce6918572" class="" dir="auto">경쟁 → 공동의 가치 창조</p><p id="169e264a-0fdc-80e1-8ff8-c00b80a9157b" class="" dir="auto">
+</p><p id="169e264a-0fdc-80b4-9ede-cbd8abc8a9c9" class="" dir="auto">논리만으로 해소되지 않는 유연함이 요구 됨</p><p id="169e264a-0fdc-807b-aac5-c7b0b2e7bd14" class="" dir="auto">
+</p><h2 id="169e264a-0fdc-80ad-ba35-e54ae9e4d6e2" class="" dir="auto">우연성 - 의도적으로 전략적 우연성을 채택한다</h2><h3 id="169e264a-0fdc-805e-a65b-ebb9a71633fa" class="" dir="auto">자연계에는 왜 오류가 존재하는가</h3><p id="169e264a-0fdc-80b0-a880-d2d6def9918b" class="" dir="auto">오류를 부정적으로 인식하고 배제하여 생산성을 최대한 높이려고 한다 하지만 자연도태의 매커니즘에 오류는 필수</p><p id="169e264a-0fdc-80ea-9e21-cbdd450bd7f3" class="" dir="auto">개미의 경우 언제나 정확한 길을 가는 개미와 길을 못 찾는 개미를 섞은 집단을 보았을 때 실수를 우연히 만든 집단이 더 생산성이 높았다</p><h3 id="169e264a-0fdc-8077-a9b4-fa756e4a557f" class="" dir="auto">혁신 기업들의 전략적 우연성</h3><p id="169e264a-0fdc-80e6-8533-cf15fc1910d0" class="" dir="auto">규율 뿐만 아니라 놀이를 조직의 일부로 받아들인 이유</p><p id="169e264a-0fdc-80ca-929b-e4f760591c17" class="" dir="auto">노동 시간의 15%를 자유로운 연구에 쓰게 한다</p><p id="169e264a-0fdc-8037-92c5-eb1a56ebceea" class="" dir="auto">세렌디피티 </p><p id="169e264a-0fdc-809d-88a1-d315e144f1f5" class="" dir="auto">
+</p><h3 id="168e264a-0fdc-80fa-b7c9-ced5f6b4665a" class="" dir="auto">혁신과 상업의 딜레마</h3><p id="169e264a-0fdc-8075-8973-e33371b83ebb" class="" dir="auto">목적이 명확하고 어디에 돈이 될지 와 새로운 것을 만드는 것 의 딜레마</p><p id="169e264a-0fdc-80cb-998c-ea3fc722867c" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-801d-b25f-dc617a756a4f" class="" dir="auto">혁신에 요구되는 야생적 사고</h3><p id="169e264a-0fdc-8018-b52c-ca54b8528ec4" class="" dir="auto">정글속을 걷다가 우연히 주운 물건이 도움이 됨</p><p id="169e264a-0fdc-8089-a864-d3e6d8f7aced" class="" dir="auto">브리콜라주</p><p id="169e264a-0fdc-80dd-ade6-e2ff05c8daf5" class="" dir="auto">
+</p><h2 id="169e264a-0fdc-8024-ab56-e72aced4b4d7" class="" dir="auto">미의식 - 규칙보다 자신의 감각을 따른다</h2><h3 id="169e264a-0fdc-8053-aa9e-c8a992acb202" class="" dir="auto">제 뜻대로 판단하고 행동해야 하는 이들</h3><p id="169e264a-0fdc-80a8-b0d4-d9c494e67d81" class="" dir="auto">시스템에 순순히 따르지 않는 자기만의 신념 == 고집있는 행동</p><p id="169e264a-0fdc-808e-9cbd-d27f78fb78e2" class="" dir="auto">고집 은 최고의 미덕</p><p id="169e264a-0fdc-80c8-8f34-e9ac7540f820" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-80ac-95fb-f7f1b5b4eac9" class="" dir="auto">규칙만 지키면 된다는 사고가 파멸을 부른다</h3><p id="169e264a-0fdc-802d-8872-dfadfc7f2788" class="" dir="auto">급격한 변화를 규칙이 따라오지 못 한다</p><p id="169e264a-0fdc-805d-8dad-c391d471d2f8" class="" dir="auto">컴플리트 가챠</p><p id="169e264a-0fdc-8042-90f2-f4c57614b6f5" class="" dir="auto">법률로 금지되어 있지 않은 이상 별문제는 없겠지 → 파멸</p><p id="168e264a-0fdc-80ac-b62b-e48c49f41ed0" class="" dir="auto">
+</p><h3 id="168e264a-0fdc-80d6-919a-d8022f053719" class="" dir="auto">불확실한 시대의 판단 기준</h3><p id="169e264a-0fdc-8050-8ee9-f24242e76738" class="" dir="auto">너무 빠른 변화는 시스템의 변화보다 앞서간다</p><p id="169e264a-0fdc-8073-b404-d0397f751177" class="" dir="auto">결국 자기 뜻대로 판단 할 수 밖에</p><p id="169e264a-0fdc-809b-ae6a-f120a55e0216" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-80c0-91d7-f0567ccb621b" class="" dir="auto">구글의 전략적 판단의 기준</h3><p id="169e264a-0fdc-80b8-a230-dc8990c27f34" class="" dir="auto">돈 비 에빌 → 약해지지 말자 → 자기 뜻대로 하자</p><p id="169e264a-0fdc-8039-a16d-d8a1d74ac1b6" class="" dir="auto">
+</p><h2 id="169e264a-0fdc-803c-8016-db84b875f288" class="" dir="auto">의사결정 - 여러 기준을 살피며 동시에 균형을 잡는다</h2><h3 id="169e264a-0fdc-8037-998c-e81ff06a8019" class="" dir="auto">양적 지표는 무의미해지고 있다</h3><p id="168e264a-0fdc-80c4-847c-dd8f7512dddc" class="" dir="auto">양의 문제에서 질의 문제로 변형되어 감</p><p id="169e264a-0fdc-80ef-be33-feaa8ca6c38b" class="" dir="auto">기능이 증가한 탓에 사용이 번거로워 짐</p><p id="169e264a-0fdc-8064-afa1-d537326c0ce6" class="" dir="auto">생산성은 점점 낮아지는 문제</p><p id="169e264a-0fdc-8051-8090-ddd8f1d61f47" class="" dir="auto"><strong>한계효용 체감의 법칙</strong></p><p id="169e264a-0fdc-8082-9fe8-c3147cbd2254" class="" dir="auto">
+</p><h3 id="168e264a-0fdc-8026-8184-dd17c67b2154" class="" dir="auto">GDP라는 지표가 엉터리 일자리를 늘린다</h3><p id="169e264a-0fdc-802f-a28e-e884063f9d15" class="" dir="auto">경제를 대신할 새로운 질적 지표는 무엇인가</p><p id="169e264a-0fdc-803d-b0af-c42bbfe113c0" class="" dir="auto">의미를 갖지 못 하는 지표</p><p id="169e264a-0fdc-80fd-b754-ecfbdedf1cb6" class="" dir="auto">물건에서 의미로 가치의 원천이 바뀜</p><p id="169e264a-0fdc-8067-8690-f69604644374" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-80a5-9fca-dbeeca90a49a" class="" dir="auto">의미는 양적 지표로 측정할 수 없다</h3><p id="169e264a-0fdc-80f3-91a9-cf1f7ed6eb21" class="" dir="auto">의미 시장에서는 가치를 수치로 나타낼 수 없다</p><p id="169e264a-0fdc-8017-877a-c2f500a64488" class="" dir="auto">
+</p><h1 id="169e264a-0fdc-80b3-a9d3-f48f6f8f6a62" class="" dir="auto">뉴타입은 어떻게 일하는가</h1><h2 id="169e264a-0fdc-8092-a86e-dd7a139d3efb" class="" dir="auto">이동성 - 복수의 조직을 넘나들며 일한다</h2><h3 id="169e264a-0fdc-80ce-8679-cd2c2c80831d" class="" dir="auto">왜 기업은 사라지지 않는가?</h3><p id="169e264a-0fdc-8092-bda4-e28326985edf" class="" dir="auto">적절하게 분배해준다면 누구나 일한다는 사회주의가 남아있음</p><p id="169e264a-0fdc-808c-8138-c33400930b86" class="" dir="auto">시장에서 존재하는 비효율들</p><ul id="169e264a-0fdc-80d3-ae35-d418f10d1c5e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">검색비용: 적절한 가격 수준을 찾아내고 거래 상대를 물색하기 위한 시간과 비용</li></ul><ul id="169e264a-0fdc-8013-a7e8-e9dff2ad86ba" class="bulleted-list" dir="auto"><li style="list-style-type:disc">교섭비용: 상대와 교섭하고 합의에 이르는 비용</li></ul><ul id="169e264a-0fdc-8055-b613-caf4113072e7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">계약비용: 유효한 계약을 맺는데 걸리는 비용</li></ul><ul id="169e264a-0fdc-80b7-b29e-c0bf108df9f2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">감시비용: 실제 계약이 이행되는지 확인하는 비용</li></ul><p id="169e264a-0fdc-80a8-9b4b-ceaef1bd27f0" class="" dir="auto">정보와 관련된 비효율들</p><p id="169e264a-0fdc-8047-bc95-c106bc608192" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-808b-8e84-f1aa651d392f" class="" dir="auto">과점화와 분산화의 양극화가 동시에 진행된다</h3><p id="169e264a-0fdc-805d-9fab-faf33e6a9a52" class="" dir="auto">대기업에 의한 과점화와 개인의 대두라는 테두리는 양극화를 보여줌</p><p id="169e264a-0fdc-804b-b74f-e56e9bf76c3c" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-8041-9fff-f812916a1bb7" class="" dir="auto">이익률과 규모의 V자 곡선</h3><p id="169e264a-0fdc-802e-b8a4-cc691cd98def" class="" dir="auto">더울 넓은 지역에서 깊게 공감하는 고객을 찾아내는 것이 가능하기 때문에 더욱 예리한 무기를 갖추어야 한다</p><p id="169e264a-0fdc-80de-aa5b-dcef0a9e3523" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-80d1-90b6-ef4d9368c029" class="" dir="auto">바벨 전략으로 인생의 보험을</h3><p id="169e264a-0fdc-8009-99e5-d0abeebd2aa0" class="" dir="auto">양쪽을 모두 챙기는 안정적인 직업을 가지고 대박을 터뜨리는 직업을 하나 더 갖는 것</p><p id="169e264a-0fdc-8073-a18a-d39ed9cd5e58" class="" dir="auto">인생에서 불확실성을 없애버리면, 대박 날 가능성도 없어짐</p><p id="169e264a-0fdc-80e9-949d-fca53ec3af61" class="" dir="auto">리스크가 다른 일자리를 포트폴리오를 구성하기</p><p id="169e264a-0fdc-80e5-af15-cbfb0b793a02" class="" dir="auto">
+</p><h2 id="169e264a-0fdc-8061-836c-f17a158c1811" class="" dir="auto">노력과 성과 - 자신의 가치가 높아지는 곳에서 노력한다</h2><h3 id="169e264a-0fdc-80e2-8568-c7ef7e78883b" class="" dir="auto">노력하면 꿈은 이루어진다는 오해</h3><p id="169e264a-0fdc-805e-ae27-c496bf99af69" class="" dir="auto">공정한 세상 가설 → 사실이 아님</p><p id="169e264a-0fdc-8048-a103-c2f49f4a159b" class="" dir="auto">노력원리주의로 빠지는 길</p><p id="169e264a-0fdc-80af-be38-d70d49d57ce5" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-807d-b18f-e4ddd7ad8389" class="" dir="auto">1만 시간의 법칙에 숨은 오류</h3><p id="169e264a-0fdc-8043-8a67-c447c6c3e661" class="" dir="auto">노력을 하면 주장을 받는다 </p><p id="169e264a-0fdc-8065-ae0d-f512b8d23853" class="" dir="auto">는 오해 </p><p id="169e264a-0fdc-8068-8308-cc3e4a6be333" class="" dir="auto">분야에 따라 다름</p><p id="169e264a-0fdc-802b-b9ab-f5196d23a971" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-80c4-b6ea-ea2d971d0647" class="" dir="auto">노력의 층을 바꾸지 않는 한 노력은 무의미하다</h3><p id="169e264a-0fdc-8044-a053-cdb318897508" class="" dir="auto">노력의 종류와 방향을 바꾸는 것이 도망치는 것 처럼 보일 수 있으나</p><p id="169e264a-0fdc-804b-a1e7-e5908c904a24" class="" dir="auto">결국 다른 층으로 넘어가서 적절한 곳에서 노력에 시간과 노력을 쏟아 붓는 것</p><p id="169e264a-0fdc-80de-8ee3-e7ed204cb3c2" class="" dir="auto">회피의 이유가 되지는 않아야 함</p><p id="169e264a-0fdc-8094-bd97-fcb3a8d773e4" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-8092-a188-e8c88476b0aa" class="" dir="auto">새로운 포지셔닝으로 노벨상을 수상하다</h3><p id="169e264a-0fdc-8027-8faa-fe691b05fa20" class="" dir="auto">다른 분야로의 포지션 변경</p><p id="169e264a-0fdc-80b4-9eff-cfcd8cc96ba5" class="" dir="auto">
+</p><h2 id="169e264a-0fdc-80b9-a261-cb9b17ee9ba1" class="" dir="auto">동기부여 - 하고 싶은 일을 할 수 있는 자리를 찾는다</h2><h3 id="169e264a-0fdc-8017-ab54-fe9f04ae6dd8" class="" dir="auto">왜 대기업은 인터넷 비지니스에 실패했을까</h3><p id="169e264a-0fdc-80f0-9cb2-f28b23167679" class="" dir="auto">능력이 없었기 때문</p><p id="169e264a-0fdc-806c-aa21-c24679b918e5" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-809a-abef-e007ac88ebf7" class="" dir="auto">엘레트가 벤처기업가를 뛰어넘지 못하는 이유</h3><p id="169e264a-0fdc-8079-87c2-c3642ea7f55d" class="" dir="auto">명령을 받는 것에 익숙한 엘리트와 호기심으로 의욕이 충만한 창업가의 구도</p><p id="169e264a-0fdc-8061-aa87-fd090bdf7fea" class="" dir="auto">동기부여의 상황</p><p id="169e264a-0fdc-8043-9244-df5b65ada8e0" class="" dir="auto">아문센과 스콧의 경쟁</p><p id="169e264a-0fdc-809a-8149-ea9c03310471" class="" dir="auto">남극에 가고 싶다 VS 남극에 가서 인정받고 싶다</p><p id="169e264a-0fdc-808b-a4cb-dab0c6674463" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-8028-8710-e0367f71d847" class="" dir="auto">아마추에가 프로를 이기는 이유</h3><p id="169e264a-0fdc-80a3-b1af-dd8598696fce" class="" dir="auto">경영자원 중에 가변성이 높은 것은 사람</p><p id="169e264a-0fdc-80b7-9071-fc448789527a" class="" dir="auto">자발적 동기는 사람의 능력을 끌어올린다</p><p id="169e264a-0fdc-80ea-bdaf-d60659d833f0" class="" dir="auto">자신의 자발적인 동기로 움직이고 사람들이 얼마나 있는가?</p><p id="169e264a-0fdc-800c-8da2-c7cc6df10135" class="" dir="auto">
+</p><h2 id="169e264a-0fdc-807d-ba43-d375795ee4ba" class="" dir="auto">지식과 경험 - 프로와 아마추어의 의견을 동등하게 대한다</h2><h3 id="169e264a-0fdc-80f4-a9d0-ca49d30ba9fb" class="" dir="auto">전문가들은 왜 추락하고 있는가?</h3><p id="169e264a-0fdc-802d-878b-e59f889ee595" class="" dir="auto">전문가가 해결하지 못 하는 것을 비전문가들이 해결하고있다</p><p id="169e264a-0fdc-80ff-be9d-e65a26a38dc7" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-809d-be8f-c0670ebf6ba5" class="" dir="auto">아마추어가 활약할 수 있는 구조적 요인</h3><p id="169e264a-0fdc-8070-ae5d-eafa7aa9aac1" class="" dir="auto">가설을 생각해보자</p><ul id="169e264a-0fdc-8079-81dc-db2f5a2a20f6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">원래 전문가의 능력이 그리 대단하지 않음 → 전문가를 판단하기가 어려움</li></ul><ul id="169e264a-0fdc-8088-ae30-f7c3f52e5cdf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">경험에 의존하는 것이 불리해질 만큼 빠르게 변하는 시대</li></ul><ul id="169e264a-0fdc-80e4-a197-ea3640d4f721" class="bulleted-list" dir="auto"><li style="list-style-type:disc">비전문가이기에 더욱 혁신적인 아이디어를 떠올릴 수 있다</li></ul><p id="169e264a-0fdc-80c7-9539-cc8b896fe58c" class="" dir="auto">다윈은 생물학자가 아니라 지질학자</p><p id="169e264a-0fdc-807b-af05-d01d68ae9cf2" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-806c-ae6e-de78ac64bebe" class="" dir="auto">전문가의 아집이 참신한 아이디어를 막는다</h3><p id="169e264a-0fdc-8019-9f14-ccc4e7d518d7" class="" dir="auto">다양한 사례들</p><p id="169e264a-0fdc-806d-9a15-cb48f59bd9e4" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-804e-8527-efac155bbf1a" class="" dir="auto">조직 내 역량과 크라우드를 어떻게 조합할까</h3><p id="169e264a-0fdc-8053-b067-e160d83d65ff" class="" dir="auto">내부의 문제를 잘 정의해서 외부에서 해결책을 찾는 것</p><p id="169e264a-0fdc-80cd-935d-f59ecc0d4b52" class="" dir="auto">
+</p><h1 id="169e264a-0fdc-80c3-b8f4-edf4a805f7de" class="" dir="auto">뉴타입의 비지니스 전략은 무엇인가</h1><h2 id="169e264a-0fdc-809c-8938-f6c09b78c549" class="" dir="auto">커리어 - 방대하게 시도하고 잘된 것만 남긴다</h2><h3 id="169e264a-0fdc-800f-8af7-c74f2b941667" class="" dir="auto">현자란 인생을 즐길 줄 아는 사람</h3><p id="169e264a-0fdc-80c7-a248-cf35dc87d934" class="" dir="auto">코나투스란 본래 자신으로 있으려는 힘</p><h3 id="169e264a-0fdc-8038-903d-ef481f5c0982" class="" dir="auto">코나투스를 높이려면 우선 시도하라</h3><p id="169e264a-0fdc-80f7-873f-d4c0ac01fbd8" class="" dir="auto">시도는 매우 중요한 핵심요소이다</p><p id="169e264a-0fdc-8069-b1e9-f1533788e364" class="" dir="auto">어떤 일이 자신에게 어떻게 작용하는지를 실험해야한다</p><p id="169e264a-0fdc-80bb-a95d-d1f9b01bea03" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-80a6-9433-cdb784cc4006" class="" dir="auto">성공의 80퍼센트는 우연의 산물</h3><p id="169e264a-0fdc-8038-88ba-f0686f651550" class="" dir="auto">존 크럼볼츠의 연구</p><p id="169e264a-0fdc-8001-b5e6-d60d77c3ea11" class="" dir="auto">성공한 사람들의 커리어 형성의 계기는 약 80퍼센트가 우연한 계기</p><p id="169e264a-0fdc-8014-8e4e-dee07045b73e" class="" dir="auto">좋은 우연을 끌어당기기 위해서 계획과 습관에 노력을 집중해야 함</p><p id="169e264a-0fdc-8054-97ca-c0cf8bc1d213" class="" dir="auto">필요한 요건</p><ul id="169e264a-0fdc-80e5-8540-eef504fc62e7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">호기심 - 다양한 분야로 건너다님</li></ul><ul id="169e264a-0fdc-8061-9ecc-d54ff12893e2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">끈기 - 처음에는 잘 되지 않더라도 지속</li></ul><ul id="169e264a-0fdc-80d3-a3f5-c4b1f1277f38" class="bulleted-list" dir="auto"><li style="list-style-type:disc">유연성 - 한번 결정한 일이라도 상황에 따라서 변경</li></ul><ul id="169e264a-0fdc-80d4-adfd-d4489d34283f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">위험 감수 - 모르는 일에 도전하면 실패나 차질이 생기는 것을 감수</li></ul><p id="169e264a-0fdc-802f-a0a3-d5fe3779cd7a" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-8068-afbe-d6af941bb5dc" class="" dir="auto">수없이 시도해서 성공한 것만 남기다</h3><p id="169e264a-0fdc-801a-bd4d-fd3f497fc9f1" class="" dir="auto">자꾸 시도함으로써 이길 수 있는 자신의 자리를 찾는 전략</p><p id="169e264a-0fdc-8059-a8f1-e46f0ece106f" class="" dir="auto">시행과 철수의 달인</p><p id="169e264a-0fdc-8013-ba64-e187087dc0d0" class="" dir="auto">우연은 횟수가 높을 수록 터질 확률이 높아진다</p><p id="169e264a-0fdc-800f-82e9-f9a58bd56b75" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-80cf-b5c7-c1b949cdc2f2" class="" dir="auto">철저한 계획은 왜 성공률을 낮출까</h3><p id="169e264a-0fdc-804c-b56d-d101d2101b72" class="" dir="auto">그 때 그 때 발생하는 문제들을 다 예측하고 대응하기가 힘들어서</p><p id="169e264a-0fdc-8076-851c-d410c71f29a9" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-80e5-ba00-d007522a3789" class="" dir="auto">엑시트 타이밍이 비지니스 성공의 열쇠</h3><p id="169e264a-0fdc-8033-b317-d682f7b15a0a" class="" dir="auto">포기하는 타이밍도 중요</p><p id="169e264a-0fdc-8019-8237-dfee4abb8c16" class="" dir="auto">시작하지 못 하는 것 다음은 그만두지 못 하는 것</p><p id="169e264a-0fdc-8037-88a7-e414637b7910" class="" dir="auto">
+</p><h2 id="169e264a-0fdc-80d2-88c4-daab70cf3f6f" class="" dir="auto">엑시트 - 인생의 풍요로움은 탈출을 잘하느냐에 달려 있다</h2><h3 id="169e264a-0fdc-80a1-8926-daf1fa1cb5d8" class="" dir="auto">통증은 왜 존재하는가</h3><p id="169e264a-0fdc-8063-a35f-e6e5c75a1c83" class="" dir="auto">위기를 감지하는 능력</p><p id="169e264a-0fdc-80f5-8059-c08bbe3f6d98" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-80c1-8145-e2f453686f60" class="" dir="auto">전략상 탈출은 가장 효과적인 전략</h3><p id="169e264a-0fdc-80f4-8118-c2a582c193d3" class="" dir="auto">위기 시에 꾹 참거나 노력하는 것은 개체의 생존에는 매우 불리한 선택지</p><p id="169e264a-0fdc-804f-a873-fb31fe212acf" class="" dir="auto">도망치는 것은 집단의 불안을 야기한다</p><p id="169e264a-0fdc-806f-99f8-e4a606e5aa4c" class="" dir="auto">도망치는 사람이 생기면 다른 사람의 부담이 커진다</p><p id="169e264a-0fdc-8006-81c1-c59861209c6e" class="" dir="auto">위 두가지의 이유로 도망치는 것을 금기시 만들었다</p><p id="169e264a-0fdc-80b1-a393-ddd76cc09762" class="" dir="auto">
+</p><p id="169e264a-0fdc-80b2-967b-d54aae507a99" class="" dir="auto">손자병볍에도 등장하는 적절한 후퇴는 좋은 전략으로 제시된다</p><p id="169e264a-0fdc-8025-95c6-e2fa30b54eb5" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-80ec-b82e-f65801850c7e" class="" dir="auto">도망치는 용기의 필요성</h3><p id="169e264a-0fdc-80e9-bda2-d3ac4efb9b05" class="" dir="auto">도망치는 사람</p><p id="169e264a-0fdc-80c7-b70e-ea1952d127d7" class="" dir="auto">위험을 느끼고 감각하고 도망가라</p><p id="169e264a-0fdc-80b7-a750-c7aaa2b4c6d1" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-8043-a773-c23cb30082d6" class="" dir="auto">엑시트가 활발할수록 사회는 건전해진다</h3><p id="169e264a-0fdc-8046-b6d5-e607781e6610" class="" dir="auto">의미없고 쓸모없는 일을 하는 사람이 많은 것 보다는 자주 교체되는 것이 건강</p><p id="169e264a-0fdc-80f1-87d8-e9d01906f60c" class="" dir="auto">
+</p><h2 id="169e264a-0fdc-8049-8a64-d1923e53d099" class="" dir="auto">공유와 증여 - 굥유하고 나누는 사람의 최종 이익이 커진다</h2><h3 id="169e264a-0fdc-80d7-a1b2-f71fafd625f5" class="" dir="auto">공유는 선인가 악인가</h3><p id="169e264a-0fdc-8013-941c-cc864eeb5c4b" class="" dir="auto">독점과 부가 연결되지 않는 세상이 왔다</p><p id="169e264a-0fdc-809f-94e0-da8822df289a" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-8081-804c-d67e229d3281" class="" dir="auto">공유가 손해라는 환상</h3><p id="169e264a-0fdc-80f5-9b85-f48110c41650" class="" dir="auto">자원이 한정된 곳에서 공유는 결국 손해를 만들어 낼 것</p><p id="169e264a-0fdc-80c4-bc12-f20008d1085f" class="" dir="auto">공유 목초지를 두면 손해를 보는 사람이 발생</p><p id="169e264a-0fdc-80b3-a834-db42b66cabaa" class="" dir="auto">과연 그럴까?</p><p id="169e264a-0fdc-80ba-bbf7-dc23b93d7a82" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-80b4-a77a-de1c4189038f" class="" dir="auto">마라톤 같은 인생에서는 공유와 증여가 성공 요인</h3><p id="169e264a-0fdc-804e-a702-ee4113fef644" class="" dir="auto">기버와 테이커 중 성공을 거둔 사람은 어디가 더 많을까? → 기버</p><p id="169e264a-0fdc-8070-b470-e50b3dd44805" class="" dir="auto">적극적으로 타인을 응원하고 기회를 만들어냈다</p><p id="169e264a-0fdc-8033-8494-cb6ca7e01d49" class="" dir="auto">
+</p><h1 id="169e264a-0fdc-8002-90fb-caa688d967e4" class="" dir="auto">뉴타입의 학습력은 어떻게 다른가?</h1><h2 id="169e264a-0fdc-80ab-81d4-db125df13cf5" class="" dir="auto">기초교양 - 상식을 상대화하여 양질의 질문을 만든다</h2><h3 id="169e264a-0fdc-8070-a659-d3af2fbe1472" class="" dir="auto">기초 교양으로 구상력을 높여라</h3><p id="169e264a-0fdc-803d-98d0-c38b20818a80" class="" dir="auto">STEM의 학위를 취득한 학생이 대체로 급여가 높았다</p><p id="169e264a-0fdc-8060-b9c0-c8d621d554f6" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-8092-ae74-f720efc02cf8" class="" dir="auto">리더는 문제를 설정하는 사람</h3><p id="169e264a-0fdc-8062-9deb-c8a618deffd7" class="" dir="auto">구상 없는 생상성 향상을 계속 요구하면 직원들의 철학과 동기가 파괴</p><p id="169e264a-0fdc-80b0-8554-f9ea3d5f9847" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-80f4-ae43-f7bb64a129fe" class="" dir="auto">눈앞의 상식을 의심하는 기술</h3><p id="169e264a-0fdc-809f-9cfb-caa86fef0506" class="" dir="auto">기초 교양은 당연하다고 느끼는 것에서 부터 문제를 제안하기 때문</p><p id="169e264a-0fdc-80ae-8aa5-e93d410e2686" class="" dir="auto">상식을 의심하라</p><p id="169e264a-0fdc-8079-a7b4-c6116c45c96b" class="" dir="auto">
+</p><h2 id="169e264a-0fdc-807c-8915-f8535f46b25e" class="" dir="auto">깨달음 - 타인을 자신을 바꾸는 계기로 삼는다</h2><h3 id="169e264a-0fdc-8064-bc98-d92e19a0f305" class="" dir="auto">쉽게 이해하면 새로운 발견을 놓친다</h3><p id="169e264a-0fdc-80af-9e9f-c26938486d44" class="" dir="auto">결국 00라는 뜻 이죠? → 중요한 무언가가 누락</p><p id="169e264a-0fdc-8093-955a-ea2a14d07780" class="" dir="auto">소통의 누락을 발생시키는 암묵지</p><p id="169e264a-0fdc-8040-8fd5-fb1d92530aed" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-8035-b9dd-df64683e6867" class="" dir="auto">진정으로 이해한다는 것은</h3><p id="169e264a-0fdc-803a-b0f9-de762477a26b" class="" dir="auto">U이론</p><p id="169e264a-0fdc-8009-a0fb-c404a3bc51b5" class="" dir="auto">자신의 시점에서 생각한다</p><p id="169e264a-0fdc-80a5-89b1-c669add8b798" class="" dir="auto">시점이 자신과 주변의 경계에 있다</p><p id="169e264a-0fdc-80bb-8d84-c0eba0ebe241" class="" dir="auto">자신의 외부에 시점이 있다</p><p id="169e264a-0fdc-80b2-8c18-f75ddd4a2527" class="" dir="auto">자유로운 시점</p><p id="169e264a-0fdc-8051-b985-fe07ba98d394" class="" dir="auto">
+</p><h2 id="169e264a-0fdc-8076-9160-ed0392b4066c" class="" dir="auto">언런 - 고생해가며 익힌 지식의 패턴을 버린다</h2><h3 id="169e264a-0fdc-80f8-bba0-f888bd73c234" class="" dir="auto">과거의 지식이 족쇄가 된다</h3><p id="169e264a-0fdc-8040-9f71-c6e735077724" class="" dir="auto">
+</p><h1 id="169e264a-0fdc-8098-ade7-fe1af5d9fb5a" class="" dir="auto">뉴타입은 어떻게 조직을 운영하는가</h1><h2 id="169e264a-0fdc-80e8-907a-f941c7d86477" class="" dir="auto">권력 - 이동성을 높여 쇠퇴한 조직을 없앤다</h2><h3 id="169e264a-0fdc-8000-a915-d7cb51657da2" class="" dir="auto">권력을 쥔 올드타입의 도덕적 붕괴</h3><p id="169e264a-0fdc-805b-a90b-f35fd4439bf5" class="" dir="auto">권력자에게 변화를 요구할 때 의견과 엑시트가 중요하다</p><p id="169e264a-0fdc-80b4-bb37-c2411ef2f43e" class="" dir="auto">이상해 보이는 것에 이상해보인다고 의견을 표현하는 것</p><p id="169e264a-0fdc-80e6-a22b-eee251cf7470" class="" dir="auto">엑시트는 권력자에게서 탈출하는 일종의 출구 전략</p><p id="169e264a-0fdc-8028-9946-caf9eebce0e8" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-80ea-822c-c8f0feee4107" class="" dir="auto">의견을 말해도 개선되지 않는 조직은 떠난다</h3><p id="169e264a-0fdc-80c0-8a2b-e06fe4e6654c" class="" dir="auto">일시적으로는 불이익을 가져온다 하지만 중장기적으로는 이익이 된다</p><p id="169e264a-0fdc-8095-aebd-c1c9057386d1" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-804a-b347-d5f8d087443d" class="" dir="auto">사소한 의견이 세상을 바꾼다</h3><p id="169e264a-0fdc-80a4-9160-ea9ed7266ed0" class="" dir="auto">
+</p><h3 id="169e264a-0fdc-80a7-a597-f1597ec3be37" class="" dir="auto">작은 힘들을 모을 수 있는 사회로</h3><p id="169e264a-0fdc-80f6-a2fe-cf60158de854" class="" dir="auto">
+</p><p id="169e264a-0fdc-806c-8d2c-c80513f48fc4" class="" dir="auto">
+</p><h2 id="169e264a-0fdc-80b1-84f9-c9f86914a184" class="" dir="auto">상사와 부하 - 권위가 아닌 문제 해결로 행동한다</h2><h3 id="169e264a-0fdc-80ca-b2e4-c16a75f0d916" class="" dir="auto">경험의 양에 따른 의사결정의 위험성</h3><h3 id="169e264a-0fdc-80c9-a459-f5b26c0ee82a" class="" dir="auto">기장의 비행사고율이 부기장보다 높은 까닭</h3><h3 id="169e264a-0fdc-8038-ac04-d2c18512af11" class="" dir="auto">리더쉽은 권위에서 생기지 않는다</h3><p id="169e264a-0fdc-80bf-b1a0-ef44aa4845a2" class="" dir="auto">
+</p><h2 id="169e264a-0fdc-80d9-8041-c422f87e0409" class="" dir="auto">탈구조 - 시스템에 굴복하지 않고 시나리오를 다시 쓴다</h2><h3 id="169e264a-0fdc-8090-8b14-f2ab4aa371a1" class="" dir="auto">견고해지는 잔혹한 사회 시스템</h3><h3 id="169e264a-0fdc-805b-9aad-ca6a81e0177c" class="" dir="auto">올드타입은 과잉 최적화를 일으킨다</h3><h3 id="169e264a-0fdc-80d8-a343-c70d336fbf6f" class="" dir="auto">왜 자본주의의 탈구축이 필요한가</h3><h3 id="169e264a-0fdc-8022-86fd-f9447b0d2680" class="" dir="auto">세계의 시나리오를 다시 써야할 때</h3><p id="169e264a-0fdc-808b-a260-d18fa8c1de1a" class="" dir="auto">
+</p><p id="169e264a-0fdc-80e9-a588-f9fb97ed898f" class="" dir="auto">
+</p><h1 id="169e264a-0fdc-80e6-bc1a-efa8a2ad256f" class="" dir="auto">의미 없는 일을 하는 자는 반드시 무너진다</h1><p id="169e264a-0fdc-80e6-a0c9-fcf56b084731" class="" dir="auto">
+</p><p id="169e264a-0fdc-80c2-982b-d1aee78933e0" class="" dir="auto">
+</p><p id="169e264a-0fdc-80b7-86c2-d1fc52c52de3" class="" dir="auto">
+</p><p id="169e264a-0fdc-8005-8499-d64e0eb02d71" class="" dir="auto">
+</p><p id="169e264a-0fdc-80b6-ab51-f282c95962fe" class="" dir="auto">
+</p><p id="169e264a-0fdc-806a-b6b6-ee5383cf7f82" class="" dir="auto">
+</p><p id="169e264a-0fdc-80f4-b7c2-f182caf94be6" class="" dir="auto">
+</p><p id="168e264a-0fdc-80f6-a9ae-dcf6fb097451" class="" dir="auto">
+</p><p id="168e264a-0fdc-803d-954f-ff996726bcc4" class="" dir="auto">
+</p><p id="168e264a-0fdc-80b9-8c61-dc040a35ed99" class="" dir="auto">
+</p><p id="168e264a-0fdc-80cf-a064-c858aefaf98c" class="" dir="auto">
+</p><p id="168e264a-0fdc-806c-aae3-dba6cd551423" class="" dir="auto">
+</p><p id="168e264a-0fdc-8068-bf6a-cdc3fdf825dd" class="" dir="auto">
+</p><p id="168e264a-0fdc-80bd-9f75-fcd36d7dcac8" class="" dir="auto">
+</p><p id="168e264a-0fdc-800c-bfd9-d1ef4424ff25" class="" dir="auto">
+</p><p id="168e264a-0fdc-8034-8c96-d5d8201153fe" class="" dir="auto">
+</p><p id="168e264a-0fdc-80ae-b2e5-cbd8ecbc3c18" class="" dir="auto">
+</p><p id="168e264a-0fdc-80f3-8121-d55195a6efee" class="" dir="auto">
+</p><p id="168e264a-0fdc-803a-a2e2-fdcdf504a892" class="" dir="auto">
+</p><p id="168e264a-0fdc-809d-97fd-f68b169a8237" class="" dir="auto">
+</p><p id="168e264a-0fdc-8005-9bf6-c37857a5984d" class="" dir="auto">
+</p><p id="168e264a-0fdc-8094-ae9a-f660fca221d1" class="" dir="auto">
+</p><p id="168e264a-0fdc-803b-ac6c-ef820ca37aa2" class="" dir="auto">
+</p><p id="168e264a-0fdc-8042-863b-ca2fefaccd0d" class="" dir="auto">
+</p><p id="168e264a-0fdc-801d-a154-c0c5678d3389" class="" dir="auto">
+</p><p id="168e264a-0fdc-800f-8195-c3b8b37bc4a6" class="" dir="auto">
+</p><p id="168e264a-0fdc-8039-9c02-ecefe11981f4" class="" dir="auto">
+</p><p id="168e264a-0fdc-80a7-8cec-f114a765e450" class="" dir="auto">
+</p><p id="168e264a-0fdc-8062-a4ee-ed3211a9ea80" class="" dir="auto">
+</p><p id="168e264a-0fdc-807a-8a95-e96d7de1479a" class="" dir="auto">
+</p><p id="168e264a-0fdc-8067-88a5-d3f4749bd03c" class="" dir="auto">
+</p></div></article></body></html>
