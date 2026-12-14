@@ -6,7 +6,9 @@
 
 | 경로 | 내용 |
 |---|---|
-| [`index.html`](index.html) | 전체 페이지 목차 + 제목 검색 (GitHub Pages 진입점) |
+| [`index.html`](index.html) | 노션처럼 보이는 뷰어: 사이드바 트리 · ⌘K 검색 · 다크 모드 (GitHub Pages 진입점) |
+| `notes.js` | 뷰어가 읽는 페이지 목록. `python3 scripts/build.py` 로 다시 만든다 |
+| `scripts/build.py` | `archive/` 와 `docs/` 를 읽어 `notes.js` 를 만드는 스크립트 |
 | `archive/` | 노션 HTML 내보내기 원본 (2026-12-10, 비공개 페이지 포함 5,358페이지) |
 | `archive/attachments/` | 페이지에 들어간 이미지·첨부파일 |
 | `docs/` | 2026-03에 일부 페이지를 Markdown으로 옮긴 학습 노트 |
@@ -19,7 +21,12 @@
 
 ## 🌐 보기
 
-GitHub Pages(Settings → Pages → `main` / root)를 켜면 `index.html`에서 전체 아카이브를 탐색할 수 있습니다.
+`index.html` 을 브라우저로 열면 노션과 같은 화면(사이드바 트리 · 페이지 아이콘 · 즐겨찾기 · ⌘K 검색 · 다크 모드)으로 아카이브 전체를 볼 수 있습니다.
+GitHub Pages(Settings → Pages → `main` / root)를 켜면 웹 주소로도 볼 수 있습니다.
+
+```bash
+python3 scripts/build.py   # archive/ 나 docs/ 가 바뀌면 notes.js 다시 만들기
+```
 
 ---
 
